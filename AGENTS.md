@@ -60,7 +60,21 @@ For the desktop application, each ERP module also owns a small typed manifest un
 
 ## Finished goods quantities
 
-Follow `oryx-backend/docs/finished-goods-live-packing.md`. Finished goods stock is held in base units. Until dispatch, every screen (FGTN, stock, order, packing list, proforma, invoice, prints) shows packs and shippers from the packing style as it is now, through one shared resolver in `shared/packing`. Do not fall back to FGTN snapshot fields or stored shipper/loose counts while a record has a linked style. Dispatched and delivered records show their pinned layout. Match batches to order lines by packing style id, never by a per-shipper number.
+Follow `oryx-backend/docs/finished-goods-live-packing.md`. Preserve the quantities
+entered by the customer through quotation conversion and fulfilment. An order
+for 200 shippers remains 200 shippers. Show ordered, allocated and outstanding
+quantities on orders and packing lists.
+
+Track physical stock and reservations in base units. Use the shared resolver
+in `shared/packing` to convert open demand and display physical stock using the
+current style. FGTN snapshots are historical for records with a linked style.
+Match batches to order lines by packing style id. Dispatched and delivered
+records show their pinned quantities and layout.
+
+Show the server's re-pricing status when units per pack change, or when packs
+per shipper change for quantities ordered in shippers. Invoice issue, commercial
+clearance and dispatch require Finance to confirm pricing for the current
+revision and the consignment quantities to reconcile.
 
 ## ERP integrity and security
 
