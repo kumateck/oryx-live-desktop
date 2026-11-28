@@ -4220,6 +4220,7 @@ export type DomainEntitiesProductsProductPackingDto = {
   expectedYield?: number;
   isDefault?: boolean;
   packingLists?: DomainEntitiesProductsProductPackingListDto[] | null;
+  currentRevisionNumber?: number;
 };
 export type DomainEntitiesProductionOrdersProductionOrderProductsDto = {
   product?: DomainEntitiesProductsProductListDto;

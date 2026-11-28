@@ -3,15 +3,21 @@ import type { PackingStyleFormValues, SavedPackingStyle } from "../schemas/packi
 import { unitLabel } from "./product-form";
 
 /** A packing style being edited. `key` identifies the row here; `id` is set once the backend has saved it. */
-export interface PackingStyle extends PackingStyleFormValues { key: string; id: string | null }
+export interface PackingStyle extends PackingStyleFormValues {
+  key: string;
+  id: string | null;
+  revisionNumber?: number | null;
+  units: (PackingStyleFormValues["units"][number] & { order?: number })[];
+}
 
 export function fromSaved(styles: readonly SavedPackingStyle[]): PackingStyle[] {
   return styles.map((style) => ({
-    key: style.id, id: style.id, name: style.name, description: style.description, isDefault: style.isDefault,
+    key: style.id, id: style.id, revisionNumber: style.currentRevisionNumber ?? null, name: style.name, description: style.description, isDefault: style.isDefault,
     basePackingUom: { value: style.basePackingUoM?.id ?? "", label: style.basePackingUoM ? unitLabel(style.basePackingUoM) : "" },
     basePackingQuantity: style.basePackingQuantity ?? 0, expectedYield: style.expectedYield, packPerShipper: style.packPerShipper ?? 0,
     units: [...style.packingLists].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      .map((unit) => ({ uom: { value: unit.uom?.id ?? "", label: unit.uom ? unitLabel(unit.uom) : "" }, quantity: unit.quantity ?? 0 })),
+      .map((unit, index) => ({ uom: { value: unit.uom?.id ?? "", label: unit.uom ? unitLabel(unit.uom) : "" },
+        quantity: unit.quantity ?? 0, order: unit.order ?? index + 1 })),
   }));
 }
 
@@ -21,7 +27,13 @@ export function fromSaved(styles: readonly SavedPackingStyle[]): PackingStyle[] 
  */
 export function withOneDefault(styles: readonly PackingStyle[], preferKey?: string): PackingStyle[] {
   const chosen = styles.find((style) => style.key === preferKey && style.isDefault) ?? styles.find((style) => style.isDefault) ?? styles[0];
-  return styles.map((style) => ({ ...style, isDefault: style.key === chosen?.key }));
+  return styles.map((style) => {
+    const isDefault = style.key === chosen?.key;
+    if (style.isDefault === isDefault) return style;
+    if (style.id === null) return { ...style, isDefault };
+    const changeReason = style.changeReason || chosen?.changeReason || "Default packing style changed.";
+    return { ...style, isDefault, changeReason };
+  });
 }
 
 export function addStyle(styles: readonly PackingStyle[], values: PackingStyleFormValues, key: string): PackingStyle[] {
@@ -56,13 +68,15 @@ export function suggestedYield(fullBatchSize: number | null | undefined, basePac
 export function toPackingRequest(styles: readonly PackingStyle[]): DomainEntitiesProductsCreateProductPacking[] {
   return styles.map((style) => ({
     ...(style.id ? { id: style.id } : {}),
-    name: style.name.trim(),
-    description: style.description?.trim() || null,
-    basePackingUomId: style.basePackingUom.value,
+    ...(style.revisionNumber ? { expectedRevisionNumber: style.revisionNumber } : {}),
+    ...(style.changeReason ? { changeReason: style.changeReason } : {}),
+    name: style.name,
+    description: style.description || null,
+    basePackingUomId: style.basePackingUom.value || null,
     basePackingQuantity: style.basePackingQuantity,
     expectedYield: style.expectedYield ?? 0,
     packPerShipper: style.packPerShipper,
     isDefault: style.isDefault,
-    packingLists: style.units.map((unit, index) => ({ uomId: unit.uom.value, quantity: unit.quantity, order: index + 1 })),
+    packingLists: style.units.map((unit, index) => ({ uomId: unit.uom.value, quantity: unit.quantity, order: unit.order ?? index + 1 })),
   }));
 }
