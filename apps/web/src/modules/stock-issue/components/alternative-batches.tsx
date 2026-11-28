@@ -11,8 +11,7 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatMonthYear } from "@/shared/format/dates";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { productionApi } from "@/shared/api/generated/production";
-import { useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery, useGetApiV1WarehouseSwapQuery } from "../api/stock-issue-api";
+import { useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery, useGetApiV1WarehouseSwapQuery, useListUpcomingBatchAlternativesQuery } from "../api/stock-issue-api";
 import { useRaiseSwaps, type SwapOutcome } from "../hooks/use-raise-swaps";
 import { alternativesSchema, swapSuggestions, type SwapSource, type SwapSuggestion } from "../lib/alternative-batches";
 import { audit, batchNumber } from "../lib/stock-issue";
@@ -39,7 +38,7 @@ const columns = column.columns([
 export function AlternativeBatches({ source, mayAsk }: { source: SwapSource; mayAsk: boolean }) {
   const departmentId = useCurrentUser()?.departmentId ?? null;
   const byRequisition = useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery("requisitionId" in source ? { ...audit, requisitionId: source.requisitionId } : skipToken);
-  const byBatch = productionApi.useListUpcomingBatchAlternativesQuery("batchId" in source ? { ...audit, productionScheduleProductId: source.batchId } : skipToken);
+  const byBatch = useListUpcomingBatchAlternativesQuery("batchId" in source ? { ...audit, productionScheduleProductId: source.batchId } : skipToken);
   const query = "requisitionId" in source ? byRequisition : byBatch;
   // Swaps this store has already asked for and that wait for a decision: that stock is not offered again.
   const waitingQuery = useGetApiV1WarehouseSwapQuery({ ...audit, departmentId: departmentId ?? "", direction: 1, status: 0, page: 1, pageSize: 100 }, { skip: !departmentId });
