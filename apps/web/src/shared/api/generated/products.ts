@@ -478,6 +478,32 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ProductByProductIdPackingHistoryProduction: build.query<
+      GetApiV1ProductByProductIdPackingHistoryProductionApiResponse,
+      GetApiV1ProductByProductIdPackingHistoryProductionApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "product", id: queryArg.productId }],
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/packing/history/production`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ProductByProductIdPackingHistoryQa: build.query<
+      GetApiV1ProductByProductIdPackingHistoryQaApiResponse,
+      GetApiV1ProductByProductIdPackingHistoryQaApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "product", id: queryArg.productId }],
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/packing/history/qa`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -773,6 +799,24 @@ export type GetApiV1ProductDownloadApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type GetApiV1ProductByProductIdPackingHistoryProductionApiResponse =
+  /** status 200 OK */ DomainEntitiesProductsProductPackingRevisionDto[];
+export type GetApiV1ProductByProductIdPackingHistoryProductionApiArg = {
+  productId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ProductByProductIdPackingHistoryQaApiResponse =
+  /** status 200 OK */ DomainEntitiesProductsProductPackingRevisionDto[];
+export type GetApiV1ProductByProductIdPackingHistoryQaApiArg = {
+  productId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -1058,6 +1102,7 @@ export type DomainEntitiesProductsProductPackingDto = {
   expectedYield?: number;
   isDefault?: boolean;
   packingLists?: DomainEntitiesProductsProductPackingListDto[] | null;
+  currentRevisionNumber?: number;
 };
 export type DomainEntitiesProductsProductPackageSubstituteDto = {
   id?: string;
@@ -8148,6 +8193,8 @@ export type DomainEntitiesProductsCreateProductPacking = {
   expectedYield?: number;
   isDefault?: boolean;
   packingLists?: DomainEntitiesProductsCreateProductPackingList[] | null;
+  changeReason?: string | null;
+  expectedRevisionNumber?: number | null;
 };
 export type DomainEntitiesProductsEquipmentsCreateEquipmentRequest = {
   name?: string | null;
@@ -8171,6 +8218,32 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     startPageIndex?: number;
     stopPageIndex?: number;
   };
+export type DomainEntitiesProductsProductPackingRevisionUnit = {
+  uomId?: string;
+  name?: string | null;
+  symbol?: string | null;
+  quantity?: number;
+  order?: number;
+};
+export type DomainEntitiesProductsProductPackingRevisionDto = {
+  productPackingId?: string;
+  revisionNumber?: number;
+  name?: string | null;
+  description?: string | null;
+  packPerShipper?: number;
+  basePackingUomId?: string | null;
+  basePackingUomName?: string | null;
+  basePackingUomSymbol?: string | null;
+  basePackingQuantity?: number;
+  expectedYield?: number;
+  isDefault?: boolean;
+  units?: DomainEntitiesProductsProductPackingRevisionUnit[] | null;
+  unitsPerPack?: number | null;
+  changedById?: string | null;
+  changedByName?: string | null;
+  changedAt?: string;
+  reason?: string | null;
+};
 export const {
   usePostApiV1ProductMutation,
   useGetApiV1ProductQuery,
@@ -8216,4 +8289,8 @@ export const {
   useLazyGetApiV1ProductDownloadStockQuery,
   useGetApiV1ProductDownloadQuery,
   useLazyGetApiV1ProductDownloadQuery,
+  useGetApiV1ProductByProductIdPackingHistoryProductionQuery,
+  useLazyGetApiV1ProductByProductIdPackingHistoryProductionQuery,
+  useGetApiV1ProductByProductIdPackingHistoryQaQuery,
+  useLazyGetApiV1ProductByProductIdPackingHistoryQaQuery,
 } = injectedRtkApi;

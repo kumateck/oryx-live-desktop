@@ -19,7 +19,8 @@ export function SwapReviewDialog({ swaps, outcomes, onSend, onClose }: { swaps: 
     <ul className="max-h-[50vh] space-y-2 overflow-y-auto">{swaps.map((swap) => { const reason = reasons.get(swap.key);
       return <li key={swap.key} className="rounded-md border p-3 text-sm">
         <div className="font-medium">{swap.materialName} · {amount(swap.quantity, swap.unit)}{swap.partial ? " (part of the batch set aside)" : ""}</div>
-        <div className="text-muted-foreground">Give up batch {batchNumber(swap.current.number)}, take batch {batchNumber(swap.alternative.number)} from {swap.alternative.store}</div>
+        <div className="text-muted-foreground">Give up batch {batchNumber(swap.current.number)}, take batch {batchNumber(swap.alternative.number)} from {swap.alternative.store}
+          {swap.unitId !== swap.alternative.unitId ? ` (${amount(swap.replacementQuantity, swap.alternative.unit)})` : ""}</div>
         {reason ? <p role="alert" className="mt-1 text-destructive">Not asked for: {reason}</p> : null}</li>; })}</ul>
     <DialogFooter>
       <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{outcomes.length ? "Close" : "Cancel"}</Button>

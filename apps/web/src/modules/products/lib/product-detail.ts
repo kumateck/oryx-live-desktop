@@ -32,6 +32,7 @@ export const productTabs = [
   { id: "outdated-boms", label: "Outdated BOMs" },
   { id: "packaging", label: "Packaging" },
   { id: "packing-styles", label: "Packing styles" },
+  { id: "packing-style-history", label: "Packing style history" },
   { id: "procedure", label: "Procedure" },
   { id: "stp", label: "Product STP" },
   { id: "specifications", label: "Specifications" },

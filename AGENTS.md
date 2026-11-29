@@ -58,6 +58,24 @@ For the desktop application, each ERP module also owns a small typed manifest un
 - Measure startup, route transition, bundle weight, and memory on target-class laptops before setting hard budgets. Test with realistic long names, dense records, restricted permissions, slow network, and server outages.
 - Ensure keyboard navigation, visible focus, accessible labels, readable text, and usable controls at display scaling. Motion must be subtle and respect reduced-motion preferences.
 
+## Finished goods quantities
+
+Follow `oryx-backend/docs/finished-goods-live-packing.md`. Preserve the quantities
+entered by the customer through quotation conversion and fulfilment. An order
+for 200 shippers remains 200 shippers. Show ordered, allocated and outstanding
+quantities on orders and packing lists.
+
+Track physical stock and reservations in base units. Use the shared resolver
+in `shared/packing` to convert open demand and display physical stock using the
+current style. FGTN snapshots are historical for records with a linked style.
+Match batches to order lines by packing style id. Dispatched and delivered
+records show their pinned quantities and layout.
+
+Show the server's re-pricing status when units per pack change, or when packs
+per shipper change for quantities ordered in shippers. Invoice issue, commercial
+clearance and dispatch require Finance to confirm pricing for the current
+revision and the consignment quantities to reconcile.
+
 ## ERP integrity and security
 
 - Guard every ERP page through its module manifest before its data hooks mount. Declare specific create/edit/department rules and per-choice query access when a tab has separate permissions. Personal authenticated roots must explicitly declare their children. Keep the workspace route coverage test and targeted deny/allow tests passing.

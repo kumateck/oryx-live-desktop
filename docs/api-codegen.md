@@ -1,3 +1,11 @@
+Packing style history adds two typed product history reads and the edit reason
+and expected revision on packing style saves. Import the metadata-only backend
+export with `bun scripts/import-packing-style-history.ts EXPORT.json`, then
+regenerate and check. Apply the companion backend migrations before activating
+this desktop release. The reviewed source digest is
+`8b9bf25c37b848ce87b91867518a1361c6b6b2c5043d2e5fcf6f0ab1576e111e`. Removing these additions reproduces
+`4e8382b95b2b1e63c874b8e43cfb107969bddbd7fa5074d276fbe9bb38b3e116`.
+
 Material sampling id (2026-11-27) adds only the optional `id` on `MaterialSamplingDto`, which names the material test when the GRN test page opens formula repair. Import with `bun scripts/import-material-sampling-id.ts EXPORT.json`, then regenerate and check. Digest `2b5e639f83a018ec5f37af5b3142cd804eb1cbd9a657bd129dbe24ab69fe1e4b`; removing only this field restores `0e720b0d…a2ad142`. Deploy the backend with kumateck/oryx-backend#2001 first.
 Material COA reported tests (2026-11-27) add only GET/PUT `/api/v1/material-specifications/{id}/coa-reporting/{analysisType}` (tag `MaterialSpecification`, analytical domain); its schemas are the product path's. Import with `bun scripts/import-material-coa-reported-tests.ts EXPORT.json`, then regenerate and check. Digest `26bbe4f6f2ab2f33a50693297e280f8eeab0c969abe1199be90811133e4b5f15`; removing only this path restores `0e720b0d…a2ad142`. Deploy the backend with `AddMaterialCoaReportedTests` and `GrantMaterialCoaReportedTestKeys` first.
 

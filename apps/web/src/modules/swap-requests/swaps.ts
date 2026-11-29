@@ -42,11 +42,20 @@ export const swapSchema = swap.transform(read);
 export const swapRowsSchema = z.array(swap).nullish().transform((value) => (value ?? []).flatMap((entry) => { const row = read(entry); return row ? [row] : []; }));
 export type Swap = z.infer<typeof swapRowsSchema>[number];
 
-const total = (list: readonly { quantity: number }[]) => list.reduce((sum, item) => sum + item.quantity, 0);
-/** Why a swap cannot be approved, or null when it can. The two sides have to be the same quantity; the server checks it too. */
+export function swapTotals(list: Swap["giving"]) {
+  const totals = new Map<string | null, number>();
+  for (const line of list) totals.set(line.unit, (totals.get(line.unit) ?? 0) + line.quantity);
+  return [...totals].map(([unit, quantity]) => ({ unit, quantity }));
+}
+/** Reject incomplete records locally. The server validates equivalence for mixed shelf units. */
 export function approveBlock(swap: Pick<Swap, "status" | "giving" | "taking">): string | null {
   if (swap.status !== 0) return "This request has already been decided.";
   if (swap.giving.length === 0 || swap.taking.length === 0) return "One side of the swap has no batches.";
-  if (Math.abs(total(swap.giving) - total(swap.taking)) > 1e-6) return "The two sides are not the same quantity.";
+  if ([...swap.giving, ...swap.taking].some((line) => line.quantity <= 0)) return "A batch has no recorded quantity.";
+  const [giving] = swapTotals(swap.giving);
+  const [taking] = swapTotals(swap.taking);
+  if (giving && taking && giving.unit === taking.unit
+    && swap.giving.every((line) => line.unit === giving.unit) && swap.taking.every((line) => line.unit === taking.unit)
+    && Math.abs(giving.quantity - taking.quantity) > 1e-6) return "The two sides are not the same quantity.";
   return null;
 }

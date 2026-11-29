@@ -74,8 +74,12 @@ it("works out packs per shipper from the unit the person ticks as the pack", asy
   fireEvent.change(screen.getByLabelText("Quantity of unit 2"), { target: { value: "12" } });
   expect(screen.getByTestId("packs-per-shipper").textContent).toBe("80 × 12 = 960");
   fireEvent.click(screen.getByRole("button", { name: "Update style" }));
+  expect(await screen.findByText("Enter a reason for the packing style change")).toBeTruthy();
+  expect(onSubmit).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole("textbox", { name: /Reason for change/ }), { target: { value: "Correct carton count" } });
+  fireEvent.click(screen.getByRole("button", { name: "Update style" }));
   await vi.waitFor(() => expect(onSubmit).toHaveBeenCalled());
-  expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ packPerShipper: 960 });
+  expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ packPerShipper: 960, changeReason: "Correct carton count" });
 });
 
 it("asks for the pack to be ticked when a saved figure matches no unit", async () => {

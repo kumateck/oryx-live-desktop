@@ -25,6 +25,7 @@ export function PackingStyleDialog({ editing, styles, packingUnits, allUnits, fu
   onClose: () => void;
 }) {
   const form = useForm<PackingStyleFormValues>({ resolver: zodResolver(packingStyleFormSchema), defaultValues: editing ?? blank });
+  const needsReason = Boolean(editing?.id);
   const baseQuantity = useWatch({ control: form.control, name: "basePackingQuantity" });
   const suggestion = suggestedYield(fullBatchSize, typeof baseQuantity === "number" ? baseQuantity : null);
 
@@ -36,11 +37,17 @@ export function PackingStyleDialog({ editing, styles, packingUnits, allUnits, fu
     { type: InputTypes.NUMBER, name: "expectedYield", label: "Expected yield", min: 0, description: "Base packs expected from one full batch." },
     { type: InputTypes.SWITCH, name: "isDefault", label: "Default packing style" },
     { type: InputTypes.TEXT, name: "description", label: "Description", placeholder: "Optional", className: "md:col-span-2" },
-  ] as const satisfies readonly WizardField<PackingStyleFormValues>[], [packingUnits, baseUnit]);
+    ...(needsReason ? [{ type: InputTypes.TEXTAREA, name: "changeReason", label: "Reason for change",
+      required: true, rows: 2, className: "md:col-span-2" } as const] : []),
+  ] as const satisfies readonly WizardField<PackingStyleFormValues>[], [packingUnits, baseUnit, needsReason]);
 
   const submit = form.handleSubmit((values) => {
     if (isDuplicateName(styles, values.name, editing?.key ?? null)) {
       form.setError("name", { message: "Another packing style already uses this label" });
+      return;
+    }
+    if (needsReason && !values.changeReason) {
+      form.setError("changeReason", { message: "Enter a reason for the packing style change" }, { shouldFocus: true });
       return;
     }
     onSubmit(values);
