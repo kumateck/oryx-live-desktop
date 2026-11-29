@@ -46,3 +46,31 @@ bun run build:web
 ```
 
 Authenticated live writes and visual checks at 1366×768 / 1280×720 with Windows scaling have **not** been verified. Existing desktop browser tabs were signed out during inspection. No live customer records were modified by these automated tests. React Doctor's full-workspace scan includes unrelated existing warnings; its supplier `setInterval` cleanup error is a state-setter false positive, and signature save resets busy in `finally` whenever still mounted.
+
+## Wacom STU-300 capture
+
+The **Draw** tab in Signature Settings includes **Sign with Wacom pad** for
+the USB STU-300. On the Windows workstation with the pad attached, install
+**STU-SigCaptX** from the Wacom Device Kit. Use the default local service on
+port 9000. Close PenData and Capture Analyser before starting Oryx capture.
+Open the HTTPS Oryx site in Edge, Chrome, or Oryx Live Desktop 0.2.5 or later.
+If the browser asks to allow this site to access the local network, grant
+access for the trusted Oryx site. The Windows desktop shell limits this
+connection to the configured HTTPS site's top-level Signature Settings page
+and the fixed Wacom WebSocket.
+
+Choose **Sign with Wacom pad**, sign on the pad, and review the preview.
+**Use signature** copies the PNG to the draft. **Save signature** updates
+the signed-in user's saved signature and verifies it by reading back the
+stored bytes. The browser uses pen readings to draw the preview locally
+and only the PNG is sent to Oryx when the user saves. The existing
+`CanViewSignatureSettings` and `CanCreateSignatureSettings` permissions
+govern this workflow.
+
+The integration loads pinned Wacom sample scripts from the Oryx site and
+connects to the official bridge at `wss://localhost:9000/ws`. Keep certificate
+verification enabled. If the connection fails, verify the STU-SigCaptX
+service using Wacom's PortCheck sample.
+
+- [Wacom Device Kit download](https://developer.wacom.com/developer-dashboard)
+- [STU-SigCaptX installation and PortCheck](https://developer-docs.wacom.com/docs/stu-sdk/windows-sdk/sigcaptx/sigcaptx-getting-started/)

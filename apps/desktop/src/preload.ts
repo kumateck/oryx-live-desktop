@@ -14,6 +14,7 @@ const sessionBridge: SessionBridge = {
 };
 
 contextBridge.exposeInMainWorld("oryxSession", sessionBridge);
+contextBridge.exposeInMainWorld("oryxWacomPadAvailable", process.platform === "win32");
 
 const companionBridge: import("./companion/contract").CompanionBridge = {
   settings: () => ipcRenderer.invoke("companion:settings") as Promise<import("./companion/contract").CompanionPreferences>,
