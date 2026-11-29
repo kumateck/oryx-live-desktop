@@ -17,7 +17,7 @@ import { formatDateTime } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { usePageSearch } from "@/shared/search/page-search";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
-import { approveBlock, audit, decidePermissions, readDirection, swapPath, swapRowsSchema, swapSchema, swapStatusLabels, swapsPath, type Direction, type Swap } from "../swaps";
+import { approveBlock, audit, decidePermissions, readDirection, swapPath, swapRowsSchema, swapSchema, swapStatusLabels, swapTotals, swapsPath, type Direction, type Swap } from "../swaps";
 import { addTags } from "@/shared/api/add-tags";
 
 const tag = { type: "SwapRequests" as const, id: "all" };
@@ -33,7 +33,7 @@ function Standing({ status }: { status: number }) {
 }
 const directions: { value: Direction; label: string; hint: string }[] = [{ value: 0, label: "Asked of us", hint: "Other stores asking to swap batches with yours. These are yours to decide." }, { value: 1, label: "Asked by us", hint: "Swaps your store asked other stores for." }];
 const column = dataTableColumns<Swap>();
-const total = (list: Swap["giving"]) => list.reduce((sum, item) => sum + item.quantity, 0);
+const total = (lines: Swap["giving"]) => swapTotals(lines).map(({ quantity, unit }) => amount(quantity, unit)).join(" · ") || "–";
 
 /** Requests to swap batches between stores, so that older stock is used first. */
 export function SwapListPage() {
@@ -54,7 +54,7 @@ export function SwapListPage() {
   const columns = useMemo(() => column.columns([
     column.accessor("materialName", { header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.materialName}</div><div className="text-xs text-muted-foreground">{row.original.materialCode ?? "No code"}</div></div> }),
     column.accessor((row) => (direction === 0 ? row.asking : row.asked) ?? "", { id: "store", header: direction === 0 ? "Asked by" : "Asked of", cell: ({ row }) => (direction === 0 ? row.original.asking : row.original.asked) ?? "–" }),
-    column.display({ id: "quantity", header: "Quantity", size: 140, cell: ({ row }) => amount(total(row.original.taking), row.original.unit) }),
+    column.display({ id: "quantity", header: "Quantity", size: 140, cell: ({ row }) => total(row.original.taking) }),
     column.display({ id: "batches", header: "Batches wanted", size: 560, cell: ({ row }) => <BatchBreakdown line={{ unit: row.original.unit, batches: row.original.taking }} /> }),
     column.accessor("status", { header: "Status", size: 190, cell: ({ row }) => <Standing status={row.original.status} /> }),
   ]), [direction]);
@@ -104,10 +104,10 @@ function Detail({ id }: { id: string }) {
     </KeyFacts>
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-start">
       <section className="space-y-2 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">{swap.asking ?? "The asking store"} gives up</h2><BatchBreakdown line={{ unit: swap.unit, batches: swap.giving }} />
-        <p className="text-sm text-muted-foreground">{amount(total(swap.giving), swap.unit)} in all</p></section>
+        <p className="text-sm text-muted-foreground">{total(swap.giving)} in all</p></section>
       <ArrowLeftRight aria-hidden="true" className="mx-auto mt-6 hidden size-5 text-muted-foreground lg:block" />
       <section className="space-y-2 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">{swap.asked ?? "The other store"} gives in return</h2><BatchBreakdown line={{ unit: swap.unit, batches: swap.taking }} />
-        <p className="text-sm text-muted-foreground">{amount(total(swap.taking), swap.unit)} in all</p></section>
+        <p className="text-sm text-muted-foreground">{total(swap.taking)} in all</p></section>
     </div>
     {deciding ? <ConfirmActionDialog require={decidePermissions[swap.kind]} destructive={deciding === "reject"} title={deciding === "approve" ? "Approve this swap?" : "Reject this swap?"}
       description={deciding === "approve" ? `The batches change hands between ${swap.asking ?? "the asking store"} and ${swap.asked ?? "your store"} straight away. This cannot be undone.` : "The batches stay where they are and the request is closed."}
