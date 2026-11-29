@@ -34,7 +34,11 @@ export function batchLines<TBatch extends SetAsideBatch>(line: { quantity: numbe
   const total = batches.reduce((sum, batch) => sum + inLineUnit(batch), 0);
   // Once issued, a packaging line a supervisor set over or under holds that quantity; before, the batches hold the requirement.
   const target = line.issued ? line.issuedQuantity ?? line.quantity : line.quantity;
-  const short = target - total > 1e-6 ? target - total : 0;
+  const hasConvertedBatch = batches.some((batch) => batch.unit && line.unit
+    && batch.unit.trim().toLowerCase() !== line.unit.trim().toLowerCase());
+  // Mirror the issue validator's relative allowance for round-off on converted holds.
+  const tolerance = hasConvertedBatch ? Math.max(1e-6, Math.abs(target) * 2e-11) : 1e-6;
+  const short = target - total > tolerance ? target - total : 0;
   const conversion = unitConversion(batches, line.unit, line.density, target);
   // A total line is worth printing when several batches add up, when they fall short, or when it shows the unit conversion.
   return { batches, total, short, conversion, totalLine: batches.length > 1 || (batches.length > 0 && (short > 0 || conversion !== null)) };

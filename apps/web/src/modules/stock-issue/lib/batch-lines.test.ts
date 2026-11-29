@@ -41,3 +41,10 @@ it("totals batches kept in another unit in the line's unit, through the material
   expect(batchLines({ quantity: 2, unit: "kg", batches: [{ ...batch("A", 2_000_000, null), unit: "mg" }] }).conversion).toMatchObject({ unit: "mg", density: null });
   expect(batchLines({ quantity: 5, unit: "kg", batches: [{ ...batch("A", 5, null), unit: "kg" }] }).conversion).toBeNull();
 });
+
+it("does not display a shortfall from rounding a swapped Ethanol hold", () => {
+  const item = { key: "O42118", number: "O42118", quantity: 11_018.5185185, unit: "ml", expires: null, returned: false };
+  const line = { quantity: 8_925_000, unit: "mg", density: 0.81, batches: [item] };
+  expect(batchLines(line).short).toBe(0);
+  expect(batchLines({ ...line, batches: [{ ...item, quantity: item.quantity - 1 }] }).short).toBeGreaterThan(800);
+});
