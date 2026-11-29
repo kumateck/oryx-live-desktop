@@ -12,7 +12,13 @@ export function allowWacomPermission(
   permission: string, siteOrigin: string, pageUrl: string, requestingOrigin: string, mainFrame: boolean,
 ): boolean {
   return permission === "loopback-network" && mainFrame
-    && requestingOrigin === siteOrigin && isWacomSignaturePage(siteOrigin, pageUrl);
+    && URL.parse(requestingOrigin)?.origin === siteOrigin && isWacomSignaturePage(siteOrigin, pageUrl);
+}
+
+/** Preserve Electron's default checks outside the network permission we manage. */
+export function defaultDesktopPermissionCheck(permission: string): boolean {
+  return permission !== "local-network" && permission !== "local-network-access"
+    && permission !== "deprecated-sync-clipboard-read";
 }
 
 export function allowSignaturePageRequest(

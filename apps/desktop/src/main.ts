@@ -7,7 +7,7 @@ import { CompanionRuntime } from "./companion/runtime";
 import { buildMenu } from "./menu";
 import { parseSiteUrl } from "./site-config";
 import { isSitePage, reconnectSite } from "./site-navigation";
-import { allowSignaturePageRequest, allowWacomPermission, isWacomSignaturePage } from "./wacom-signature-access";
+import { allowSignaturePageRequest, allowWacomPermission, defaultDesktopPermissionCheck, isWacomSignaturePage } from "./wacom-signature-access";
 import { createSessionVault, type Cipher } from "./session-vault";
 import type { SiteStatus } from "./bridge";
 import { PasswordResetLinks } from "./password-reset-links";
@@ -200,11 +200,11 @@ app.whenReady().then(async () => {
   const desktopSession = session.defaultSession;
   desktopSession.setPermissionRequestHandler((contents, permission, callback, details) => {
     if (process.platform !== "win32" || contents !== window?.webContents) return callback(false);
-    const requestingOrigin = URL.parse(details.requestingUrl)?.origin ?? "";
-    callback(allowWacomPermission(permission, siteUrl, contents.getURL(), requestingOrigin, details.isMainFrame));
+    callback(allowWacomPermission(permission, siteUrl, contents.getURL(), details.requestingUrl, details.isMainFrame));
   });
   if (process.platform === "win32") {
     desktopSession.setPermissionCheckHandler((contents, permission, origin, details) => {
+      if (permission !== "loopback-network") return defaultDesktopPermissionCheck(permission);
       return contents !== null && contents === window?.webContents
         && allowWacomPermission(permission, siteUrl, contents.getURL(), origin, details.isMainFrame);
     });

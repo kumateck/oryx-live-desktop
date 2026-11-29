@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
-import { allowSignaturePageRequest, allowWacomPermission, wacomSocket } from "../src/wacom-signature-access";
+import { allowSignaturePageRequest, allowWacomPermission, defaultDesktopPermissionCheck, wacomSocket } from "../src/wacom-signature-access";
 
 const origin = "https://oryx.example";
 const settings = `${origin}/settings/signature`;
 
 test("only the trusted top-level HTTPS signature settings page can receive loopback permission", () => {
   expect(allowWacomPermission("loopback-network", origin, settings, origin, true)).toBe(true);
+  expect(allowWacomPermission("loopback-network", origin, settings, `${origin}/`, true)).toBe(true);
   expect(allowWacomPermission("loopback-network", origin, `${settings}/?tab=draw`, origin, true)).toBe(true);
   expect(allowWacomPermission("loopback-network", origin, settings, origin, false)).toBe(false);
   expect(allowWacomPermission("loopback-network", origin, settings, "https://another.example", true)).toBe(false);
@@ -27,4 +28,11 @@ test("the settings page can reach Oryx and only the exact Wacom loopback socket"
     "wss://127.0.0.1:9000/ws", "wss://10.0.0.1:9000/ws", "wss://localhost.example:9000/ws"]) {
     expect(allowSignaturePageRequest(origin, address, "webSocket", true)).toBe(false);
   }
+});
+
+test("the Windows loopback rule preserves ordinary Electron permission checks and denies LAN access", () => {
+  expect(defaultDesktopPermissionCheck("clipboard-sanitized-write")).toBe(true);
+  expect(defaultDesktopPermissionCheck("deprecated-sync-clipboard-read")).toBe(false);
+  expect(defaultDesktopPermissionCheck("local-network")).toBe(false);
+  expect(defaultDesktopPermissionCheck("local-network-access")).toBe(false);
 });
