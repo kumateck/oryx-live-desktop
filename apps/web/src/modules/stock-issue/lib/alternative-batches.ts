@@ -1,3 +1,4 @@
+import { convertWithDensity } from "@/shared/units/quantity";
 import { stockShelfSchema, stockShelfLocation } from "@/shared/warehouse/stock-location";
 import { z } from "zod";
 
@@ -5,7 +6,7 @@ const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 const date = z.string().nullish().transform((value) => value && new Date(value).getFullYear() >= 1900 ? value : null);
 const batch = z.object({ id: z.string().nullish(), batchNumber: text, arNumber: text, expiryDate: date, effectiveExpiryDate: date, uoM: z.object({ id: z.string().nullish(), symbol: text }).nullish() }).nullish();
-const material = z.object({ material: z.object({ id: z.string().nullish(), name: text, code: text }).nullish(),
+const material = z.object({ material: z.object({ id: z.string().nullish(), name: text, code: text, kind: z.number().nullish(), densityGramsPerMilliliter: z.number().nullish() }).nullish(),
   currentReservedBatches: z.array(z.object({ warehouseLocationShelf: stockShelfSchema, batch, quantityToTake: amount, warehouseLocationShelfId: z.string().nullish() })).nullish(),
   alternativeBatches: z.array(z.object({ warehouseLocationShelf: stockShelfSchema, batch, quantityAvailable: amount, warehouse: z.object({ id: z.string().nullish(), name: text }).nullish(), warehouseLocationShelfId: z.string().nullish() })).nullish() });
 
@@ -14,10 +15,11 @@ export const alternativesSchema = z.array(material).nullish().transform((value) 
   const id = entry.material?.id;
   if (!id) return [];
   return [{ materialId: id, materialName: entry.material?.name ?? "Unnamed material", materialCode: entry.material?.code ?? null,
+    materialKind: entry.material?.kind === 1 ? 1 as const : 0 as const, density: entry.material?.densityGramsPerMilliliter ?? null,
     reserved: (entry.currentReservedBatches ?? []).flatMap((item) => item.batch?.id && item.warehouseLocationShelfId && item.quantityToTake > 0
       ? [{ location: stockShelfLocation(item.warehouseLocationShelf), batchId: item.batch.id, shelfId: item.warehouseLocationShelfId, number: item.batch.batchNumber, arNumber: item.batch.arNumber, expires: item.batch.effectiveExpiryDate ?? item.batch.expiryDate, quantity: item.quantityToTake, unitId: item.batch.uoM?.id ?? null, unit: item.batch.uoM?.symbol ?? null }] : []),
     alternatives: (entry.alternativeBatches ?? []).flatMap((item) => item.batch?.id && item.warehouseLocationShelfId && item.warehouse?.id && item.quantityAvailable > 0
-      ? [{ location: stockShelfLocation(item.warehouseLocationShelf), batchId: item.batch.id, shelfId: item.warehouseLocationShelfId, number: item.batch.batchNumber, arNumber: item.batch.arNumber, expires: item.batch.effectiveExpiryDate ?? item.batch.expiryDate, available: item.quantityAvailable, storeId: item.warehouse.id, store: item.warehouse.name ?? "Unnamed store" }] : []) }];
+      ? [{ location: stockShelfLocation(item.warehouseLocationShelf), batchId: item.batch.id, shelfId: item.warehouseLocationShelfId, number: item.batch.batchNumber, arNumber: item.batch.arNumber, expires: item.batch.effectiveExpiryDate ?? item.batch.expiryDate, available: item.quantityAvailable, unitId: item.batch.uoM?.id ?? null, unit: item.batch.uoM?.symbol ?? null, storeId: item.warehouse.id, store: item.warehouse.name ?? "Unnamed store" }] : []) }];
 }));
 export type MaterialAlternatives = z.infer<typeof alternativesSchema>[number];
 
@@ -27,11 +29,13 @@ export interface SwapSuggestion {
   materialId: string;
   materialName: string;
   materialCode: string | null;
+  materialKind: 0 | 1;
   unitId: string | null;
   unit: string | null;
   current: { location?: string | null; batchId: string; shelfId: string; number: string | null; arNumber?: string | null; expires: string | null; reserved: number };
-  alternative: { location?: string | null; batchId: string; shelfId: string; number: string | null; arNumber?: string | null; expires: string | null; available: number; storeId: string; store: string };
+  alternative: { location?: string | null; batchId: string; shelfId: string; number: string | null; arNumber?: string | null; expires: string | null; available: number; unitId: string | null; unit: string | null; storeId: string; store: string };
   quantity: number;
+  replacementQuantity: number;
   /** Less than the whole of the batch set aside is covered by this alternative. */
   partial: boolean;
 }
@@ -43,6 +47,11 @@ export function expiresEarlier(alternative: string | null, current: string | nul
   const first = day(alternative);
   const second = day(current);
   return first !== null && second !== null && first < second;
+}
+
+function inUnit(quantity: number, from: { unitId: string | null; unit: string | null }, to: { unitId: string | null; unit: string | null }, density: number | null) {
+  if (from.unitId && from.unitId === to.unitId) return quantity;
+  return convertWithDensity(quantity, from.unit, to.unit, density);
 }
 
 /**
@@ -65,13 +74,19 @@ export function swapSuggestions(materials: readonly MaterialAlternatives[], comm
         if (!alternative || remaining <= tiny) break;
         const free = left[index] ?? 0;
         if (free <= tiny || !expiresEarlier(alternative.expires, current.expires)) continue;
-        const quantity = Math.min(remaining, free);
+        if (alternative.batchId === current.batchId) continue;
+        const availableInCurrentUnit = inUnit(free, alternative, current, material.density);
+        if (availableInCurrentUnit === null || availableInCurrentUnit <= tiny) continue;
+        const quantity = Math.min(remaining, availableInCurrentUnit);
+        const converted = inUnit(quantity, current, alternative, material.density);
+        if (converted === null || converted <= 0) continue;
+        const replacementQuantity = Math.min(free, converted);
         rows.push({ key: `${material.materialId}|${current.batchId}|${current.shelfId}|${alternative.batchId}|${alternative.shelfId}`, materialId: material.materialId, materialName: material.materialName, materialCode: material.materialCode,
-          unitId: current.unitId, unit: current.unit, current: { location: current.location, batchId: current.batchId, shelfId: current.shelfId, number: current.number, arNumber: current.arNumber, expires: current.expires, reserved: current.quantity },
-          alternative: { location: alternative.location, batchId: alternative.batchId, shelfId: alternative.shelfId, number: alternative.number, arNumber: alternative.arNumber, expires: alternative.expires, available: alternative.available, storeId: alternative.storeId, store: alternative.store },
-          quantity, partial: quantity < current.quantity - tiny });
+          materialKind: material.materialKind, unitId: current.unitId, unit: current.unit, current: { location: current.location, batchId: current.batchId, shelfId: current.shelfId, number: current.number, arNumber: current.arNumber, expires: current.expires, reserved: current.quantity },
+          alternative,
+          quantity, replacementQuantity, partial: quantity < current.quantity - tiny });
         remaining -= quantity;
-        left[index] = free - quantity;
+        left[index] = free - replacementQuantity;
       }
     }
   }
@@ -105,13 +120,14 @@ export function swapRequestFor(suggestion: SwapSuggestion, records: readonly She
   const ours = find(suggestion.current.batchId, suggestion.current.shelfId);
   const theirs = find(suggestion.alternative.batchId, suggestion.alternative.shelfId);
   if (!ours?.storeId) return { reason: "The batch set aside is no longer on its shelf." };
-  if (!theirs) return { reason: `The batch is no longer on its shelf in ${suggestion.alternative.store}.` };
-  if (ours.quantity + tiny < suggestion.quantity) return { reason: "There is now less of the batch set aside on its shelf than the swap needs." };
-  if (theirs.quantity + tiny < suggestion.quantity) return { reason: `${suggestion.alternative.store} now holds less of the batch than the swap needs.` };
-  const unitId = suggestion.unitId ?? ours.unitId ?? theirs.unitId;
-  if (!unitId) return { reason: "The batch has no unit of measure recorded." };
-  return { body: { firstWarehouseId: ours.storeId, secondWarehouseId: suggestion.alternative.storeId,
+  if (!theirs || theirs.storeId !== suggestion.alternative.storeId) return { reason: `The batch is no longer on its shelf in ${suggestion.alternative.store}.` };
+  if (!ours.unitId || !theirs.unitId || ours.unitId !== suggestion.unitId || theirs.unitId !== suggestion.alternative.unitId) {
+    return { reason: "A shelf unit changed. Reload and choose the swap again." };
+  }
+  if (ours.quantity < suggestion.quantity) return { reason: "There is now less of the batch set aside on its shelf than the swap needs." };
+  if (theirs.quantity < suggestion.replacementQuantity) return { reason: `${suggestion.alternative.store} now holds less of the batch than the swap needs.` };
+  return { body: { firstWarehouseId: ours.storeId, secondWarehouseId: theirs.storeId,
     ...("requisitionId" in source ? { stockRequisitionId: source.requisitionId } : { productionScheduleProductId: source.batchId }),
-    firstSwapShelfMaterialBatches: [{ shelfMaterialBatchId: ours.id, materialBatchId: suggestion.current.batchId, uoMId: unitId, quantity: suggestion.quantity }],
-    secondSwapShelfMaterialBatches: [{ shelfMaterialBatchId: theirs.id, materialBatchId: suggestion.alternative.batchId, uoMId: unitId, quantity: suggestion.quantity }] } };
+    firstSwapShelfMaterialBatches: [{ shelfMaterialBatchId: ours.id, materialBatchId: suggestion.current.batchId, uoMId: ours.unitId, quantity: suggestion.quantity }],
+    secondSwapShelfMaterialBatches: [{ shelfMaterialBatchId: theirs.id, materialBatchId: suggestion.alternative.batchId, uoMId: theirs.unitId, quantity: suggestion.replacementQuantity }] } };
 }

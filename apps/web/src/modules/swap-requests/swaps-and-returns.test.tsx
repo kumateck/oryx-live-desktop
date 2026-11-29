@@ -22,6 +22,9 @@ const note = { id: "rn-1", batchNumber: "T081K004", isFullReturn: false, product
 it("reads swaps and return notes, and holds a swap whose sides differ", () => {
   expect(approveBlock(swapSchema.parse(swap())!)).toBeNull();
   expect(approveBlock(swapSchema.parse(swap({ secondSwapShelfMaterialBatches: [batch("b2", 6)] }))!)).toBe("The two sides are not the same quantity.");
+  expect(approveBlock(swapSchema.parse(swap({
+    secondSwapShelfMaterialBatches: [{ ...batch("b2", 0.0123456789), uoM: { symbol: "ml" } }],
+  }))!)).toBeNull();
   expect(approveBlock(swapSchema.parse(swap({ status: "Approved" }))!)).toBe("This request has already been decided.");
   const parsed = returnNoteSchema.parse(note)!;
   expect(restocked(parsed)).toBe("part");
