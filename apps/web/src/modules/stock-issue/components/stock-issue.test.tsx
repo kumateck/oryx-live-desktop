@@ -162,6 +162,30 @@ it("pairs each batch set aside with earlier batches, soonest first, and never of
   expect(swapRequestFor(rows[0]!, records.filter((record) => record.id !== "r1"), { requisitionId: "sr-1" })).toEqual({ reason: "The batch set aside is no longer on its shelf." });
 });
 
+it("requests the Ethanol replacement in milliliters using the verified density", () => {
+  const volume = { id: "u-ml", symbol: "ml" };
+  const entry = {
+    material: { id: "ethanol", name: "Ethanol 96%", densityGramsPerMilliliter: 0.81 },
+    currentReservedBatches: [{ batch: lot("b1", "2099-01-01"), quantityToTake: 90_000, warehouseLocationShelfId: "s1" }],
+    alternativeBatches: [{ batch: { ...lot("a2", "2098-09-01"), uoM: volume },
+      quantityAvailable: 90_000, warehouse: { id: "w2", name: "Beta raw store" }, warehouseLocationShelfId: "s8" }],
+  };
+  const [swap] = swapSuggestions(alternativesSchema.parse([entry]));
+  expect(swap?.quantity).toBe(90_000);
+  expect(swap?.replacementQuantity).toBeCloseTo(111.11111111, 7);
+  const records = shelfRecordsSchema.parse([shelves[0], { ...shelves[2], quantity: 90_000, uoM: volume }]);
+  if (!swap) throw new Error("Expected an Ethanol swap");
+  expect(swapRequestFor(swap, records, { requisitionId: "sr-1" })).toMatchObject({
+    body: {
+      firstSwapShelfMaterialBatches: [{ uoMId: "u-mg", quantity: 90_000 }],
+      secondSwapShelfMaterialBatches: [{ uoMId: "u-ml", quantity: swap.replacementQuantity }],
+    },
+  });
+  const limited = { ...entry, alternativeBatches: entry.alternativeBatches.map((item) => ({ ...item, quantityAvailable: 100 })) };
+  expect(swapSuggestions(alternativesSchema.parse([limited]))).toMatchObject([{ quantity: 81_000, replacementQuantity: 100, partial: true }]);
+  expect(swapSuggestions(alternativesSchema.parse([{ ...entry, material: { ...entry.material, densityGramsPerMilliliter: null } }]))).toEqual([]);
+});
+
 const swapBackend = (path: string, method: string) => {
   if (path === "/api/v1/requisition/sr-1/alternative-batches") return Response.json(alternatives);
   if (path === "/api/v1/material/m1/shelf") return Response.json(shelves);

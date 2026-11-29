@@ -6,6 +6,7 @@ import { productTabs } from "../../lib/product-detail";
 import type { ProductDetail } from "../../schemas/product-detail-schema";
 import { ActiveBomTab, OutdatedBomsTab } from "./bom-table";
 import { PackagingTab, PackingStylesTab } from "./packaging-tabs";
+import { PackingStyleHistory } from "../packing-style/packing-style-history";
 import { ProcedureTab } from "./procedure-tab";
 import { ArdTab, SpecificationsTab, StpTab } from "./quality-tabs";
 
@@ -16,7 +17,7 @@ function useVisibleTabs() {
   return useMemo(() => {
     const view: Record<(typeof productTabs)[number]["id"], string | undefined> = {
       bom: keys.sections.bom.view, "outdated-boms": keys.sections.bom.view, packaging: keys.sections.packaging.view,
-      "packing-styles": keys.sections.packingStyle.view, procedure: keys.sections.procedure.view, stp: keys.stps,
+      "packing-styles": keys.sections.packingStyle.view, "packing-style-history": keys.packingStyleHistory, procedure: keys.sections.procedure.view, stp: keys.stps,
       specifications: keys.specifications, ard: keys.ards,
     };
     return productTabs.filter((tab) => { const key = view[tab.id]; return key ? has(key) : false; });
@@ -28,7 +29,8 @@ export function ProductTabs({ product }: { product: ProductDetail }) {
   const [active, select] = useTabParam(tabs, tabs[0]?.id ?? "bom");
   if (tabs.length === 0) return <p className="text-sm text-muted-foreground">You have no permission to view this product's records.</p>;
   return <Tabs label="Product records" tabs={tabs} active={active} onSelect={select}>
-    {active === "bom" ? <ActiveBomTab product={product} /> :
+    {active === "packing-style-history" ? <PackingStyleHistory productId={product.id} /> :
+      active === "bom" ? <ActiveBomTab product={product} /> :
       active === "outdated-boms" ? <OutdatedBomsTab product={product} /> :
         active === "packaging" ? <PackagingTab product={product} /> :
           active === "packing-styles" ? <PackingStylesTab product={product} /> :
