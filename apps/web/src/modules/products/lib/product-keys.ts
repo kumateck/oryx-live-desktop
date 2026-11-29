@@ -12,6 +12,7 @@ interface ModeKeys {
   create?: string;
   deleteProduct?: string;
   print?: string;
+  packingStyleHistory: string;
   specifications: string;
   ards: string;
   stps?: string;
@@ -24,6 +25,7 @@ export const productKeys: Record<ProductMode, ModeKeys> = {
     create: "CanCreateProductionProduct",
     deleteProduct: "CanDeleteProductionProduct",
     print: "CanPrintProductionProduct",
+    packingStyleHistory: "CanViewProductionProductPackingStyleHistory",
     specifications: "CanViewProductionProductSpecifications",
     stps: "CanViewProductionProductStps",
     ards: "CanViewProductionProductArds",
@@ -42,6 +44,7 @@ export const productKeys: Record<ProductMode, ModeKeys> = {
   },
   qa: {
     list: "CanViewQaProducts",
+    packingStyleHistory: "CanViewQaProductPackingStyleHistory",
     specifications: "CanViewQaProductSpecifications",
     stps: "CanViewQaProductStps",
     ards: "CanViewQaProductArds",

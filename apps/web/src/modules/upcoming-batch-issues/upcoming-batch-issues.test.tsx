@@ -2,8 +2,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { useDispatch } from "react-redux";
 import { afterEach, expect, it, vi } from "vitest";
-import { ApiProvider } from "@/shared/api/api-provider";
+import { ApiProvider, type ApiDispatch } from "@/shared/api/api-provider";
+import { api } from "@/shared/api/base-api";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { manifest } from "./manifest";
@@ -20,6 +22,13 @@ const page = { pageIndex: 1, pageCount: 1, totalRecordCount: 1, data: [{
     { materialId: "m2", materialCode: "PMB001", materialName: "Blister foil", kind: 1, lotNumber: "BF-1", warehouse: "Tablet packing store", location: "", quantity: 2_000, unit: "pcs" },
   ] }] };
 
+function InvalidateShelfData() {
+  const dispatch = useDispatch<ApiDispatch>();
+  return <button type="button" onClick={() => { dispatch(api.util.invalidateTags(["StockOnShelves", "SwapRequests"])); }}>
+    Stock eligibility changed
+  </button>;
+}
+
 function open(permissions: string[]) {
   const backend = stubBackend({ permissions });
   const auth = backend.fetcher.getMockImplementation();
@@ -34,7 +43,7 @@ function open(permissions: string[]) {
   });
   rememberSession();
   const router = createMemoryRouter([{ path: "/warehouse/upcoming-batch-issues", element: <UpcomingBatchIssuesPage /> }], { initialEntries: ["/warehouse/upcoming-batch-issues"] });
-  render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
+  render(<SessionProvider><ApiProvider><InvalidateShelfData /><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { paths };
 }
 
@@ -77,4 +86,17 @@ it("looks for swaps against the started batch itself, and only an issuing store 
   expect(await screen.findByText("No other store holds a batch that expires before the ones set aside.")).toBeTruthy();
   expect(paths).toContain("/api/v1/upcoming-batch-issues/psp-1/alternative-batches");
   expect(paths.some((path) => path.includes("/requisition/"))).toBe(false);
+});
+
+it("refreshes open alternatives when a batch date correction invalidates stock and swaps", async () => {
+  const user = userEvent.setup();
+  const { paths } = open(["CanViewUpcomingBatchIssues"]);
+  const alternativesPath = "/api/v1/upcoming-batch-issues/psp-1/alternative-batches";
+  const reads = () => paths.filter((path) => path === alternativesPath);
+  await user.click(await screen.findByRole("button", { name: "Earlier batches to swap" }));
+  expect(await screen.findByText("No other store holds a batch that expires before the ones set aside.")).toBeTruthy();
+  expect(reads()).toHaveLength(1);
+
+  await user.click(screen.getByRole("button", { name: "Stock eligibility changed" }));
+  await vi.waitFor(() => expect(reads()).toHaveLength(2));
 });

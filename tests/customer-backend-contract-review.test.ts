@@ -212,7 +212,7 @@ function stripCoaReportedTests(document: ObjectValue) {
 }
 
 function beforeProductionBoardOrder() {
-  const document = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const document = beforePackingStyleHistory();
   stripCoaReportedTests(document);
   stripStpRevisions(document);
   stripMicrobialTesting(document);
@@ -1657,7 +1657,7 @@ test("pending certificate changes add only typed subject-specific actions and ce
 
 
 test("production board ordering adds only its department-scoped read and write contract", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   const path = object(object(current.paths ?? null)["/api/v1/production-board-order/{departmentId}"] ?? null);
   assert.deepEqual(Object.keys(path).sort(), ["get", "put"]);
   assert.equal(object(path.get ?? null).operationId, "GetDepartmentProductionBoardOrder");
@@ -1667,7 +1667,7 @@ test("production board ordering adds only its department-scoped read and write c
 });
 
 test("structured STP revisions and STP test links add only their own operations and schemas", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   stripCoaReportedTests(current);
   checkCompatibility(hostConfig, policy, contractDigest(current));
   const paths = Object.keys(object(current.paths ?? null)).filter(path => path.startsWith("/api/v1/stp-revisions") || path.startsWith("/api/v1/stp-test-links"));
@@ -1686,7 +1686,7 @@ test("structured STP revisions and STP test links add only their own operations 
 });
 
 test("specification microbial template adds only the optional microbial template on specifications", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   stripCoaReportedTests(current);
   const schemas = object(object(current.components ?? null).schemas ?? null);
   for (const kind of ["Material", "Product"]) {
@@ -1706,7 +1706,7 @@ test("specification microbial template adds only the optional microbial template
 });
 
 test("microbial testing adds only its question types and specification limit paths", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   stripCoaReportedTests(current);
   const paths = object(current.paths ?? null);
   for (const subject of ["material", "product"])
@@ -1722,7 +1722,7 @@ test("microbial testing adds only its question types and specification limit pat
 });
 
 test("COA reported tests add only the specification override path, its schemas and two optional fields", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   const path = object(object(current.paths ?? null)["/api/v1/product-specifications/{id}/coa-reporting/{analysisType}"] ?? null);
   assert.deepEqual(Object.keys(path).sort(), ["get", "put"]);
   assert.equal(object(path.get ?? null).operationId, "GetProductSpecificationCoaReporting");
@@ -1739,7 +1739,7 @@ test("COA reported tests add only the specification override path, its schemas a
 });
 
 test("Material sampling id adds only the optional id on the material sampling DTO", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   const schemas = object(object(current.components ?? null).schemas ?? null);
   assert.equal(object(object(object(schemas["DOMAIN.Entities.MaterialSampling.MaterialSamplingDto"] ?? null).properties ?? null).id ?? null).format, "uuid");
   stripMaterialCoaReportedTests(current);
@@ -1751,7 +1751,7 @@ test("Material sampling id adds only the optional id on the material sampling DT
 });
 
 test("Material COA reported tests add only the material specification override path", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   const path = object(object(current.paths ?? null)["/api/v1/material-specifications/{id}/coa-reporting/{analysisType}"] ?? null);
   assert.deepEqual(Object.keys(path).sort(), ["get", "put"]);
   assert.equal(object(path.get ?? null).operationId, "GetMaterialSpecificationCoaReporting");
@@ -1765,11 +1765,42 @@ test("Material COA reported tests add only the material specification override p
 });
 
 test("The merged material contract combines only the sampling id and the material COA path", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforePackingStyleHistory();
   const digest = contractDigest(current);
   assert.equal(digest, "4e8382b95b2b1e63c874b8e43cfb107969bddbd7fa5074d276fbe9bb38b3e116");
   checkCompatibility(hostConfig, policy, digest);
   stripMaterialSamplingId(current);
   stripMaterialCoaReportedTests(current);
   assert.equal(contractDigest(current), "0e720b0d14b7eaad942d0b6498811849e8048e96a5175861c9f578db4a2ad142");
+});
+
+
+function beforePackingStyleHistory() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const variant of ["production", "qa"]) delete paths[`/api/v1/product/{productId}/packing/history/${variant}`];
+  const prefix = "DOMAIN.Entities.Products.";
+  for (const name of ["ProductPackingRevisionDto", "ProductPackingRevisionUnit"]) delete schemas[prefix + name];
+  const request = object(object(schemas[prefix + "CreateProductPacking"] ?? null).properties ?? null);
+  delete request.changeReason;
+  delete request.expectedRevisionNumber;
+  delete object(object(schemas[prefix + "ProductPackingDto"] ?? null).properties ?? null).currentRevisionNumber;
+  return contract;
+}
+
+test("packing style history adds two typed reads and preserves the preceding product contract", () => {
+  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(current.paths ?? null);
+  for (const variant of ["production", "qa"]) {
+    const path = object(paths[`/api/v1/product/{productId}/packing/history/${variant}`] ?? null);
+    assert.deepEqual(Object.keys(path), ["get"]);
+    const responses = object(object(path.get ?? null).responses ?? null);
+    const content = object(object(responses["200"] ?? null).content ?? null);
+    const schema = object(object(content["application/json"] ?? null).schema ?? null);
+    assert.deepEqual(schema, { type: "array", items: { $ref: "#/components/schemas/DOMAIN.Entities.Products.ProductPackingRevisionDto" } });
+  }
+  assert.equal(contractDigest(current), "8b9bf25c37b848ce87b91867518a1361c6b6b2c5043d2e5fcf6f0ab1576e111e");
+  checkCompatibility(hostConfig, policy, contractDigest(current));
+  assert.equal(contractDigest(beforePackingStyleHistory()), "4e8382b95b2b1e63c874b8e43cfb107969bddbd7fa5074d276fbe9bb38b3e116");
 });

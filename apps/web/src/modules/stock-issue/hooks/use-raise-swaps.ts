@@ -1,3 +1,5 @@
+import { decidePermissions } from "@/modules/swap-requests/swaps";
+import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useLazyGetApiV1MaterialByMaterialIdShelfQuery, usePostApiV1WarehouseSwapMutation } from "../api/stock-issue-api";
 import { shelfRecordsSchema, swapRequestFor, type ShelfRecord, type SwapSource, type SwapSuggestion } from "../lib/alternative-batches";
@@ -13,6 +15,8 @@ export interface SwapOutcome { key: string; reason: string | null }
 export function useRaiseSwaps(source: SwapSource) {
   const [loadShelves] = useLazyGetApiV1MaterialByMaterialIdShelfQuery();
   const [create] = usePostApiV1WarehouseSwapMutation();
+  const raw = usePermissionAction(decidePermissions[0]);
+  const packaging = usePermissionAction(decidePermissions[1]);
   return async (suggestions: readonly SwapSuggestion[]): Promise<SwapOutcome[]> => {
     const shelves = new Map<string, ShelfRecord[] | string>();
     const outcomes: SwapOutcome[] = [];
@@ -27,6 +31,8 @@ export function useRaiseSwaps(source: SwapSource) {
       if (typeof records === "string") { outcomes.push({ key: suggestion.key, reason: records }); continue; }
       const request = swapRequestFor(suggestion, records, source);
       if ("reason" in request) { outcomes.push({ key: suggestion.key, reason: request.reason }); continue; }
+      const denied = (suggestion.materialKind === 1 ? packaging : raw).check();
+      if (denied) { outcomes.push({ key: suggestion.key, reason: denied }); continue; }
       const result = await create({ ...audit, domainEntitiesWarehousesCreateSwapRequest: request.body });
       outcomes.push({ key: suggestion.key, reason: "error" in result && result.error ? apiErrorMessage(result.error) : null });
     }

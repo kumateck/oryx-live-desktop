@@ -11,8 +11,7 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatMonthYear } from "@/shared/format/dates";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { productionApi } from "@/shared/api/generated/production";
-import { useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery, useGetApiV1WarehouseSwapQuery } from "../api/stock-issue-api";
+import { useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery, useGetApiV1WarehouseSwapQuery, useListUpcomingBatchAlternativesQuery } from "../api/stock-issue-api";
 import { useRaiseSwaps, type SwapOutcome } from "../hooks/use-raise-swaps";
 import { alternativesSchema, swapSuggestions, type SwapSource, type SwapSuggestion } from "../lib/alternative-batches";
 import { audit, batchNumber } from "../lib/stock-issue";
@@ -26,9 +25,10 @@ const columns = column.columns([
   column.display({ id: "current", header: "Set aside now", cell: ({ row }) => <div><div className="font-medium">{batchNumber(row.original.current.number)}</div><div className="break-words text-xs text-muted-foreground">AR No.: {row.original.current.arNumber ?? "Not recorded"}</div><StockBatchLocation locations={[row.original.current.location]} />
     <div className="text-xs text-muted-foreground">{expiry(row.original.current.expires)} · {amount(row.original.current.reserved, row.original.unit)}</div></div> }),
   column.display({ id: "alternative", header: "Earlier batch", cell: ({ row }) => <div><div className="font-medium">{batchNumber(row.original.alternative.number)}</div><div className="break-words text-xs text-muted-foreground">AR No.: {row.original.alternative.arNumber ?? "Not recorded"}</div><StockBatchLocation locations={[row.original.alternative.location]} />
-    <div className="text-xs text-muted-foreground">{expiry(row.original.alternative.expires)} · {amount(row.original.alternative.available, row.original.unit)} on the shelf</div></div> }),
+    <div className="text-xs text-muted-foreground">{expiry(row.original.alternative.expires)} · {amount(row.original.alternative.available, row.original.alternative.unit)} on the shelf</div></div> }),
   column.accessor((row) => row.alternative.store, { id: "store", header: "Held by" }),
-  column.display({ id: "quantity", header: "To swap", size: 170, cell: ({ row }) => <div className="flex flex-wrap items-center gap-1.5"><span>{amount(row.original.quantity, row.original.unit)}</span>{row.original.partial ? <Badge variant="secondary">Part of batch</Badge> : null}</div> }),
+  column.display({ id: "quantity", header: "To swap", size: 170, cell: ({ row }) => <div className="flex flex-wrap items-center gap-1.5"><span>{amount(row.original.quantity, row.original.unit)}
+    {row.original.unitId !== row.original.alternative.unitId ? ` = ${amount(row.original.replacementQuantity, row.original.alternative.unit)}` : ""}</span>{row.original.partial ? <Badge variant="secondary">Part of batch</Badge> : null}</div> }),
 ]);
 
 /**
@@ -39,7 +39,7 @@ const columns = column.columns([
 export function AlternativeBatches({ source, mayAsk }: { source: SwapSource; mayAsk: boolean }) {
   const departmentId = useCurrentUser()?.departmentId ?? null;
   const byRequisition = useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery("requisitionId" in source ? { ...audit, requisitionId: source.requisitionId } : skipToken);
-  const byBatch = productionApi.useListUpcomingBatchAlternativesQuery("batchId" in source ? { ...audit, productionScheduleProductId: source.batchId } : skipToken);
+  const byBatch = useListUpcomingBatchAlternativesQuery("batchId" in source ? { ...audit, productionScheduleProductId: source.batchId } : skipToken);
   const query = "requisitionId" in source ? byRequisition : byBatch;
   // Swaps this store has already asked for and that wait for a decision: that stock is not offered again.
   const waitingQuery = useGetApiV1WarehouseSwapQuery({ ...audit, departmentId: departmentId ?? "", direction: 1, status: 0, page: 1, pageSize: 100 }, { skip: !departmentId });
