@@ -31,6 +31,12 @@ export const productApi = productsApi.enhanceEndpoints({
       { type: "ProductPackages", id: arg.productId }, { type: "Product", id: arg.productId },
     ]); },
     getApiV1ProductByProductIdPacking: (definition) => { definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "ProductPacking", id: arg.productId }]); },
+    getApiV1ProductByProductIdPackingHistoryProduction: (definition) => {
+      definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "ProductPacking", id: arg.productId }]);
+    },
+    getApiV1ProductByProductIdPackingHistoryQa: (definition) => {
+      definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "ProductPacking", id: arg.productId }]);
+    },
     postApiV1ProductByProductIdPacking: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, arg) => error ? [] : [packagingRequirementsTag,
       { type: "ProductPacking", id: arg.productId }, { type: "Product", id: arg.productId }, { type: "FinishedGoods", id: "all" },
     ]); },
@@ -53,6 +59,7 @@ export const verificationApi = authApi.enhanceEndpoints({
 export const {
   useGetApiV1ProductQuery, useGetApiV1ProductByProductIdQuery, useGetApiV1ProductByProductIdRoutesQuery,
   usePostApiV1ProductMutation, usePutApiV1ProductByProductIdMutation, useGetApiV1ProductEquipmentAllQuery,
+  useGetApiV1ProductByProductIdPackingHistoryProductionQuery, useGetApiV1ProductByProductIdPackingHistoryQaQuery,
   useGetApiV1ProductByProductIdPackingQuery, usePostApiV1ProductByProductIdPackingMutation, usePostApiV1ProductByProductIdPackingApprovedProductMutation,
   useGetApiV1ProductByProductIdPackagesQuery, usePostApiV1ProductByProductIdPackagesMutation,
   usePutApiV1ProductPackageDescriptionByProductIdMutation, usePostApiV1ProductByProductIdRoutesMutation, useLazyGetApiV1ProductQuery,

@@ -13,6 +13,7 @@ export const packingStyleFormSchema = z.object({
   packPerShipper: positive("packs per shipper"),
   isDefault: z.boolean(),
   description: z.string().trim().optional(),
+  changeReason: z.string().trim().max(1000, "Use at most 1,000 characters").optional(),
   units: z.array(unitSchema).min(1, "Add at least one packing unit"),
 }).superRefine((values, context) => {
   const seen = new Set<string>();
@@ -23,13 +24,13 @@ export const packingStyleFormSchema = z.object({
 });
 export type PackingStyleFormValues = z.infer<typeof packingStyleFormSchema>;
 
-const text = z.string().nullish().transform((value) => value?.trim() ?? "");
+const text = z.string().nullish().transform((value) => value ?? "");
 const num = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : null);
 const unit = z.object({ id: z.string().nullish(), name: z.string().nullish(), symbol: z.string().nullish() }).nullish();
 
 /** Packing styles as the backend returns them. */
 export const packingStyleListSchema = z.array(z.object({
-  id: z.uuid(), name: text, description: text, packPerShipper: num, basePackingQuantity: num, expectedYield: num,
+  id: z.uuid(), currentRevisionNumber: z.number().int().positive().nullish(), name: text, description: text, packPerShipper: num, basePackingQuantity: num, expectedYield: num,
   isDefault: z.boolean().nullish().transform((value) => value ?? false), basePackingUoM: unit,
   packingLists: z.array(z.object({ uom: unit, quantity: num, order: num })).nullish().transform((value) => value ?? []),
 }));

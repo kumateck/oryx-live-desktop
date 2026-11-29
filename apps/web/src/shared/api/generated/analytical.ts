@@ -3207,6 +3207,7 @@ export type DomainEntitiesProductsProductPackingDto = {
   expectedYield?: number;
   isDefault?: boolean;
   packingLists?: DomainEntitiesProductsProductPackingListDto[] | null;
+  currentRevisionNumber?: number;
 };
 export type DomainEntitiesProductionSchedulesProductionScheduleProductDto = {
   id?: string;
