@@ -6,7 +6,7 @@ import { verifySignature } from "../lib/verify-signature";
 import { signatureProfileSchema, type SignatureValues } from "../schemas/signature-schema";
 
 export const signatureAudit = { module: "Settings", subModule: "Signature" };
-export function useSaveSignature(userId: string) {
+export function useSaveSignature(userId: string, checkPermission: () => string | null) {
   const [upload] = identityApi.usePostApiV1UserSignatureByIdMutation();
   const [read] = identityApi.useLazyGetApiV1UserAuthenticatedQuery();
   const [busy, setBusy] = useState(false);
@@ -20,6 +20,9 @@ export function useSaveSignature(userId: string) {
     setBusy(true); setError("");
     try {
       const data = await prepareSignature(values, current.signal);
+      const denied = checkPermission();
+      if (denied) throw new Error(denied);
+      if (current.signal.aborted) return false;
       const response = await upload({ ...signatureAudit, id: userId, sharedRequestsUploadFileRequest: { file: data } });
       if (current.signal.aborted) return false;
       if ("error" in response) throw new Error(apiErrorMessage(response.error));
