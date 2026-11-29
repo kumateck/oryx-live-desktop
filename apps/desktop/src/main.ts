@@ -7,6 +7,7 @@ import { CompanionRuntime } from "./companion/runtime";
 import { buildMenu } from "./menu";
 import { parseSiteUrl } from "./site-config";
 import { isSitePage, reconnectSite } from "./site-navigation";
+import { allowSignaturePageRequest, allowWacomPermission, defaultDesktopPermissionCheck, isWacomSignaturePage } from "./wacom-signature-access";
 import { createSessionVault, type Cipher } from "./session-vault";
 import type { SiteStatus } from "./bridge";
 import { PasswordResetLinks } from "./password-reset-links";
@@ -196,7 +197,27 @@ app.whenReady().then(async () => {
   // Unpacked test/portable copies must never take over the installed handler.
   if (app.isPackaged && process.platform !== "win32") app.setAsDefaultProtocolClient(passwordResetScheme);
   for (const arg of process.argv) passwordResetLinks.receive(arg);
-  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  const desktopSession = session.defaultSession;
+  desktopSession.setPermissionRequestHandler((contents, permission, callback, details) => {
+    if (process.platform !== "win32" || contents !== window?.webContents) return callback(false);
+    callback(allowWacomPermission(permission, siteUrl, contents.getURL(), details.requestingUrl, details.isMainFrame));
+  });
+  if (process.platform === "win32") {
+    desktopSession.setPermissionCheckHandler((contents, permission, origin, details) => {
+      if (permission !== "loopback-network") return defaultDesktopPermissionCheck(permission);
+      return contents !== null && contents === window?.webContents
+        && allowWacomPermission(permission, siteUrl, contents.getURL(), origin, details.isMainFrame);
+    });
+    // Chromium grants loopback access by origin. Restrict that page's network
+    // destinations to Oryx and the vendor's exact local WebSocket.
+    desktopSession.webRequest.onBeforeRequest((details, callback) => {
+      const contents = window?.webContents;
+      if (!contents || details.webContentsId !== contents.id || details.resourceType === "mainFrame"
+        || !isWacomSignaturePage(siteUrl, contents.getURL())) return callback({});
+      const topFrame = details.frame ? details.frame === contents.mainFrame : details.initiatorOrigin === siteUrl;
+      return callback({ cancel: !allowSignaturePageRequest(siteUrl, details.url, details.resourceType, topFrame) });
+    });
+  }
   vault = createSessionVault(path.join(app.getPath("userData"), "session.bin"), osCipher);
   ipcMain.handle("session:load", (event): Promise<string | null> => vault.load(assertSitePage(event)));
   ipcMain.handle("workspace:subscribe", (event, enabled: boolean): void => {
