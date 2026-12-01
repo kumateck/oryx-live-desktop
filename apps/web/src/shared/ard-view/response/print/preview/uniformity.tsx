@@ -1,11 +1,7 @@
 import React, { useMemo } from "react";
-import {
-  Decimals,
-  ExpressionExtract,
-  UniformityMode,
-} from "@/shared/formula/ui/types/type";
+import type { Decimals } from "@/shared/formula/ui/types/type";
+import { uniformitySettings } from "@/shared/formula/ui/types/evaluate/settings";
 import { FormulaCard } from "../formula-card";
-import { sanitizeNumber } from "@/shared/ard-view/legacy";
 
 // ——— Shared types (mirrored from uniformity/evaluate.tsx) ———
 
@@ -172,27 +168,14 @@ interface Props {
  * All weight inputs are replaced with static value labels.
  * Results are either taken from the stored response or recomputed from inputs.
  */
-export const UniformityPreview: React.FC<Props> = ({ settings, response, inputsOnly = false }) => {
-  const parsedSettings = useMemo<ExpressionExtract | null>(() => {
-    try {
-      if (!settings || settings.trim() === "") return null;
-      const firstPass = JSON.parse(settings) as unknown;
-      const parsed =
-        typeof firstPass === "string"
-          ? (JSON.parse(firstPass) as ExpressionExtract)
-          : (firstPass as ExpressionExtract);
-      return parsed;
-    } catch {
-      return null;
-    }
-  }, [settings]);
+export function UniformityPreview({ settings, ...props }: Props) {
+  const config = useMemo(() => uniformitySettings(settings), [settings]);
+  if (!config) return <p role="alert" className="text-sm text-destructive">Uniformity of Weight configuration is unavailable.</p>;
+  return <UniformityReadings {...props} config={config} />;
+}
 
-  const mode = (parsedSettings?.mode ?? "tablet") as UniformityMode;
-  const sampleCount = sanitizeNumber(parsedSettings?.sampleCount);
-  const decimalPlaces = parsedSettings?.decimalPlaces as Decimals;
-  const percent = parsedSettings?.percent;
-  const nominal = parsedSettings?.nominal;
-
+function UniformityReadings({ config: { mode, sampleCount, decimalPlaces, percent, nominal }, response, inputsOnly = false }:
+  Omit<Props, "settings"> & { config: NonNullable<ReturnType<typeof uniformitySettings>> }) {
   const parsedResponse = useMemo(() => safeParseResponse(response), [response]);
 
   // Hydrate inputs from the stored response
@@ -415,7 +398,7 @@ export const UniformityPreview: React.FC<Props> = ({ settings, response, inputsO
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <Metric
                 label={"Nominal content wt"}
-                value={sanitizeNumber(nominal)}
+                value={nominal ?? null}
                 decimalPlaces={decimalPlaces}
               />
               <Metric
@@ -488,7 +471,7 @@ export const UniformityPreview: React.FC<Props> = ({ settings, response, inputsO
               <div className="flex items-center justify-between px-2 py-1">
                 <span className="text-sm text-foreground">Nominal Weight:</span>
                 <span className="text-sm font-semibold text-foreground">
-                  {toFixedSmart(sanitizeNumber(nominal), decimalPlaces)}
+                  {toFixedSmart(nominal, decimalPlaces)}
                 </span>
               </div>
               <div className="flex items-center justify-between px-2 py-1">
@@ -557,4 +540,4 @@ export const UniformityPreview: React.FC<Props> = ({ settings, response, inputsO
       )}
     </div>
   );
-};
+}

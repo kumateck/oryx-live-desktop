@@ -6,6 +6,9 @@ import { renderStoredValue } from "@/shared/ard-view/raw-data/print/question-ren
 import { getBestResponseMap } from "@/shared/ard-view/raw-data/print/response-pick";
 import { getHeaderFieldForSection, hasMeaningfulResponse } from "@/shared/ard-view/raw-data/print/section-utils";
 import ViewFormulaQuestion from "@/shared/ard-view/raw-data/print/view-formula-question";
+import { UniformityPreview } from "@/shared/ard-view/response/print/preview/uniformity";
+import { isGovernedFormulaResponse } from "@/shared/ard-view/raw-data/governed-formula-result";
+import StoredFormulaResult from "@/shared/ard-view/raw-data/print/stored-formula-result";
 import { selectedOptionLabels } from "@/shared/ard-view/response/selected-options";
 import { getResponsesForSection } from "@/shared/ard-view/templates/render";
 import { QuestionType } from "@/shared/questions/question-types";
@@ -28,7 +31,14 @@ function instrumentText(instrument: FormSectionDto["instrument"]): string {
 function FormulaAnswer({ field, response, blank, title }: { field: FormFieldDto; response: FormResponseDto | undefined; blank: boolean; title: string }) {
   const view = useMemo(() => formulaView(field, response, blank), [field, response, blank]);
   if (view.kind === "worksheet") return <FormulaSheet view={view} title={title} />;
-  if (view.kind === "uniformity" || !response || blank) return <ViewFormulaQuestion questionOption={field.question?.options?.[0]} />;
+  if (view.kind === "uniformity") {
+    const governed = !blank && isGovernedFormulaResponse(response);
+    return <div className="space-y-4">
+      <UniformityPreview settings={view.settings} response={view.response} inputsOnly={governed} />
+      {governed ? <StoredFormulaResult response={response} /> : null}
+    </div>;
+  }
+  if (!response || blank) return <ViewFormulaQuestion questionOption={field.question?.options?.[0]} />;
   return <ViewFormulaQuestion questionOption={response.formField?.question?.options?.[0]} responseRecord={response} response={response.value} />;
 }
 

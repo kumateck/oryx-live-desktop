@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,11 +7,10 @@ import { ArrowLeft, Beaker, RotateCcw } from "lucide-react";
 
 import {
   Decimals,
-  ExpressionExtract,
   TheAduseiFormulaProps,
   UniformityMode,
 } from "../../type";
-import { sanitizeNumber } from "@/shared/formula/ui/legacy";
+import { uniformitySettings } from "../../evaluate/settings";
 
 // —— Types and Utils ——
 
@@ -321,55 +320,29 @@ const safeParseValue = (
 };
 
 interface Props extends TheAduseiFormulaProps {
-  settings: string; // Serialized ExpressionExtract from the builder
+  settings: string;
 }
-// —— Test component (controlled) ——
-export const UniformityOfWeightEvaluate: React.FC<Props> = ({
+
+export function UniformityOfWeightEvaluate(props: Props) {
+  const config = useMemo(() => uniformitySettings(props.settings), [props.settings]);
+  if (!config) return <p role="alert" className="text-sm text-destructive">Uniformity of Weight needs a configured dosage form and sample count before readings can be entered.</p>;
+  return <UniformityReadings {...props} config={config} />;
+}
+
+function UniformityReadings({
   settings,
+  config: { mode, sampleCount, decimalPlaces, percent, nominal },
   onBack,
   value,
   onChange,
   testMode,
-}) => {
+}: Props & { config: NonNullable<ReturnType<typeof uniformitySettings>> }) {
+  const bulkId = useId();
   const parsedValue = useMemo(
     () => (testMode ? undefined : safeParseValue(value)),
     [value, testMode],
   );
 
-  // Parse the saved builder output
-  const parsedSettings = useMemo<ExpressionExtract | null>(() => {
-    const parseSettings = (raw: unknown): ExpressionExtract | null => {
-      if (!raw || typeof raw !== "string" || raw.trim() === "") return null;
-      try {
-        return JSON.parse(raw) as ExpressionExtract;
-      } catch {
-        return null;
-      }
-    };
-
-    try {
-      const direct = parseSettings(settings);
-      if (direct) return direct;
-
-      const fallbackRaw = parsedValue?.settings;
-      const fallback =
-        typeof fallbackRaw === "string"
-          ? parseSettings(fallbackRaw)
-          : fallbackRaw && typeof fallbackRaw === "object"
-            ? (fallbackRaw as ExpressionExtract)
-            : null;
-      return fallback;
-    } catch (e) {
-      console.error("[SimpleEvaluate] Failed to parse option JSON:", e);
-      return null;
-    }
-  }, [settings, parsedValue?.settings]);
-  // const { mode, sampleCount, decimalPlaces, percent, nominal } = parsedSettings;
-  const mode = parsedSettings?.mode as UniformityMode;
-  const sampleCount = sanitizeNumber(parsedSettings?.sampleCount);
-  const decimalPlaces = parsedSettings?.decimalPlaces as Decimals;
-  const percent = parsedSettings?.percent;
-  const nominal = parsedSettings?.nominal;
   // Local state for test mode (do not collect external value/onChange)
   const [testInputs, setTestInputs] = useState<Inputs>(() =>
     buildDefaultInputs(mode, sampleCount),
@@ -522,10 +495,11 @@ export const UniformityOfWeightEvaluate: React.FC<Props> = ({
           <Section title={`Summary (N = ${sampleCount})`}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="flex items-center gap-2">
-                <Label className="min-w-[220px] text-xs">
+                <Label htmlFor={bulkId} className="min-w-[220px] text-xs">
                   Weight of {sampleCount} Capsules
                 </Label>
                 <Input
+                  id={bulkId}
                   type="text"
                   inputMode="decimal"
                   className="text-xs"
@@ -539,10 +513,11 @@ export const UniformityOfWeightEvaluate: React.FC<Props> = ({
                 />
               </div>
               <div className="flex items-center gap-2">
-                <Label className="min-w-[220px] text-xs">
+                <Label htmlFor={`${bulkId}-shells`} className="min-w-[220px] text-xs">
                   Weight of {sampleCount} empty shells
                 </Label>
                 <Input
+                  id={`${bulkId}-shells`}
                   type="text"
                   inputMode="decimal"
                   className="text-xs"
@@ -717,11 +692,12 @@ export const UniformityOfWeightEvaluate: React.FC<Props> = ({
             title={`${mode === "tablet" ? "Tablets" : "Tubes"} — Bulk Weight (N = ${sampleCount})`}
           >
             <div className="flex items-center gap-2">
-              <Label className="min-w-[240px] text-xs">
+              <Label htmlFor={bulkId} className="min-w-[240px] text-xs">
                 Combined Weight of {sampleCount}{" "}
                 {mode === "tablet" ? "Tablets" : "Tubes"}
               </Label>
               <Input
+                id={bulkId}
                 type="text"
                 inputMode="decimal"
                 className="text-xs"
@@ -747,6 +723,7 @@ export const UniformityOfWeightEvaluate: React.FC<Props> = ({
                     type="text"
                     inputMode="decimal"
                     className="text-xs"
+                    aria-label={`${mode === "tablet" ? "Tablet" : "Tube"} ${i + 1} weight`}
                     value={val || ""}
                     onChange={(e) => {
                       const v = e.target.value;
@@ -816,4 +793,4 @@ export const UniformityOfWeightEvaluate: React.FC<Props> = ({
       )}
     </div>
   );
-};
+}
