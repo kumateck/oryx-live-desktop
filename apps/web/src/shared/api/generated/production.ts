@@ -5594,6 +5594,13 @@ export type DomainEntitiesProductionSchedulesMaterialDepartmentDetails = {
   minimumStockLevel?: number;
   maximumStockLevel?: number;
 };
+export type DomainEntitiesMaterialsMaterialStockLotDto = {
+  materialBatchId?: string;
+  batchNumber?: string | null;
+  arNumber?: string | null;
+  quantity?: number;
+  unit?: string | null;
+};
 export type DomainEntitiesProductionSchedulesProductionScheduleProcurementDto =
   {
     material?: DomainEntitiesMaterialsMaterialDto;
@@ -5613,6 +5620,8 @@ export type DomainEntitiesProductionSchedulesProductionScheduleProcurementDto =
     isSubstitute?: boolean;
     parentMaterial?: DomainEntitiesMaterialsMaterialDto;
     substituteUnavailableReason?: string | null;
+    freeLots?: DomainEntitiesMaterialsMaterialStockLotDto[] | null;
+    reservedLots?: DomainEntitiesMaterialsMaterialStockLotDto[] | null;
   };
 export type DomainEntitiesProductionSchedulesProductionScheduleProcurementPackageDto =
   {
@@ -5635,6 +5644,8 @@ export type DomainEntitiesProductionSchedulesProductionScheduleProcurementPackag
     isSubstitute?: boolean;
     parentMaterial?: DomainEntitiesMaterialsMaterialDto;
     substituteUnavailableReason?: string | null;
+    freeLots?: DomainEntitiesMaterialsMaterialStockLotDto[] | null;
+    reservedLots?: DomainEntitiesMaterialsMaterialStockLotDto[] | null;
   };
 export type DomainEntitiesProductionSchedulesStartProductionMaterialChoice = {
   materialId?: string;
@@ -6480,6 +6491,7 @@ export type DomainEntitiesProductsProductionUpcomingBatchMaterial = {
   location?: string | null;
   quantity?: number;
   unit?: string | null;
+  arNumber?: string | null;
 };
 export type DomainEntitiesProductsProductionUpcomingBatchIssue = {
   bmrId?: string;

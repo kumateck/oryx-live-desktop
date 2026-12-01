@@ -8,6 +8,7 @@ import { formatDate } from "@/shared/format/dates";
 import { PageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { useGetApiV1MaterialByMaterialIdStockAcrossWarehousesQuery, useGetApiV1MaterialByMaterialIdStockPipelineQuery } from "./stock-api";
+import { StockLotReference } from "./stock-lot-reference";
 import { pipelineSchema, warehouseStockSchema, type WarehouseStock } from "./stock-schema";
 
 type Tab = "current" | "incoming";
@@ -55,7 +56,10 @@ export function StockAvailabilityDialog({ material, audit, onClose }: { material
             : <Table><TableHeader><TableRow><TableHead>Stage</TableHead><TableHead>Reference</TableHead><TableHead>Supplier</TableHead><TableHead>For</TableHead><TableHead>Quantity</TableHead><TableHead>Expected</TableHead></TableRow></TableHeader>
               <TableBody>{incoming.map((row) => <TableRow key={row.id}>
                 <TableCell><span className="font-medium">{row.stage}</span><span className="block text-xs text-muted-foreground">{row.status ?? "–"} · {formatDate(row.updated) ?? "date not recorded"}</span></TableCell>
-                <TableCell>{row.reference ?? "–"}</TableCell>
+                <TableCell className="whitespace-normal"><div>{row.reference ?? "–"}</div>
+                  {row.lots.length > 0 ? <ul className="mt-1 space-y-1">{row.lots.map(lot =>
+                    <li key={lot.materialBatchId} className="text-xs"><StockLotReference number={lot.batchNumber} arNumber={lot.arNumber} /></li>)}</ul> : null}
+                </TableCell>
                 <TableCell>{row.supplier ?? "–"}{row.route ? <span className="block text-xs text-muted-foreground">{row.route}</span> : null}</TableCell>
                 <TableCell className="break-words">{row.departments.join(", ") || "–"}</TableCell>
                 <TableCell className="font-medium">{show(row.quantity, row.unit ?? material.unit)}</TableCell>

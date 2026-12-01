@@ -23,7 +23,7 @@ const schedule = (endOffset: number) => ({ id, code: "PS-0007", scheduledStartTi
 ] });
 const material = (name: string, needed: number, onHand: number) => ({ material: { id: name, name, code: `C-${name}` }, materialDepartment: { uoM: { symbol: "g" } }, quantityNeeded: needed, quantityOnHand: onHand, status: 2 });
 
-function open(address: string, options: { end?: number; rawFor?: Record<string, object[]>; packagingFor?: Record<string, object[]>; refuse?: string[]; extraPermissions?: string[] } = {}) {
+function open(address: string, options: { end?: number; rawFor?: Record<string, object[]>; packagingFor?: Record<string, object[]>; incoming?: object[]; refuse?: string[]; extraPermissions?: string[] } = {}) {
   const backend = stubBackend({ permissions: ["CanViewProductSchedules", "CanStartProduction", "CanEditProductSchedule", "CanAddProductsToProductSchedule", "CanRemoveProductsFromProductSchedule", ...(options.extraPermissions ?? [])] });
   rememberSession();
   const calls: { method: string; path: string; body: string }[] = [];
@@ -42,7 +42,7 @@ function open(address: string, options: { end?: number; rawFor?: Record<string, 
     if (removed && input.method === "DELETE") return options.refuse?.includes(removed[1] ?? "") ? Response.json({ errors: [{ code: "ProductionSchedule.Validation", description: "Cannot remove a product that has already started production" }] }, { status: 422 }) : new Response(null, { status: 204 });
     if (path === "/api/v1/material/Sugar/stock/across-warehouses") return Response.json([{ warehouse: { id: "w1", name: "Main store", type: 0 }, stockQuantity: 4000, expiredQuantity: 1000 },
       { warehouse: { id: "w2", name: "Liquids floor", type: 3 }, stockQuantity: 200 }]);
-    if (path === "/api/v1/material/Sugar/stock/pipeline") return Response.json([]);
+    if (path === "/api/v1/material/Sugar/stock/pipeline") return Response.json(options.incoming ?? []);
     if (path === "/api/v1/material/Bottles/stock/across-warehouses") return Response.json([]);
     if (path === "/api/v1/material/Bottles/stock/pipeline") return Response.json([]);
     if (path === "/api/v1/customers") return Response.json({ data: [] });
@@ -209,4 +209,24 @@ it("offers the shared stock availability dialog from raw and packaging row actio
   fireEvent.click(within(packagingDialog).getByRole("tab", { name: "On its way in" }));
   expect(await within(packagingDialog).findByText("Nothing is on order or on its way in.")).toBeTruthy();
   expect(calls).toEqual([]);
+});
+
+it("shows the lot AR numbers for free stock, this batch's reservations and incoming receipts", async () => {
+  const lot = (materialBatchId: string, batchNumber: string, arNumber: string) => ({ materialBatchId, batchNumber, arNumber, quantity: 10, unit: "g" });
+  const free = lot("free", "FREE-LOT", "QCD/RM/26/101");
+  const reserved = lot("reserved", "RESERVED-LOT", "QCD/RM/26/102");
+  const incoming = lot("incoming", "INCOMING-LOT", "QCD/RM/26/103");
+  open(`/production/schedules/${id}/details?batch=b1`, {
+    rawFor: { b1: [{ ...material("Sugar", 10, 20), frozenQuantity: 10, freeLots: [free], reservedLots: [reserved] }] },
+    incoming: [{ id: "receipt", reference: "GRN-20", stage: 11, quantity: 10, lots: [incoming] }, { id: "po", reference: "PO-20", stage: 3, quantity: 5 }],
+  });
+  const row = await screen.findByRole("row", { name: /Sugar/ });
+  expect(within(row).getByText("AR QCD/RM/26/101")).toBeTruthy();
+  expect(within(row).getByText("AR QCD/RM/26/102")).toBeTruthy();
+  await chooseAction("Actions for Sugar", "Stock availability");
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("tab", { name: "On its way in" }));
+  expect(await within(dialog).findByText("INCOMING-LOT")).toBeTruthy();
+  expect(within(dialog).getByText("AR QCD/RM/26/103")).toBeTruthy();
+  expect(within(await within(dialog).findByRole("row", { name: /PO-20/ })).queryByText(/^AR /)).toBeNull();
 });

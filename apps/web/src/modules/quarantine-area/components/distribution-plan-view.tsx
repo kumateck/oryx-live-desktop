@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { Spinner } from "@/components/ui/spinner";
 import { stockQuantity, type DistributionPlan, type WarehousePlan } from "../lib/distribution-plan";
 
@@ -23,7 +24,7 @@ export function DistributionPlanView({ plan, busy, onDistribute }: {
       </dl>
       <ul aria-label="Batch allocations" className="divide-y text-sm">
         {warehouse.allocations.map((allocation) => <li key={`${allocation.materialBatchId}-${allocation.distributedRequisitionItemId}`} className="flex flex-wrap justify-between gap-2 py-1.5">
-          <span className="break-words">{allocation.batchNumber}</span><span>{stockQuantity(allocation.quantity, plan.unit)}</span>
+          <div><StockLotReference number={allocation.batchNumber} arNumber={allocation.arNumber} /></div><span>{stockQuantity(allocation.quantity, plan.unit)}</span>
         </li>)}
       </ul>
       {!warehouse.allocations.length ? <p className="text-sm text-muted-foreground">No approved stock remains for this warehouse.</p> : null}

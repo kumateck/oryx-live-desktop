@@ -38,11 +38,12 @@ it("identifies each product and material certificate directly in the approval qu
 });
 it("shows the stock adjustment note in its own labelled column for approvers", async () => {
   backendFor({ "/api/v1/stock-adjustment/adj-1": { adjustmentNumber: "ADJ-261124-3992", targetType: 1, lines: [
-    { id: "line-1", materialName: "Albendazole", batchNumber: "961224", shelfName: "G/09/B", uom: { symbol: "kg" },
+    { id: "line-1", materialName: "Albendazole", batchNumber: "961224", arNumber: "QCD/RM/26/515", shelfName: "G/09/B", uom: { symbol: "kg" },
       systemQuantitySnapshot: 159.4, physicalCount: 160, variance: 0.6, reasonCode: "PhysicalCount", notes: "Test note\nRecounted by the store keeper" },
   ] } });
   render(<SessionProvider><SessionReady><ApiProvider><MemoryRouter><StockAdjustmentDetails id="adj-1" /></MemoryRouter></ApiProvider></SessionReady></SessionProvider>);
   expect(await screen.findByText("Albendazole")).toBeTruthy();
+  expect(screen.getByText("Batch 961224 · AR QCD/RM/26/515 · Shelf G/09/B")).toBeTruthy();
   expect(screen.getByRole("columnheader", { name: "Note" })).toBeTruthy();
   expect(screen.getByText(/Test note/).textContent).toContain("Recounted by the store keeper");
   expect(screen.getByText("Physical count")).toBeTruthy();

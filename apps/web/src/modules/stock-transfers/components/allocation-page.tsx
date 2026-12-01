@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { PlaceStockDialog } from "@/modules/distributed-area/components/shelve-stock-dialog";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { batchNumber } from "@/modules/stock-issue/lib/stock-issue";
 import { amount } from "@/modules/stock-issue/components/batch-breakdown";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
@@ -33,7 +34,7 @@ export function TransferAllocationPage() {
   const placement = usePermissionAction(assignPermissions[kind ?? 0]);
   const columns = useMemo(() => column.columns([
     column.accessor("materialName", { header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.materialName}</div><div className="text-xs text-muted-foreground">{row.original.materialCode ?? "No code"}</div></div> }),
-    column.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch", size: 170, cell: ({ row }) => <div><div>{batchNumber(row.original.batchNumber)}</div><div className="text-xs text-muted-foreground">{row.original.expires ? `Expires ${formatMonthYear(row.original.expires) ?? ""}` : "No expiry date"}</div></div> }),
+    column.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch / AR number", size: 170, cell: ({ row }) => <div><StockLotReference number={row.original.batchNumber} arNumber={row.original.arNumber} /><div className="text-xs text-muted-foreground">{row.original.expires ? `Expires ${formatMonthYear(row.original.expires) ?? ""}` : "No expiry date"}</div></div> }),
     column.accessor((row) => row.from ?? "", { id: "from", header: "From", cell: ({ row }) => row.original.from ?? "–" }),
     column.accessor("quantity", { header: "Received", size: 150, cell: ({ row }) => amount(row.original.quantity, row.original.unit) }),
     ...(permission ? [column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.materialName} batch ${batchNumber(row.original.batchNumber)}`}

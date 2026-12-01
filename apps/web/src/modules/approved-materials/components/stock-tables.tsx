@@ -1,4 +1,5 @@
 import { StockBatchLocation } from "@/shared/warehouse/stock-batch-location";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { rackShelfLocation } from "@/shared/warehouse/stock-location";
 import { Link } from "react-router";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -24,7 +25,7 @@ interface Props { materialId: string; departmentId: string }
 
 const batchColumn = dataTableColumns<ShelfBatchRow>();
 const batchColumns = batchColumn.columns([
-  batchColumn.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch", cell: ({ row }) => <div>{row.original.batchNumber ?? dash}<StockBatchLocation locations={[rackShelfLocation(row.original.rack, row.original.shelf)]} />{row.original.batchId ? <PermissionGuard require={{ kind: "all", permissions: ["CanViewExpiredMaterials"] }}><Link className="block text-xs text-primary underline underline-offset-2" to={`/warehouse/expired-materials/${encodeURIComponent(row.original.batchId)}`}>Batch validity</Link></PermissionGuard> : null}</div> }),
+  batchColumn.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch", cell: ({ row }) => <div><StockLotReference number={row.original.batchNumber} arNumber={row.original.arNumber} /><StockBatchLocation locations={[rackShelfLocation(row.original.rack, row.original.shelf)]} />{row.original.batchId ? <PermissionGuard require={{ kind: "all", permissions: ["CanViewExpiredMaterials"] }}><Link className="block text-xs text-primary underline underline-offset-2" to={`/warehouse/expired-materials/${encodeURIComponent(row.original.batchId)}`}>Batch validity</Link></PermissionGuard> : null}</div> }),
   batchColumn.accessor((row) => row.shelf ?? "", { id: "shelf", header: "Shelf", cell: ({ row }) => row.original.shelf ? <div><div className="font-medium">{row.original.shelf}</div>
     <div className="text-xs text-muted-foreground">{[row.original.rack, row.original.location, row.original.floor].filter(Boolean).join(" · ")}</div></div> : dash }),
   batchColumn.accessor("quantity", { header: "Quantity", size: 150, cell: ({ row }) => row.original.warehouseQuantity != null && row.original.warehouseUnit ? quantity(row.original.warehouseQuantity, row.original.warehouseUnit) : quantity(row.original.quantity, row.original.unit) }),
@@ -42,14 +43,14 @@ const batchColumns = batchColumn.columns([
 ]);
 
 /** Where the material's approved stock sits: one row per batch per shelf. */
-export function StockByBatchTable({ materialId, departmentId }: Props) {
-  const table = useServerTable({ pageSize: 20, resetKey: materialId });
-  const query = useGetApiV1MaterialByMaterialIdBatchesV2AndDepartmentIdQuery({ ...audit, materialId, departmentId, page: table.page, pageSize: table.pageSize });
+export function StockByBatchTable({ materialId, departmentId, search = "" }: Props & { search?: string }) {
+  const table = useServerTable({ pageSize: 20, resetKey: `${materialId}:${search}` });
+  const query = useGetApiV1MaterialByMaterialIdBatchesV2AndDepartmentIdQuery({ ...audit, materialId, departmentId, page: table.page, pageSize: table.pageSize, ...(search ? { searchQuery: search } : {}) });
   const rows = useMemo(() => { const parsed = shelfBatchRowsSchema.safeParse(query.data?.data ?? null); return parsed.success ? parsed.data.filter((row) => row.quantity > 0) : []; }, [query.data]);
   const meta = pageMeta(query.data, table, rows.length);
   return <ServerDataTable label="Stock by batch" columns={batchColumns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows}
     onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading}
-    error={query.error ? apiErrorMessage(query.error) : null} onRetry={() => { void query.refetch(); }} fill={false} emptyTitle="No stock on shelves" />;
+    error={query.error ? apiErrorMessage(query.error) : null} onRetry={() => { void query.refetch(); }} fill={false} emptyTitle={search ? "No batches match this search" : "No stock on shelves"} />;
 }
 
 const cardColumn = dataTableColumns<BinCardRow>();
