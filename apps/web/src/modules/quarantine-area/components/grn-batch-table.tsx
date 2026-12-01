@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { Badge } from "@/components/ui/badge";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { TableMenuHeader } from "@/shared/actions";
@@ -31,7 +32,7 @@ function BatchDates({ batch }: { batch: ReceivedBatch }) {
 export function GrnBatchTable({ grn, refreshing }: { grn: Grn; refreshing: boolean }) {
   const columns = useMemo(() => column.columns([
     column.accessor((row) => row.number ?? "", { id: "number", header: "Batch", size: 100,
-      cell: ({ row }) => <span className="break-words font-medium">{row.original.number ?? "No number"}</span> }),
+      cell: ({ row }) => <StockLotReference number={row.original.number} arNumber={row.original.arNumber} /> }),
     column.accessor((row) => row.materialName ?? "", { id: "material", header: "Material", size: 150,
       cell: ({ row }) => <div className="min-w-0"><div className="break-words">{row.original.materialName ?? "–"}</div>
         <div className="break-words text-xs text-muted-foreground">{row.original.manufacturer ? `Made by ${row.original.manufacturer}` : "Manufacturer not recorded"}</div></div> }),

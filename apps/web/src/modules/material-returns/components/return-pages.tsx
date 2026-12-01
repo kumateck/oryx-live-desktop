@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { MapPin } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
@@ -66,7 +67,7 @@ export function ReturnListPage() {
 const printColumns: PrintColumn<ReturnLine>[] = [
   { id: "n", header: "#", cell: (_row, index) => index + 1, width: "6%" },
   { id: "material", header: "Material", cell: (row) => <>{row.materialName}<small>{row.materialCode ?? "No code"}</small></> },
-  { id: "batch", header: "Batch", cell: (row) => batchNumber(row.batchNumber) },
+  { id: "batch", header: "Batch", cell: (row) => <>{batchNumber(row.batchNumber)}<small>AR {row.arNumber ?? "not recorded"}</small></> },
   { id: "quantity", header: "Quantity returned", align: "right", cell: (row) => amount(row.quantity, row.unit) },
   { id: "state", header: "Restocked", cell: (row) => row.returned ? "Yes" : "No" },
 ];
@@ -80,7 +81,7 @@ function Detail({ id }: { id: string }) {
   const [shelve] = usePostApiV1MaterialBatchSupplyMutation();
   const columns = useMemo(() => lineColumn.columns([
     lineColumn.accessor("materialName", { header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.materialName}</div><div className="text-xs text-muted-foreground">{row.original.materialCode ?? "No code"}</div></div> }),
-    lineColumn.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch", size: 170, cell: ({ row }) => batchNumber(row.original.batchNumber) }),
+    lineColumn.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch", size: 170, cell: ({ row }) => <StockLotReference number={row.original.batchNumber} arNumber={row.original.arNumber} /> }),
     lineColumn.accessor("quantity", { header: "Returned", size: 150, cell: ({ row }) => amount(row.original.quantity, row.original.unit) }),
     lineColumn.accessor("returned", { header: "Status", size: 200, cell: ({ row }) => row.original.returned ? <Badge>Back on shelves</Badge> : <Badge variant="outline">Waiting to be shelved</Badge> }),
     lineColumn.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => row.original.returned ? null

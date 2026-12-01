@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TheAduseiFormula from "./types/expression";
 import { TheAduseiEvaluation } from "./types/evaluate";
+import { formulaAnswerComplete } from "@/shared/form-response/answer-completeness";
 
 // These pure editor tests insert tokens locally; save authorization is tested by the owning form.
 vi.mock("@/shared/auth/use-access", () => ({ useAccess: () => ({ allows: () => true, allowsNow: () => true }) }));
@@ -30,7 +31,35 @@ describe("formula builders and evaluators", () => {
   });
 });
 
- it("explains an unreadable definition instead of showing an empty formula", () => {
+it("explains an unreadable definition instead of showing an empty formula", () => {
   render(<TheAduseiEvaluation option="broken" />);
   expect(screen.getByRole("alert").textContent).toContain("template owner");
+});
+
+it.each([
+  ["capsule", "Per-Capsule Weights", 6, { bulkCapsules: "130.1234", bulkShells: "12", capsWts: ["64", "66"], shellWts: ["6", "6"] }],
+  ["tablet", "Tablets — Individual Weights", 3, { bulkTotal: "130.1234", indWts: ["64", "66"] }],
+  ["tube", "Tubes — Individual Weights", 3, { bulkTotal: "130.1234", indWts: ["64", "66"] }],
+] as const)("shows the configured %s readings in a running test", async (mode, heading, count, inputs) => {
+  const settings = JSON.stringify({ type: 2, mode, sampleCount: 2, nominal: 55.125, decimalPlaces: 3, percent: true });
+  const option = JSON.stringify({ type: 2, expression: settings, variableScopes: {} });
+  const value = JSON.stringify({ settings: option, inputs });
+  const { rerender } = render(<TheAduseiEvaluation option={option} value="" />);
+  expect(await screen.findByRole("heading", { name: heading })).toBeTruthy();
+  expect(screen.getAllByRole("textbox")).toHaveLength(count);
+  expect(screen.getByRole("textbox", { name: new RegExp(`^${mode} 2 weight$`, "i") })).toBeTruthy();
+  expect(screen.getByText(mode === "capsule" ? "Nominal content wt" : "Nominal wt").nextElementSibling?.textContent).toBe("55.125");
+  expect(screen.getByText("On")).toBeTruthy();
+  rerender(<TheAduseiEvaluation option={option} value={value} />);
+  expect(screen.getByDisplayValue("130.1234")).toBeTruthy();
+  expect(formulaAnswerComplete(value, option)).toBe(true);
+  expect(formulaAnswerComplete(JSON.stringify({ inputs: {} }), option)).toBe(false);
+});
+
+it("does not emit an answer when the uniformity configuration is incomplete", () => {
+  const onChange = vi.fn();
+  render(<TheAduseiEvaluation option='{"type":2,"expression":"{}"}' value='{"inputs":{"bulkTotal":"10"}}' onChange={onChange} />);
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(onChange).not.toHaveBeenCalled();
 });

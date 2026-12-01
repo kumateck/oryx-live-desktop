@@ -63,7 +63,7 @@ export function QuarantineListPage() {
 const printColumns: PrintColumn<ReceivedBatch>[] = [
   { id: "n", header: "#", cell: (_row, index) => index + 1, width: "6%" },
   { id: "material", header: "Material", cell: (row) => <>{row.materialName ?? "–"}<small>{row.manufacturer ?? ""}</small></> },
-  { id: "batch", header: "Batch", cell: (row) => row.number ?? "No number" },
+  { id: "batch", header: "Batch", cell: (row) => <>{row.number ?? "No number"}{row.arNumber ? <small>AR {row.arNumber}</small> : null}</> },
   { id: "invoice", header: "Invoice", cell: (row) => row.invoice ?? "–" },
   { id: "containers", header: "Containers", cell: (row) => `${row.containers} ${row.style ?? ""}` },
   { id: "quantity", header: "Quantity", align: "right", cell: (row) => show(row.total, row.unit) },

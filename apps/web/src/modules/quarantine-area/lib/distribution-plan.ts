@@ -11,6 +11,7 @@ export interface Allocation {
   distributedRequisitionItemId: string;
   quantity: number;
   batchNumber: string;
+  arNumber: string | null;
 }
 export interface WarehousePlan {
   id: string;
@@ -80,7 +81,7 @@ export function distributionPlan(grn: Grn, materialId: string, kind: MaterialKin
         const quantity = Math.min(needed, item.remaining);
         if (quantity <= 0 || !item.batch.unitId) continue;
         result.allocations.push({ warehouseId: id, materialBatchId: item.batch.id, uoMId: item.batch.unitId,
-          distributedRequisitionItemId: request.id, quantity, batchNumber: item.batch.number ?? "No batch number" });
+          distributedRequisitionItemId: request.id, quantity, batchNumber: item.batch.number ?? "No batch number", arNumber: item.batch.arNumber });
         result.allocated += quantity;
         needed -= quantity;
         item.remaining -= quantity;
@@ -92,6 +93,6 @@ export function distributionPlan(grn: Grn, materialId: string, kind: MaterialKin
   return plan;
 }
 
-export const distributionBody = (warehouse: WarehousePlan) => warehouse.allocations.map(({ batchNumber: _number, ...request }) => request);
+export const distributionBody = (warehouse: WarehousePlan) => warehouse.allocations.map(({ batchNumber: _number, arNumber: _ar, ...request }) => request);
 export const sameAllocation = (first: WarehousePlan, second: WarehousePlan) =>
   first.requested === second.requested && JSON.stringify(distributionBody(first)) === JSON.stringify(distributionBody(second));

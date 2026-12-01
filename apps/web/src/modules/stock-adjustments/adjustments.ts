@@ -31,9 +31,9 @@ export const adjustmentRowsSchema = z.array(z.object({ id: z.string().nullish(),
 export type Adjustment = z.infer<typeof adjustmentRowsSchema>[number];
 
 /** A quantity of one batch on one shelf, as the count is made against it. */
-export const shelfStockSchema = z.array(z.object({ id: z.string().nullish(), quantity: amount, uoM: z.object({ symbol: text }).nullish(), materialBatch: z.object({ batchNumber: text, expiryDate: z.string().nullish() }).nullish(),
+export const shelfStockSchema = z.array(z.object({ id: z.string().nullish(), quantity: amount, uoM: z.object({ symbol: text }).nullish(), materialBatch: z.object({ batchNumber: text, arNumber: text, expiryDate: z.string().nullish() }).nullish(),
   warehouseLocationShelf: z.object({ name: text, code: text, warehouseLocationRack: z.object({ name: text }).nullish() }).nullish() })).nullish()
-  .transform((value) => (value ?? []).flatMap((entry) => entry.id ? [{ id: entry.id, quantity: entry.quantity, unit: entry.uoM?.symbol ?? null, batchNumber: entry.materialBatch?.batchNumber ?? null,
+  .transform((value) => (value ?? []).flatMap((entry) => entry.id ? [{ id: entry.id, quantity: entry.quantity, unit: entry.uoM?.symbol ?? null, batchNumber: entry.materialBatch?.batchNumber ?? null, arNumber: entry.materialBatch?.arNumber ?? null,
     shelf: [entry.warehouseLocationShelf?.warehouseLocationRack?.name, entry.warehouseLocationShelf?.name ?? entry.warehouseLocationShelf?.code].filter(Boolean).join(" / ") || "Unnamed shelf" }] : []));
 export type ShelfStock = z.infer<typeof shelfStockSchema>[number];
 

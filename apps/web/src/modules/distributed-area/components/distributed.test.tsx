@@ -19,7 +19,7 @@ HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 
 const delivery = { id: "dm1", createdAt: "2026-09-29T08:00:00Z", quantity: 5_000_000, uoM: { id: "u-mg", symbol: "mg" }, warehouse: { name: "Raw store" },
-  materialBatch: { id: "b1", batchNumber: "B-01", material: { code: "RM-001", name: "Maize starch" } } };
+  materialBatch: { id: "b1", batchNumber: "B-01", arNumber: "QCD/RM/26/514", material: { code: "RM-001", name: "Maize starch" } } };
 const [stock] = distributedRowsSchema.parse([delivery, { quantity: 1 }]);
 if (!stock) throw new Error("fixture");
 const line = (shelf: string, quantity: number) => ({ quantity, rack: { value: "r1", label: "Rack 1" }, shelf: { value: shelf, label: shelf }, note: "" });
@@ -57,12 +57,14 @@ it("lists the department's deliveries still to be shelved, and shelves one in fu
   const user = userEvent.setup();
   const { calls } = open(["CanViewDistributedRawMaterials", "CanAssignRawMaterialsStockToShelves"]);
   const row = (await screen.findByText("Maize starch")).closest("tr") as HTMLElement;
+  expect(within(row).getByText("AR QCD/RM/26/514")).toBeTruthy();
   expect(within(row).getByText("5 kg")).toBeTruthy();
   const asked = new URLSearchParams(calls.find((call) => call.path === "/api/v1/procurement/distribute-material")?.search);
   // Only what is still waiting, and only this user's department.
   expect([asked.get("status"), asked.get("departmentId")]).toEqual(["0", "558da105-a506-44a9-8ff5-8d005a54f294"]);
   await chooseAction(/Actions for Maize starch, batch B-01/, "Put on shelves");
   const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByText("AR QCD/RM/26/514")).toBeTruthy();
   // The whole quantity is offered on the first line.
   const quantity = await within(dialog).findByRole("spinbutton", { name: /Quantity \(kg\)/ });
   expect((quantity as HTMLInputElement).value).toBe("5");

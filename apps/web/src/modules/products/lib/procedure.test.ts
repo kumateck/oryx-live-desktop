@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { procedureStepFormSchema, savedRoutesSchema } from "../schemas/procedure-schema";
-import { fromSavedRoutes, hasOperation, stepFromForm, toRoutesRequest } from "./procedure";
+import { ardUsedByOtherSteps, fromSavedRoutes, hasOperation, stepFromForm, toRoutesRequest, type ProcedureStep } from "./procedure";
 
 const saved = savedRoutesSchema.parse([
   { id: "r2", order: 2, operation: { id: "op-pack", name: "Packing" }, isCritical: false, workCenters: [{ workCenter: { id: "w2", name: "Line 2" } }],
@@ -70,4 +70,13 @@ it("drops analytical raw data from an instruction that is not ATR", () => {
 it("requires the ATR stage instead of silently saving an incomplete ATR instruction", () => {
   expect(messages({ ...base, isCritical: true, parties: [{ kind: "role", who, action: { value: "7", label: "ATR" }, ard: null }] }))
     .toContain("parties.0.ard: Select analytical raw data and its ATR stage");
+});
+
+it("reports ATR stages linked by other steps, but not by the step being edited", () => {
+  const atr = (ard: string) => ({ kind: "role" as const, who: { value: "r", label: "QC Manager" }, action: { value: "7", label: "ATR" }, ard: { value: ard, label: ard } });
+  const step = (key: string, operation: string, parties: ProcedureStep["parties"]): ProcedureStep =>
+    ({ key, operation: { value: key, label: operation }, workCenters: [], estimatedTime: "", isCritical: true, parties });
+  const steps = [step("a", "Granulation", [atr("bulk")]), step("b", "Packing", [atr("finished")])];
+  expect([...ardUsedByOtherSteps(steps, "b")]).toEqual([["bulk", "Granulation"]]);
+  expect([...ardUsedByOtherSteps(steps, null)]).toEqual([["bulk", "Granulation"], ["finished", "Packing"]]);
 });
