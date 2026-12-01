@@ -24,8 +24,8 @@ const request = { id: ids.request, quantity: 4_000_000, quantityDistributed: 1_0
   warehouse: { id: ids.warehouse, name: "Production store" }, requisitionItem: { material } };
 export function grnFixture(status = 8, kind = 0) {
   return { id: ids.grn, grnNumber: "GRXTNC", carrierName: "PORT", vehicleNumber: "AK47", declarationNumber: "FRT65",
-    materialBatches: [{ ...batch, material: batchMaterial, status },
-      { ...batch, material: batchMaterial, id: ids.batch2, batchNumber: "BNTXOCT16B", totalQuantity: 6_000_000, quantityDistributed: 1_000_000, status }],
+    materialBatches: [{ ...batch, material: batchMaterial, arNumber: "QCD/RM/26/512", status },
+      { ...batch, material: batchMaterial, id: ids.batch2, batchNumber: "BNTXOCT16B", arNumber: "QCD/RM/26/513", totalQuantity: 6_000_000, quantityDistributed: 1_000_000, status }],
     checkLists: [{ material: { ...material, kind }, distributedRequisitionMaterial: { distributedRequisitionItems: [request,
       { ...request, id: ids.request2, quantity: 5_000_000, quantityDistributed: 0 },
       { ...request, id: ids.request3, quantity: 2_000_000, quantityDistributed: 0, warehouse: { id: ids.warehouse2, name: "Research store" } }] } }] };

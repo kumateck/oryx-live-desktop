@@ -136,7 +136,7 @@ export function ProformaInvoiceDetails({ id }: { id: string }) {
   </div>}</DetailState>;
 }
 
-const adjustmentLine = z.object({ id: z.string().nullish(), itemName: text, itemCode: text, materialName: text, productName: text, batchNumber: text, shelfName: text, transferNoteNumber: text,
+const adjustmentLine = z.object({ id: z.string().nullish(), itemName: text, itemCode: text, materialName: text, productName: text, batchNumber: text, arNumber: text, shelfName: text, transferNoteNumber: text,
   physicalCount: amount, systemQuantitySnapshot: amount, variance: amount, uom: unit, reasonCode: text, notes: text });
 const adjustmentSchema = z.object({ adjustmentNumber: text, adjustmentDate: z.string().nullish(), targetType: z.number().nullish(), lines: z.array(adjustmentLine).nullish() });
 type AdjustmentLine = z.infer<typeof adjustmentLine> & { key: string };
@@ -145,7 +145,7 @@ const spaced = (value: string | null) => value ? value.replace(/([a-z])([A-Z])/g
 const adjustmentColumn = dataTableColumns<AdjustmentLine>();
 const adjustmentColumns = adjustmentColumn.columns([
   adjustmentColumn.display({ id: "stock", header: "Stock", cell: ({ row }) => { const line = row.original; return <div className="min-w-0"><div className="break-words font-medium">{line.materialName ?? line.productName ?? line.itemName ?? "Unnamed"}</div>
-    <div className="break-words text-xs text-muted-foreground">{[line.itemCode, line.batchNumber ? `Batch ${line.batchNumber}` : null, line.shelfName ? `Shelf ${line.shelfName}` : null, line.transferNoteNumber].filter(Boolean).join(" · ") || "–"}</div></div>; } }),
+    <div className="break-words text-xs text-muted-foreground">{[line.itemCode, line.batchNumber ? `Batch ${line.batchNumber}` : null, line.arNumber ? `AR ${line.arNumber}` : null, line.shelfName ? `Shelf ${line.shelfName}` : null, line.transferNoteNumber].filter(Boolean).join(" · ") || "–"}</div></div>; } }),
   adjustmentColumn.accessor((row) => row.systemQuantitySnapshot ?? 0, { id: "system", header: "System", size: 140, cell: ({ row }) => quantity(row.original.systemQuantitySnapshot, row.original.uom?.symbol) }),
   adjustmentColumn.accessor((row) => row.physicalCount ?? 0, { id: "counted", header: "Counted", size: 140, cell: ({ row }) => quantity(row.original.physicalCount, row.original.uom?.symbol) }),
   adjustmentColumn.accessor((row) => row.variance ?? 0, { id: "variance", header: "Difference", size: 140, cell: ({ row }) => { const variance = row.original.variance;

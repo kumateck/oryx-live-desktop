@@ -262,7 +262,7 @@ const options = [{ requisitionItemId: "l1", sourceMaterial: { id: "m-wet", name:
     { material: { id: "m-wet", name: "Maize starch", code: "RM-1" }, isMain: true, isCurrent: true, quantity: 50_000_000, unit: { symbol: "mg" }, available: 80_000_000, covers: true,
       earliestExpiry: "2099-01-01T00:00:00Z", batches: [{ materialBatchId: "b1", batchNumber: "B-1", quantity: 50_000_000, expiry: "2099-01-01T00:00:00Z" }] },
     { material: { id: "m-dry", name: "Maize starch, dried", code: "RM-9" }, isMain: false, isCurrent: false, quantity: 42_000_000, unit: { symbol: "mg" }, available: 60_000_000, covers: true,
-      earliestExpiry: "2027-03-01T00:00:00Z", batches: [{ materialBatchId: "b9", batchNumber: "D-9", quantity: 42_000_000, expiry: "2027-03-01T00:00:00Z" }] },
+      earliestExpiry: "2027-03-01T00:00:00Z", batches: [{ materialBatchId: "b9", batchNumber: "D-9", arNumber: "QCD/RM/26/152", quantity: 42_000_000, expiry: "2027-03-01T00:00:00Z" }] },
   ] }];
 const withOptions = (path: string, method: string) => path === "/api/v1/requisition/sr-1/material-options"
   ? method === "POST" ? new Response(null, { status: 204 }) : Response.json(options) : null;
@@ -272,6 +272,7 @@ it("shows a substitute's own quantity, stock and expiry, and lets only a permitt
   const denied = open("/warehouse/stock-requisition/sr-1", ["CanViewRawMaterialRequisitions", "CanIssueRawMaterialRequisitions"], requisition("sr-1"), withOptions);
   const panel = await screen.findByRole("region", { name: "Material to issue" });
   expect(await within(panel).findByText("Maize starch, dried")).toBeTruthy();
+  expect(within(panel).getByText(/D-9 · AR QCD\/RM\/26\/152/)).toBeTruthy();
   expect(within(panel).getByText("42 kg")).toBeTruthy();
   expect(within(panel).getByText("Expires first")).toBeTruthy();
   expect(within(panel).queryByRole("button", { name: /instead/ })).toBeNull();

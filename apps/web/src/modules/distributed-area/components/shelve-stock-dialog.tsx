@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -18,7 +19,7 @@ import { audit } from "../lib/distributed-access";
 import { shelvingProblems, shelvingRequest } from "../lib/shelving";
 import type { DistributedStock } from "../schemas/distributed-schema";
 
-export interface StockToPlace { materialName: string; batchNumber: string | null; quantity: number; unit: string | null; unitId: string | null }
+export interface StockToPlace { materialName: string; batchNumber: string | null; arNumber: string | null; quantity: number; unit: string | null; unitId: string | null }
 export interface ShelfPlacement { warehouseLocationShelfId: string; quantity: number; uomId: string | null; note: string }
 
 /**
@@ -61,7 +62,7 @@ export function PlaceStockDialog({ stock, kind, title, description, onPlace, onC
         <DialogBody className="space-y-4">
           <dl className="grid gap-x-8 gap-y-2 rounded-md bg-muted/50 p-3 text-sm sm:grid-cols-4">
             <div className="min-w-0 sm:col-span-2"><dt className="text-xs text-muted-foreground">Material</dt><dd className="break-words font-medium">{stock.materialName}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Batch</dt><dd className="font-medium">{stock.batchNumber ?? "–"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Batch</dt><dd className="font-medium"><StockLotReference number={stock.batchNumber} arNumber={stock.arNumber} /></dd></div>
             <div><dt className="text-xs text-muted-foreground">To shelve</dt><dd className="font-medium">{formatQuantityNumber(all, "calculated")} {unit}</dd></div>
           </dl>
           {racks.error ? <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">{racks.error}<Button type="button" size="sm" variant="outline" onClick={racks.retry}>Retry</Button></p> : null}

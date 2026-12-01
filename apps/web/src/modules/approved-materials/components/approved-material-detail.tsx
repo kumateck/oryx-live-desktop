@@ -27,8 +27,7 @@ export function ApprovedMaterialDetail({ material }: { material: MaterialHeader 
   const mayViewBinCard = has(binCardPermission);
   const availableTabs = [...tabs.filter(({ id }) => id !== "bin-card" || mayViewBinCard), ...(mayTrace ? traceTabs : [])];
   const [active, select] = useTabParam<Tab>(availableTabs, "stock");
-  // The header search filters the bin card, the one list here long enough to need it.
-  const search = usePageSearch("stock records", false);
+  const search = usePageSearch(active === "stock" ? "batch or AR number" : "stock records");
   return <article className="min-w-0 space-y-4">
     <PageHeader title={material.name} crumbs={[{ label: "Approved materials", to: `${approvedMaterialsPath}?type=${material.kind}` }, { label: material.name }]}
       actions={departmentId && mayPrint ? <PrintButton label="Print material details" preview={(close) => <StockReportPreview material={material} departmentId={departmentId} view="details" onClose={close} />} /> : undefined} />
@@ -41,7 +40,7 @@ export function ApprovedMaterialDetail({ material }: { material: MaterialHeader 
     {departmentId ? <Tabs label="Stock records" tabs={availableTabs} active={active} onSelect={select}>
       {(active === "stock" || active === "reserved") && mayPrint ? <div className="mb-3 flex justify-end"><PrintButton label={active === "stock" ? "Print stock by batch" : "Print reserved"}
         preview={(close) => <StockReportPreview material={material} departmentId={departmentId} view={active} search={search} onClose={close} />} /></div> : null}
-      {active === "stock" ? <StockByBatchTable materialId={material.id} departmentId={departmentId} /> : null}
+      {active === "stock" ? <StockByBatchTable materialId={material.id} departmentId={departmentId} search={search} /> : null}
       {active === "bin-card" && mayViewBinCard ? <div className="space-y-2">{mayPrint ? <div className="flex justify-end"><PrintButton label="Print bin card" preview={(close) => <BinCardPrint material={material} departmentId={departmentId} search={search} onClose={close} />} /></div> : null}
         <BinCardTable materialId={material.id} departmentId={departmentId} search={search} /></div> : null}
       {active === "reserved" ? <ReservedTable materialId={material.id} departmentId={departmentId} kind={material.kind} /> : null}

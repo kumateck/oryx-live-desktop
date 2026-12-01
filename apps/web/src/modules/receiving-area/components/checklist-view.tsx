@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { formatDate, formatMonthYear } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
@@ -15,7 +16,9 @@ const show = (value: number, unit: string | null) => toLargestUnit(value, unit, 
 const weights = (batch: ReceivedBatch) => batch.weights.length ? batch.weights.map((weight) => weight.gross).join(", ") : "–";
 const column = dataTableColumns<ReceivedBatch>();
 const columns = column.columns([
-  column.accessor((row) => row.number ?? "", { id: "number", header: "Batch", cell: ({ row }) => <span className="break-words font-medium">{row.original.number ?? "No number"}</span> }),
+  column.accessor((row) => row.number ?? "", { id: "number", header: "Batch", cell: ({ row }) => row.original.arNumber
+    ? <StockLotReference number={row.original.number} arNumber={row.original.arNumber} />
+    : <span className="break-words font-medium">{row.original.number ?? "No number"}</span> }),
   column.display({ id: "containers", header: "Containers", size: 190, cell: ({ row }) => `${row.original.containers} ${row.original.style ?? ""} × ${show(row.original.perContainer, row.original.unit)}` }),
   column.accessor("total", { header: "Quantity", size: 150, cell: ({ row }) => show(row.original.total, row.original.unit) }),
   column.accessor((row) => row.made ?? "", { id: "made", header: "Manufactured", size: 150, cell: ({ row }) => formatMonthYear(row.original.made) ?? "–" }),
@@ -23,7 +26,7 @@ const columns = column.columns([
   column.display({ id: "weights", header: "Gross weights", cell: ({ row }) => <span className="break-words">{weights(row.original)}</span> }),
 ]);
 const printColumns: PrintColumn<ReceivedBatch>[] = [
-  { id: "number", header: "Batch", cell: (row) => row.number ?? "No number" },
+  { id: "number", header: "Batch", cell: (row) => <>{row.number ?? "No number"}{row.arNumber ? <small>AR {row.arNumber}</small> : null}</> },
   { id: "containers", header: "Containers", cell: (row) => `${row.containers} ${row.style ?? ""} × ${show(row.perContainer, row.unit)}` },
   { id: "total", header: "Quantity", align: "right", cell: (row) => show(row.total, row.unit) },
   { id: "made", header: "Manufactured", cell: (row) => formatMonthYear(row.made) ?? "–" },

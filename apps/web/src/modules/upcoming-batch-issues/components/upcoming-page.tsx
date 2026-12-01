@@ -12,6 +12,7 @@ import { usePageSearch } from "@/shared/search/page-search";
 import { PageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { KindSwitch } from "@/shared/reference-data/kind-switch";
 import { materialKindLabels, useKindTabs, type MaterialKind } from "@/shared/reference-data/kind-tabs";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { AlternativeBatches, issuePermissions } from "@/modules/stock-issue/public";
 import { upcomingAudit as audit, upcomingPageSchema, type ReservedLot, type UpcomingBatch } from "../schemas/upcoming";
@@ -24,10 +25,10 @@ const show = (value: number, unit: string | null) => toLargestUnit(value, unit, 
 function Lots({ title, lots }: { title: string; lots: readonly ReservedLot[] }) {
   if (lots.length === 0) return null;
   return <div className="space-y-1"><h3 className="text-sm font-semibold">{title}</h3>
-    <Table aria-label={title}><TableHeader><TableRow><TableHead>Material</TableHead><TableHead>Lot</TableHead><TableHead>Store and shelf</TableHead><TableHead className="text-right">To pick</TableHead></TableRow></TableHeader>
+    <Table aria-label={title}><TableHeader><TableRow><TableHead>Material</TableHead><TableHead>Lot / AR number</TableHead><TableHead>Store and shelf</TableHead><TableHead className="text-right">To pick</TableHead></TableRow></TableHeader>
       <TableBody>{lots.map((lot, index) => <TableRow key={`${lot.materialId}-${lot.lotNumber ?? ""}-${String(index)}`}>
         <TableCell className="whitespace-normal"><div className="break-words font-medium">{lot.materialName ?? "Material"}</div><div className="text-xs text-muted-foreground">{lot.materialCode ?? ""}</div></TableCell>
-        <TableCell className="break-all">{lot.lotNumber ?? "–"}</TableCell>
+        <TableCell className="whitespace-normal"><StockLotReference number={lot.lotNumber} arNumber={lot.arNumber} /></TableCell>
         <TableCell className="whitespace-normal"><div>{lot.warehouse ?? "–"}</div><div className="text-xs text-muted-foreground">{lot.location || "No shelf recorded"}</div></TableCell>
         <TableCell className="text-right font-medium">{show(lot.quantity, lot.unit)}</TableCell>
       </TableRow>)}</TableBody></Table></div>;

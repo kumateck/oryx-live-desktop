@@ -24,7 +24,7 @@ export const materialHeaderSchema = z.object({ id: z.string().min(1), code: text
 export const shelfBatchRowsSchema = z.array(z.object({
   warehouseQuantity: z.number().finite().nullish(), warehouseUoM: z.object({ symbol: text }).nullish(),
   id: z.string().nullish(), quantity: amount, uoM: z.object({ id: z.string().nullish(), symbol: text }).nullish(),
-  materialBatch: z.object({ id: z.string().nullish(), batchNumber: text, manufacturingDate: z.string().nullish(), expiryDate: z.string().nullish(), effectiveExpiryDate: z.string().nullish(), retestDate: z.string().nullish(),
+  materialBatch: z.object({ id: z.string().nullish(), batchNumber: text, arNumber: text, manufacturingDate: z.string().nullish(), expiryDate: z.string().nullish(), effectiveExpiryDate: z.string().nullish(), retestDate: z.string().nullish(),
     material: z.object({ id: z.string().nullish(), code: text, name: text }).nullish() }).nullish(),
   warehouseLocationShelf: z.object({ id: z.string().nullish(), code: text, name: text,
     warehouseLocationRack: z.object({ name: text, warehouseLocation: z.object({ name: text, floorName: text }).nullish() }).nullish() }).nullish(),
@@ -35,7 +35,7 @@ export const shelfBatchRowsSchema = z.array(z.object({
   id: item.id ?? `row-${index}`, shelfBatchId: item.id ?? null, quantity: item.quantity, unit: item.uoM?.symbol ?? null, unitId: item.uoM?.id ?? null,
   stockState: item.stockState === "Usable" || item.stockState === "Expired" || item.stockState === "NotReleased" ? item.stockState : null,
   reserved: item.reservedQuantity ?? null, free: item.freeQuantity ?? null, stockUnit: item.stockUnit ?? item.uoM?.symbol ?? null,
-  batchNumber: item.materialBatch?.batchNumber ?? null, manufacturingDate: item.materialBatch?.manufacturingDate ?? null, expiryDate: item.materialBatch?.expiryDate ?? null,
+  batchNumber: item.materialBatch?.batchNumber ?? null, arNumber: item.materialBatch?.arNumber ?? null, manufacturingDate: item.materialBatch?.manufacturingDate ?? null, expiryDate: item.materialBatch?.expiryDate ?? null,
   batchId: item.materialBatch?.id ?? null, effectiveExpiryDate: item.materialBatch?.effectiveExpiryDate ?? item.materialBatch?.expiryDate ?? null,
   retestDate: item.materialBatch?.retestDate ?? null,
   materialName: item.materialBatch?.material?.name ?? null, materialCode: item.materialBatch?.material?.code ?? null,

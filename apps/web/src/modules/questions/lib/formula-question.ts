@@ -4,8 +4,8 @@ import type { FormQuestion } from "@/shared/form-response/form-model";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { FormulaScope } from "@/shared/formula/core/contracts";
 import { formulaValidationIdentity } from "@/shared/formula/core/validation-identity";
-import { parseUniversalNamedExpressions } from "@/shared/formula/builder/universal-named-expressions";
-import { assertCanonicalUniversalConfigKeys, canonicalizeUniversalInputTokens, UniversalVariableKeyFormat } from "@/shared/formula/builder/universal-variable-keys";
+import { canonicalizeUniversalInputTokens, UniversalVariableKeyFormat } from "@/shared/formula/builder/universal-variable-keys";
+import { variableKeyFormatForEditing } from "@/shared/formula/builder/universal-editor-variable-keys";
 import type { FormulaRevision, FormulaValidation, GovernedQuestion } from "@/shared/formula/governance-api";
 import { FormulaType, QuestionType } from "@/shared/questions/question-types";
 import { formulaScopeOptions, formulaTypeOptions, type QuestionFormulaValues } from "../schemas/formula-question-schema";
@@ -17,14 +17,9 @@ export const scopeFieldName = (key: string) => encodeURIComponent(key).replaceAl
 /** Universal formulas use dot-free variable names (standardWeight, sample1Weight) unless their own keys cannot meet that format. */
 export function withCanonicalVariableKeys(option: FormulaOptionJson): FormulaOptionJson {
   if (option.variableKeyFormat === UniversalVariableKeyFormat.CanonicalAlphanumeric) return option;
-  const candidate = { ...option, variableKeyFormat: UniversalVariableKeyFormat.CanonicalAlphanumeric };
-  try {
-    assertCanonicalUniversalConfigKeys(candidate);
-    parseUniversalNamedExpressions(candidate);
-    return candidate;
-  } catch {
-    return option;
-  }
+  return variableKeyFormatForEditing(option) === UniversalVariableKeyFormat.CanonicalAlphanumeric
+    ? { ...option, variableKeyFormat: UniversalVariableKeyFormat.CanonicalAlphanumeric }
+    : option;
 }
 /** The dot-free name of a legacy variable key, e.g. sampleInput1.wt becomes sample1Weight. Other keys are unchanged. */
 export const canonicalVariableKey = (key: string) => canonicalizeUniversalInputTokens(`:${key}`).slice(1);

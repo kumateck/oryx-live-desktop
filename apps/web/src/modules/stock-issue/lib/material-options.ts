@@ -8,7 +8,7 @@ const material = z.object({ id: z.string().nullish(), name: text, code: text }).
 const option = z.object({
   material, isMain: z.boolean().nullish(), isCurrent: z.boolean().nullish(), quantity: amount, unit: z.object({ symbol: text }).nullish(),
   available: amount, covers: z.boolean().nullish(), earliestExpiry: date,
-  batches: z.array(z.object({ materialBatchId: z.string().nullish(), batchNumber: text, quantity: amount, expiry: date })).nullish(),
+  batches: z.array(z.object({ materialBatchId: z.string().nullish(), batchNumber: text, arNumber: text, quantity: amount, expiry: date })).nullish(),
 });
 const line = z.object({
   requisitionItemId: z.string().nullish(), sourceMaterial: material, currentMaterialId: z.string().nullish(), revision: z.number().int().nullish(),
@@ -22,7 +22,7 @@ export const materialOptionsSchema = z.array(line).transform((lines) => lines.fl
     materialId: item.material.id, name: item.material.name ?? "Unnamed material", code: item.material.code,
     isMain: item.isMain === true, isCurrent: item.isCurrent === true, quantity: item.quantity, unit: item.unit?.symbol ?? null,
     available: item.available, covers: item.covers === true, earliestExpiry: item.earliestExpiry,
-    batches: (item.batches ?? []).map((batch, position) => ({ key: `${batch.materialBatchId ?? "batch"}-${position}`, number: batch.batchNumber, quantity: batch.quantity, expires: batch.expiry })),
+    batches: (item.batches ?? []).map((batch, position) => ({ key: `${batch.materialBatchId ?? "batch"}-${position}`, number: batch.batchNumber, arNumber: batch.arNumber, quantity: batch.quantity, expires: batch.expiry })),
   }] : []);
   return [{ key: entry.requisitionItemId ?? `line-${index}`, sourceMaterialId: entry.sourceMaterial.id, sourceName: entry.sourceMaterial.name ?? "Unnamed material",
     currentMaterialId: entry.currentMaterialId, revision: entry.revision ?? 0, canChange: entry.canChange === true, locked: entry.reason, options }];

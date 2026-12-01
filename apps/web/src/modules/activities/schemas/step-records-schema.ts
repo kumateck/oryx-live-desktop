@@ -39,8 +39,8 @@ const extra = z.object({ ...base, material: named, unit: named, quantity: amount
 const returnLine = { destinationWarehouse: named, returned: z.boolean().nullish() };
 const returns = z.object({ ...base, returnDate: text, batchNumber: text, status: z.number().nullish(), isFullReturn: z.boolean().nullish(),
   fullReturns: z.array(z.object({ ...returnLine, materialBatchReservedQuantity: z.object({ quantity: amount, uoM: named,
-    materialBatch: z.object({ batchNumber: text, material }).nullish() }).nullish() })).nullish(),
-  partialReturns: z.array(z.object({ ...returnLine, material, materialBatch: z.object({ batchNumber: text }).nullish(), quantity: amount, uoM: named })).nullish(),
+    materialBatch: z.object({ batchNumber: text, arNumber: text, material }).nullish() }).nullish() })).nullish(),
+  partialReturns: z.array(z.object({ ...returnLine, material, materialBatch: z.object({ batchNumber: text, arNumber: text }).nullish(), quantity: amount, uoM: named })).nullish(),
 });
 
 /** Historical records are validated separately from the mutable action preflight. */

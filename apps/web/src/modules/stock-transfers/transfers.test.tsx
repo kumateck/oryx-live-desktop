@@ -28,8 +28,8 @@ it("issues a transfer only when approved, covered, and not from expired stock", 
   expect(transferIssueBlock({ status: 1, quantity: 10 }, [batch(6)], today)).toContain("does not cover");
   expect(transferIssueBlock({ status: 1, quantity: 10 }, [batch(10, "2026-10-02T00:00:00")], today)).toContain("expired");
   expect(transferIssueBlock({ status: 1, quantity: 10 }, [batch(6), batch(4)], today)).toBeNull();
-  expect(holdingRowsSchema.parse([{ id: "h1", batches: [{ quantity: 5, sourceWarehouse: { name: "Beta raw store" }, materialBatch: { id: "b1", batchNumber: "B-1", uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose" } } }, { quantity: 1, materialBatch: {} }] }]))
-    .toEqual([{ key: "h1:b1:0", holdingId: "h1", batchId: "b1", batchNumber: "B-1", expires: null, materialName: "Lactose", materialCode: null, quantity: 5, unit: "kg", unitId: "u", from: "Beta raw store" }]);
+  expect(holdingRowsSchema.parse([{ id: "h1", batches: [{ quantity: 5, sourceWarehouse: { name: "Beta raw store" }, materialBatch: { id: "b1", batchNumber: "B-1", arNumber: "QCD/RM/26/153", uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose" } } }, { quantity: 1, materialBatch: {} }] }]))
+    .toEqual([{ key: "h1:b1:0", holdingId: "h1", batchId: "b1", batchNumber: "B-1", arNumber: "QCD/RM/26/153", expires: null, materialName: "Lactose", materialCode: null, quantity: 5, unit: "kg", unitId: "u", from: "Beta raw store" }]);
 });
 
 const transfer = (id: string, kind: number, status = 1) => ({ id, status, quantity: 10, uoM: { symbol: "kg" }, material: { name: kind ? "Bottle caps" : "Lactose", code: "M-1", kind }, toDepartment: { name: "Beta Production" }, fromDepartment: { name: "General Production" }, createdAt: "2026-10-01T09:00:00Z", reason: "<p>Short for batch 12</p>" });
@@ -51,10 +51,10 @@ function open(address: string, permissions: string[], issued?: { history: boolea
       return Response.json({ ...transfer("t1", 0, 3), rejectionReason: "Stock is committed to a running campaign", rejectedAt: "2026-11-19T07:00:00Z", rejectedBy: { name: "Ama Mensah" } });
     if (url.pathname.endsWith("/stock-transfer/batch/t1")) {
       if (issued) return Response.json(issued.history ? [{ quantityToTake: 10, batch: { id: "b2", batchNumber: "ISSUED-LOT" } }] : []);
-      return Response.json([{ quantityToTake: 10, batch: { id: "b1", batchNumber: "B-1", expiryDate: "2020-01-01T00:00:00Z", effectiveExpiryDate: "2099-01-01T00:00:00Z", expired: false } }]);
+      return Response.json([{ quantityToTake: 10, batch: { id: "b1", batchNumber: "B-1", arNumber: "QCD/RM/26/153", expiryDate: "2020-01-01T00:00:00Z", effectiveExpiryDate: "2099-01-01T00:00:00Z", expired: false } }]);
     }
     if (url.pathname.endsWith("/stock-transfer/t1")) return Response.json({ ...transfer("t1", 0), ...(issued ? { issuedAt: "2026-10-01T10:00:00Z" } : {}) });
-    if (url.pathname === "/api/v1/material/holding") return Response.json({ data: [{ id: "h1", batches: [{ quantity: 5, sourceWarehouse: { name: "Beta raw store" }, materialBatch: { id: "b1", batchNumber: "B-1", uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose" } } }] }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
+    if (url.pathname === "/api/v1/material/holding") return Response.json({ data: [{ id: "h1", batches: [{ quantity: 5, sourceWarehouse: { name: "Beta raw store" }, materialBatch: { id: "b1", batchNumber: "B-1", arNumber: "QCD/RM/26/153", uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose" } } }] }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname.includes("/warehouse/rack")) return Response.json([{ id: "r1", name: "Rack 1", warehouseLocation: { name: "Receiving store" }, shelves: [{ id: "s1", code: "A1" }] }]);
     return new Response(null, { status: 204 });
   });
@@ -106,6 +106,7 @@ it("offers transferred stock shelving with its own assignment key, independently
   cleanup();
   open("/warehouse/stock-transfer-requests/allocation", ["CanViewRawMaterialTransferList", "CanAssignRawMaterialStockTransfers"]);
   await screen.findByText("Beta raw store");
+  expect(screen.getByText("AR QCD/RM/26/153")).toBeTruthy();
   await openMenu(/Actions for Lactose/);
   expect(screen.getByRole("menuitem", { name: "Put on shelves" })).toBeTruthy();
 });
@@ -117,6 +118,7 @@ it.each([
   const user = userEvent.setup();
   const { calls } = open("/warehouse/stock-transfer-requests/allocation", [view, assign]);
   await screen.findByText("Beta raw store");
+  expect(screen.getByText("AR QCD/RM/26/153")).toBeTruthy();
   await openMenu(/Actions for Lactose/);
   await user.click(screen.getByRole("menuitem", { name: "Put on shelves" }));
   const dialog = await screen.findByRole("dialog");
