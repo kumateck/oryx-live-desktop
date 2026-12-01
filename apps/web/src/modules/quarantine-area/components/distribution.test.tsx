@@ -82,6 +82,7 @@ it("renders distribution actions from the actual GRN contract whose batch materi
   expect(screen.getByRole("columnheader", { name: "Dates" })).toBeTruthy();
   const row = screen.getByText("BNTXOCT16A").closest("tr");
   if (!row) throw new Error("Expected the first batch row");
+  expect(within(row).getByText("AR QCD/RM/26/512")).toBeTruthy();
   expect(within(row).getAllByRole("term").map((term) => term.textContent)).toEqual([
     "Received", "Allocated", "Distributed", "Manufacturing", "Expiry", "Retest",
   ]);
@@ -89,6 +90,7 @@ it("renders distribution actions from the actual GRN contract whose batch materi
     "10 kg", "0 mg", "2 kg", "Oct 2026", "Oct 2027", "–",
   ]);
   const { dialog } = await review();
+  expect(within(dialog).getByText("AR QCD/RM/26/513")).toBeTruthy();
   expect(within(dialog).getByText("13 kg")).toBeTruthy();
   expect(within(dialog).getByText("10 kg")).toBeTruthy();
 });

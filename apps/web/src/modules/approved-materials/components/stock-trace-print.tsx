@@ -65,7 +65,7 @@ export function StockTraceDocument({ data: snapshot, view = "details", search = 
       { label: "Awaiting shelf receipt", value: amount(snapshot.inTransitStock) }, { label: "Bin card difference", value: amount(snapshot.ledgerGap) },
     ]} /><p>Opening + receipts − outward movements = closing bin-card balance. Reservations are included in shelf stock. Floor stock excludes recorded returns and consumption. Position and consumption totals are cumulative at the snapshot; the store balance period applies to opening, receipts and outward movements.</p></section> : null}
     {sections.filter((section) => full || section.id === view).map((section) => {
-      const rows = snapshot.rows.filter((row) => row.state === section.state && matches(search, snapshot, [row.materialBatchNumber, row.warehouse, row.shelf, row.reference, row.product, row.productBatchNumber, row.actor]));
+      const rows = snapshot.rows.filter((row) => row.state === section.state && matches(search, snapshot, [row.materialBatchNumber, row.arNumber, row.warehouse, row.shelf, row.reference, row.product, row.productBatchNumber, row.actor]));
       return <ReportSection key={section.id} title={stockReportTitles[section.id]} columns={columns} rows={rows} rowKey={(row) => `${row.state}:${row.id}:${row.warehouse}`} empty={section.id === "consumed" ? "No confirmed consumption recorded" : "No stock recorded in this position"} />;
     })}
     {full || view === "bin-card" ? <ReportSection title="Bin card" columns={ledgerColumns} rows={ledger} rowKey={(row) => row.id} empty="No bin card entries" /> : null}

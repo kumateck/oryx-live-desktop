@@ -17,7 +17,7 @@ afterEach(() => { cleanup(); forgetSession(); });
 const batch = (id: string, quantity: number, kind = 0) => ({ quantity, uoM: { symbol: "kg" }, materialBatch: { id, batchNumber: id.toUpperCase(), expiryDate: "2099-01-01T00:00:00Z", material: { name: "Lactose", code: "RM-2", kind } } });
 const swap = (extra: object = {}) => ({ id: "sw-1", status: 0, firstWarehouse: { name: "General raw store" }, secondWarehouse: { name: "Beta raw store" }, firstSwapShelfMaterialBatches: [batch("b1", 10)], secondSwapShelfMaterialBatches: [batch("b2", 6), batch("b3", 4)], ...extra });
 const note = { id: "rn-1", batchNumber: "T081K004", isFullReturn: false, productionScheduleProduct: { product: { name: "Paracetamol syrup" } },
-  partialReturns: [{ returned: false, quantity: 2, uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose", kind: 0 }, materialBatch: { id: "b1", batchNumber: "B-1" } }, { returned: true, quantity: 1, uoM: { id: "u", symbol: "kg" }, material: { name: "Sorbitol", kind: 0 }, materialBatch: { id: "b2", batchNumber: "B-2" } }] };
+  partialReturns: [{ returned: false, quantity: 2, uoM: { id: "u", symbol: "kg" }, material: { name: "Lactose", kind: 0 }, materialBatch: { id: "b1", batchNumber: "B-1", arNumber: "QCD/RM/26/516" } }, { returned: true, quantity: 1, uoM: { id: "u", symbol: "kg" }, material: { name: "Sorbitol", kind: 0 }, materialBatch: { id: "b2", batchNumber: "B-2" } }] };
 
 it("reads swaps and return notes, and holds a swap whose sides differ", () => {
   expect(approveBlock(swapSchema.parse(swap())!)).toBeNull();
@@ -31,7 +31,7 @@ it("reads swaps and return notes, and holds a swap whose sides differ", () => {
   expect(restocked({ lines: parsed.lines.map((line) => ({ ...line, returned: true })) })).toBe("all");
   // Full-return lines carry the issued allocations selected by the backend.
   expect(returnNoteSchema.parse({ id: "rn-2", isFullReturn: true, fullReturns: [{ returned: false, materialBatchReservedQuantity: { quantity: 7, materialBatch: { id: "b9", batchNumber: "B-9", uoM: { id: "u", symbol: "kg" }, material: { name: "Maize starch", kind: 1 } } } }] })?.lines)
-    .toEqual([{ key: "b9-0", batchId: "b9", batchNumber: "B-9", materialName: "Maize starch", materialCode: null, kind: 1, quantity: 7, unit: "kg", unitId: "u", returned: false }]);
+    .toEqual([{ key: "b9-0", batchId: "b9", batchNumber: "B-9", arNumber: null, materialName: "Maize starch", materialCode: null, kind: 1, quantity: 7, unit: "kg", unitId: "u", returned: false }]);
 });
 
 it("combines outstanding allocations of the same lot for one complete warehouse receipt", () => {
@@ -85,9 +85,12 @@ it("lets the store that is asked decide a swap, after a confirmation", async () 
 it("offers shelving for returned material that is not back on a shelf yet", async () => {
   open("/warehouse/material-returns/rn-1/details", ["CanViewMaterialsReturnNote", "CanAssignRawMaterialsStockToShelves"]);
   expect(await screen.findByText("Lactose")).toBeTruthy();
+  expect(screen.getByText("AR QCD/RM/26/516")).toBeTruthy();
   expect(screen.getByText("1 of 2")).toBeTruthy();
   await openMenu(/Actions for Lactose/);
   expect(screen.getByRole("menuitem", { name: "Put on shelves" })).toBeTruthy();
   // Sorbitol is already back on shelves, so it has no menu.
   expect(screen.queryByRole("button", { name: /Actions for Sorbitol/ })).toBeNull();
+  await userEvent.click(screen.getByRole("menuitem", { name: "Put on shelves" }));
+  expect(within(await screen.findByRole("dialog")).getByText("AR QCD/RM/26/516")).toBeTruthy();
 });

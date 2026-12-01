@@ -154369,6 +154369,13 @@
               "type": "string"
             },
             "nullable": true
+          },
+          "lots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialStockLotDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -160683,6 +160690,20 @@
           "substituteUnavailableReason": {
             "type": "string",
             "nullable": true
+          },
+          "freeLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialStockLotDto"
+            },
+            "nullable": true
+          },
+          "reservedLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialStockLotDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -160758,6 +160779,20 @@
           },
           "substituteUnavailableReason": {
             "type": "string",
+            "nullable": true
+          },
+          "freeLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialStockLotDto"
+            },
+            "nullable": true
+          },
+          "reservedLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialStockLotDto"
+            },
             "nullable": true
           }
         },
@@ -185508,6 +185543,10 @@
           "notes": {
             "type": "string",
             "nullable": true
+          },
+          "arNumber": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -185662,6 +185701,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "arNumber": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -193335,6 +193378,10 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "arNumber": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -193897,6 +193944,10 @@
             "format": "double"
           },
           "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "arNumber": {
             "type": "string",
             "nullable": true
           }
@@ -198989,6 +199040,32 @@
           "order": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Materials.MaterialStockLotDto": {
+        "type": "object",
+        "properties": {
+          "materialBatchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "arNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

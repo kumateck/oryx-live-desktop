@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stockLotsSchema } from "@/shared/stock/stock-schema";
 
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 const text = z.string().nullish().transform((value) => value?.trim() ?? "");
@@ -9,6 +10,7 @@ export const batchMaterialsSchema = z.array(z.object({
   materialDepartment: z.object({ uoM: z.object({ id: z.string().nullish(), symbol: text }).nullish() }).nullish(),
   baseUoM: z.object({ symbol: text }).nullish(),
   quantityNeeded: amount, quantityOnHand: amount, frozenQuantity: amount, totalFrozenQuantity: amount,
+  freeLots: stockLotsSchema, reservedLots: stockLotsSchema,
   status: z.number().nullish(),
   // A substitute the batch may use instead of its main material (parentMaterial), listed by the server as its own row.
   isSubstitute: z.boolean().nullish(), parentMaterial: z.object({ id: z.string().nullish(), code: text, name: text }).nullish(),
@@ -23,6 +25,7 @@ export const batchMaterialsSchema = z.array(z.object({
   needed: item.quantityNeeded, onHand: item.quantityOnHand,
   // Stock set aside for this batch, and stock set aside for any batch.
   reserved: item.frozenQuantity, reservedByAll: item.totalFrozenQuantity,
+  freeLots: item.freeLots, reservedLots: item.reservedLots,
   elsewhere: item.material?.totalStock ?? 0, source: item.status ?? null,
 }))).nullish().transform((value) => (value ?? []).map((item, index) => ({ ...item, id: `${item.materialId ?? "material"}-${index}` })));
 export type BatchMaterial = z.infer<typeof batchMaterialsSchema>[number];

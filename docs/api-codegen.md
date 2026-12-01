@@ -1,3 +1,15 @@
+Stock lot AR numbers (2026-12-01) add free and reserved lots to the production
+schedule material-stock rows, lot references to the incoming stock pipeline, and
+`arNumber` to upcoming issue lots, requisition substitute previews, stock
+adjustment detail lines and stock discrepancy records. The existing stock-by-batch
+search parameter filters by batch or AR number. Import
+these properties and the shared lot schema with
+`bun scripts/import-stock-lot-ar-numbers.ts EXPORT.json`, then regenerate and check.
+The typed digest is
+`96452611445a5f74d20601a2c42b452addad79b93be595331daf91a5bfb9df46`.
+Removing the adjustment and discrepancy properties reproduces `17968747…af94`.
+Removing the new properties and lot schema reproduces `8b9bf25c…e111e`.
+
 Packing style history adds two typed product history reads and the edit reason
 and expected revision on packing style saves. Import the metadata-only backend
 export with `bun scripts/import-packing-style-history.ts EXPORT.json`, then

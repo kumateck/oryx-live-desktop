@@ -3,7 +3,7 @@ import { z } from "zod";
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const material = z.object({
   materialId: z.string(), materialCode: text, materialName: text, kind: z.union([z.literal(0), z.literal(1)]),
-  lotNumber: text, warehouse: text, location: text, quantity: z.number().finite(), unit: text,
+  lotNumber: text, arNumber: text, warehouse: text, location: text, quantity: z.number().finite(), unit: text,
 });
 const batch = z.object({
   bmrId: z.string(), productionScheduleProductId: z.string(), productCode: text, productName: text, scheduleCode: text,

@@ -3329,6 +3329,13 @@ export type DomainEntitiesWarehousesWarehouseStockDto = {
 export type DomainEntitiesMaterialsMaterialPipelineStage =
   0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type DomainEntitiesRequisitionsProcurementSource = 0 | 1;
+export type DomainEntitiesMaterialsMaterialStockLotDto = {
+  materialBatchId?: string;
+  batchNumber?: string | null;
+  arNumber?: string | null;
+  quantity?: number;
+  unit?: string | null;
+};
 export type DomainEntitiesMaterialsMaterialPipelineStockDto = {
   id?: string;
   reference?: string | null;
@@ -3341,6 +3348,7 @@ export type DomainEntitiesMaterialsMaterialPipelineStockDto = {
   expectedAvailabilityDate?: string | null;
   lastUpdatedAt?: string;
   departments?: string[] | null;
+  lots?: DomainEntitiesMaterialsMaterialStockLotDto[] | null;
 };
 export type DomainEntitiesDepartmentsDepartmentDto = {
   id?: string;

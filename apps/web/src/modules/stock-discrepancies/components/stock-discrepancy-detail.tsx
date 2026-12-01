@@ -41,7 +41,7 @@ export function StockDiscrepancyEvidence({ id, embedded = false }: { id: string;
   const { has } = useAccess();
   return <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(record) => <div className="space-y-4">
     <p className="text-sm font-medium">{stockDiscrepancyStatus(record)}</p>
-    <DetailGroup title="Physical count evidence"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber} />
+    <DetailGroup title="Physical count evidence"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber} /><DetailItem label="AR number" value={record.arNumber} />
       <DetailItem label="Recorded quantity" value={`${formatQuantityNumber(record.systemQuantitySnapshot, "entered")} ${record.unit}`} /><DetailItem label="Physical count" value={`${formatQuantityNumber(record.physicalQuantity, "entered")} ${record.unit}`} />
       <DetailItem label="Variance" value={`${formatQuantityNumber(record.variance, "calculated")} ${record.unit}`} /><DetailItem label="Reason" value={discrepancyReasons[record.reasonCode]} />
       <DetailItem label="Investigation notes" value={record.notes} /><DetailItem label="Reported" value={formatDateTime(record.createdAt)} /><DetailItem label="Reconciled" value={formatDateTime(record.reconciledAt)} /></DetailGroup>

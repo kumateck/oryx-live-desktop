@@ -3277,6 +3277,7 @@ export type DomainEntitiesStockAdjustmentsStockAdjustmentLineDetailDto = {
   uom?: DomainEntitiesBaseUnitOfMeasureDto;
   reasonCode?: string | null;
   notes?: string | null;
+  arNumber?: string | null;
 };
 export type DomainEntitiesStockAdjustmentsStockAdjustmentDetailDto = {
   id?: string;
@@ -3308,6 +3309,7 @@ export type DomainEntitiesStockAdjustmentsStockDiscrepancyDto = {
   rejected?: boolean;
   reconciledAt?: string | null;
   createdAt?: string;
+  arNumber?: string | null;
 };
 export type DomainEntitiesWarehousesWarehouseType = 0 | 1 | 2 | 3;
 export type DomainEntitiesWarehousesRequestCreateWarehouseLocationShelfRequest =
@@ -4586,6 +4588,7 @@ export type DomainEntitiesRequisitionsStockRequisitionMaterialOptionBatchDto = {
   batchNumber?: string | null;
   quantity?: number;
   expiry?: string | null;
+  arNumber?: string | null;
 };
 export type DomainEntitiesRequisitionsStockRequisitionMaterialOptionDto = {
   material?: SharedCollectionItemDto;
