@@ -6,7 +6,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
 import type { ProcedureOptions } from "../../hooks/use-procedure-options";
-import { hasOperation, type ProcedureStep } from "../../lib/procedure";
+import { ardUsedByOtherSteps, hasOperation, type ProcedureStep } from "../../lib/procedure";
 import { procedureStepFormSchema, type ProcedureStepFormValues } from "../../schemas/procedure-schema";
 import { PartyFields } from "./party-fields";
 
@@ -23,6 +23,12 @@ export function StepDialog({ editing, steps, options, onSubmit, onClose }: {
 
   // Operations already used by another step are not offered; the one being edited stays available.
   const operations = useMemo(() => options.operations.filter((item) => !hasOperation(steps, item.value, editing?.key ?? null)), [options.operations, steps, editing]);
+  // An ATR stage linked by another step is shown but cannot be chosen again.
+  const usedArd = useMemo(() => ardUsedByOtherSteps(steps, editing?.key ?? null), [steps, editing]);
+  const ard = useMemo(() => options.ard.map((option) => {
+    const usedBy = usedArd.get(option.value);
+    return usedBy ? { ...option, label: `${option.label} — used by ${usedBy}`, disabled: true } : option;
+  }), [options.ard, usedArd]);
   const fields = useMemo(() => [
     { type: InputTypes.SELECT, name: "operation", label: "Operation", mode: "single", source: "sync", options: operations, required: true,
       placeholder: operations.length ? "Select an operation" : "No operations left for this department" },
@@ -34,6 +40,8 @@ export function StepDialog({ editing, steps, options, onSubmit, onClose }: {
 
   const submit = form.handleSubmit((values) => {
     if (hasOperation(steps, values.operation.value, editing?.key ?? null)) { form.setError("operation", { message: "This operation is already a step" }); return; }
+    const taken = values.parties.findIndex((item) => item.ard && usedArd.has(item.ard.value));
+    if (taken >= 0) { form.setError(`parties.${taken}.ard`, { message: `This ATR stage is already used by ${usedArd.get(values.parties[taken]?.ard?.value ?? "")}` }); return; }
     onSubmit(values);
   });
 
@@ -46,7 +54,7 @@ export function StepDialog({ editing, steps, options, onSubmit, onClose }: {
           {options.error ? <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">{options.error}
             <Button type="button" size="sm" variant="outline" onClick={options.retry}>Retry</Button></p> : null}
           <FormWizard form={form} fields={fields} className="md:grid-cols-2" />
-          <PartyFields form={form} users={options.users} roles={options.roles} ard={options.ard} />
+          <PartyFields form={form} users={options.users} roles={options.roles} ard={ard} />
         </DialogBody>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
