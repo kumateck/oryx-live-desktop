@@ -99,6 +99,23 @@ const responses: FormResponseDto[] = [
 ];
 
 describe("worksheet tests", () => {
+  it("shows saved uniformity readings and keeps a governed result authoritative", () => {
+    const config = (mode: string, sampleCount: number) => JSON.stringify({ type: 2, expression: JSON.stringify({ mode, sampleCount, nominal: 50, decimalPlaces: 2 }) });
+    const field = { id: "uniformity", question: { type: QuestionType.Formula, options: [{ name: config("tube", 10) }] } };
+    const uniformitySections = [{ id: "weight", name: "Uniformity of weight", fields: [field] }];
+    const value = JSON.stringify({ settings: config("capsule", 2), inputs: { bulkCapsules: "110.1523", bulkShells: "12", capsWts: ["53.241", "57"], shellWts: ["6", "6"] }, results: { plusDev: 999 } });
+    const uniformityResponses = [{ formField: { id: field.id }, value, ...governed([{ key: "plusDeviation", value: "3.41", unit: "%" }]) }];
+    const { rerender } = render(<WorksheetTests sections={uniformitySections} responses={uniformityResponses} />);
+    expect(screen.getByText("Weight of 2 Capsules")).toBeTruthy();
+    expect(screen.getByText("110.1523")).toBeTruthy();
+    expect(screen.getByText("53.241")).toBeTruthy();
+    expect(screen.getByText("Result").nextElementSibling?.textContent).toContain("3.41 %");
+    expect(screen.queryByText(/999/)).toBeNull();
+    rerender(<WorksheetTests sections={uniformitySections} responses={uniformityResponses} blank />);
+    expect(screen.getByText(/Combined Weight of 10 Tubes/)).toBeTruthy();
+    expect(screen.queryByText("110.1523")).toBeNull();
+  });
+
   it("numbers each test with its specification, aligns simple answers and shows a calculated test's result", () => {
     render(<WorksheetTests sections={sections} responses={responses} />);
     const description = screen.getByRole("region", { name: "Test 1" });

@@ -32,7 +32,7 @@ function CountForm({ shelves }: { shelves: z.infer<typeof shelfSchema>[] }) {
   const [read] = materialsApi.useLazyGetApiV1MaterialShelfQuery();
   const [create] = warehouseApi.usePostApiV1StockDiscrepancyMutation();
   const fields: WizardField<Values>[] = [
-    { type: InputTypes.SELECT, name: "shelf", label: "Batch and shelf", mode: "single", source: "sync", required: true, options: shelves.map((row) => ({ value: row.id, label: `${row.materialBatch.material?.name ?? "Material"} · ${row.materialBatch.batchNumber ?? "Batch"} · ${row.warehouseLocationShelf?.name ?? "Shelf"} · ${formatQuantityNumber(row.quantity, "entered")} ${row.uoM?.symbol ?? ""}` })) },
+    { type: InputTypes.SELECT, name: "shelf", label: "Batch and shelf", mode: "single", source: "sync", required: true, options: shelves.map((row) => ({ value: row.id, label: `${row.materialBatch.material?.name ?? "Material"} · ${row.materialBatch.batchNumber ?? "Batch"}${row.materialBatch.arNumber ? ` · AR ${row.materialBatch.arNumber}` : ""} · ${row.warehouseLocationShelf?.name ?? "Shelf"} · ${formatQuantityNumber(row.quantity, "entered")} ${row.uoM?.symbol ?? ""}` })) },
     { type: InputTypes.NUMBER, name: "count", label: `Physical count${shelf?.uoM?.symbol ? ` (${shelf.uoM.symbol})` : " (shelf unit)"}`, min: 0, step: 0.000001, required: true },
     { type: InputTypes.RADIO, name: "reason", label: "Reason", options: discrepancyReasons.map((label, value) => ({ value: String(value), label })) },
     { type: InputTypes.TEXTAREA, name: "notes", label: "Observation and investigation notes", required: true, rows: 4 },

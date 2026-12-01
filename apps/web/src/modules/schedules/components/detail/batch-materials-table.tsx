@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { ListDataTable, dataTableColumns } from "@/shared/datatable";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
+import type { StockLot } from "@/shared/stock/stock-schema";
 import { StockAvailabilityDialog, type StockMaterial } from "@/shared/stock/stock-availability-dialog";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { audit, schedulePermissions } from "../../lib/schedule-access";
@@ -14,6 +16,19 @@ import type { BatchMaterial } from "../../schemas/batch-schema";
 const column = dataTableColumns<BatchMaterial>();
 // Worked out by the system, so capped at four decimals.
 const quantity = (value: number, unit: string | null) => toLargestUnit(value, unit, "calculated")?.text ?? String(value);
+
+function StockQuantity({ total, unit, lots, label }: { total: number; unit: string | null; lots: readonly StockLot[]; label: string }) {
+  return <div className="space-y-1"><div>{quantity(total, unit)}</div>
+    {lots.length === 1 && lots[0] ? <div className="text-xs"><StockLotReference number={lots[0].batchNumber} arNumber={lots[0].arNumber} /></div>
+      : lots.length > 1 ? <details className="text-xs">
+        <summary className="cursor-pointer text-primary">{label} ({lots.length})</summary>
+        <ul className="mt-1 space-y-1.5">{lots.map(lot => <li key={`${lot.materialBatchId}:${lot.unit ?? ""}`}>
+          <StockLotReference number={lot.batchNumber} arNumber={lot.arNumber} />
+          <div>{quantity(lot.quantity, lot.unit)}</div>
+        </li>)}</ul>
+      </details> : null}
+  </div>;
+}
 
 /**
  * `choice` makes lines with substitutes selectable before the batch starts: main is chosen by default, and the chosen
@@ -40,8 +55,10 @@ export function BatchMaterialsTable({ title, rows, loading, error, onRetry, acti
           {item.unusableReason ? <div className="text-xs text-amber-700 dark:text-amber-300">Cannot be used: {item.unusableReason}</div> : null}
         </div></div>; } }),
     column.accessor((item) => item.unusableReason ? "–" : quantity(item.needed, item.unit), { id: "needed", header: "Needed", size: 120 }),
-    column.accessor((item) => quantity(item.reserved, item.unit), { id: "reserved", header: "Reserved for batch", size: 150 }),
-    column.accessor((item) => quantity(freeStock(item), item.unit), { id: "free", header: "Free in warehouse", size: 150 }),
+    column.accessor((item) => quantity(item.reserved, item.unit), { id: "reserved", header: "Reserved for batch", size: 150, cell: ({ row }) =>
+      <StockQuantity total={row.original.reserved} unit={row.original.unit} lots={row.original.reservedLots} label="Reserved lots and AR numbers" /> }),
+    column.accessor((item) => quantity(freeStock(item), item.unit), { id: "free", header: "Free in warehouse", size: 150, cell: ({ row }) =>
+      <StockQuantity total={freeStock(row.original)} unit={row.original.unit} lots={row.original.freeLots} label="Available lots and AR numbers" /> }),
     // Opens where that stock is, store by store, and what is on its way in.
     column.accessor((item) => quantity(item.elsewhere, item.unit), { id: "elsewhere", header: "All other stock", size: 140, cell: ({ row, getValue }) => {
       const item = row.original;

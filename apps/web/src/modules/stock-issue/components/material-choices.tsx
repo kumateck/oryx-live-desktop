@@ -36,7 +36,7 @@ function Option({ line, option, mayChoose, onChoose }: { line: MaterialOptionLin
       <dt className="text-muted-foreground">Expiry</dt><dd>{expiry(option.earliestExpiry)}</dd>
     </dl>
     {option.batches.length ? <p className="break-words text-xs text-muted-foreground">Would use: {option.batches.map((batch) =>
-      `${batchNumber(batch.number)} · ${amount(batch.quantity, option.unit)}${batch.expires ? ` · ${formatMonthYear(batch.expires) ?? ""}` : ""}`).join("; ")}</p> : null}
+      `${batchNumber(batch.number)} · AR ${batch.arNumber ?? "not recorded"} · ${amount(batch.quantity, option.unit)}${batch.expires ? ` · ${formatMonthYear(batch.expires) ?? ""}` : ""}`).join("; ")}</p> : null}
     {!option.isCurrent && mayChoose && line.canChange ? <Button type="button" size="sm" variant="outline" disabled={!option.covers} onClick={onChoose}>
       <Replace />Issue {option.name} instead</Button> : null}
   </li>;

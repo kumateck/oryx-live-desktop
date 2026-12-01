@@ -15,6 +15,7 @@ import { UniversalVariableKeyFormat } from "./types";
 import SettingsPanel from "./panels/settings";
 import ExpressionPanel from "./panels/expression";
 import { normalizeExpressionPayload } from "./normalizer";
+import { variableKeyFormatForEditing } from "@/shared/formula/builder/universal-editor-variable-keys";
 import {
   canonicalInputKey,
   concentrationUnitForEditing,
@@ -214,6 +215,8 @@ export const UniversalConfig: React.FC<TheAduseiFormulaProps> = ({
             prev.noOfReadings,
           noOfSamples: derivedNoOfSamples ?? prev.noOfSamples,
           standardInTable: derivedStandardInTable ?? prev.standardInTable,
+          standardInput: parsed.standardInput ?? prev.standardInput,
+          sampleInput: parsed.sampleInput ?? prev.sampleInput,
           formulaInTable: parsed.formulaInTable ?? prev.formulaInTable,
           calculateAvgInTable:
             parsed.calculateAvgInTable ?? prev.calculateAvgInTable,
@@ -235,8 +238,7 @@ export const UniversalConfig: React.FC<TheAduseiFormulaProps> = ({
           namedExpressionsEnabled:
             parsed.namedExpressionsEnabled ?? prev.namedExpressionsEnabled,
           namedExpressions: parsed.namedExpressions ?? prev.namedExpressions,
-          variableKeyFormat:
-            parsed.variableKeyFormat ?? UniversalVariableKeyFormat.LegacyDotted,
+          variableKeyFormat: variableKeyFormatForEditing(parsed),
           concentrationUnit: concentrationUnitForEditing(parsed),
           measurementAliases: measurementAliasesForEditing(parsed),
         };
@@ -304,8 +306,7 @@ export const UniversalConfig: React.FC<TheAduseiFormulaProps> = ({
           manualVarExpressions: {},
           namedExpressionsEnabled: parsed.namedExpressionsEnabled ?? false,
           namedExpressions: parsed.namedExpressions ?? [],
-          variableKeyFormat:
-            parsed.variableKeyFormat ?? UniversalVariableKeyFormat.LegacyDotted,
+          variableKeyFormat: variableKeyFormatForEditing(parsed),
           concentrationUnit: concentrationUnitForEditing(parsed),
           measurementAliases: measurementAliasesForEditing(parsed),
           columnExpressions: parsed.columnExpressions ?? {},

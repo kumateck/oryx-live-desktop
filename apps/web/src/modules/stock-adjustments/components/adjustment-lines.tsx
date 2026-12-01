@@ -35,7 +35,7 @@ function Line({ form, index, kind, onRemove }: { form: Form; index: number; kind
   const fields: WizardField<AdjustmentFormValues>[] = [
     { type: InputTypes.SELECT, name: `lines.${index}.material`, label: "Material", mode: "single", source: "async", loadOptions: loadMaterials, required: true, placeholder: "Search for a material" },
     { type: InputTypes.SELECT, name: `lines.${index}.stock`, label: "Batch and shelf", mode: "single", source: "sync", required: true, disabled: !material,
-      options: stocks.map((item) => ({ value: item.id, label: `${item.batchNumber ?? "No batch number"} · ${item.shelf}` })),
+      options: stocks.map((item) => ({ value: item.id, label: [item.batchNumber ?? "No batch number", item.arNumber ? `AR ${item.arNumber}` : null, item.shelf].filter(Boolean).join(" · ") })),
       placeholder: !material ? "Choose the material first" : shelves.isFetching ? "Loading…" : stocks.length ? "Select what was counted" : "Your store holds none of this material" },
     { type: InputTypes.NUMBER, name: `lines.${index}.counted`, label: `Counted${unit ? ` (${unit})` : ""}`, min: 0, required: true },
     { type: InputTypes.SELECT, name: `lines.${index}.reason`, label: "Reason", mode: "single", source: "sync", options: reasons, required: true },

@@ -116,6 +116,54 @@ describe("aliases for the shared standard and sample inputs", () => {
     });
   });
 
+  it.each([undefined, 0, 1])("offers sample aliases with standards disabled in key format %s", async (variableKeyFormat) => {
+    const saved = vi.fn<(value: string) => void>();
+    const user = userEvent.setup();
+    const parsed = { ...config(":sampleInput.wt"), variableKeyFormat,
+      standardInTable: false, standardInput: false, headers: ["Sample 1", "Sample 2"] };
+    render(<TheAduseiFormula type={FormulaType.Universal} value={JSON.stringify(parsed)} onChange={saved} />);
+    expect(screen.queryByRole("button", { name: /Standard variable/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Sample variable (5 aliases)" }));
+    expect(screen.getAllByRole("menuitem")).toHaveLength(5);
+    const expression = screen.getByPlaceholderText(/Use :variables/);
+    if (!(expression instanceof HTMLTextAreaElement)) throw new Error("Expected the expression editor");
+    expression.setSelectionRange(0, expression.value.length);
+    await user.click(screen.getByRole("menuitem", { name: /:samplePeakAreas/ }));
+    await waitFor(() => {
+      const raw = saved.mock.lastCall?.[0];
+      if (!raw) throw new Error("The builder did not emit its saved configuration");
+      const payload: ExpressionExtract = JSON.parse(raw);
+      expect(payload.variableKeyFormat).toBe(1);
+      expect(payload.standardInput).toBe(false);
+      expect(payload.sampleInput).toBe(true);
+      expect(payload.measurementAliases).toEqual(["peakAreas"]);
+    });
+    const raw = saved.mock.lastCall?.[0];
+    if (!raw) throw new Error("The builder did not emit its saved configuration");
+    const draft = await buildFormulaRevisionDraft(raw, "Universal");
+    expect(draft.definition.results.map(({ expression }) => expression)).toEqual([":sample1Weight", ":sample2Weight"]);
+  });
+
+  it.each(["", ":sampleInput.wt"])("preserves input settings for a legacy formula with expression %s", async (expression) => {
+    const user = userEvent.setup();
+    const { variableKeyFormat: _format, concentrationUnit: _unit, ...legacy } = config(expression);
+    render(<TheAduseiFormula type={FormulaType.Universal} value={JSON.stringify({ ...legacy,
+      standardInTable: false, standardInput: false, sampleInput: true, headers: ["Sample 1", "Sample 2"],
+    })} onChange={vi.fn()} />);
+    if (expression) await user.click(screen.getByRole("button", { name: "Back to Settings" }));
+    expect(screen.getByRole("switch", { name: "Enable Standard Weight" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("switch", { name: "Enable Sample Weight" }).getAttribute("aria-checked")).toBe("true");
+    await user.click(screen.getByRole("button", { name: "Show Expression Panel" }));
+    await user.click(screen.getByRole("button", { name: "Sample variable (5 aliases)" }));
+    expect(screen.getAllByRole("menuitem")).toHaveLength(5);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("button", { name: /Standard variable/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Back to Settings" }));
+    await user.click(screen.getByRole("switch", { name: "Enable Sample Weight" }));
+    await user.click(screen.getByRole("button", { name: "Show Expression Panel" }));
+    expect(screen.queryByRole("button", { name: /Sample variable/ })).toBeNull();
+  });
+
   it("resolves aliases inside per-sample named expressions", async () => {
     const parsed = { ...config(":ratio*100"), namedExpressionsEnabled: true,
       namedExpressions: [{ key: "ratio", label: "Ratio", expression: ":standardConc/:sampleConc", scope: 1 }] };

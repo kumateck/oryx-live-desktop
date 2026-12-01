@@ -18,7 +18,7 @@ const page = { pageIndex: 1, pageCount: 1, totalRecordCount: 1, data: [{
   bmrId: "bmr-1", productionScheduleProductId: "psp-1", productCode: "PDT-9", productName: "Lufart DS Tablet", scheduleCode: "PS-11",
   startedAt: "2026-11-17T08:00:00Z", batchNumber: null, batchQuantity: 500_000, batchUnit: "tabs",
   materials: [
-    { materialId: "m1", materialCode: "RML001", materialName: "Lumefantrine", kind: 0, lotNumber: "LF-E-26137", warehouse: "Tablet raw store", location: "Bay A · R1 · S2", quantity: 129_400_000, unit: "mg" },
+    { materialId: "m1", materialCode: "RML001", materialName: "Lumefantrine", kind: 0, lotNumber: "LF-E-26137", arNumber: "QCD/RM/26/150", warehouse: "Tablet raw store", location: "Bay A · R1 · S2", quantity: 129_400_000, unit: "mg" },
     { materialId: "m2", materialCode: "PMB001", materialName: "Blister foil", kind: 1, lotNumber: "BF-1", warehouse: "Tablet packing store", location: "", quantity: 2_000, unit: "pcs" },
   ] }] };
 
@@ -58,6 +58,7 @@ it("lists each started batch with the lots reserved for it, one material kind at
   expect(within(batch).getByText("Batch number not assigned yet")).toBeTruthy();
   const raw = within(batch).getByRole("table", { name: "Raw materials" });
   expect(within(raw).getByText("LF-E-26137")).toBeTruthy();
+  expect(within(raw).getByText("AR QCD/RM/26/150")).toBeTruthy();
   expect(within(raw).getByText("129.4 kg")).toBeTruthy();
   expect(within(raw).getByText("Bay A · R1 · S2")).toBeTruthy();
   expect(within(batch).queryByRole("table", { name: "Packaging materials" })).toBeNull();

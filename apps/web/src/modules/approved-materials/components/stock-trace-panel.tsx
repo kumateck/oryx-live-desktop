@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { StockLotReference } from "@/shared/stock/stock-lot-reference";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
@@ -19,7 +20,7 @@ const titles: Record<StockTraceView, string> = { reconciliation: "Stock reconcil
 const column = dataTableColumns<StockTraceRow>();
 const columns = column.columns([
   column.accessor("state", { header: "Position", size: 160, cell: ({ row }) => stockTraceLabels[row.original.state] }),
-  column.accessor("materialBatchNumber", { header: "Material lot / location", cell: ({ row }) => <div className="min-w-0"><div>{row.original.materialBatchNumber ?? "Lot not recorded"}</div><div className="break-words text-xs text-muted-foreground">{[row.original.warehouse, row.original.shelf].filter(Boolean).join(" · ")}</div></div> }),
+  column.accessor("materialBatchNumber", { header: "Material lot / location", cell: ({ row }) => <div className="min-w-0"><StockLotReference number={row.original.materialBatchNumber} arNumber={row.original.arNumber} /><div className="break-words text-xs text-muted-foreground">{[row.original.warehouse, row.original.shelf].filter(Boolean).join(" · ")}</div></div> }),
   column.accessor("quantity", { header: "Quantity", size: 140, cell: ({ row }) => <span className="font-medium tabular-nums">{traceQuantity(row.original.quantity, row.original.unit)}</span> }),
   column.display({ id: "trace", header: "Reference / production batch", cell: ({ row }) => <div className="min-w-0 break-words"><div>{row.original.reference || "Reference not recorded"}</div><div className="text-xs text-muted-foreground">{[row.original.product, row.original.productBatchNumber].filter(Boolean).join(" · ")}</div></div> }),
   column.display({ id: "evidence", header: "Evidence", cell: ({ row }) => <div className="min-w-0 break-words"><div>{row.original.evidence}</div><div className="text-xs text-muted-foreground">{[formatDateTime(row.original.occurredAt), row.original.actor].filter(Boolean).join(" · ")}</div></div> }),
@@ -57,7 +58,7 @@ export function StockTracePanel({ materialId, departmentId, kind, view, search }
   const rows = useMemo(() => {
     const words = search.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return (query.data?.rows ?? []).filter((row) => (view === "reconciliation" || row.state === stockTraceStates[view])
-      && words.every((word) => [row.materialBatchNumber, row.warehouse, row.shelf, row.reference, row.product, row.productBatchNumber, row.actor, row.evidence].join(" ").toLowerCase().includes(word)));
+      && words.every((word) => [row.materialBatchNumber, row.arNumber, row.warehouse, row.shelf, row.reference, row.product, row.productBatchNumber, row.actor, row.evidence].join(" ").toLowerCase().includes(word)));
   }, [query.data, view, search]);
   const visible = rows.slice((table.page - 1) * table.pageSize, table.page * table.pageSize);
   return <div className="space-y-4">
