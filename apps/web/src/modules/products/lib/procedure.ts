@@ -56,6 +56,19 @@ export function hasOperation(steps: readonly ProcedureStep[], operationId: strin
   return steps.some((step) => step.key !== exceptKey && step.operation.value === operationId);
 }
 
+/**
+ * ATR analytical raw data already linked by another step, keyed to that step's operation name.
+ * Each ATR stage belongs to one operation of the procedure; the step being edited keeps its own.
+ */
+export function ardUsedByOtherSteps(steps: readonly ProcedureStep[], exceptKey: string | null): ReadonlyMap<string, string> {
+  const used = new Map<string, string>();
+  for (const step of steps) {
+    if (step.key === exceptKey) continue;
+    for (const item of step.parties) if (item.action.value === atrAction && item.ard) used.set(item.ard.value, step.operation.label);
+  }
+  return used;
+}
+
 const actionNumber = (value: string) => Number(value) as DomainEntitiesRoutesOperationAction;
 
 /**

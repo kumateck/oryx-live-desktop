@@ -22,3 +22,18 @@ export function ardLabel(stpNumber: string | null | undefined, stage: number | n
   const stageName = typeof stage === "number" ? stages[stage] : undefined;
   return stageName ? `${name} (${stageName})` : name;
 }
+
+/**
+ * Every ATR stage, always: each stage lists the product's analytical raw data for it, and a stage the
+ * product has none for yet still appears, greyed out, so the user sees all three when choosing.
+ * Records without a recognised stage follow at the end.
+ */
+export function ardStageOptions(records: readonly { id: string; stage?: number | null | undefined; stpNumber?: string | null | undefined }[]): readonly SelectOption[] {
+  const option = (record: (typeof records)[number]) => ({ value: record.id, label: ardLabel(record.stpNumber, record.stage) });
+  const staged = stages.flatMap((stageName, stage) => {
+    const matches = records.filter((record) => record.stage === stage).map(option);
+    return matches.length ? matches : [{ value: `no-ard-stage-${stage}`, label: `${stageName} (no analytical raw data yet)`, disabled: true }];
+  });
+  const unstaged = records.filter((record) => typeof record.stage !== "number" || !stages[record.stage]).map(option);
+  return [...staged, ...unstaged];
+}
