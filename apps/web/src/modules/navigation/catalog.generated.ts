@@ -611,6 +611,15 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "warehouse-management.material-disposals",
+        "label": "Material Disposals",
+        "path": "/warehouse/expired-materials/disposals",
+        "permissions": [
+          "CanViewRawMaterialDisposal",
+          "CanViewPackagingMaterialDisposal"
+        ]
+      },
+      {
         "id": "warehouse-management.stock-location",
         "label": "Stock Location",
         "permissions": [

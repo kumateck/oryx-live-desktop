@@ -1,4 +1,6 @@
 import { MigrationBatchDetailsDialog, migrationBatchDetailsPermission } from "./migration-batch-details-dialog";
+import { DisposalDialog, disposalShelves } from "./disposal-dialog";
+import { disposalPath, disposalPermissions, disposalRegisterAccess } from "../lib/disposals";
 import { BatchStockLocations } from "./batch-stock-locations";
 import { StockBatchLocation } from "@/shared/warehouse/stock-batch-location";
 import { stockShelfLocation } from "@/shared/warehouse/stock-location";
@@ -25,6 +27,10 @@ export function ExpiryDetailPage() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [request, setRequest] = useState(false);
   const [correction, setCorrection] = useState<MigrationCorrectionMode | null>(null);
+  const [disposing, setDisposing] = useState(false);
+  const shelves = !aboutToExpire && query.currentData ? disposalShelves(query.currentData) : [];
+  const kind = query.currentData?.shelves?.find((shelf) => shelf.materialBatch?.material?.kind !== undefined)?.materialBatch?.material?.kind;
+  const disposalKind = kind === 0 || kind === 1 ? kind : null;
   return <article className="min-w-0 space-y-4"><PageHeader title="Material batch expiry" crumbs={[{ label, to: root }, { label: "Batch" }]} />
     <RecordState loading={query.isLoading} data={query.data} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(record) => <>
       <DetailGroup title="Batch">
@@ -56,11 +62,17 @@ export function ExpiryDetailPage() {
         {record.isOpeningBalanceBatch && record.status === 3 ? <PermissionGuard require={migrationBatchDetailsPermission}>
           <Button variant="outline" onClick={() => setDetailsOpen(true)}>Correct migrated batch details</Button>
         </PermissionGuard> : null}{!record.retestDate && (record.status === 3 || record.status === 4 || record.status === 8) ? <PermissionGuard require={retestPermissions.request}><Button onClick={() => setRequest(true)}>Request governed retest</Button></PermissionGuard> : null}
-        <PermissionGuard require={retestPermissions.view}><Button asChild variant="outline"><Link to={`/qc/material-retests?batchId=${encodeURIComponent(id)}`}>View batch retests</Link></Button></PermissionGuard></div>
+        <PermissionGuard require={retestPermissions.view}><Button asChild variant="outline"><Link to={`/qc/material-retests?batchId=${encodeURIComponent(id)}`}>View batch retests</Link></Button></PermissionGuard>
+        {shelves.length && disposalKind !== null ? <PermissionGuard require={disposalPermissions[disposalKind].request}>
+          <Button variant="outline" onClick={() => setDisposing(true)}>Request disposal</Button></PermissionGuard> : null}
+        {!aboutToExpire ? <PermissionGuard require={disposalRegisterAccess}>
+          <Button asChild variant="outline"><Link to={disposalPath}>Material disposals</Link></Button></PermissionGuard> : null}</div>
       {record.retestDate ? <p className="text-muted-foreground">Expiry applies while active. After expiry, an active retest date extends raw-material usability. Quality and stock restrictions still apply.</p> : null}
       {correction ? <MigrationRetestDialog record={record} mode={correction} onClose={() => setCorrection(null)} onDone={() => { setCorrection(null); void query.refetch(); }} /> : null}
       {detailsOpen ? <MigrationBatchDetailsDialog record={record} onClose={() => setDetailsOpen(false)} onDone={() => { setDetailsOpen(false); void query.refetch(); }} /> : null}
       {request ? <RequestMaterialRetestDialog batchId={id} onClose={() => { setRequest(false); void query.refetch(); }} /> : null}
+      {disposing && disposalKind !== null ? <DisposalDialog record={record} kind={disposalKind} shelves={shelves} onClose={() => setDisposing(false)}
+        onDone={() => { setDisposing(false); void query.refetch(); }} /> : null}
     </>}</RecordState>
   </article>;
 }

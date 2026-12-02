@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
+import { useProductionDepartments } from "@/shared/reference-data/use-production-departments";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { SettingsEditorDialog } from "@/modules/settings-support/ui";
 import { useSettingsDirectories } from "@/modules/settings-support/directory";
@@ -20,6 +21,7 @@ export function ApprovalEditor({ record, onClose, repairing = false }: { record?
   const form = useForm<ApprovalValues>({ resolver: zodResolver(approvalFormSchema), defaultValues: approvalDefaults(record) });
   const stages = useFieldArray({ control: form.control, name: "stages" });
   const directory = useSettingsDirectories();
+  const departments = useProductionDepartments();
   const [create, creating] = approvalSettingsApi.usePostApiV1ApprovalMutation();
   const [update, updating] = approvalSettingsApi.usePutApiV1ApprovalByApprovalIdMutation();
   const [read, reading] = approvalSettingsApi.useLazyGetApiV1ApprovalByApprovalIdQuery();
@@ -28,7 +30,8 @@ export function ApprovalEditor({ record, onClose, repairing = false }: { record?
   const currentActor = useRef(actor);
   useLayoutEffect(() => { currentActor.current = actor; }, [actor]);
   const [error, setError] = useState("");
-  const fields: WizardField<ApprovalValues>[] = [{ type: InputTypes.SELECT, name: "document", label: "Approval document", source: "sync", mode: "single", options: documentOptions(record?.itemType), required: true, disabled: repairing }];
+  const fields: WizardField<ApprovalValues>[] = [{ type: InputTypes.SELECT, name: "document", label: "Approval document", source: "sync", mode: "single",
+    options: documentOptions(record?.itemType, departments), required: true, disabled: repairing }];
   const permission = usePermissionAction(record ? "CanEditApprovalWorkflow" : "CanCreateNewApproval");
   const save = form.handleSubmit(async (values) => {
     const denied = permission.check();

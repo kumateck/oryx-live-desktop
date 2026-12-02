@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
 import { monthRangeDays } from "../../shared/date-pickers/date-utils";
 import { apiDay, daysToExpiry, monthOf } from "./expiry";
+import { ExpiryDetailPage } from "./components/expiry-detail-page";
 
 afterEach(() => { cleanup(); forgetSession(); });
 
@@ -93,4 +94,43 @@ it("shows rejected batches with the reason, asking the server for the kind the u
   expect(screen.getByText("Failed assay")).toBeTruthy();
   expect(screen.getByText("25 kg")).toBeTruthy();
   expect(calls.some((call) => call.startsWith("/api/v1/material/rejects") && call.includes("materialKind=1"))).toBe(true);
+});
+
+it.each([false, true])("requests expired shelf disposal only with raw disposal permission: %s", async (allowed) => {
+  const permissions = ["CanViewExpiredMaterials", "CanCreateMaterialStockAdjustment",
+    allowed ? "CanRequestRawMaterialDisposal" : "CanRequestPackagingMaterialDisposal"];
+  const backend = stubBackend({ permissions });
+  rememberSession();
+  const posts: string[] = [];
+  const session = backend.fetcher.getMockImplementation();
+  backend.fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
+    const path = new URL(input.url).pathname;
+    if (path === "/api/v1/material/batch/b1") return Response.json({
+      id: "b1", batchNumber: "B-1", effectiveExpiryDate: "2020-01-01T00:00:00Z",
+      shelves: [{ id: "stock-1", quantity: 4, uoM: { symbol: "kg" }, materialBatch: { material: { kind: 0 } },
+        warehouseLocationShelf: { id: "shelf-1", name: "S1" } }],
+    });
+    if (path === "/api/v1/material-disposals/raw" && input.method === "POST") {
+      posts.push(await input.text());
+      return Response.json("disposal-1");
+    }
+    return new Response(null, { status: 404 });
+  });
+  const router = createMemoryRouter([{ path: "/warehouse/expired-materials/:id", element: <ExpiryDetailPage /> }],
+    { initialEntries: ["/warehouse/expired-materials/b1"] });
+  render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
+  await screen.findByText("B-1");
+  if (allowed) {
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Request disposal" }));
+    await user.type(await screen.findByRole("textbox", { name: "Disposal reason" }), "Recorded destruction witness");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Request disposal" }));
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(JSON.parse(posts[0] ?? "{}")).toEqual({ shelfStockId: "stock-1", expectedQuantity: 4, reason: "Recorded destruction witness" });
+    expect(screen.getByText("4 kg")).toBeTruthy();
+  } else {
+    expect(screen.queryByRole("button", { name: "Request disposal" })).toBeNull();
+    expect(posts).toHaveLength(0);
+  }
 });

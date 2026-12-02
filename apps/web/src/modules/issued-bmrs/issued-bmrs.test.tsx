@@ -20,12 +20,14 @@ afterEach(() => { cleanup(); forgetSession(); });
 const made = "2026-01-01T00:00:00Z";
 const expires = "2028-01-31T00:00:00Z";
 
-function open(permissions: string[], { refuse = false, self = false }: { refuse?: boolean; self?: boolean } = {}) {
-  const backend = stubBackend({ permissions }); rememberSession();
+function open(permissions: string[], { refuse = false, self = false, pending = false, production = false }: {
+  refuse?: boolean; self?: boolean; pending?: boolean; production?: boolean;
+} = {}) {
+  const backend = stubBackend({ permissions, departmentType: production ? 0 : 1 }); rememberSession();
   const writes: { path: string; body: string }[] = []; const reads: string[] = [];
   const row = { id: "bmr-1", scheduleProductId: "batch-1", productId: "product-1", productName: "Zinvite", productCode: "P1",
     departmentName: "Production", scheduleCode: "PS1", batchNumber: "BATCH-1", manufacturingDate: made, expiryDate: expires,
-    issuedAt: "2026-02-01T00:00:00Z", isRetired: false, pendingRevisions: 0 };
+    issuedAt: "2026-02-01T00:00:00Z", isRetired: false, pendingRevisions: pending ? 1 : 0 };
   const revision = { id: "revision-1", requestedByName: "Requester", requestedAt: "2026-11-03T00:00:00Z", reason: "Verify source expiry",
     batchNumber: "BATCH-1", previousManufacturingDate: made, previousExpiryDate: expires, manufacturingDate: made, expiryDate: "2029-01-31T00:00:00Z",
     status: 0, reviewedByName: null, reviewedAt: null, reviewReason: null, isRequester: self };
@@ -34,7 +36,8 @@ function open(permissions: string[], { refuse = false, self = false }: { refuse?
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const path = new URL(input.url).pathname;
     // The department filter reads the shared reference list through a POST; it changes nothing.
-    if (path === "/api/v1/collection") return Response.json({ Department: [{ id: "d-syrup", name: "Oral Liquid-Syrup" }] });
+    if (path === "/api/v1/collection") return Response.json({ ProductionDepartment: [{ id: "d-syrup", name: "Oral Liquid-Syrup" }],
+      Department: [{ id: "d-finance", name: "Finance" }] });
     if (input.method !== "GET") {
       const body = await input.clone().text(); writes.push({ path, body });
       if (refuse) return Response.json({ errors: [{ code: "IssuedBmr.Changed", description: "The batch details changed. Reload before continuing." }] }, { status: 409 });
@@ -117,24 +120,23 @@ it("requests a date revision without applying a correction or exposing a batch-n
 });
 
 it("allows a separate approver to review the recorded dates and approve with a reason", async () => {
-  const { writes } = open([p.view, p.approve]); const user = userEvent.setup();
-  await chooseAction("Actions for BATCH-1", "History and revisions");
-  await openMenu("Review revision for BATCH-1");
-  fireEvent.click(screen.getByRole("menuitem", { name: "Approve revision" }));
+  const { writes } = open([p.view, p.approve], { pending: true }); const user = userEvent.setup();
+  await chooseAction("Actions for BATCH-1", "Review date revision");
+  await user.click(await screen.findByRole("button", { name: "Approve revision" }));
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByText(/Manufacturing:.*Expiry:/)).toBeTruthy();
   await user.type(within(dialog).getByRole("textbox", { name: "Review reason" }), "Verified controlled source evidence");
   await user.click(within(dialog).getByRole("button", { name: "Approve revision" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(JSON.parse(writes[0]?.body ?? "{}")).toEqual({ approve: true, reason: "Verified controlled source evidence" });
-  expect(await screen.findByText("Approved")).toBeTruthy();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 it("does not offer approval for the requester's own revision", async () => {
   const { writes } = open([p.view, p.approve], { self: true });
   await chooseAction("Actions for BATCH-1", "History and revisions");
   expect(await screen.findByText("Someone else with approval permission must review your request.")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Review revision for BATCH-1" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Approve revision" })).toBeNull();
   expect(writes).toEqual([]);
 });
 
@@ -152,8 +154,8 @@ it("filters by issue dates and prints the issued-by-product report for them", as
   const user = userEvent.setup();
   const { reads, writes } = open([p.view, p.print]);
   await screen.findByText("BATCH-1");
-  fireEvent.change(screen.getByLabelText("Issued from"), { target: { value: "2026-02-01" } });
-  fireEvent.change(screen.getByLabelText("Issued to"), { target: { value: "2026-02-28" } });
+  await pickFebruaryDay(user, "Issued from", 1);
+  await pickFebruaryDay(user, "Issued to", 28);
   await waitFor(() => expect(reads.some((read) => read.startsWith("/api/v1/issued-bmrs?") && read.includes("issuedFrom=2026-02-01") && read.includes("issuedTo=2026-02-28"))).toBe(true));
   await openMenu("Print");
   await user.click(screen.getByRole("menuitem", { name: "Issued by product" }));
@@ -165,11 +167,40 @@ it("filters by issue dates and prints the issued-by-product report for them", as
 });
 
 it("refuses an end date before the start date without asking the server", async () => {
+  const user = userEvent.setup();
   const { reads } = open([p.view, p.print]);
   await screen.findByText("BATCH-1");
   const before = reads.length;
-  fireEvent.change(screen.getByLabelText("Issued from"), { target: { value: "2026-02-10" } });
-  fireEvent.change(screen.getByLabelText("Issued to"), { target: { value: "2026-02-01" } });
+  await pickFebruaryDay(user, "Issued from", 10);
+  await pickFebruaryDay(user, "Issued to", 1);
   expect(await screen.findByText("The end date is before the start date.")).toBeTruthy();
   expect(reads.slice(before).some((read) => read.includes("issuedTo=2026-02-01"))).toBe(false);
+});
+
+async function pickFebruaryDay(user: ReturnType<typeof userEvent.setup>, field: string, day: number) {
+  await user.click(screen.getByRole("button", { name: field }));
+  const year = screen.getByRole("combobox", { name: "Choose the Year" });
+  const month = screen.getByRole("combobox", { name: "Choose the Month" });
+  fireEvent.change(year, { target: { value: "2026" } });
+  fireEvent.change(month, { target: { value: "1" } });
+  await user.click(await screen.findByRole("button", { name: new RegExp(`February ${day}(?:st|nd|rd|th)?, 2026`) }));
+}
+
+it("offers only production departments and clears the department argument when all are selected", async () => {
+  const { reads } = open([p.view]); const user = userEvent.setup();
+  await screen.findByText("BATCH-1");
+  await user.click(screen.getByRole("combobox", { name: "Department" }));
+  expect(screen.queryByRole("option", { name: "Finance" })).toBeNull();
+  await user.click(await screen.findByRole("option", { name: "Oral Liquid-Syrup" }));
+  await waitFor(() => expect(reads.some(read => read.includes("departmentId=d-syrup"))).toBe(true));
+  await user.click(screen.getByRole("combobox", { name: "Department" }));
+  await user.click(screen.getByRole("option", { name: "All production departments" }));
+  expect(await screen.findByText("BATCH-1")).toBeTruthy();
+});
+
+it("shows the production user's own department when there is no cross-department grant", async () => {
+  open([p.view], { production: true });
+  await screen.findByText("BATCH-1");
+  expect(screen.queryByRole("combobox", { name: "Department" })).toBeNull();
+  expect(screen.getAllByText("Quality").length).toBeGreaterThan(0);
 });

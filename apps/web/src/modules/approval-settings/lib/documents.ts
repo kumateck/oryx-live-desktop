@@ -12,8 +12,13 @@ const legacyOptions: readonly SelectOption[] = [
   { value: "ProductionExtraPackingQaGmAccess", label: "Extra material · QA GM all-department access" },
 ];
 const humanize = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^Rnd /, "R&D ").replace(/^Qc /, "QC ");
+const stockRoutes: readonly SelectOption[] = [
+  { value: "RawStockRequisition", label: "Stock requisition · raw materials" },
+  { value: "PackageStockRequisition", label: "Stock requisition · packaging materials" },
+];
 export const approvalDocuments: readonly SelectOption[] = [
   ...standard.map((value) => ({ value, label: humanize(value) })),
+  ...stockRoutes,
   { value: "ProductionExtraPacking", label: "Production extra material" },
   // The stock issue check is its document review now (Settings → Document reviews), not an approval workflow.
   { value: "Response", label: "Test results (Response)" },
@@ -22,8 +27,13 @@ export const approvalDocuments: readonly SelectOption[] = [
 export const isLegacyApprovalDocument = (value: string) => legacyOptions.some((option) => option.value === value);
 export const approvalDocumentLabel = (value: string) => {
   const legacy = legacyOptions.find((option) => option.value === value);
+  const override = stockRoutes.find((option) => value.startsWith(`${option.value}:`));
+  if (override) return `${override.label} · department override`;
   return legacy ? `${legacy.label} (legacy)` : approvalDocuments.find((option) => option.value === value)?.label ?? humanize(value);
 };
-export function documentOptions(current?: string): readonly SelectOption[] {
-  return current && !approvalDocuments.some((option) => option.value === current) ? [...approvalDocuments, { value: current, label: approvalDocumentLabel(current) }] : approvalDocuments;
+export function documentOptions(current?: string, departments: readonly SelectOption[] = []): readonly SelectOption[] {
+  const options = [...approvalDocuments, ...departments.flatMap((department) => stockRoutes.map((route) => ({
+    value: `${route.value}:${department.value}`, label: `${route.label} · ${department.label}`,
+  })))];
+  return current && !options.some((option) => option.value === current) ? [...options, { value: current, label: approvalDocumentLabel(current) }] : options;
 }
