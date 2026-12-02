@@ -1797,7 +1797,7 @@ function stripStockLotFields(schemas: ObjectValue) {
 }
 
 function beforeStockLotArNumbers() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeMaterialDisposal();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   for (const name of stockCorrectionSchemas) delete object(object(schemas[name] ?? null).properties ?? null).arNumber;
   stripStockLotFields(schemas);
@@ -1835,7 +1835,7 @@ test("packing style history adds two typed reads and preserves the preceding pro
 });
 
 test("stock lot AR numbers add only optional lot details and AR references, preserving the reviewed contract", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforeMaterialDisposal();
   const schemas = object(object(current.components ?? null).schemas ?? null);
   assert.equal(contractDigest(current), "96452611445a5f74d20601a2c42b452addad79b93be595331daf91a5bfb9df46");
   checkCompatibility(hostConfig, policy, contractDigest(current));
@@ -1857,4 +1857,31 @@ test("stock lot AR numbers add only optional lot details and AR references, pres
   }
   stripStockLotFields(schemas);
   assert.equal(contractDigest(current), "8b9bf25c37b848ce87b91867518a1361c6b6b2c5043d2e5fcf6f0ab1576e111e");
+});
+
+const disposalSchemas = ["MaterialDisposalEvidence", "MaterialDisposalPage", "MaterialDisposalRow", "MaterialDisposalStatus", "RequestMaterialDisposal"];
+function beforeMaterialDisposal() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  for (const variant of ["raw", "packaging"]) {
+    const start = `/api/v1/material-disposals/${variant}`;
+    for (const suffix of ["", "/{id}/approve", "/{id}/reject", "/{id}/complete"]) delete paths[start + suffix];
+  }
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const name of disposalSchemas) delete schemas[`DOMAIN.Entities.Materials.Batch.${name}`];
+  return contract;
+}
+
+test("material disposal adds distinct raw and packaging lifecycle operations", () => {
+  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(current.paths ?? null);
+  for (const variant of ["raw", "packaging"]) {
+    const start = `/api/v1/material-disposals/${variant}`;
+    assert.deepEqual(Object.keys(object(paths[start] ?? null)).sort(), ["get", "post"]);
+    for (const action of ["approve", "reject", "complete"])
+      assert.deepEqual(Object.keys(object(paths[`${start}/{id}/${action}`] ?? null)), ["post"]);
+  }
+  assert.equal(contractDigest(beforeMaterialDisposal()), "96452611445a5f74d20601a2c42b452addad79b93be595331daf91a5bfb9df46");
+  assert.equal(contractDigest(current), "f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d");
+  checkCompatibility(hostConfig, policy, contractDigest(current));
 });

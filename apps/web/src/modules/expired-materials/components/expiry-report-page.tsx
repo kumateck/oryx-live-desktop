@@ -1,5 +1,5 @@
 import { StockBatchLocation } from "@/shared/warehouse/stock-batch-location";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { apiDay, daysToExpiry, expiryRowsSchema, type ExpiryBatch } from "../expiry";
+import { disposalPath, disposalRegisterAccess } from "../lib/disposals";
 
 const { useGetApiV1MaterialBatchesExpiredQuery, useGetApiV1MaterialBatchesAboutToExpireQuery } = materialsApi;
 const show = (value: number, unit: string | null) => toLargestUnit(value, unit, "calculated")?.text ?? String(value);
@@ -62,7 +63,8 @@ export function ExpiryReportPage({ mode }: { mode: "expired" | "soon" }) {
   const meta = pageMeta(query.data, table, rows.length);
   return <section className="page-fill">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <div className="flex items-center gap-3"><h1 className="text-xl font-semibold">{title}</h1>
+        {mode === "expired" ? <PermissionGuard require={disposalRegisterAccess}><Button asChild variant="outline" size="sm"><Link to={disposalPath}>Material disposals</Link></Button></PermissionGuard> : null}</div>
       <div className="flex flex-wrap items-end gap-3"><div className="w-72 max-w-full"><FormWizard form={form} fields={fields} /></div>{range ? <Button variant="outline" onClick={() => form.setValue("range", null)}>Clear dates</Button> : null}<KindSwitch tabs={kinds} kind={kind} onSelect={setKind} /></div>
     </div>
     <p className="text-sm text-muted-foreground">Search by material code or name in the header. <PermissionGuard require={acrossDepartments} fallback="Stock in your department's stores. ">Stock in every department's stores. </PermissionGuard>{from ? "Dates and search are combined." : mode === "expired" ? "Showing expired materials across all dates." : "Showing materials due within three months."}</p>

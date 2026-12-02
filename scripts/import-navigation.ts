@@ -217,6 +217,8 @@ warehouse.items.splice(requestsIndex + 1, 0, { id: "warehouse-management.product
 // Batches whose production has started: the warehouse prepares (and swaps) their reserved lots before the requisition.
 warehouse.items.splice(requestsIndex + 2, 0, { id: "warehouse-management.upcoming-batch-issues", label: "Upcoming Batch Issues",
   path: "/warehouse/upcoming-batch-issues", permissions: ["CanViewUpcomingBatchIssues"] });
+warehouse.items.splice(requestsIndex + 3, 0, { id: "warehouse-management.material-disposals", label: "Material Disposals",
+  path: "/warehouse/expired-materials/disposals", permissions: ["CanViewRawMaterialDisposal", "CanViewPackagingMaterialDisposal"] });
 
 // Pages whose key changed in the permissions redesign (one key per task and context).
 const pageKeys: Readonly<Record<string, string[]>> = {
