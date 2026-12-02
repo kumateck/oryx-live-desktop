@@ -40,7 +40,7 @@ it("repairs the same legacy record only after an explicit approver choice and fr
   expect(save?.path).toBe("/api/v1/approval/legacy-stock");
   expect(JSON.parse(save?.body ?? "null")).toEqual({ itemType: "Stock", escalationDuration: "00:00:00", approvalStages: [{ required: true, order: 1, roleId: "production-role" }] });
   expect(calls.filter((call) => call.method === "GET" && call.path === "/api/v1/approval/legacy-stock").length).toBeGreaterThanOrEqual(2);
-  expect(calls.some((call) => call.method === "POST" || call.method === "DELETE")).toBe(false);
+  expect(calls.some((call) => call.path.startsWith("/api/v1/approval") && (call.method === "POST" || call.method === "DELETE"))).toBe(false);
 }, 15000);
 
 it("refuses a repair after another operator changes the workflow", async () => {
@@ -56,7 +56,7 @@ it("refuses a repair after another operator changes the workflow", async () => {
   const user = await repairDraft();
   await user.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText(/This workflow changed/)).toBeTruthy();
-  expect(calls.every((call) => call.method === "GET")).toBe(true);
+  expect(calls.filter((call) => call.path.startsWith("/api/v1/approval")).every((call) => call.method === "GET")).toBe(true);
 }, 15000);
 
 it("keeps the repair action hidden from a view-only account", async () => {

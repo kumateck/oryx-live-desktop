@@ -23,7 +23,7 @@ export function IssueForm({ bmr, suggestion, saving, saved, onIssue, onDone }: {
   // The stem is already in the input, so QA carries on typing the digits after it.
   const form = useForm<IssueValues>({ resolver: zodResolver(issueSchema), defaultValues: {
     batchNumber: stem ? stem + (/^[0-9]+$/.test(suffix) ? suffix : "") : storedNumber,
-    made: bmr.made, expires: bmr.expires, quantity: size.value, unit: size.unit ? { value: size.unit, label: size.unit } : null,
+    made: bmr.made ?? bounds.made.minMonth, expires: bmr.expires, quantity: size.value, unit: size.unit ? { value: size.unit, label: size.unit } : null,
   } });
   const [pending, setPending] = useState<IssueValues | null>(null);
   const fields: WizardField<IssueValues>[] = [

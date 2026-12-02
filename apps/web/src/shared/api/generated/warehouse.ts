@@ -78,6 +78,160 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    listRawMaterialDisposals: build.query<
+      ListRawMaterialDisposalsApiResponse,
+      ListRawMaterialDisposalsApiArg
+    >({
+      providesTags: [{ type: "material-disposal/raw", id: "LIST" }, { type: "material-disposal", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/raw`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+        },
+      }),
+    }),
+    requestRawMaterialDisposal: build.mutation<
+      RequestRawMaterialDisposalApiResponse,
+      RequestRawMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "material-disposal/raw", id: "LIST" }, { type: "material-disposal", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/raw`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchRequestMaterialDisposal,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    approveRawMaterialDisposal: build.mutation<
+      ApproveRawMaterialDisposalApiResponse,
+      ApproveRawMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/raw", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/raw", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/raw/${queryArg.id}/approve`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    rejectRawMaterialDisposal: build.mutation<
+      RejectRawMaterialDisposalApiResponse,
+      RejectRawMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/raw", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/raw", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/raw/${queryArg.id}/reject`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    completeRawMaterialDisposal: build.mutation<
+      CompleteRawMaterialDisposalApiResponse,
+      CompleteRawMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/raw", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/raw", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/raw/${queryArg.id}/complete`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    listPackagingMaterialDisposals: build.query<
+      ListPackagingMaterialDisposalsApiResponse,
+      ListPackagingMaterialDisposalsApiArg
+    >({
+      providesTags: [{ type: "material-disposal/packaging", id: "LIST" }, { type: "material-disposal", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/packaging`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+        },
+      }),
+    }),
+    requestPackagingMaterialDisposal: build.mutation<
+      RequestPackagingMaterialDisposalApiResponse,
+      RequestPackagingMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "material-disposal/packaging", id: "LIST" }, { type: "material-disposal", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/packaging`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchRequestMaterialDisposal,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    approvePackagingMaterialDisposal: build.mutation<
+      ApprovePackagingMaterialDisposalApiResponse,
+      ApprovePackagingMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/packaging", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/packaging", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/packaging/${queryArg.id}/approve`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    rejectPackagingMaterialDisposal: build.mutation<
+      RejectPackagingMaterialDisposalApiResponse,
+      RejectPackagingMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/packaging", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/packaging", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/packaging/${queryArg.id}/reject`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    completePackagingMaterialDisposal: build.mutation<
+      CompletePackagingMaterialDisposalApiResponse,
+      CompletePackagingMaterialDisposalApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-disposal/packaging", id: "LIST" }, { type: "material-disposal", id: "LIST" }, { type: "material-disposal/packaging", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-disposals/packaging/${queryArg.id}/complete`,
+        method: "POST",
+        body: queryArg.domainEntitiesMaterialsBatchMaterialDisposalEvidence,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     postApiV1Requisition: build.mutation<
       PostApiV1RequisitionApiResponse,
       PostApiV1RequisitionApiArg
@@ -1478,6 +1632,97 @@ export type DeleteApiV1DamagedGoodsByIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type ListRawMaterialDisposalsApiResponse =
+  /** status 200 OK */ DomainEntitiesMaterialsBatchMaterialDisposalPage;
+export type ListRawMaterialDisposalsApiArg = {
+  status?: DomainEntitiesMaterialsBatchMaterialDisposalStatus;
+  page?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type RequestRawMaterialDisposalApiResponse = /** status 200 OK */ string;
+export type RequestRawMaterialDisposalApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchRequestMaterialDisposal: DomainEntitiesMaterialsBatchRequestMaterialDisposal;
+};
+export type ApproveRawMaterialDisposalApiResponse = void;
+export type ApproveRawMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
+export type RejectRawMaterialDisposalApiResponse = void;
+export type RejectRawMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
+export type CompleteRawMaterialDisposalApiResponse = void;
+export type CompleteRawMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
+export type ListPackagingMaterialDisposalsApiResponse =
+  /** status 200 OK */ DomainEntitiesMaterialsBatchMaterialDisposalPage;
+export type ListPackagingMaterialDisposalsApiArg = {
+  status?: DomainEntitiesMaterialsBatchMaterialDisposalStatus;
+  page?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type RequestPackagingMaterialDisposalApiResponse =
+  /** status 200 OK */ string;
+export type RequestPackagingMaterialDisposalApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchRequestMaterialDisposal: DomainEntitiesMaterialsBatchRequestMaterialDisposal;
+};
+export type ApprovePackagingMaterialDisposalApiResponse = void;
+export type ApprovePackagingMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
+export type RejectPackagingMaterialDisposalApiResponse = void;
+export type RejectPackagingMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
+export type CompletePackagingMaterialDisposalApiResponse = void;
+export type CompletePackagingMaterialDisposalApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesMaterialsBatchMaterialDisposalEvidence: DomainEntitiesMaterialsBatchMaterialDisposalEvidence;
+};
 export type PostApiV1RequisitionApiResponse = void;
 export type PostApiV1RequisitionApiArg = {
   /** The module this request falls under */
@@ -2519,6 +2764,42 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     startPageIndex?: number;
     stopPageIndex?: number;
   };
+export type DomainEntitiesMaterialsBatchMaterialDisposalStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesMaterialsBatchMaterialDisposalRow = {
+  id?: string;
+  status?: DomainEntitiesMaterialsBatchMaterialDisposalStatus;
+  materialName?: string | null;
+  materialCode?: string | null;
+  batchNumber?: string | null;
+  arNumber?: string | null;
+  warehouseName?: string | null;
+  shelfName?: string | null;
+  quantity?: number;
+  unit?: string | null;
+  expiredAt?: string;
+  requestedAt?: string;
+  requestReason?: string | null;
+  ownRequest?: boolean;
+  requestedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewedBy?: string | null;
+  reviewReason?: string | null;
+  disposedAt?: string | null;
+  disposedBy?: string | null;
+  disposalReference?: string | null;
+};
+export type DomainEntitiesMaterialsBatchMaterialDisposalPage = {
+  data?: DomainEntitiesMaterialsBatchMaterialDisposalRow[] | null;
+  totalRecordCount?: number;
+};
+export type DomainEntitiesMaterialsBatchRequestMaterialDisposal = {
+  shelfStockId?: string;
+  expectedQuantity?: number;
+  reason?: string | null;
+};
+export type DomainEntitiesMaterialsBatchMaterialDisposalEvidence = {
+  reason?: string | null;
+};
 export type DomainEntitiesRequisitionsRequisitionType = 0 | 1 | 2;
 export type DomainEntitiesRequisitionsRequestCreateRequisitionItemRequest = {
   materialId?: string;
@@ -4662,6 +4943,18 @@ export const {
   useLazyGetApiV1DamagedGoodsByIdQuery,
   usePutApiV1DamagedGoodsByIdMutation,
   useDeleteApiV1DamagedGoodsByIdMutation,
+  useListRawMaterialDisposalsQuery,
+  useLazyListRawMaterialDisposalsQuery,
+  useRequestRawMaterialDisposalMutation,
+  useApproveRawMaterialDisposalMutation,
+  useRejectRawMaterialDisposalMutation,
+  useCompleteRawMaterialDisposalMutation,
+  useListPackagingMaterialDisposalsQuery,
+  useLazyListPackagingMaterialDisposalsQuery,
+  useRequestPackagingMaterialDisposalMutation,
+  useApprovePackagingMaterialDisposalMutation,
+  useRejectPackagingMaterialDisposalMutation,
+  useCompletePackagingMaterialDisposalMutation,
   usePostApiV1RequisitionMutation,
   useGetApiV1RequisitionQuery,
   useLazyGetApiV1RequisitionQuery,
