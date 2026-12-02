@@ -523,3 +523,11 @@ Pending COA review adds only `ResponseDetailDto.coaReportingToken` and the optio
 ### Department production board order (2026-11-25)
 
 `import-production-board-order.ts` imports only GET/PUT `/api/v1/production-board-order/{departmentId}` and its three owned DTO schemas from a backend metadata export. The Settings domain generates the typed hooks. The reviewed digest is `e04782935e2e834dfc13cb161ae45c02bbaf01dcde09144df5a631509e8d2edd`; stripping this addition restores the material-stock-trace digest `ed5a4dba5d3d9e8ff51a650289ef4ec833d8b457a9f859be7fd205af072faa93`. See [production-board-order.md](production-board-order.md).
+## Expired material disposal
+
+The material disposal register uses separate raw and packaging request, list,
+approve, reject and completion operations at `/api/v1/material-disposals`.
+The additive contract fingerprint is
+`f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d`.
+Removing the disposal paths and schemas recovers the stock AR contract.
+Deploy the companion backend and the disposal migration before enabling the page.
