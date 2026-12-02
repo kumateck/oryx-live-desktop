@@ -1775,8 +1775,37 @@ test("The merged material contract combines only the sampling id and the materia
 });
 
 
-function beforePackingStyleHistory() {
+const stockLotSchema = "DOMAIN.Entities.Materials.MaterialStockLotDto";
+const stockLotFields = {
+  "DOMAIN.Entities.Materials.MaterialPipelineStockDto": ["lots"],
+  "DOMAIN.Entities.ProductionSchedules.ProductionScheduleProcurementDto": ["freeLots", "reservedLots"],
+  "DOMAIN.Entities.ProductionSchedules.ProductionScheduleProcurementPackageDto": ["freeLots", "reservedLots"],
+  "DOMAIN.Entities.Products.Production.UpcomingBatchMaterial": ["arNumber"],
+  "DOMAIN.Entities.Requisitions.StockRequisitionMaterialOptionBatchDto": ["arNumber"],
+};
+const stockCorrectionSchemas = [
+  "DOMAIN.Entities.StockAdjustments.StockAdjustmentLineDetailDto",
+  "DOMAIN.Entities.StockAdjustments.StockDiscrepancyDto",
+];
+
+function stripStockLotFields(schemas: ObjectValue) {
+  for (const [name, fields] of Object.entries(stockLotFields)) {
+    const properties = object(object(schemas[name] ?? null).properties ?? null);
+    for (const field of fields) delete properties[field];
+  }
+  delete schemas[stockLotSchema];
+}
+
+function beforeStockLotArNumbers() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const name of stockCorrectionSchemas) delete object(object(schemas[name] ?? null).properties ?? null).arNumber;
+  stripStockLotFields(schemas);
+  return contract;
+}
+
+function beforePackingStyleHistory() {
+  const contract = beforeStockLotArNumbers();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   for (const variant of ["production", "qa"]) delete paths[`/api/v1/product/{productId}/packing/history/${variant}`];
@@ -1790,7 +1819,7 @@ function beforePackingStyleHistory() {
 }
 
 test("packing style history adds two typed reads and preserves the preceding product contract", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforeStockLotArNumbers();
   const paths = object(current.paths ?? null);
   for (const variant of ["production", "qa"]) {
     const path = object(paths[`/api/v1/product/{productId}/packing/history/${variant}`] ?? null);
@@ -1803,4 +1832,29 @@ test("packing style history adds two typed reads and preserves the preceding pro
   assert.equal(contractDigest(current), "8b9bf25c37b848ce87b91867518a1361c6b6b2c5043d2e5fcf6f0ab1576e111e");
   checkCompatibility(hostConfig, policy, contractDigest(current));
   assert.equal(contractDigest(beforePackingStyleHistory()), "4e8382b95b2b1e63c874b8e43cfb107969bddbd7fa5074d276fbe9bb38b3e116");
+});
+
+test("stock lot AR numbers add only optional lot details and AR references, preserving the reviewed contract", () => {
+  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(current.components ?? null).schemas ?? null);
+  assert.equal(contractDigest(current), "96452611445a5f74d20601a2c42b452addad79b93be595331daf91a5bfb9df46");
+  checkCompatibility(hostConfig, policy, contractDigest(current));
+
+  for (const name of stockCorrectionSchemas) {
+    const properties = object(object(schemas[name] ?? null).properties ?? null);
+    assert.deepEqual(properties.arNumber, { type: "string", nullable: true });
+    delete properties.arNumber;
+  }
+  assert.equal(contractDigest(current), "17968747e8024711e02c394bf0a426c2c42d06d963fec5b24ed28cd79411af94");
+  assert.deepEqual(object(object(schemas[stockLotSchema] ?? null).properties ?? null).arNumber, { type: "string", nullable: true });
+  for (const [name, fields] of Object.entries(stockLotFields)) {
+    const properties = object(object(schemas[name] ?? null).properties ?? null);
+    for (const field of fields) {
+      assert.deepEqual(properties[field], field === "arNumber"
+        ? { type: "string", nullable: true }
+        : { type: "array", items: { $ref: `#/components/schemas/${stockLotSchema}` }, nullable: true });
+    }
+  }
+  stripStockLotFields(schemas);
+  assert.equal(contractDigest(current), "8b9bf25c37b848ce87b91867518a1361c6b6b2c5043d2e5fcf6f0ab1576e111e");
 });
