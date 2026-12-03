@@ -523,6 +523,19 @@ Pending COA review adds only `ResponseDetailDto.coaReportingToken` and the optio
 ### Department production board order (2026-11-25)
 
 `import-production-board-order.ts` imports only GET/PUT `/api/v1/production-board-order/{departmentId}` and its three owned DTO schemas from a backend metadata export. The Settings domain generates the typed hooks. The reviewed digest is `e04782935e2e834dfc13cb161ae45c02bbaf01dcde09144df5a631509e8d2edd`; stripping this addition restores the material-stock-trace digest `ed5a4dba5d3d9e8ff51a650289ef4ec833d8b457a9f859be7fd205af072faa93`. See [production-board-order.md](production-board-order.md).
+## Vendor print reports
+
+Reports → Suppliers and manufacturers has printable supplier and manufacturer directories
+and the current Approved Vendor List. The vendor list uses the same signed annexure
+as the print action on the approved revision.
+
+Import the three metadata paths and two directory row schemas with
+`bun scripts/import-vendor-directory-reports.ts EXPORT.json`, then regenerate and check.
+The additive contract fingerprint is
+`6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380`.
+Deploy the backend and its `GrantVendorDirectoryReportPermissions` migration before
+activating the desktop changes.
+
 ## Expired material disposal
 
 The material disposal register uses separate raw and packaging request, list,

@@ -50,6 +50,9 @@ export const reportViewKeys = {
   42: "CanExportProductSpecification", // ProductSpecification
   43: "CanExportRawMaterialSpecification", // RawMaterialSpecification
   44: "CanExportPackagingMaterialSpecification", // PackagingMaterialSpecification
+  45: "CanViewSupplierDirectoryReport", // SupplierDirectory
+  46: "CanViewManufacturerDirectoryReport", // ManufacturerDirectory
+  47: "CanPrintApprovedVendorList", // ApprovedVendorList
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */

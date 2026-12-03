@@ -30,6 +30,6 @@ function CompactReportPrint({ sheet, columns }: { sheet: ReportSheet; columns: N
         {field.label ? `${field.label}: ` : ""}{showReportCell(row.cells[field.column])}
       </div>),
     }))} />
-    {sheet.printLayout ? <PrintSignatures roles={sheet.printLayout.signatures} /> : null}
+    {sheet.printLayout?.signatures?.length ? <PrintSignatures roles={sheet.printLayout.signatures} /> : null}
   </section>;
 }
