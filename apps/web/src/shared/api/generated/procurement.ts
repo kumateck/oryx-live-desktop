@@ -1311,6 +1311,19 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getCurrentApprovedVendorListPrint: build.query<
+      GetCurrentApprovedVendorListPrintApiResponse,
+      GetCurrentApprovedVendorListPrintApiArg
+    >({
+      providesTags: [{ type: "approved-vendor-list/current", id: "LIST" }, { type: "approved-vendor-list", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/approved-vendor-list/current/print`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -2235,6 +2248,14 @@ export type PostApiV1ApprovedVendorListByIdSubmitApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesApprovedVendorListsSubmitApprovedVendorListRequest: DomainEntitiesApprovedVendorListsSubmitApprovedVendorListRequest;
+};
+export type GetCurrentApprovedVendorListPrintApiResponse =
+  /** status 200 OK */ DomainEntitiesApprovedVendorListsApprovedVendorListDto;
+export type GetCurrentApprovedVendorListPrintApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -3459,4 +3480,6 @@ export const {
   usePostApiV1ApprovedVendorListReviseMutation,
   usePutApiV1ApprovedVendorListByIdDraftMutation,
   usePostApiV1ApprovedVendorListByIdSubmitMutation,
+  useGetCurrentApprovedVendorListPrintQuery,
+  useLazyGetCurrentApprovedVendorListPrintQuery,
 } = injectedRtkApi;
