@@ -8,8 +8,8 @@ import type { ReportBook } from "./report-data";
 import { ResultSheet } from "./report-sheet";
 import { ReportPrint } from "./report-print";
 import { DropdownButton } from "@/shared/actions";
-export function ReportResults({ book, children, printContent, actions, compactActions = false }: {
-  book: ReportBook; children?: ReactNode; printContent?: ReactNode; actions?: ReactNode; compactActions?: boolean;
+export function ReportResults({ book, children, printContent, actions, compactActions = false, printOnly = false }: {
+  book: ReportBook; children?: ReactNode; printContent?: ReactNode; actions?: ReactNode; compactActions?: boolean; printOnly?: boolean;
 }) {
   const user = useCurrentUser(); const guard = useRef(false); const [exporting, setExporting] = useState(false); const [error, setError] = useState("");
   const exportFile = async (csv = false) => {
@@ -19,7 +19,7 @@ export function ReportResults({ book, children, printContent, actions, compactAc
     finally { guard.current = false; setExporting(false); }
   };
   return <div className={compactActions ? "space-y-3" : "space-y-4"}><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap items-center gap-3">{actions}<p className={`${compactActions ? "text-xs" : "text-sm"} text-muted-foreground`}>Generated {new Date(book.generatedAt).toLocaleString()}</p></div>
-    <div className="flex flex-wrap gap-2"><AppliedFilterDetails book={book} />{compactActions
+    <div className="flex flex-wrap gap-2"><AppliedFilterDetails book={book} />{printOnly ? null : compactActions
       ? <DropdownButton label={exporting ? "Exporting…" : "Export"} disabled={exporting} items={[
         { id: "excel", label: "Export Excel", onSelect: () => void exportFile() },
         { id: "csv", label: "Export CSV", onSelect: () => void exportFile(true) },

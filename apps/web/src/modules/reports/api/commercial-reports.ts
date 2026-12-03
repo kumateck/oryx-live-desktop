@@ -15,6 +15,7 @@ import { approvedManufacturerSheet, approvedManufacturerTitle } from "../lib/app
 import { reportContractApi } from "./contract-adapters";
 import { allReportPages } from "./all-pages";
 import { reportRequest } from "./request";
+import { manufacturerDirectorySheet, supplierDirectorySheet } from "../lib/vendor-directory-sheets";
 const options = { subscribe: false, forceRefetch: true };
 export async function loadCommercialReport(dispatch: ApiDispatch, key: ReportKey, filters: ReportFilters, signal: AbortSignal): Promise<ReportOutput> {
   const f = singleReportFilters(filters);
@@ -25,6 +26,10 @@ export async function loadCommercialReport(dispatch: ApiDispatch, key: ReportKey
   const request = reportRequest;
   const productRows = <T extends {productCode?: string|null}>(rows:T[]) => reportSelection(filters,"product").length>1?rows.filter((row)=>selectedReportCode(filters,"product",row.productCode)):rows;
   switch (key) {
+    case ReportKey.SupplierDirectory:
+      return { sheets: [supplierDirectorySheet(await request(dispatch(reportsApi.endpoints.getSupplierDirectoryReport.initiate(reportsAudit, options)), signal))] };
+    case ReportKey.ManufacturerDirectory:
+      return { sheets: [manufacturerDirectorySheet(await request(dispatch(reportsApi.endpoints.getManufacturerDirectoryReport.initiate(reportsAudit, options)), signal))] };
     case ReportKey.TransferSummary: return { sheets: [transferSummarySheet("Finished goods transfers", productRows(await request(dispatch(reportsApi.endpoints.getApiV1ReportFinishedGoodsTransferSummary.initiate(transferArgs, options)), signal)))] };
     case ReportKey.TransferDetail: return { sheets: [transferDetailSheet("Transfer batch details", productRows(await request(dispatch(reportsApi.endpoints.getApiV1ReportFinishedGoodsTransferDetailed.initiate(transferArgs, options)), signal)))] };
     case ReportKey.ProductStockSummary: return { sheets: [productStockSummarySheet("Product stock summary", productRows(await request(dispatch(reportsApi.endpoints.getApiV1ReportProductStockSummary.initiate(productArgs, options)), signal)))] };

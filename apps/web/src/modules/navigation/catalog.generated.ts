@@ -2432,7 +2432,10 @@ export const navigationCatalog = [
           "CanViewProductionBatchValueReport",
           "CanExportProductSpecification",
           "CanExportRawMaterialSpecification",
-          "CanExportPackagingMaterialSpecification"
+          "CanExportPackagingMaterialSpecification",
+          "CanViewSupplierDirectoryReport",
+          "CanViewManufacturerDirectoryReport",
+          "CanPrintApprovedVendorList"
         ]
       }
     ]
