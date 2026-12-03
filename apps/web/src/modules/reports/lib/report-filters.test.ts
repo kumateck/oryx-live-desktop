@@ -30,7 +30,9 @@ describe("report selection contracts", () => {
     `${ReportKey.StockIssued}:department`, `${ReportKey.StockIssued}:product`, `${ReportKey.ProductionMonthly}:department`,
     `${ReportKey.ScheduleSummary}:department`, `${ReportKey.BatchValue}:department`]);
   it("preserves optional multiselects and explicit stock department single selectors", () => {
-    expect(reportCatalog).toHaveLength(45);
+    const reportKeys = Object.values(ReportKey).filter((key) => typeof key === "number");
+    const catalogKeys = reportCatalog.map(({ key }) => key);
+    expect(catalogKeys.sort((a, b) => a - b)).toEqual(reportKeys.sort((a, b) => a - b));
     for (const definition of reportCatalog) {
       const fields = reportFilterFields(definition, load);
       expect(fields).toHaveLength(definition.fields.length);
