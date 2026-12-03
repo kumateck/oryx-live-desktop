@@ -1861,7 +1861,7 @@ test("stock lot AR numbers add only optional lot details and AR references, pres
 
 const disposalSchemas = ["MaterialDisposalEvidence", "MaterialDisposalPage", "MaterialDisposalRow", "MaterialDisposalStatus", "RequestMaterialDisposal"];
 function beforeMaterialDisposal() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeVendorDirectoryReports();
   const paths = object(contract.paths ?? null);
   for (const variant of ["raw", "packaging"]) {
     const start = `/api/v1/material-disposals/${variant}`;
@@ -1873,7 +1873,7 @@ function beforeMaterialDisposal() {
 }
 
 test("material disposal adds distinct raw and packaging lifecycle operations", () => {
-  const current = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const current = beforeVendorDirectoryReports();
   const paths = object(current.paths ?? null);
   for (const variant of ["raw", "packaging"]) {
     const start = `/api/v1/material-disposals/${variant}`;
@@ -1884,4 +1884,27 @@ test("material disposal adds distinct raw and packaging lifecycle operations", (
   assert.equal(contractDigest(beforeMaterialDisposal()), "96452611445a5f74d20601a2c42b452addad79b93be595331daf91a5bfb9df46");
   assert.equal(contractDigest(current), "f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d");
   checkCompatibility(hostConfig, policy, contractDigest(current));
+});
+
+const vendorReportPaths = ["/api/v1/report/supplier-directory", "/api/v1/report/manufacturer-directory", "/api/v1/approved-vendor-list/current/print"];
+const vendorReportSchemas = ["DOMAIN.Entities.Reports.Procurement.SupplierDirectoryRow", "DOMAIN.Entities.Reports.Procurement.ManufacturerDirectoryRow"];
+
+function beforeVendorDirectoryReports() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  for (const path of vendorReportPaths) delete paths[path];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const schema of vendorReportSchemas) delete schemas[schema];
+  return contract;
+}
+
+test("the three vendor print reports extend the reviewed contract", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  for (const path of vendorReportPaths) assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get"]);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const schema of vendorReportSchemas) assert.ok(schemas[schema]);
+  assert.equal(contractDigest(beforeVendorDirectoryReports()), "f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d");
+  assert.equal(contractDigest(contract), "6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

@@ -1998,6 +1998,32 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getSupplierDirectoryReport: build.query<
+      GetSupplierDirectoryReportApiResponse,
+      GetSupplierDirectoryReportApiArg
+    >({
+      providesTags: [{ type: "report/supplier-directory", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/supplier-directory`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getManufacturerDirectoryReport: build.query<
+      GetManufacturerDirectoryReportApiResponse,
+      GetManufacturerDirectoryReportApiArg
+    >({
+      providesTags: [{ type: "report/manufacturer-directory", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/manufacturer-directory`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3257,6 +3283,22 @@ export type GetProductionMaterialForecastApiResponse =
 export type GetProductionMaterialForecastApiArg = {
   year?: number;
   month?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetSupplierDirectoryReportApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProcurementSupplierDirectoryRow[];
+export type GetSupplierDirectoryReportApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetManufacturerDirectoryReportApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProcurementManufacturerDirectoryRow[];
+export type GetManufacturerDirectoryReportApiArg = {
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -5831,6 +5873,26 @@ export type DomainEntitiesReportsProductionMaterialForecastDto = {
   products?: DomainEntitiesReportsProductionMaterialForecastProductDto[] | null;
   warnings?: string[] | null;
 };
+export type DomainEntitiesReportsProcurementSupplierDirectoryRow = {
+  id?: string;
+  name?: string | null;
+  type?: DomainEntitiesProcurementSuppliersSupplierType;
+  country?: string | null;
+  tradingCurrency?: string | null;
+  address?: string | null;
+  contactPerson?: string | null;
+  email?: string | null;
+  phone?: string | null;
+};
+export type DomainEntitiesReportsProcurementManufacturerDirectoryRow = {
+  id?: string;
+  name?: string | null;
+  country?: string | null;
+  email?: string | null;
+  address?: string | null;
+  approvedOn?: string | null;
+  validUntil?: string | null;
+};
 export const {
   useGetProductionReadinessReportQuery,
   useLazyGetProductionReadinessReportQuery,
@@ -6050,4 +6112,8 @@ export const {
   useLazyGetIssuedBmrReportQuery,
   useGetProductionMaterialForecastQuery,
   useLazyGetProductionMaterialForecastQuery,
+  useGetSupplierDirectoryReportQuery,
+  useLazyGetSupplierDirectoryReportQuery,
+  useGetManufacturerDirectoryReportQuery,
+  useLazyGetManufacturerDirectoryReportQuery,
 } = injectedRtkApi;

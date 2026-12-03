@@ -30,6 +30,9 @@ const paired = (slug: string, section: ReportSectionId, title: string, descripti
   ({ slug, title, section, description, views: [{ id: "summary", label: "Summary", key: summary }, { id: "detail", label: "Detail", key: detail }] });
 
 export const reportEntries: readonly ReportEntry[] = [
+  single("supplier-directory", "suppliers", K.SupplierDirectory),
+  single("manufacturer-directory", "suppliers", K.ManufacturerDirectory),
+  single("approved-vendor-list", "suppliers", K.ApprovedVendorList),
   single("approved-manufacturer-list", "suppliers", K.ApprovedManufacturers),
   paired("supplier-manufacturer-mapping", "suppliers", "Supplier and manufacturer mapping", "Which suppliers and manufacturers are mapped to each material, with pack options and validity.", K.SupplierSummary, K.SupplierDetail),
   single("purchase-orders", "purchasing", K.PurchaseOrders, "Purchase orders"),
