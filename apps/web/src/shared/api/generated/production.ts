@@ -4891,6 +4891,10 @@ export type DomainEntitiesAnalyticalTestRequestsAnalyticalTestRequestDto = {
   testedAt?: string | null;
   testedBy?: DomainEntitiesUsersUserDto;
   coaStatus?: string | null;
+  chemicalArdId?: string | null;
+  worksheetFormulaDefinitions?: {
+    [key: string]: string | null;
+  } | null;
 };
 export type DomainEntitiesProductsProductionProductionStepAnalysisDto = {
   request?: DomainEntitiesAnalyticalTestRequestsAnalyticalTestRequestDto;

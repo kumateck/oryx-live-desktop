@@ -135681,6 +135681,19 @@
           "coaStatus": {
             "type": "string",
             "nullable": true
+          },
+          "chemicalArdId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "worksheetFormulaDefinitions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false

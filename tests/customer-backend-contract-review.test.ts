@@ -1915,7 +1915,7 @@ function whitePlaceboPreparationSchema(contract: ReturnType<typeof object>) {
 }
 
 function beforeWhitePlaceboActorNames() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductTestFormulaSelection();
   const properties = object(whitePlaceboPreparationSchema(contract).properties ?? null);
   delete properties.issuedByName;
   delete properties.recordedByName;
@@ -1923,7 +1923,7 @@ function beforeWhitePlaceboActorNames() {
 }
 
 test("White Placebo preparation adds optional actor display names to the reviewed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductTestFormulaSelection();
   const schema = whitePlaceboPreparationSchema(contract);
   const properties = object(schema.properties ?? null);
   for (const name of ["issuedByName", "recordedByName"]) {
@@ -1932,5 +1932,27 @@ test("White Placebo preparation adds optional actor display names to the reviewe
   }
   assert.equal(contractDigest(beforeWhitePlaceboActorNames()), "6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380");
   assert.equal(contractDigest(contract), "09f372d82e02b1c7063a2b59ef8819b79fbb505f9264e0a7138defc2df07e76a");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+function beforeProductTestFormulaSelection() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const properties = object(object(schemas["DOMAIN.Entities.AnalyticalTestRequests.AnalyticalTestRequestDto"] ?? null).properties ?? null);
+  delete properties.chemicalArdId;
+  delete properties.worksheetFormulaDefinitions;
+  return contract;
+}
+
+test("product test formula selection adds two optional worksheet fields", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const schema = object(schemas["DOMAIN.Entities.AnalyticalTestRequests.AnalyticalTestRequestDto"] ?? null);
+  const properties = object(schema.properties ?? null);
+  assert.deepEqual(properties.chemicalArdId, { type: "string", format: "uuid", nullable: true });
+  assert.deepEqual(properties.worksheetFormulaDefinitions, { type: "object", nullable: true, additionalProperties: { type: "string", nullable: true } });
+  assert.ok(!Array.isArray(schema.required) || !schema.required.some(name => name === "chemicalArdId" || name === "worksheetFormulaDefinitions"));
+  assert.equal(contractDigest(beforeProductTestFormulaSelection()), "09f372d82e02b1c7063a2b59ef8819b79fbb505f9264e0a7138defc2df07e76a");
+  assert.equal(contractDigest(contract), "9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });
