@@ -112,7 +112,7 @@ it("generates the combined matrix once and uses the same complete snapshot for p
   await waitFor(() => expect(exports.csv).toHaveBeenCalledOnce());
   const book = exports.csv.mock.calls[0]?.[0];
   expect(book?.generatedAt).toBe("2026-10-28T18:08:02Z");
-  expect(book?.sheets.some((sheet) => sheet.columns.includes("Schedule product IDs"))).toBe(true);
+  expect(book?.sheets.some((sheet) => sheet.columns.includes("Schedule product IDs"))).toBe(false);
   expect(book?.sheets.find((sheet) => sheet.name === "Product readiness")?.rows).toHaveLength(2);
   expect(reportReads).toBe(1);
 });

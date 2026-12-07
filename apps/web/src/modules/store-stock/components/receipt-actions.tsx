@@ -9,7 +9,7 @@ function Decide({ row, decision, close }: { row: StockReceipt; decision: "approv
   return (
     <ConfirmActionDialog
       title={decision === "approve" ? "Approve stock receipt" : "Reject stock receipt"}
-      description={`${decision === "approve" ? "Accept" : "Reject"} ${row.quantity} of ${row.item.name} from memo ${row.memo?.code ?? row.memoId}? ${decision === "approve" ? "This increases available stock and posts a receipt credit." : "No stock is posted for a rejected receipt."}`}
+      description={`${decision === "approve" ? "Accept" : "Reject"} ${row.quantity} of ${row.item.name} from memo ${row.memo?.code ?? "without a reference number"}? ${decision === "approve" ? "This increases available stock and posts a receipt credit." : "No stock is posted for a rejected receipt."}`}
       require={stockRule(row.item.store, decision)}
       destructive={decision === "reject"}
       confirmLabel={decision === "approve" ? "Approve receipt" : "Reject receipt"}

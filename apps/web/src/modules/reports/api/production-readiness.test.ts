@@ -34,7 +34,7 @@ it.each([ReportKey.DailySchedule, ReportKey.MonthlySchedule, ReportKey.ProductRe
   expect(output.generatedAt).toBe(snapshot.generatedAt);
   expect(output.readiness?.mode).toBe(key === ReportKey.ProductReadiness ? "products" : "schedule");
   expect(output.readiness?.report.markets[0]?.rows[0]?.batches).toBe(0.5);
-  expect(output.sheets.find((sheet) => sheet.name === "Production totals")?.rows.at(-1)?.cells).toEqual(["Grand total", null, 2, 1000000, 1000000, 624, 1600]);
+  expect(output.sheets.find((sheet) => sheet.name === "Production totals")?.rows.at(-1)?.cells).toEqual(["Grand total", 2, 1000000, 1000000, 624, 1600]);
   redux.dispatch(api.util.resetApiState());
 });
 
@@ -49,7 +49,7 @@ it("preserves authoritative unavailable totals rather than recomputing partial q
   const redux = store();
   const output = await loadQualityReport(redux.dispatch, ReportKey.DailySchedule, filters(), new AbortController().signal);
   expect(output.readiness?.report.totals.expectedYield).toBeNull();
-  expect(output.sheets.find((sheet) => sheet.name === "Production totals")?.rows.at(-1)?.cells).toEqual(["Grand total", null, 2, null, null, null, null]);
+  expect(output.sheets.find((sheet) => sheet.name === "Production totals")?.rows.at(-1)?.cells).toEqual(["Grand total", 2, null, null, null, null]);
   redux.dispatch(api.util.resetApiState());
 });
 

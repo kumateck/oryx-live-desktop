@@ -120,7 +120,7 @@ export function AllocationListPage() {
     column.display({ id: "documents", header: "Documents", size: 190, cell: ({ row }) => <div className="flex flex-wrap gap-1"><Badge variant={row.original.hasInvoice ? "default" : "outline"}>Proforma {row.original.hasInvoice ? "raised" : "missing"}</Badge>
       <Badge variant={row.original.hasWaybill ? "default" : "outline"}>Waybill {row.original.hasWaybill ? "raised" : "missing"}</Badge></div> }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => { const step = nextStep(row.original);
-      return <TableMenu label={`Actions for order ${row.original.orderCode ?? row.original.id}`} items={[{ id: "view", label: "View", icon: Eye, to: allocationPath(row.original.id) },
+      return <TableMenu label={`Actions for order ${row.original.orderCode ?? "without a reference number"}`} items={[{ id: "view", label: "View", icon: Eye, to: allocationPath(row.original.id) },
         step !== null && { id: step, label: stepLabels[step], icon: stepIcons[step], require: stepPermission(step), onSelect: () => setActing({ step, allocation: row.original }) }]} />; } }),
   ]), [kind]);
   if (!allowed) return <NoAccess />;

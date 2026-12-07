@@ -29,7 +29,7 @@ export function overtimeDefaults(row: Overtime | null): OvertimeValues {
     department: row?.departmentId ? { value: row.departmentId, label: row.department?.name ?? "Department" } : null,
     employees: (row?.employees ?? []).flatMap((employee) =>
       employee.id
-        ? [{ value: employee.id, label: [employee.firstName, employee.lastName].filter(Boolean).join(" ") || employee.staffNumber || employee.id }]
+        ? [{ value: employee.id, label: [employee.firstName, employee.lastName].filter(Boolean).join(" ") || employee.staffNumber || "Employee name unavailable" }]
         : [],
     ),
     justification: row?.justification ?? "",

@@ -2,7 +2,7 @@ import type { DomainEntitiesAttendanceRecordsAttendanceRecordDepartmentDto, Doma
 import { reportSheet } from "@/shared/reports/report-data";
 export const dailyAttendanceSheet = (name: string, rows: readonly DomainEntitiesAttendanceRecordsAttendanceRecordDepartmentDto[]) => reportSheet(name, rows, [
   { label: "Staff Name", read: (row) => row.staffName },
-  { label: "Employee Id", read: (row) => row.employeeId },
+  { label: "Staff number", read: (row) => row.employeeId },
   { label: "Shift Name", read: (row) => row.shiftName },
   { label: "Clock In Time", read: (row) => row.clockInTime },
   { label: "Clock Out Time", read: (row) => row.clockOutTime },

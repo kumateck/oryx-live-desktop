@@ -30,8 +30,8 @@ function Facts({ item }: { item: Preparation }) {
     <DetailGroup title="Storage and record history"><DetailItem label="Storage" value={item.storageConditions} />
       <DetailItem label="Holding period" value={`${item.holdHours} hours from preparation`} /><DetailItem label="Use by" value={timestamp(item.useBy)} />
       <DetailItem label="Requested" value={timestamp(item.createdAt)} /><DetailItem label="Ingredients issued" value={timestamp(item.issuedAt)} />
-      <DetailItem label="Issuer ID" value={item.issuedById} /><DetailItem label="Prepared" value={timestamp(item.preparedAt)} />
-      <DetailItem label="Output recorded" value={timestamp(item.recordedAt)} /><DetailItem label="Recorder ID" value={item.recordedById} />
+      <DetailItem label="Issued by" value={item.issuedByName || (item.issuedById ? "Name unavailable" : null)} /><DetailItem label="Prepared" value={timestamp(item.preparedAt)} />
+      <DetailItem label="Output recorded" value={timestamp(item.recordedAt)} /><DetailItem label="Recorded by" value={item.recordedByName || (item.recordedById ? "Name unavailable" : null)} />
     </DetailGroup>
   </div>;
 }

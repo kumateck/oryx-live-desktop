@@ -12,7 +12,7 @@ import { shipmentDiscrepancySchema, shipmentDiscrepancyStatus, shipmentDiscrepan
 import { ShipmentDiscrepancyEvidence } from "./shipment-discrepancy-detail";
 const column = dataTableColumns<ShipmentDiscrepancy>();
 const columns = column.columns([
-  column.accessor((row) => row.shipmentDocument.code ?? row.shipmentDocument.id, { id: "document", header: "Shipment document" }),
+  column.accessor((row) => row.shipmentDocument.code ?? "Unnumbered shipment", { id: "document", header: "Shipment document" }),
   column.accessor((row) => row.items.map((line) => line.material.name).join(", "), { id: "materials", header: "Materials" }),
   column.accessor(shipmentDiscrepancyStatus, { id: "state", header: "State" }),
   column.accessor("createdAt", { header: "Reported", cell: ({ row }) => formatDateTime(row.original.createdAt) ?? "–" }),
