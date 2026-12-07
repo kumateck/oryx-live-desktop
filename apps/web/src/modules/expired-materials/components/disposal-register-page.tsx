@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import type { DomainEntitiesMaterialsBatchMaterialDisposalRow as Disposal } from "@/shared/api/generated/warehouse";
@@ -23,7 +23,8 @@ const column = dataTableColumns<Disposal>();
 
 export function DisposalRegisterPage() {
   const { has } = useAccess();
-  const [selectedKind, setKind] = useState<MaterialKind>(0);
+  const [params, setParams] = useSearchParams();
+  const selectedKind: MaterialKind = params.get("kind") === "packaging" ? 1 : 0;
   const [status, setStatus] = useState<Status>(0);
   const [action, setAction] = useState<{ row: Disposal; decision: DisposalDecision } | null>(null);
   const tabs = ([0, 1] as const).filter(value => has(disposalPermissions[value].view)).map(value => ({ value }));
@@ -65,7 +66,11 @@ export function DisposalRegisterPage() {
       </Button></PermissionGuard>
     </div>
     <div className="flex flex-wrap gap-3">
-      <KindSwitch tabs={tabs} kind={kind} onSelect={setKind} />
+      <KindSwitch tabs={tabs} kind={kind} onSelect={(value) => setParams((current) => {
+        const next = new URLSearchParams(current);
+        next.set("kind", value === 1 ? "packaging" : "raw");
+        return next;
+      }, { replace: true })} />
       <div role="group" aria-label="Disposal status" className="flex flex-wrap gap-1">{statuses.map(item =>
         <Button key={item.value} size="sm" variant={status === item.value ? "default" : "outline"}
           aria-pressed={status === item.value} onClick={() => setStatus(item.value)}>{item.label}</Button>)}</div>
@@ -76,6 +81,6 @@ export function DisposalRegisterPage() {
       refreshing={query.isFetching && Boolean(query.currentData)} onRetry={() => void query.refetch()}
       error={query.error ? apiErrorMessage(query.error) : null} emptyTitle="No disposals in this status" />
     {kind !== null && action?.row.id ? <DisposalDecisionDialog key={action.row.id} id={action.row.id} batch={action.row.batchNumber ?? "Batch"}
-      kind={kind} decision={action.decision} onClose={() => setAction(null)} /> : null}
+      kind={kind} decision={action.decision} requestReason={action.row.requestReason} onClose={() => setAction(null)} /> : null}
   </section>;
 }

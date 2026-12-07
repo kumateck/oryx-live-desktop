@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { monthEnd, monthStart } from "../../modules/receiving-area/lib/checklist-request";
-import { batchDateBounds, batchDatesIssue } from "../batch-dates/batch-dates";
+import { batchDateBounds, batchDatesIssue, previousMonth } from "../batch-dates/batch-dates";
 import { formatMonthYear } from "./dates";
 
 it("shows manufacturing and expiry dates as a month and a year", () => {
@@ -23,4 +23,9 @@ it("keeps a manufacturing month before its expiry month, and offers only months 
   expect(batchDateBounds(null, null, today)).toEqual({ made: { maxMonth: "2026-10" }, expires: {} });
   expect(batchDateBounds("2025-12", null, today)).toEqual({ made: { maxMonth: "2026-10" }, expires: { minMonth: "2026-01" } });
   expect(batchDateBounds(null, "2026-01", today).made).toEqual({ maxMonth: "2025-12" });
+});
+
+it("finds the previous calendar month across the year boundary", () => {
+  expect(previousMonth(new Date(2027, 0, 31))).toBe("2026-12");
+  expect(previousMonth(new Date(2026, 11, 1))).toBe("2026-11");
 });

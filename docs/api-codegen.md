@@ -1,3 +1,9 @@
+Product test formula selection adds the optional `chemicalArdId` and
+`worksheetFormulaDefinitions` properties to `AnalyticalTestRequestDto`.
+Regenerate with `bun run api:generate` and verify with `bun run api:check`.
+Reviewed fingerprint `9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c`. Apply the companion backend's
+`CaptureProductTestFormulaSelections` migration before desktop rollout.
+
 Stock lot AR numbers (2026-12-01) add free and reserved lots to the production
 schedule material-stock rows, lot references to the incoming stock pipeline, and
 `arNumber` to upcoming issue lots, requisition substitute previews, stock

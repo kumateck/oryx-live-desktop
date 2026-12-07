@@ -31,3 +31,9 @@ applied before release and the four permissions assigned as appropriate. The
 generated API is additive: five issued-BMR endpoints and nine schemas, reviewed
 under digest `72b0d96542fd4728f86f4dc0f80986021abed7569010420a0734296e12bb219f`.
 No customer database, stock or deployment is changed by local implementation.
+
+New Issue BMR forms preselect the previous calendar month when the draft has no
+manufacturing date. On an issued record, open **Request date revision** and select
+**Use previous manufacturing month** to propose that month, or choose a different
+month in the picker. Enter the revision reason and send it for approval. An expiry-only
+revision preserves the recorded manufacturing date, including its day.
