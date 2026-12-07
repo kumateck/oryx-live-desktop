@@ -16,8 +16,8 @@ export type DisposalDecision = "approve" | "reject" | "complete";
 const schema = z.object({ reason: z.string().trim().min(3, "Enter at least 3 characters.").max(1000) });
 type Values = z.infer<typeof schema>;
 
-export function DisposalDecisionDialog({ id, batch, kind, decision, onClose }: {
-  id: string; batch: string; kind: MaterialKind; decision: DisposalDecision; onClose: () => void;
+export function DisposalDecisionDialog({ id, batch, kind, decision, requestReason, onClose }: {
+  id: string; batch: string; kind: MaterialKind; decision: DisposalDecision; requestReason: string | null | undefined; onClose: () => void;
 }) {
   const permission = usePermissionAction(disposalPermissions[kind][decision]);
   const [approveRaw, rawApproval] = disposalApi.useApproveRawMaterialDisposalMutation();
@@ -49,5 +49,10 @@ export function DisposalDecisionDialog({ id, batch, kind, decision, onClose }: {
     description={completing ? "Record this only after the material is physically disposed of. The full approved quantity is removed from the shelf and recorded in stock history."
       : "Review this disposal request and record the reason for your decision."}
     form={form} fields={fields} saving={submitting} submitDisabled={!permission.allowed} message={message}
-    submitLabel={label} onSubmit={submit} onClose={onClose} />;
+    submitLabel={label} onSubmit={submit} onClose={onClose}>
+    {!completing && requestReason ? <dl className="space-y-1 rounded-md border bg-muted/30 p-3">
+      <dt className="font-medium">Disposal request note</dt>
+      <dd className="whitespace-pre-wrap break-words">{requestReason}</dd>
+    </dl> : null}
+  </SettingsFormDialog>;
 }

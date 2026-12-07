@@ -76,6 +76,6 @@ export function DisposalRegisterPage() {
       refreshing={query.isFetching && Boolean(query.currentData)} onRetry={() => void query.refetch()}
       error={query.error ? apiErrorMessage(query.error) : null} emptyTitle="No disposals in this status" />
     {kind !== null && action?.row.id ? <DisposalDecisionDialog key={action.row.id} id={action.row.id} batch={action.row.batchNumber ?? "Batch"}
-      kind={kind} decision={action.decision} onClose={() => setAction(null)} /> : null}
+      kind={kind} decision={action.decision} requestReason={action.row.requestReason} onClose={() => setAction(null)} /> : null}
   </section>;
 }
