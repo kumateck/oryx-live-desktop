@@ -18,8 +18,8 @@ export function GoalEditor({ original = null, self = null, onClose }: { original
   const form = useForm<GoalValues>({
     resolver: zodResolver(goalEditorSchema),
     defaultValues: {
-      employee: original ? { value: original.employeeId, label: original.employeeName ?? original.employeeId } : self ? { value: self.id, label: self.name } : null,
-      cycle: original ? { value: original.cycleId, label: original.cycleName ?? original.cycleId } : null,
+      employee: original ? { value: original.employeeId, label: original.employeeName ?? "Employee name unavailable" } : self ? { value: self.id, label: self.name } : null,
+      cycle: original ? { value: original.cycleId, label: original.cycleName ?? "Cycle name unavailable" } : null,
       title: original?.title ?? "",
       description: original?.description ?? "",
       weight: original?.weight ?? Number.NaN,

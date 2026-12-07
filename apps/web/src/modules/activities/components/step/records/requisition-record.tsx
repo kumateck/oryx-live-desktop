@@ -12,7 +12,7 @@ export function RequisitionRecord({ record, batchScoped }: { record: Requisition
     recorded={{ at: record.createdAt, by: record.requestedBy?.name }} batchScoped={batchScoped}>
     <RecordFacts facts={[["Department", record.department?.name], ["Expected delivery", record.expectedDelivery ? formatDateTime(record.expectedDelivery) : null],
       ["Approved", recordedBoolean(record.approved)]]} />
-    <RecordMaterials label={`Materials on requisition ${record.code ?? record.id}`} fields={fields} rows={(record.items ?? []).map((item, index) => ({
+    <RecordMaterials label={`Materials on requisition ${record.code ?? "without a reference number"}`} fields={fields} rows={(record.items ?? []).map((item, index) => ({
       id: item.id ?? `${record.id}-${index}`, name: item.material?.name ?? "Unnamed material", code: item.material?.code,
       values: { requested: recordQuantity(item.quantity, item.uoM?.symbol), received: recordQuantity(item.quantityReceived, item.uoM?.symbol), status: requisitionStatusLabel(item.status) },
     }))} />

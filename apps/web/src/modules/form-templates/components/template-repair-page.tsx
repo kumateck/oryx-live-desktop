@@ -20,7 +20,6 @@ function LoadedRepair({ context, refresh }: { context: TemplateRepairContext; re
     {repair.receipt ? <section role="status" className="space-y-2">
       <h2 className="font-semibold">Template repair saved</h2>
       <p className="text-sm">{repair.receipt.fieldsAdded} fields assigned across {repair.receipt.formAssigneeIds.length} tests. Reopen the worksheet to load its new assignments.</p>
-      <p className="break-all text-sm text-muted-foreground">Receipt: {repair.receipt.repairId}</p>
       <Button variant="outline" onClick={repair.restart}>Review remaining tests</Button>
     </section> : <form className="space-y-5" onSubmit={repair.submit("preview")}>
       <TemplateRepairSelection context={context} form={repair.form} assignments={repair.assignments} disabled={repair.busy} />

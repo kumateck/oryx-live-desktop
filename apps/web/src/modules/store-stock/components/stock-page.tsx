@@ -23,7 +23,7 @@ const quantity = (r: StockReceipt, n: number) => toLargestUnit(n, r.item.unitOfM
 const common = c.columns([
   c.accessor((r) => r.item.name, { id: "item", header: "Item" }),
   c.accessor((r) => r.item.code, { id: "code", header: "Code" }),
-  c.accessor((r) => r.memo?.code ?? r.memoId, { id: "memo", header: "Memo" }),
+  c.accessor((r) => r.memo?.code ?? "Unnumbered memo", { id: "memo", header: "Memo" }),
   c.accessor((r) => formatDateTime(r.createdAt), { id: "created", header: "Received" }),
 ]);
 const available = c.columns([

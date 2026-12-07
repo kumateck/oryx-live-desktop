@@ -21,11 +21,11 @@ const columns = c.columns([
     header: "Employee",
     cell: ({ row }) => (
       <Link className="text-primary hover:underline" to={`/hr/performance-reviews/${encodeURIComponent(row.original.id)}`}>
-        {row.original.employeeName ?? row.original.employeeId}
+        {row.original.employeeName ?? "Employee name unavailable"}
       </Link>
     ),
   }),
-  c.accessor((r) => r.cycleName ?? r.cycleId, { id: "cycle", header: "Cycle" }),
+  c.accessor((r) => r.cycleName ?? "Cycle name unavailable", { id: "cycle", header: "Cycle" }),
   c.accessor((r) => r.reviewerName ?? "Not assigned", { id: "reviewer", header: "Reviewer" }),
   c.accessor((r) => reviewStatuses[r.status], { id: "status", header: "Status" }),
   c.accessor((r) => (r.overallRating === null || r.overallRating === undefined ? "Not rated" : ratingLabels[r.overallRating]), {

@@ -69,4 +69,4 @@ export interface SwapBody {
   scheduleDate: string;
 }
 export const assignmentKey = (r: Assignment): string => `${r.scheduleDate.slice(0, 10)}:${r.shiftCategory.id}:${r.shiftType.shiftTypeId}`;
-export const employeeName = (e: ShiftEmployee): string => `${e.firstName ?? ""} ${e.lastName ?? ""}`.trim() || e.staffNumber || e.employeeId;
+export const employeeName = (e: ShiftEmployee): string => `${e.firstName ?? ""} ${e.lastName ?? ""}`.trim() || e.staffNumber || "Employee name unavailable";

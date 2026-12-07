@@ -19,8 +19,8 @@ const schema = z.object({ cycle: z.object({ value: z.uuid(), label: z.string() }
 const c = dataTableColumns<Goal>();
 const columns = c.columns([
   c.accessor("title", { header: "Goal" }),
-  c.accessor((r) => r.employeeName ?? r.employeeId, { id: "employee", header: "Employee" }),
-  c.accessor((r) => r.cycleName ?? r.cycleId, { id: "cycle", header: "Cycle" }),
+  c.accessor((r) => r.employeeName ?? "Employee name unavailable", { id: "employee", header: "Employee" }),
+  c.accessor((r) => r.cycleName ?? "Cycle name unavailable", { id: "cycle", header: "Cycle" }),
   c.accessor((r) => `${r.weight}%`, { id: "weight", header: "Weight" }),
   c.accessor((r) => goalStatuses[r.status], { id: "status", header: "Status" }),
   c.accessor((r) => `${r.progressPercentage}%`, { id: "progress", header: "Progress" }),

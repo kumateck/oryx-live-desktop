@@ -42,7 +42,6 @@ export default function ScheduleRepairDialog({ scheduleId, kind, products, initi
           {state.receipt ? <div role="status" className="space-y-2 text-sm">
             <p className="font-medium">{state.receipt.repaired} batches repaired · {state.receipt.unchanged} already matched · {state.receipt.skipped} skipped.</p>
             {state.receipt.requiringApproval > 0 ? <p>{state.receipt.requiringApproval} requisitions require fresh approval before stock issue.</p> : null}
-            <p className="break-all text-muted-foreground">Repair reference: {state.receipt.repairId}</p>
           </div> : null}
           {state.message || !state.permission.allowed ? <p role="alert" className="break-words text-sm text-destructive">{state.message || "Your current permissions do not allow this repair."}</p> : null}
           {state.needsReview && !state.uncertain ? <p className="text-sm">Reload and review the preview before trying again.</p> : null}

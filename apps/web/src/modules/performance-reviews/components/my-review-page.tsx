@@ -30,7 +30,7 @@ function Review({ id }: { id: string }) {
   return <article className="space-y-5">
     <PageHeader title={row.employeeId === self ? "Your performance review" : `${row.employeeName ?? "Employee"} · Performance review`} crumbs={crumbs} />
     <KeyFacts>
-      <KeyFact label="Cycle" value={row.cycleName ?? row.cycleId} />
+      <KeyFact label="Cycle" value={row.cycleName ?? "Cycle name unavailable"} />
       <KeyFact label="Status" value={reviewStatuses[row.status]} />
       <KeyFact label="Reviewer" value={row.reviewerName ?? "Not assigned"} />
       <KeyFact label="Overall rating" value={row.overallRating === null || row.overallRating === undefined ? "Not rated" : ratingLabels[row.overallRating]} />

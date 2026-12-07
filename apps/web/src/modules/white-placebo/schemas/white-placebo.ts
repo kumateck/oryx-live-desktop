@@ -14,8 +14,8 @@ export const workspaceSchema = z.object({ recipe: recipeSchema.nullable(), mater
 export const preparationSchema = z.object({ id, batchNumber: text, materialName: text, unitSymbol: text, recipeRevision: z.number(),
   recipeReference: text, instructions: text, storageConditions: text, holdHours: z.number(), expectedQuantity: positive,
   actualQuantity: positive.nullable(), notes: text.nullish().transform((value) => value ?? ""), outputNotes: text.nullish().transform((value) => value ?? ""), requisitionId: id,
-  approved: z.boolean(), rejected: z.boolean(), createdAt: text, issuedById: id.nullable(), issuedAt: text.nullable(),
-  recordedById: id.nullable(), recordedAt: text.nullable(), preparedAt: text.nullable(), outputBatchId: id.nullable(), grnId: id.nullable(),
+  approved: z.boolean(), rejected: z.boolean(), createdAt: text, issuedById: id.nullable(), issuedByName: text.nullish(), issuedAt: text.nullable(),
+  recordedById: id.nullable(), recordedByName: text.nullish(), recordedAt: text.nullable(), preparedAt: text.nullable(), outputBatchId: id.nullable(), grnId: id.nullable(),
   qualityStatus: z.number().nullable(), useBy: text.nullable(), inputs: z.array(z.object({ id, materialId: id, materialBatchId: id,
     warehouseLocationShelf: stockShelfSchema, materialName: text, materialCode: text, batchNumber: text, unitSymbol: text, recipeQuantity: positive, quantity: positive })) });
 export const preparationsSchema = z.array(preparationSchema);

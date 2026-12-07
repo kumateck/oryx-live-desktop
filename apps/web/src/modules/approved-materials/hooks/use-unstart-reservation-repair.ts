@@ -49,7 +49,7 @@ export function useUnstartReservationRepair(materialId: string, kind: 0 | 1, onC
       const result = await (kind === 0 ? repairRaw(args) : repairPackaging(args));
       if ("error" in result) { setMessage(apiErrorMessage(result.error)); setNeedsReview(true); return; }
       if (!result.data.repairId || result.data.releasedCount !== ids.length) { setMessage("The repair result could not be confirmed. Reload before retrying."); setNeedsReview(true); return; }
-      toast.success(`${result.data.releasedCount} unused reservation(s) released`, { description: `Repair reference: ${result.data.repairId}` });
+      toast.success(`${result.data.releasedCount} unused reservation(s) released`);
       onClose();
     } catch { setMessage("The repair response could not be confirmed. Reload before retrying."); setNeedsReview(true); }
     finally { pending.current = false; }
