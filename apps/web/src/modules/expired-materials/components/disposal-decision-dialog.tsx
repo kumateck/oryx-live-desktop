@@ -16,8 +16,8 @@ export type DisposalDecision = "approve" | "reject" | "complete";
 const schema = z.object({ reason: z.string().trim().min(3, "Enter at least 3 characters.").max(1000) });
 type Values = z.infer<typeof schema>;
 
-export function DisposalDecisionDialog({ id, batch, kind, decision, onClose }: {
-  id: string; batch: string; kind: MaterialKind; decision: DisposalDecision; onClose: () => void;
+export function DisposalDecisionDialog({ id, batch, kind, decision, requestReason, onClose }: {
+  id: string; batch: string; kind: MaterialKind; decision: DisposalDecision; requestReason: string | null | undefined; onClose: () => void;
 }) {
   const permission = usePermissionAction(disposalPermissions[kind][decision]);
   const [approveRaw, rawApproval] = disposalApi.useApproveRawMaterialDisposalMutation();
@@ -35,8 +35,13 @@ export function DisposalDecisionDialog({ id, batch, kind, decision, onClose }: {
     : { approve: approvePackaging, reject: rejectPackaging, complete: completePackaging };
   const completing = decision === "complete";
   const label = completing ? "Record permanent disposal" : decision === "approve" ? "Approve disposal" : "Reject disposal";
-  const fields: WizardField<Values>[] = [{ type: InputTypes.TEXTAREA, name: "reason",
-    label: completing ? "Disposal evidence or certificate reference" : "Review reason", required: true }];
+  const fields: WizardField<Values>[] = [];
+  if (!completing && requestReason) {
+    fields.push({ type: InputTypes.LABEL, id: "disposal-request-note", label: "Disposal request note",
+      text: requestReason, className: "whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-3 md:col-span-2" });
+  }
+  fields.push({ type: InputTypes.TEXTAREA, name: "reason",
+    label: completing ? "Disposal evidence or certificate reference" : "Review reason", required: true });
   const submit = async (values: Values) => {
     const denied = permission.check();
     if (denied) { setMessage(denied); return; }
