@@ -35,8 +35,13 @@ export function DisposalDecisionDialog({ id, batch, kind, decision, requestReaso
     : { approve: approvePackaging, reject: rejectPackaging, complete: completePackaging };
   const completing = decision === "complete";
   const label = completing ? "Record permanent disposal" : decision === "approve" ? "Approve disposal" : "Reject disposal";
-  const fields: WizardField<Values>[] = [{ type: InputTypes.TEXTAREA, name: "reason",
-    label: completing ? "Disposal evidence or certificate reference" : "Review reason", required: true }];
+  const fields: WizardField<Values>[] = [];
+  if (!completing && requestReason) {
+    fields.push({ type: InputTypes.LABEL, id: "disposal-request-note", label: "Disposal request note",
+      text: requestReason, className: "whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-3 md:col-span-2" });
+  }
+  fields.push({ type: InputTypes.TEXTAREA, name: "reason",
+    label: completing ? "Disposal evidence or certificate reference" : "Review reason", required: true });
   const submit = async (values: Values) => {
     const denied = permission.check();
     if (denied) { setMessage(denied); return; }
@@ -49,10 +54,5 @@ export function DisposalDecisionDialog({ id, batch, kind, decision, requestReaso
     description={completing ? "Record this only after the material is physically disposed of. The full approved quantity is removed from the shelf and recorded in stock history."
       : "Review this disposal request and record the reason for your decision."}
     form={form} fields={fields} saving={submitting} submitDisabled={!permission.allowed} message={message}
-    submitLabel={label} onSubmit={submit} onClose={onClose}>
-    {!completing && requestReason ? <dl className="space-y-1 rounded-md border bg-muted/30 p-3">
-      <dt className="font-medium">Disposal request note</dt>
-      <dd className="whitespace-pre-wrap break-words">{requestReason}</dd>
-    </dl> : null}
-  </SettingsFormDialog>;
+    submitLabel={label} onSubmit={submit} onClose={onClose} />;
 }
