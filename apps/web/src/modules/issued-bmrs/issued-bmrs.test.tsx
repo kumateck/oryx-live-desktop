@@ -8,6 +8,7 @@ import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { chooseAction, openMenu } from "@/test/menu";
+import { currentMonth, monthStartIso, previousMonth } from "@/shared/batch-dates/batch-dates";
 import { formatDate } from "@/shared/format/dates";
 import { IssuedBmrPage } from "./components/issued-bmr-page";
 import { issuedBmrPermissions as p } from "./lib/access";
@@ -17,16 +18,16 @@ HTMLElement.prototype.setPointerCapture = () => {};
 HTMLElement.prototype.releasePointerCapture = () => {};
 HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
-const made = "2026-01-01T00:00:00Z";
+const made = "2026-01-15T00:00:00Z";
 const expires = "2028-01-31T00:00:00Z";
 
-function open(permissions: string[], { refuse = false, self = false, pending = false, production = false }: {
-  refuse?: boolean; self?: boolean; pending?: boolean; production?: boolean;
+function open(permissions: string[], { refuse = false, self = false, pending = false, production = false, manufacturingDate = made }: {
+  refuse?: boolean; self?: boolean; pending?: boolean; production?: boolean; manufacturingDate?: string;
 } = {}) {
   const backend = stubBackend({ permissions, departmentType: production ? 0 : 1 }); rememberSession();
   const writes: { path: string; body: string }[] = []; const reads: string[] = [];
   const row = { id: "bmr-1", scheduleProductId: "batch-1", productId: "product-1", productName: "Zinvite", productCode: "P1",
-    departmentName: "Production", scheduleCode: "PS1", batchNumber: "BATCH-1", manufacturingDate: made, expiryDate: expires,
+    departmentName: "Production", scheduleCode: "PS1", batchNumber: "BATCH-1", manufacturingDate, expiryDate: expires,
     issuedAt: "2026-02-01T00:00:00Z", isRetired: false, pendingRevisions: pending ? 1 : 0 };
   const revision = { id: "revision-1", requestedByName: "Requester", requestedAt: "2026-11-03T00:00:00Z", reason: "Verify source expiry",
     batchNumber: "BATCH-1", previousManufacturingDate: made, previousExpiryDate: expires, manufacturingDate: made, expiryDate: "2029-01-31T00:00:00Z",
@@ -115,7 +116,23 @@ it("requests a date revision without applying a correction or exposing a batch-n
   await waitFor(() => expect(writes).toHaveLength(1));
   expect(writes[0]?.path).toBe("/api/v1/issued-bmrs/bmr-1/revisions");
   expect(JSON.parse(writes[0]?.body ?? "{}")).toMatchObject({ expectedBatchNumber: "BATCH-1", expectedExpiryDate: expires,
-    manufacturingDate: "2026-01-01T00:00:00.000Z", expiryDate: "2029-01-31T00:00:00.000Z" });
+    manufacturingDate: made, expiryDate: "2029-01-31T00:00:00.000Z" });
+  expect(await screen.findByText("Pending approval")).toBeTruthy();
+});
+
+it("proposes the previous manufacturing month on an issued BMR", async () => {
+  const current = monthStartIso(currentMonth());
+  const { writes } = open([p.view, p.revise], { manufacturingDate: current });
+  const user = userEvent.setup();
+  await chooseAction("Actions for BATCH-1", "Request date revision");
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: /Use previous manufacturing month/ }));
+  await user.type(within(dialog).getByRole("textbox", { name: "Revision reason" }), "Verified the actual manufacturing month");
+  await user.click(within(dialog).getByRole("button", { name: "Request revision" }));
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(JSON.parse(writes[0]?.body ?? "{}")).toMatchObject({
+    expectedManufacturingDate: current, manufacturingDate: monthStartIso(previousMonth()), expiryDate: expires,
+  });
   expect(await screen.findByText("Pending approval")).toBeTruthy();
 });
 

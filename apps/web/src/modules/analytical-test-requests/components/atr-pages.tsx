@@ -88,7 +88,7 @@ export function AtrReassignPage() {
 export function AtrTestPage() {
   const navigate = useNavigate();
   const user = useCurrentUser();
-  const sheet = useAtrWorksheet(useAtrId());
+  const sheet = useAtrWorksheet(useAtrId(), { enteringTest: true });
   const mine = useMemo(() => assignedFieldIds(sheet.assignees, user?.id ?? null), [sheet.assignees, user?.id]);
   const details = [{ label: "Form", value: sheet.form?.name ?? null }, { label: "You", value: user?.name ?? null }, { label: "Product", value: [sheet.atr?.product, sheet.atr?.productCode].filter(Boolean).join(" · ") }];
   return <Frame sheet={sheet} title="Enter results">

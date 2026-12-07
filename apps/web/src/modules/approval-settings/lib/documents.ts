@@ -16,9 +16,17 @@ const stockRoutes: readonly SelectOption[] = [
   { value: "RawStockRequisition", label: "Stock requisition · raw materials" },
   { value: "PackageStockRequisition", label: "Stock requisition · packaging materials" },
 ];
+const stockAdjustmentRoutes: readonly SelectOption[] = [
+  { value: "RawStockAdjustment", label: "Stock adjustment · raw materials" },
+  { value: "PackageStockAdjustment", label: "Stock adjustment · packaging materials" },
+];
+export const allowsAlternativeRoles = (document: string | undefined) =>
+  stockAdjustmentRoutes.some((route) => route.value === document);
+
 export const approvalDocuments: readonly SelectOption[] = [
   ...standard.map((value) => ({ value, label: humanize(value) })),
   ...stockRoutes,
+  ...stockAdjustmentRoutes,
   { value: "ProductionExtraPacking", label: "Production extra material" },
   // The stock issue check is its document review now (Settings → Document reviews), not an approval workflow.
   { value: "Response", label: "Test results (Response)" },

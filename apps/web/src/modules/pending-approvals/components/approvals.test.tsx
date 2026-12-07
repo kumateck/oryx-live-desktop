@@ -35,7 +35,7 @@ import { entity, leave } from "./__fixtures__/approval-records";
 interface Call { method: string; path: string; body: unknown }
 const queries: URL[] = [];
 
-function open(address: string, options: { countsFail?: boolean; permissions?: string[] } = {}) {
+function open(address: string, options: { countsFail?: boolean; permissions?: string[]; counts?: Record<string, number> } = {}) {
   const backend = stubBackend({ permissions: options.permissions ?? ["CanViewPendingApprovals", "CanApprovePendingApproval", "CanRejectPendingApproval"] });
   rememberSession();
   const calls: Call[] = [];
@@ -47,7 +47,7 @@ function open(address: string, options: { countsFail?: boolean; permissions?: st
     const text = input.method === "GET" ? "" : await input.clone().text();
     queries.push(url);
     calls.push({ method: input.method, path, body: text ? JSON.parse(text) as unknown : null });
-    if (path === "/api/v1/approval/my-pending/document-counts") return options.countsFail ? new Response(null, { status: 404 }) : Response.json({ LeaveRequest: 2, PurchaseOrder: 1, QcCoa: 3, PayrollRun: 1, BillingSheet: 0 });
+    if (path === "/api/v1/approval/my-pending/document-counts") return options.countsFail ? new Response(null, { status: 404 }) : Response.json(options.counts ?? { LeaveRequest: 2, PurchaseOrder: 1, QcCoa: 3, PayrollRun: 1, BillingSheet: 0 });
     if (path === "/api/v1/approval/my-pending/stats") return Response.json({ LeaveRequest: 2 });
     if (path === "/api/v1/approval/my-pending") return Response.json([entity("LeaveRequest", "lr-1"), entity("LeaveRequest", "lr-2", { approvalLogs: [{ user: { name: "K. Mensah" }, status: 1, approvedAt: "2026-10-01T08:00:00Z" }], onBehalfOf: { name: "Ama Owusu" } }), entity("PurchaseOrder", "po-9")]);
     if (path === "/api/v1/approval/delegations/mine") return Response.json({ given: [{ id: "dg-1", delegator: { name: "Ada Mensah" }, delegate: { name: "Kofi Boateng" }, startsAt: "2026-10-14T08:00:00Z", endsAt: "2026-10-20T00:00:00Z", reason: "Annual leave", status: 1 }],
@@ -253,4 +253,12 @@ it("reads the production batch a stock requisition was raised for", async () => 
   expect(row).toMatchObject({ batchNumber: "AZC-26-007", productName: "Azirocin Capsules" });
   const [old] = approvalRowsSchema.parse([{ id: "r2", modelType: "StockRequisition" }]);
   expect(old).toMatchObject({ batchNumber: null, productName: null });
+});
+
+it("links raw and packaging disposal approvals to their own register tabs", async () => {
+  open("/qa/pending-approvals", { counts: { RawMaterialDisposal: 2, PackagingMaterialDisposal: 1 } });
+  expect((await screen.findByRole("link", { name: "Raw material disposal, 2 waiting" })).getAttribute("href"))
+    .toBe("/warehouse/expired-materials/disposals?kind=raw");
+  expect(screen.getByRole("link", { name: "Packaging material disposal, 1 waiting" }).getAttribute("href"))
+    .toBe("/warehouse/expired-materials/disposals?kind=packaging");
 });

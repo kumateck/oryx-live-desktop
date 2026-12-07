@@ -53,3 +53,28 @@ it("explains the malformed legacy Stock configuration without recreating or chan
   expect(screen.getByRole("link", { name: "Repair Stock workflow" }).getAttribute("href")).toBe("/settings/approvals/edit/legacy-stock");
   expect(calls.every((call) => call.method === "GET")).toBe(true);
 });
+
+it("lets the administrator add a packaging specialist to the supervisor's approval level", async () => {
+  const shared = { id: "warehouse", name: "Warehouse Supervisor" };
+  const specialist = { id: "packaging", name: "Package Warehouse Supervisor" };
+  const workflow = approvalRecordSchema.parse({ ...record, itemType: "PackageStockAdjustment",
+    approvalStages: [{ role: shared, required: true, order: 1 }],
+  });
+  const close = vi.fn();
+  const calls = settingsBackend(["CanViewApprovals", "CanEditApprovalWorkflow"], (request) => {
+    if (request.method === "GET") return Response.json(new URL(request.url).pathname.endsWith("Role") ? [shared, specialist] : []);
+    return new Response(null, { status: 204 });
+  });
+  mountSettings(<ApprovalEditor record={workflow} onClose={close} />);
+  const alternatives = await screen.findByRole("button", { name: "Alternative approver roles" });
+  await waitFor(() => expect(alternatives.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(alternatives);
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Package Warehouse Supervisor" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const save = calls.find((call) => call.method === "PUT");
+  expect(JSON.parse(save?.body ?? "null").approvalStages).toEqual([
+    { roleId: shared.id, required: true, order: 1 },
+    { roleId: specialist.id, required: true, order: 1 },
+  ]);
+}, 10000);
