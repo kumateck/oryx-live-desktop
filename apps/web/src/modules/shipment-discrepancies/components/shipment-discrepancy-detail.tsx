@@ -26,7 +26,7 @@ export function ShipmentDiscrepancyEvidence({ id, embedded = false }: { id: stri
   const parsed = shipmentDiscrepancySchema.safeParse(query.data);
   const { has } = useAccess();
   return <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(record) => <div className="space-y-4">
-    <DetailGroup title="Reported shipment"><DetailItem label="Shipment document" value={record.shipmentDocument.code ?? record.shipmentDocument.id} /><DetailItem label="State" value={shipmentDiscrepancyStatus(record)} /><DetailItem label="Reported" value={formatDateTime(record.createdAt)} /></DetailGroup>
+    <DetailGroup title="Reported shipment"><DetailItem label="Shipment document" value={record.shipmentDocument.code ?? "Unnumbered shipment"} /><DetailItem label="State" value={shipmentDiscrepancyStatus(record)} /><DetailItem label="Reported" value={formatDateTime(record.createdAt)} /></DetailGroup>
     <div className="flex flex-wrap gap-2"><PermissionGuard require="CanViewShipmentDocument"><Button asChild variant="outline"><Link to={`/logistics/shipment-documents/${encodeURIComponent(record.shipmentDocument.id)}/details`}>Open source shipment</Link></Button></PermissionGuard>
       {!embedded && !record.approved && !record.rejected && (has("CanApproveShipmentDiscrepancy") || has("CanRejectShipmentDiscrepancy")) ? <Button asChild><Link to={`/qa/pending-approvals/ShipmentDiscrepancy/${encodeURIComponent(id)}`}>Review assigned approval</Link></Button> : null}</div>
     {record.items.map((line) => <section key={line.id} className="min-w-0 space-y-3 border-t pt-3"><h2 className="break-words font-semibold">{line.material.name ?? "Material"}</h2>

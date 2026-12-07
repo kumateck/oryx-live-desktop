@@ -13,7 +13,7 @@ export function useEquipmentOptions(): SelectLoader {
     const result = await request.unwrap();
     const current = result.pageIndex ?? page;
     return {
-      options: (result.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.equipmentId?.trim() || item.name?.trim() || item.id }] : []),
+      options: (result.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.equipmentId?.trim() || item.name?.trim() || "Unnamed equipment" }] : []),
       hasNext: current < (result.pageCount ?? current), hasPrevious: current > 1,
     };
   }, [load]);

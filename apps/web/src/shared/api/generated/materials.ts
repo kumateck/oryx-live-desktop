@@ -3943,6 +3943,8 @@ export type DomainEntitiesMaterialsWhitePlaceboWhitePlaceboPreparationDto = {
   qualityStatus?: DomainEntitiesMaterialsBatchBatchStatus;
   useBy?: string | null;
   inputs?: DomainEntitiesMaterialsWhitePlaceboWhitePlaceboInputDto[] | null;
+  issuedByName?: string | null;
+  recordedByName?: string | null;
 };
 export type DomainEntitiesMaterialsWhitePlaceboWhitePlaceboPreparationPageDto =
   {

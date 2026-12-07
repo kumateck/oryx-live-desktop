@@ -21,7 +21,7 @@ function Revision({ revision }: { revision: DomainEntitiesProductsProductPacking
       <span className="font-medium">{revision.name || "Packing style"} · Revision {revision.revisionNumber}</span>
       {date ? <span className="ms-2 text-muted-foreground">{date}</span> : null}
       <span className="mt-1 block break-words text-muted-foreground">
-        {revision.changedByName || revision.changedById || "Migration baseline"} · {revision.reason}
+        {revision.changedByName || (revision.changedById ? "Name unavailable" : "Migration baseline")} · {revision.reason}
       </span>
     </summary>
     <div className="space-y-3 border-t px-4 py-3 text-sm">
@@ -44,7 +44,7 @@ function Revision({ revision }: { revision: DomainEntitiesProductsProductPacking
             const occurrence = (unitOccurrences.get(identity) ?? 0) + 1;
             unitOccurrences.set(identity, occurrence);
             return <li key={`${identity}:${occurrence}`}>
-              {unit.name || unit.symbol || unit.uomId} · {formatQuantity(unit.quantity)}
+              {unit.name || unit.symbol || "Unit name unavailable"} · {formatQuantity(unit.quantity)}
             </li>;
           })}
         </ol>

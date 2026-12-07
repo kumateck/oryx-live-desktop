@@ -104,7 +104,7 @@ function Upload() {
           require={uploadRequirement}
           destructive={false}
           title="Import these shift assignments?"
-          description={`${review.preview.rows.length} employees for ${review.schedule.scheduleName}, ${review.schedule.department?.name ?? review.schedule.departmentId}, ${review.schedule.startDate.slice(0, 10)} – ${review.schedule.endDate.slice(0, 10)}. The server may notify the department. Live will reconcile every imported employee/date after the request.`}
+          description={`${review.preview.rows.length} employees for ${review.schedule.scheduleName}, ${review.schedule.department?.name ?? "Department name unavailable"}, ${review.schedule.startDate.slice(0, 10)} – ${review.schedule.endDate.slice(0, 10)}. The server may notify the department. Live will reconcile every imported employee/date after the request.`}
           confirmLabel="Import and verify"
           busyLabel="Importing and verifying…"
           onConfirm={() => command.run(review.file, review.schedule, review.preview)}

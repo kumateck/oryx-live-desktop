@@ -33,7 +33,7 @@ function MyGoals({ self }: { self: Self }) {
   const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => goalColumn.columns([
     goalColumn.accessor("title", { header: "Goal" }),
-    goalColumn.accessor((r) => r.cycleName ?? r.cycleId, { id: "cycle", header: "Cycle" }),
+    goalColumn.accessor((r) => r.cycleName ?? "Cycle name unavailable", { id: "cycle", header: "Cycle" }),
     goalColumn.accessor((r) => `${r.weight}%`, { id: "weight", header: "Weight", size: 90 }),
     goalColumn.accessor((r) => goalStatuses[r.status], { id: "status", header: "Status", size: 120 }),
     goalColumn.accessor((r) => `${r.progressPercentage}%`, { id: "progress", header: "Progress", size: 100 }),
@@ -57,8 +57,8 @@ function MyReviews({ self }: { self: Self }) {
   const rows = query.currentData?.data ?? [];
   const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => reviewColumn.columns([
-    reviewColumn.accessor((r) => r.cycleName ?? r.cycleId, { id: "cycle", header: "Cycle" }),
-    reviewColumn.accessor((r) => r.employeeName ?? r.employeeId, { id: "employee", header: "Employee" }),
+    reviewColumn.accessor((r) => r.cycleName ?? "Cycle name unavailable", { id: "cycle", header: "Cycle" }),
+    reviewColumn.accessor((r) => r.employeeName ?? "Employee name unavailable", { id: "employee", header: "Employee" }),
     reviewColumn.accessor((r) => r.employeeId === self.id ? "Your review" : "You review", { id: "part", header: "Your part", size: 130,
       cell: ({ row }) => <Badge variant="outline">{row.original.employeeId === self.id ? "Your review" : "You review"}</Badge> }),
     reviewColumn.accessor((r) => reviewStatuses[r.status], { id: "status", header: "Status", size: 150 }),

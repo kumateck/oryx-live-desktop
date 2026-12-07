@@ -15,8 +15,6 @@ const planColumns: ReportColumn<ProductionReadinessRow>[] = [
   { label: "Expected yield", read: (row) => row.expectedYield }, { label: "Packs", read: (row) => row.packs }, { label: "Packs per shipper", read: (row) => row.packsPerShipper },
   { label: "Shippers", read: (row) => row.shippers }, { label: "Loose packs", read: (row) => row.loosePacks },
   ...checks<ProductionReadinessRow>(),
-  { label: "Product ID", read: (row) => row.productId }, { label: "Packing ID", read: (row) => row.productPackingId },
-  { label: "Schedule product IDs", read: (row) => row.scheduleProductIds.join(", ") },
 ];
 
 /** The screen and every export use the same server snapshot; no quantities are recalculated here. */
@@ -26,13 +24,11 @@ export function productionReadinessSheets(report: ProductionReadinessReport) {
     { label: "Product", read: (row: ReadinessProduct) => row.productName }, { label: "Code", read: (row) => row.productCode },
     { label: "Markets", read: (row) => row.markets.map((market) => market.name).join(", ") },
     { label: "Expected batches", read: (row) => row.batches }, ...checks<ReadinessProduct>(),
-    { label: "Product ID", read: (row) => row.productId },
-    { label: "Market IDs", read: (row) => row.markets.map((market) => market.id ?? "Unrecorded").join(", ") },
   ]);
   const totals = reportSheet("Production totals", [
-    ...report.markets.map((group) => ({ label: group.market.name, id: group.market.id, ...group.totals })),
-    { label: "Grand total", id: null, ...report.totals },
-  ], [{ label: "Market", read: (row) => row.label }, { label: "Market ID", read: (row) => row.id },
+    ...report.markets.map((group) => ({ label: group.market.name, ...group.totals })),
+    { label: "Grand total", ...report.totals },
+  ], [{ label: "Market", read: (row) => row.label },
     { label: "Expected batches", read: (row) => row.batches }, { label: "Expected yield", read: (row) => row.expectedYield },
     { label: "Packs", read: (row) => row.packs }, { label: "Shippers", read: (row) => row.shippers }, { label: "Loose packs", read: (row) => row.loosePacks }]);
   const summary = reportSheet("Readiness summary", [report], [

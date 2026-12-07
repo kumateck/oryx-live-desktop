@@ -48,8 +48,8 @@ export function defaults(row: Vendor | null): VendorValues {
     phone: row?.phone ?? "",
     email: row?.email ?? "",
     contactPerson: row?.contactPerson ?? "",
-    country: row ? { value: row.countryId, label: row.country?.name ?? row.countryId } : null,
-    currency: row ? { value: row.currencyId, label: row.currency?.name ?? row.currencyId } : null,
+    country: row ? { value: row.countryId, label: row.country?.name ?? "Country name unavailable" } : null,
+    currency: row ? { value: row.currencyId, label: row.currency?.name ?? "Currency name unavailable" } : null,
     items: row?.items.map((i) => ({ value: i.item.id, label: i.item.name })) ?? [],
     store: null,
   };

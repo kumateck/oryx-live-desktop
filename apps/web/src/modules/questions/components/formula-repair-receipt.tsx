@@ -6,7 +6,6 @@ export function FormulaRepairReceipt({ receipt, questionId, fromTest, onBack }: 
   const pending = receipt.responseIds?.length ?? 0;
   return <section role="status" className="space-y-3 rounded-lg border bg-card p-4">
     <h2 className="font-semibold">{receipt.alreadyApplied ? "Formula repair was already saved" : "Formula repair saved"}</h2>
-    <p className="break-all text-sm">Audit reference: {receipt.repairId}</p>
     {pending ? <p className="text-sm">{pending} {pending === 1 ? "test needs" : "tests need"} new readings. Open each test, enter the readings and save: saving calculates the result, and submission finalizes it.</p>
       : <p className="text-sm">Existing tests keep their recorded configuration. Tests started from now on use the corrected formula.</p>}
     <Button type="button" onClick={onBack}>{fromTest ? "Return to test" : "Return to questions"}</Button>
