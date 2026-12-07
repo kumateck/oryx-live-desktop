@@ -7,9 +7,6 @@ import { monthYearValue, parseMonthYear } from "@/shared/date-pickers/date-utils
 export const currentMonth = (today: Date = new Date()) => monthYearValue(today.getFullYear(), today.getMonth() + 1);
 export const previousMonth = (today: Date = new Date()) => currentMonth(new Date(today.getFullYear(), today.getMonth() - 1, 1));
 
-export const previousMonth = (today: Date = new Date()) =>
-  currentMonth(new Date(today.getFullYear(), today.getMonth() - 1, 1));
-
 function shift(month: string, by: number): string | undefined {
   const parsed = parseMonthYear(month);
   if (!parsed) return undefined;

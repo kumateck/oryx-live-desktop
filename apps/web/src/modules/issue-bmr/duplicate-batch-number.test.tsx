@@ -8,6 +8,7 @@ import { SessionProvider } from "@/shared/auth/session-provider";
 import { currentMonth, monthStartIso, previousMonth } from "@/shared/batch-dates/batch-dates";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { IssueBmrDetailPage } from "./components/issue-bmr-detail";
+import { issueBounds, issueSchema } from "./schemas/issue-schema";
 
 afterEach(() => { cleanup(); forgetSession(); });
 
@@ -69,4 +70,10 @@ it.each([null, "LJK"])("retains a duplicate number for editing and issues a diff
   });
   expect(writes[2]?.path).toContain("/issue/");
   expect(await screen.findByText("Requests")).toBeTruthy();
+});
+
+it("allows the previous calendar month, including across a year boundary", () => {
+  expect(issueBounds(new Date(2027, 0, 5)).made.minMonth).toBe("2026-12");
+  expect(issueSchema.safeParse({ batchNumber: "B1", made: previousMonth(), expires: currentMonth(), quantity: 1,
+    unit: { value: "kg", label: "kg" } }).success).toBe(true);
 });
