@@ -52,7 +52,6 @@ export function useReservationRepair(batchId: string, onClose: () => void) {
         return;
       }
       toast.success(receipt.data.alreadyApplied ? "Reservations were already repaired" : "Stock reservations repaired", {
-        description: `Repair reference: ${receipt.data.repairId}`,
       });
       onClose();
     } catch {

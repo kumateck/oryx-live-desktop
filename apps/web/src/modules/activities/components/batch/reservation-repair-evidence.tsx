@@ -14,7 +14,7 @@ function RepairHistory({ repairs }: { repairs: ReservationRepairPreview["history
   if (!repairs.length) return null;
   return <section className="space-y-2"><h2 className="font-semibold">Previous repairs</h2>
     {repairs.map((item) => <details key={item.id} className="border-t pt-2 text-sm">
-      <summary className="cursor-pointer break-words rounded-sm focus-visible:outline-2 focus-visible:outline-ring">{formatDateTime(item.appliedAt)} · {item.actorName || item.actorId}</summary>
+      <summary className="cursor-pointer break-words rounded-sm focus-visible:outline-2 focus-visible:outline-ring">{formatDateTime(item.appliedAt)} · {item.actorName || "Name unavailable"}</summary>
       <p className="my-2 break-words">{item.reason}</p><p className="mb-2 break-all text-xs text-muted-foreground">Reference: {item.id}</p>
       <ReservationRepairRows rows={item.rows} loading={false} />
     </details>)}

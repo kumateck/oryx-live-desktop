@@ -61,7 +61,7 @@ export function ReworkDetailPage() {
         {record.task.status === 0 && has("CanStartResponseReworkTask") ? <Button size="sm" onClick={() => setConfirm(true)}>Start new test cycle</Button> : null}
         {record.task.newResponseId ? <Button asChild variant="outline"><Link to={`${reworkPath(id)}/test`}>{record.task.status === 1 ? "Enter new test results" : "Review new test"}</Link></Button> : null}
       </div>
-      <DetailGroup title="QA decision"><DetailItem label="Batch" value={record.task.batchNumber} /><DetailItem label="Reason" value={record.task.reason} /><DetailItem label="Requested" value={formatDateTime(record.task.requestedAt)} /><DetailItem label="Rejected response" value={record.task.sourceResponseId} /><DetailItem label="Root response" value={record.task.rootResponseId} /><DetailItem label="New response" value={record.task.newResponseId} /></DetailGroup>
+      <DetailGroup title="QA decision"><DetailItem label="Batch" value={record.task.batchNumber} /><DetailItem label="Reason" value={record.task.reason} /><DetailItem label="Requested" value={formatDateTime(record.task.requestedAt)} /></DetailGroup>
       <section className="space-y-2"><h2 className="font-semibold">Rework history</h2><ol className="divide-y">{record.history.map((item, index) => <li key={item.id} className="py-2"><Link className="text-primary underline" to={reworkPath(item.id)}>Cycle {index + 1}</Link> · {reworkStatuses[item.status]}<p className="break-words text-muted-foreground">{item.reason}</p></li>)}</ol></section>
       <ReworkResponsePreview id={record.task.sourceResponseId} title="Rejected test values" />
       {record.task.newResponseId ? <ReworkResponsePreview id={record.task.newResponseId} title="New test values" /> : null}

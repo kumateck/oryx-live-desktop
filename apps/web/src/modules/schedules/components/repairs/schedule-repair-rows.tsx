@@ -8,7 +8,7 @@ const column = dataTableColumns<ScheduleRepairBatch>();
 const labels = { ready: "Ready", unchanged: "Already matches", skipped: "Skipped", blocked: "Blocked" } as const;
 const columns = column.columns([
   column.accessor("batchNumber", { header: "Batch", size: 170, cell: ({ row }) => <div className="min-w-0 break-words">
-    <p className="font-medium">{row.original.batchNumber || "Unnumbered batch"}</p><p className="text-xs text-muted-foreground">{row.original.batchId.slice(0, 8)}</p>
+    <p className="font-medium">{row.original.batchNumber || "Unnumbered batch"}</p>
   </div> }),
   column.accessor("status", { header: "Outcome", size: 145, cell: ({ row }) => <Badge variant={row.original.status === "blocked" ? "destructive" : "secondary"}>{labels[row.original.status]}</Badge> }),
   column.display({ id: "details", header: "Review", cell: ({ row }) => {

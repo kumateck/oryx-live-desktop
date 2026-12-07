@@ -23,8 +23,8 @@ const columns = c.columns([
   c.accessor("contactPerson", { header: "Contact" }),
   c.accessor("phone", { header: "Telephone" }),
   c.accessor("email", { header: "Email" }),
-  c.accessor((r) => r.country?.name ?? r.countryId, { id: "country", header: "Country" }),
-  c.accessor((r) => r.currency?.name ?? r.currencyId, { id: "currency", header: "Currency" }),
+  c.accessor((r) => r.country?.name ?? "Country name unavailable", { id: "country", header: "Country" }),
+  c.accessor((r) => r.currency?.name ?? "Currency name unavailable", { id: "currency", header: "Currency" }),
   c.accessor((r) => r.items.length, { id: "items", header: "Items" }),
   c.display({ id: "actions", header: "", size: 40, cell: ({ row }) => <VendorActions row={row.original} /> }),
 ]);

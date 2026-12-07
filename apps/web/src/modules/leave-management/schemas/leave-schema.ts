@@ -39,7 +39,7 @@ export function leaveDefaults(category: 0 | 1 | 2 | 3, row: Leave | null): Leave
   return {
     category,
     employee: row?.employeeId
-      ? { value: row.employeeId, label: [row.employee?.firstName, row.employee?.lastName].filter(Boolean).join(" ") || row.employeeId }
+      ? { value: row.employeeId, label: [row.employee?.firstName, row.employee?.lastName].filter(Boolean).join(" ") || "Employee name unavailable" }
       : null,
     leaveType: row?.leaveTypeId ? { value: row.leaveTypeId, label: row.leaveType?.name ?? "Leave type" } : null,
     from: parsedDate(row?.startDate),
