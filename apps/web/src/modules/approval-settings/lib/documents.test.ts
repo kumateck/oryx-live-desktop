@@ -6,6 +6,8 @@ describe("approval documents", () => {
   it.each([
     ["ShipmentDiscrepancy", "Shipment Discrepancy"],
     ["StockDiscrepancy", "Stock Discrepancy"],
+    ["RawStockAdjustment", "Stock adjustment · raw materials"],
+    ["PackageStockAdjustment", "Stock adjustment · packaging materials"],
     ["QcMaterialRetest", "QC Material Retest"],
     ["Response", "Test results (Response)"],
     ["ResponseMaterial", "Test results · Material (raw or packaging)"],
