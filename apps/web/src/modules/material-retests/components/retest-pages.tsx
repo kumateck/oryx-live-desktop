@@ -35,7 +35,7 @@ const column = dataTableColumns<MaterialRetest>();
 const columns = column.columns([
   column.accessor((row) => row.materialName ?? "", { id: "material", header: "Material", cell: ({ row }) => <div className="min-w-0">
     <div className="break-words font-medium">{row.original.materialName ?? "Material"}</div><div className="text-xs text-muted-foreground">{row.original.materialCode ?? ""}</div></div> }),
-  column.accessor((row) => row.batchNumber ?? row.materialBatchId, { id: "batch", header: "Batch" }),
+  column.accessor((row) => row.batchNumber ?? "No batch number", { id: "batch", header: "Batch" }),
   column.accessor((row) => row.arNumber ?? "", { id: "ar", header: "AR number", cell: ({ row }) => row.original.arNumber ?? "–" }),
   column.accessor("status", { header: "Stage", cell: ({ row }) => retestStatuses[row.original.status] }),
   column.accessor((row) => row.originalExpiryDate ?? "", { id: "expiry", header: "Expired", cell: ({ row }) => formatDate(row.original.originalExpiryDate) ?? "–" }),
@@ -97,7 +97,7 @@ export function MaterialRetestDetailPage() {
         <DropdownButton label="Next step" items={nextSteps(record, id, setAction)} />
       </div>
       {record.status === S.Checked ? <p role="status" className="text-sm text-muted-foreground">The certificate is waiting for approval. Its approval extends the expiry and returns the batch to stock.</p> : null}
-      <DetailGroup title="Batch and request"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber ?? record.materialBatchId} />
+      <DetailGroup title="Batch and request"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber ?? "No batch number"} />
         <DetailItem label="Material kind" value={record.materialKind === 0 ? "Raw" : "Packaging"} /><DetailItem label="Origin" value={record.origin === 0 ? "Scheduled" : "Manual"} />
         <DetailItem label="Reason" value={record.reason} /><DetailItem label="Scheduled for" value={formatDate(record.scheduledFor)} /></DetailGroup>
       <DetailGroup title="Sample and expiry"><DetailItem label="AR number" value={record.arNumber} /><DetailItem label="Original expiry" value={formatDate(record.originalExpiryDate)} />

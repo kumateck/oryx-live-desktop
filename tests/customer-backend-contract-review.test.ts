@@ -1890,7 +1890,7 @@ const vendorReportPaths = ["/api/v1/report/supplier-directory", "/api/v1/report/
 const vendorReportSchemas = ["DOMAIN.Entities.Reports.Procurement.SupplierDirectoryRow", "DOMAIN.Entities.Reports.Procurement.ManufacturerDirectoryRow"];
 
 function beforeVendorDirectoryReports() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeWhitePlaceboActorNames();
   const paths = object(contract.paths ?? null);
   for (const path of vendorReportPaths) delete paths[path];
   const schemas = object(object(contract.components ?? null).schemas ?? null);
@@ -1899,12 +1899,38 @@ function beforeVendorDirectoryReports() {
 }
 
 test("the three vendor print reports extend the reviewed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeWhitePlaceboActorNames();
   const paths = object(contract.paths ?? null);
   for (const path of vendorReportPaths) assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get"]);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   for (const schema of vendorReportSchemas) assert.ok(schemas[schema]);
   assert.equal(contractDigest(beforeVendorDirectoryReports()), "f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d");
   assert.equal(contractDigest(contract), "6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+function whitePlaceboPreparationSchema(contract: ReturnType<typeof object>) {
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  return object(schemas["DOMAIN.Entities.Materials.WhitePlacebo.WhitePlaceboPreparationDto"] ?? null);
+}
+
+function beforeWhitePlaceboActorNames() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const properties = object(whitePlaceboPreparationSchema(contract).properties ?? null);
+  delete properties.issuedByName;
+  delete properties.recordedByName;
+  return contract;
+}
+
+test("White Placebo preparation adds optional actor display names to the reviewed contract", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schema = whitePlaceboPreparationSchema(contract);
+  const properties = object(schema.properties ?? null);
+  for (const name of ["issuedByName", "recordedByName"]) {
+    assert.deepEqual(properties[name], { type: "string", nullable: true });
+    assert.ok(!Array.isArray(schema.required) || !schema.required.includes(name));
+  }
+  assert.equal(contractDigest(beforeWhitePlaceboActorNames()), "6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380");
+  assert.equal(contractDigest(contract), "09f372d82e02b1c7063a2b59ef8819b79fbb505f9264e0a7138defc2df07e76a");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

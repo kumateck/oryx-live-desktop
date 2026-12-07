@@ -24,9 +24,9 @@ export function VendorDetail({ row, onClose }: { row: Vendor; onClose: () => voi
             <dt>Address</dt>
             <dd className="whitespace-pre-wrap">{row.address}</dd>
             <dt>Country</dt>
-            <dd>{row.country?.name ?? row.countryId}</dd>
+            <dd>{row.country?.name ?? "Country name unavailable"}</dd>
             <dt>Currency</dt>
-            <dd>{row.currency?.name ?? row.currencyId}</dd>
+            <dd>{row.currency?.name ?? "Currency name unavailable"}</dd>
           </dl>
           <h2 className="mt-5 font-semibold">Supplied items</h2>
           <ul className="mt-2 space-y-2">

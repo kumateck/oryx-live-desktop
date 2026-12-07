@@ -50,7 +50,7 @@ function Calendar({ schedule }: { schedule: Schedule }) {
         }
       />
       <KeyFacts>
-        <KeyFact label="Department" value={schedule.department?.name ?? schedule.departmentId} />
+        <KeyFact label="Department" value={schedule.department?.name ?? "Department name unavailable"} />
         <KeyFact label="Period" value={`${schedule.startDate.slice(0, 10)} – ${schedule.endDate.slice(0, 10)}`} />
         <KeyFact label="Frequency" value={frequencies[schedule.frequency]} />
         <KeyFact label="Status" value={statuses[schedule.scheduleStatus]} />

@@ -41,8 +41,8 @@ export const providerDefaults = (row: Provider | null): ProviderValues => ({
   address: row?.address ?? "",
   email: row?.email ?? "",
   phone: row?.phone ?? "",
-  country: row?.country ? { value: row.country.id, label: row.country.name ?? row.country.id } : null,
-  currency: row?.currency ? { value: row.currency.id, label: row.currency.name ?? row.currency.id } : null,
+  country: row?.country ? { value: row.country.id, label: row.country.name ?? "Country name unavailable" } : null,
+  currency: row?.currency ? { value: row.currency.id, label: row.currency.name ?? "Currency name unavailable" } : null,
   services: row?.services.map((s) => ({ value: s.id, label: s.name })) ?? [],
 });
 export const providerAudit = { module: "Services", subModule: "Contractors" };

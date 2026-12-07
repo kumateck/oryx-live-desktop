@@ -49,7 +49,7 @@ export function useUnstartLeftoverRepair(kind: 0 | 1, onClose: () => void) {
       const result = await (kind === 0 ? repairRaw(args) : repairPackaging(args));
       if ("error" in result) { setMessage(apiErrorMessage(result.error)); setNeedsReview(true); return; }
       if (!result.data.repairId || result.data.cancelledCount !== ids.length) { setMessage("The repair result could not be confirmed. Reload before retrying."); setNeedsReview(true); return; }
-      toast.success(`${result.data.cancelledCount} leftover request(s) removed from the issue queue`, { description: `Repair reference: ${result.data.repairId}` });
+      toast.success(`${result.data.cancelledCount} leftover request(s) removed from the issue queue`);
       onClose();
     } catch { setMessage("The repair response could not be confirmed. Reload before retrying."); setNeedsReview(true); }
     finally { pending.current = false; }

@@ -100,7 +100,7 @@ export function NoteListPage() {
     column.accessor((row) => row.packing ?? "", { id: "packing", header: "Packing", size: 190, cell: ({ row }) => <div><div>{row.original.packing ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.perShipper ? `${row.original.perShipper} per shipper` : "No shipper size"}</div></div> }),
     column.accessor("total", { header: "Transferred", size: 210, cell: ({ row }) => <span className="font-medium">{fgText(row.original.total, row.original.layout)}</span> }),
     column.accessor("received", { header: "Received", size: 210, cell: ({ row }) => row.original.approved ? fgText(row.original.received, row.original.layout) : <span className="text-muted-foreground">Not yet</span> }),
-    column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for batch ${row.original.batchNumber ?? row.original.id}`} items={[
+    column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for batch ${row.original.batchNumber ?? "without a batch number"}`} items={[
       { id: "view", label: "View", icon: Eye, to: notePath(row.original.id) },
       !row.original.approved && { id: "approve", label: "Receive", icon: Check, require: notePermissions.approve, onSelect: () => setApproving(row.original) },
     ]} /> }),

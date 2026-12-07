@@ -47,7 +47,7 @@ export function useProductionUnstart(activityId: string, onClose: () => void) {
       if ("error" in result) { setMessage(apiErrorMessage(result.error)); setNeedsReview(true); return; }
       const receipt = result.data;
       if (!receipt.scheduleId || !receipt.batchId || !receipt.repairId) { setMessage("The result could not be confirmed. Reload the preview before retrying."); setNeedsReview(true); return; }
-      toast.success(receipt.alreadyApplied ? "This production run was already unstarted" : "Production unstarted", { description: `Repair reference: ${receipt.repairId}` });
+      toast.success(receipt.alreadyApplied ? "This production run was already unstarted" : "Production unstarted");
       onClose();
       void navigate(`${scheduleDetailPath(receipt.scheduleId)}?batch=${receipt.batchId}`, { replace: true });
     } catch {

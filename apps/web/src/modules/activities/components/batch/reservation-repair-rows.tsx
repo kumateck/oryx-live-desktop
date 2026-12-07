@@ -10,11 +10,11 @@ const columns = column.columns([
   column.accessor("quantity", { header: "Reserved", size: 120,
     cell: ({ row }) => toLargestUnit(row.original.quantity, row.original.unit)?.text }),
   column.accessor("oldBatchNumber", { header: "Previous batch / shelf", cell: ({ row }) => <div className="min-w-0 break-words">
-    <p>{row.original.oldBatchNumber || row.original.oldBatchId}</p><p className="text-xs text-muted-foreground">{row.original.oldShelf || "No shelf recorded"}</p></div> }),
+    <p>{row.original.oldBatchNumber || "No batch number"}</p><p className="text-xs text-muted-foreground">{row.original.oldShelf || "No shelf recorded"}</p></div> }),
   column.display({ id: "replacement", header: "Replacement / available", cell: ({ row }) => <div className="min-w-0 space-y-2 break-words">
     {row.original.candidates.length === 0 ? <p>No eligible replacement</p> : row.original.candidates.map((item) =>
-      <div key={`${item.batchId}-${item.shelfId}`}><p className="font-medium">{item.batchNumber || item.batchId}</p>
-        <p className="text-xs text-muted-foreground">{item.shelf || item.shelfId} · {toLargestUnit(item.availableQuantity, row.original.unit, "calculated")?.text} available</p></div>)}
+      <div key={`${item.batchId}-${item.shelfId}`}><p className="font-medium">{item.batchNumber || "No batch number"}</p>
+        <p className="text-xs text-muted-foreground">{item.shelf || "Shelf name unavailable"} · {toLargestUnit(item.availableQuantity, row.original.unit, "calculated")?.text} available</p></div>)}
   </div> }),
 ]);
 

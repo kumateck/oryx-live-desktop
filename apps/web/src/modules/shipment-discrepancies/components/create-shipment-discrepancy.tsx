@@ -24,7 +24,7 @@ function ChooseDocument({ onChoose }: { onChoose: (id: string) => void }) {
     const request = read({ ...audit, searchQuery: search, page, pageSize: 30 }, false);
     signal.addEventListener("abort", () => request.abort(), { once: true });
     const result = await request.unwrap();
-    return { options: (result.data ?? []).flatMap((row) => row.id ? [{ value: row.id, label: row.code ?? row.id }] : []), hasNext: page < (result.pageCount ?? page), hasPrevious: page > 1 };
+    return { options: (result.data ?? []).flatMap((row) => row.id ? [{ value: row.id, label: row.code ?? "Unnumbered shipment" }] : []), hasNext: page < (result.pageCount ?? page), hasPrevious: page > 1 };
   }, [read]);
   const form = useForm<PickerValues>({ defaultValues: { document: null } });
   const fields: WizardField<PickerValues>[] = [{ type: InputTypes.SELECT, name: "document", label: "Source shipment document", mode: "single", source: "async", loadOptions: load, required: true }];

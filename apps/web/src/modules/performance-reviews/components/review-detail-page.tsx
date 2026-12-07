@@ -12,7 +12,7 @@ import { reviewStatuses, ratingLabels, ReviewStatus, performanceAudit, type Revi
 import { ReviewActions } from "./review-actions";
 const c = dataTableColumns<Review["goalRatings"][number]>();
 const columns = c.columns([
-  c.accessor((r) => r.goalTitle ?? r.goalId, { id: "goal", header: "Goal" }),
+  c.accessor((r) => r.goalTitle ?? "Untitled goal", { id: "goal", header: "Goal" }),
   c.accessor((r) => `${r.achievementPercentage}%`, { id: "achievement", header: "Achievement" }),
   c.accessor((r) => r.comments ?? "No comments", { id: "comments", header: "Comments" }),
 ]);
@@ -38,7 +38,7 @@ function Detail({ id }: { id: string }) {
         actions={<ReviewActions row={row} />}
       />
       <KeyFacts>
-        <KeyFact label="Cycle" value={row.cycleName ?? row.cycleId} />
+        <KeyFact label="Cycle" value={row.cycleName ?? "Cycle name unavailable"} />
         <KeyFact label="Status" value={reviewStatuses[row.status]} />
         <KeyFact label="Reviewer" value={row.reviewerName ?? "Not assigned"} />
         <KeyFact label="Overall rating" value={row.overallRating === null || row.overallRating === undefined ? "Not rated" : ratingLabels[row.overallRating]} />

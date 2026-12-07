@@ -47,7 +47,7 @@ export function useIssuedMaterialRepair(batchId: string, kind: RepairKind, onClo
       } });
       if ("error" in result) { setMessage(apiErrorMessage(result.error)); setNeedsReview(true); return; }
       toast.success(result.data.alreadyApplied ? "Issued stock is already reconciled" : "Issued stock repaired", {
-        description: result.data.repairId ? `Repair reference: ${result.data.repairId}` : "No further stock adjustment was needed.",
+        description: result.data.repairId ? undefined : "No further stock adjustment was needed.",
       });
       onClose();
     } catch {
