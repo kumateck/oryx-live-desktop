@@ -45,3 +45,21 @@ it("preserves empty legacy stages for explicit repair, but refuses ambiguous or 
   expect(approvalRepairRecordSchema.safeParse({ ...broken, approvalStages: [{ role, user: role, required: true, order: 0 }] }).success).toBe(false);
   expect(approvalRepairRecordSchema.safeParse({ ...broken, escalationDuration: "invalid" }).success).toBe(false);
 });
+
+it("shows alternative warehouse roles as a single level and saves them at the same order", () => {
+  const warehouse = { id: "warehouse", name: "Warehouse Supervisor" };
+  const raw = { id: "raw", name: "Raw Warehouse Supervisor" };
+  const setup = { ...sampleApproval, itemType: "RawStockAdjustment", approvalStages: [
+    { role: warehouse, required: true, order: 1 }, { role: raw, required: true, order: 1 },
+    { user: { id: "finance", name: "Finance" }, required: true, order: 2 },
+  ] };
+  const values = approvalDefaults(approvalRecordSchema.parse(setup));
+  expect(values.stages).toHaveLength(2);
+  expect(values.stages[0]?.alternativeRoles).toEqual([{ value: raw.id, label: raw.name }]);
+  expect(approvalPayload(values).approvalStages).toEqual([
+    { roleId: warehouse.id, required: true, order: 1 }, { roleId: raw.id, required: true, order: 1 },
+    { userId: "finance", required: true, order: 2 },
+  ]);
+  expect(approvalRecordSchema.safeParse({ ...setup, itemType: "StockAdjustment" }).success).toBe(false);
+  expect(approvalFormSchema.safeParse({ ...values, document: { value: "StockAdjustment", label: "Stock Adjustment" } }).success).toBe(false);
+});
