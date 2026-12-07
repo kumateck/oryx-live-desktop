@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -6,7 +7,7 @@ import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 
 /** The add and edit dialog of a simple settings record: a form, the server's refusal if any, and Save. */
 export function SettingsFormDialog<T extends FieldValues>({ title, description, form, fields, saving, submitDisabled = false, message, submitLabel, onSubmit, onClose }: {
-  title: string; description: string; form: UseFormReturn<T>; fields: WizardField<T>[]; saving: boolean; submitDisabled?: boolean; message: string; submitLabel: string; onSubmit: (values: T) => Promise<void>; onClose: () => void;
+  title: string; description: ReactNode; form: UseFormReturn<T>; fields: WizardField<T>[]; saving: boolean; submitDisabled?: boolean; message: string; submitLabel: string; onSubmit: (values: T) => Promise<void>; onClose: () => void;
 }) {
   const submit = form.handleSubmit(onSubmit);
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>

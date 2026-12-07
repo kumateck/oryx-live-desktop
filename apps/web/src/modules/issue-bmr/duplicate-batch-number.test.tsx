@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
-import { currentMonth, previousMonth } from "@/shared/batch-dates/batch-dates";
+import { currentMonth, monthStartIso, previousMonth } from "@/shared/batch-dates/batch-dates";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { IssueBmrDetailPage } from "./components/issue-bmr-detail";
 import { issueBounds, issueSchema } from "./schemas/issue-schema";
@@ -32,7 +32,7 @@ it.each([null, "LJK"])("retains a duplicate number for editing and issues a diff
       return new Response(null, { status: 204 });
     }
     if (path === "/api/v1/production-schedule/manufacturing/bmr-1") return Response.json({ id: "bmr-1", batchNumber: original,
-      manufacturingDate: null, expiryDate: `${expiry}-01T00:00:00Z`, batchQuantity: 100,
+      manufacturingDate: stem ? monthStartIso(month) : null, expiryDate: `${expiry}-01T00:00:00Z`, batchQuantity: 100,
       productionScheduleProduct: { id: "batch-1", product: { name: "Zinvite", code: "P001", batchStem: stem, baseUoM: { symbol: "piece" } } } });
     if (path.includes("material-stock")) return Response.json([]);
     return new Response(null, { status: 404 });
@@ -65,8 +65,9 @@ it.each([null, "LJK"])("retains a duplicate number for editing and issues a diff
   const confirm = await screen.findByRole("dialog", { name: `Issue batch ${replacement}?` });
   fireEvent.click(within(confirm).getByRole("button", { name: "Issue" }));
   await waitFor(() => expect(writes).toHaveLength(3));
-  expect(writes[1]?.body).toContain(replacement);
-  expect(JSON.parse(writes[1]?.body ?? "{}")).toMatchObject({ manufacturingDate: `${previousMonth()}-01T00:00:00.000Z` });
+  expect(JSON.parse(writes[1]?.body ?? "{}")).toMatchObject({
+    batchNumber: replacement, manufacturingDate: monthStartIso(stem ? month : previousMonth()),
+  });
   expect(writes[2]?.path).toContain("/issue/");
   expect(await screen.findByText("Requests")).toBeTruthy();
 });
