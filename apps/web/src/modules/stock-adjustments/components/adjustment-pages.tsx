@@ -20,6 +20,7 @@ import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { KindSwitch } from "@/shared/reference-data/kind-switch";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
 import { usePageSearch } from "@/shared/search/page-search";
+import { toLargestUnit } from "@/shared/units/quantity";
 import { adjustmentFormSchema, adjustmentPath, adjustmentPermissions, adjustmentRequest, adjustmentRowsSchema, adjustmentsPathFor, audit, emptyLine, emptyRecordLine, materialTarget, newAdjustmentPathFor, parseTarget,
   recordAdjustmentFormSchema, recordAdjustmentRequest, suggestedNumber, targetLabel, targetTabs, type Adjustment, type AdjustmentFormValues, type AdjustmentTarget, type RecordAdjustmentFormValues } from "../adjustments";
 import { AdjustmentLines } from "./adjustment-lines";
@@ -32,10 +33,27 @@ const { useGetApiV1StockAdjustmentQuery, usePostApiV1StockAdjustmentMutation } =
   postApiV1StockAdjustment: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [tag, "StockOnShelves", "PendingApprovals"]); } } });
 
 const column = dataTableColumns<Adjustment>();
+function AdjustmentLineSummary({ row }: { row: Adjustment }) {
+  if (!row.summary.length) return <span className="text-muted-foreground">–</span>;
+  const remaining = Math.max(row.lines, row.summary.length) - Math.min(2, row.summary.length);
+  return <ul className="min-w-0 space-y-1 text-sm">
+    {row.summary.slice(0, 2).map((line) => {
+      const reference = [line.codeOrBatch, line.variance == null ? null
+        : `${line.variance > 0 ? "+" : ""}${toLargestUnit(line.variance, line.uoM?.symbol ?? null, "calculated")?.text ?? line.variance}`].filter(Boolean);
+      return <li className="break-words" key={line.id}>
+        <span className="font-medium">{line.name ?? "Stock line"}</span>
+        {reference.length ? <span className="text-muted-foreground"> · {reference.join(" · ")}</span> : null}
+      </li>;
+    })}
+    {remaining > 0 ? <li className="text-xs text-muted-foreground">+{remaining} more {remaining === 1 ? "line" : "lines"}</li> : null}
+  </ul>;
+}
+
 const columns = column.columns([
-  column.accessor("number", { header: "Adjustment", cell: ({ row }) => <span className="break-words font-medium">{row.original.number}</span> }),
-  column.accessor((row) => row.date ?? "", { id: "date", header: "Counted on", size: 170, cell: ({ row }) => formatDate(row.original.date) ?? "–" }),
-  column.accessor("lines", { header: "Lines", size: 110 }),
+  column.accessor("number", { header: "Adjustment", size: 160, cell: ({ row }) => <span className="break-words font-medium">{row.original.number}</span> }),
+  column.accessor((row) => row.summary[0]?.name ?? "", { id: "stock", header: "Stock counted and variance", size: 380, cell: ({ row }) => <AdjustmentLineSummary row={row.original} /> }),
+  column.accessor((row) => row.date ?? "", { id: "date", header: "Counted on", size: 130, cell: ({ row }) => formatDate(row.original.date) ?? "–" }),
+  column.accessor("lines", { header: "Lines", size: 70 }),
   column.accessor("approved", { header: "Status", size: 200, cell: ({ row }) => row.original.approved ? <Badge>Approved and applied</Badge> : <Badge variant="outline">Awaiting approval</Badge> }),
 ]);
 
@@ -58,7 +76,7 @@ export function AdjustmentListPage() {
   const [target, setTarget] = useTarget();
   const [busy, setBusy] = useState(false);
   const search = usePageSearch("stock adjustments", busy);
-  const table = useServerTable({ pageSize: 50, resetKey: search });
+  const table = useServerTable({ pageSize: 50, resetKey: `${target}:${search}` });
   const query = useGetApiV1StockAdjustmentQuery({ ...audit, targetType: target, page: table.page, pageSize: table.pageSize, searchQuery: search });
   const parsed = useMemo(() => query.data ? adjustmentRowsSchema.safeParse(query.data.data ?? []) : null, [query.data]);
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);

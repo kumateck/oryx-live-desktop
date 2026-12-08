@@ -2169,7 +2169,8 @@ export type GetApiV1ApprovedVendorListByIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
-export type PutApiV1ApprovedVendorListByIdApiResponse = void;
+export type PutApiV1ApprovedVendorListByIdApiResponse =
+  /** status 201 Created */ string;
 export type PutApiV1ApprovedVendorListByIdApiArg = {
   id: string;
   /** The module this request falls under */
@@ -3218,6 +3219,7 @@ export type DomainEntitiesApprovedVendorListsApprovedVendorListSummaryDto = {
   createdAt?: string;
   approvedAt?: string | null;
   preparedBy?: string | null;
+  correctionOfId?: string | null;
 };
 export type DomainEntitiesApprovedVendorListsNewApprovedManufacturerRequest = {
   name: string;
@@ -3293,6 +3295,9 @@ export type DomainEntitiesApprovedVendorListsApprovedVendorListDto = {
   checkedBy?: DomainEntitiesApprovedVendorListsApprovedVendorListSignatoryDto;
   approvedBy?: DomainEntitiesApprovedVendorListsApprovedVendorListSignatoryDto;
   draftVersion?: number;
+  correctionOfId?: string | null;
+  followUpCorrectionId?: string | null;
+  hasListInPreparation?: boolean;
 };
 export type DomainEntitiesApprovedVendorListsApprovedVendorOptionDto = {
   id?: string;
