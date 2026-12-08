@@ -27,7 +27,9 @@ export function ApprovedMaterialDetail({ material }: { material: MaterialHeader 
   const mayViewBinCard = has(binCardPermission);
   const availableTabs = [...tabs.filter(({ id }) => id !== "bin-card" || mayViewBinCard), ...(mayTrace ? traceTabs : [])];
   const [active, select] = useTabParam<Tab>(availableTabs, "stock");
-  const search = usePageSearch(active === "stock" ? "batch or AR number" : "stock records");
+  const term = usePageSearch(active === "stock" ? "batch or AR number" : "stock records");
+  // Older detail links can carry the material code from the list's search.
+  const search = term.toLowerCase() === material.code?.toLowerCase() ? "" : term;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={material.name} crumbs={[{ label: "Approved materials", to: `${approvedMaterialsPath}?type=${material.kind}` }, { label: material.name }]}
       actions={departmentId && mayPrint ? <PrintButton label="Print material details" preview={(close) => <StockReportPreview material={material} departmentId={departmentId} view="details" onClose={close} />} /> : undefined} />
