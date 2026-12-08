@@ -1,28 +1,48 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { Plus, Trash2 } from "lucide-react";
 import { useFieldArray, useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { materialsApi } from "@/shared/api/generated/materials";
+import { warehouseApi } from "@/shared/api/generated/warehouse";
 import { useCurrentUser } from "@/shared/auth/session-provider";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
+import type { SelectLoader } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
-import { useMaterialOptions } from "@/shared/reference-data/use-material-options";
 import { formatQuantityNumber } from "@/shared/units/quantity";
 import { audit, countUnit, emptyLine, reasons, shelfStockSchema, systemInCountUnit, type AdjustmentFormValues } from "../adjustments";
 
 const { useGetApiV1MaterialByMaterialIdShelfQuery } = materialsApi;
 type Form = UseFormReturn<AdjustmentFormValues>;
 
+function useAdjustmentMaterialOptions(kind: MaterialKind): SelectLoader {
+  const [load] = warehouseApi.useLazyGetApiV1StockAdjustmentMaterialOptionsQuery();
+  return useCallback(async (search, page, signal) => {
+    const pending = load({ ...audit, kind, page, searchQuery: search });
+    const abort = () => pending.abort();
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      const result = await pending.unwrap();
+      return {
+        options: (result.data ?? []).flatMap((item) => item.id && item.name
+          ? [{ value: item.id, label: [item.code, item.name].filter(Boolean).join(" · ") }] : []),
+        hasPrevious: page > 1, hasNext: page < (result.pageCount ?? page),
+      };
+    } finally {
+      signal.removeEventListener("abort", abort);
+    }
+  }, [load, kind]);
+}
+
 function Line({ form, index, kind, onRemove }: { form: Form; index: number; kind: MaterialKind; onRemove: (() => void) | null }) {
   const user = useCurrentUser();
-  const loadMaterials = useMaterialOptions(kind);
+  const loadMaterials = useAdjustmentMaterialOptions(kind);
   const [material, stock, counted] = useWatch({ control: form.control, name: [`lines.${index}.material`, `lines.${index}.stock`, `lines.${index}.counted`] });
   // What the user's own department holds of the material, shelf by shelf.
   const shelves = useGetApiV1MaterialByMaterialIdShelfQuery(material && user?.departmentId ? { ...audit, materialId: material.value, departmentId: user.departmentId } : skipToken);
-  const stocks = useMemo(() => { const parsed = shelfStockSchema.safeParse(shelves.data ?? null); return parsed.success ? parsed.data : []; }, [shelves.data]);
+  const stocks = useMemo(() => { const parsed = shelfStockSchema.safeParse(shelves.currentData ?? null); return parsed.success ? parsed.data : []; }, [shelves.currentData]);
   // A batch and shelf belong to one material; choosing another material clears them.
   const previous = useRef(material?.value);
   useEffect(() => { if (previous.current !== material?.value) { previous.current = material?.value; form.setValue(`lines.${index}.stock`, null); form.setValue(`lines.${index}.system`, 0); form.setValue(`lines.${index}.unit`, null); } }, [material?.value, form, index]);

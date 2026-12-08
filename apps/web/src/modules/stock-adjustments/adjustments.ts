@@ -26,8 +26,12 @@ export const reasons = [{ value: "0", label: "Physical count" }, { value: "1", l
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 /** A count sent for approval. */
-export const adjustmentRowsSchema = z.array(z.object({ id: z.string().nullish(), adjustmentNumber: text, adjustmentDate: z.string().nullish(), linesProcessed: amount, approved: z.boolean().nullish() })).nullish()
-  .transform((value) => (value ?? []).flatMap((entry) => entry.id ? [{ id: entry.id, number: entry.adjustmentNumber ?? "No number", date: entry.adjustmentDate ?? null, lines: entry.linesProcessed, approved: entry.approved === true }] : []));
+const adjustmentSummaryLine = z.object({ id: z.string().min(1), name: text, codeOrBatch: text,
+  variance: z.number().finite().nullish(), uoM: z.object({ symbol: text }).nullish() });
+export const adjustmentRowsSchema = z.array(z.object({ id: z.string().nullish(), adjustmentNumber: text, adjustmentDate: z.string().nullish(),
+  linesProcessed: amount, approved: z.boolean().nullish(), lines: z.array(adjustmentSummaryLine).nullish().catch(null) })).nullish()
+  .transform((value) => (value ?? []).flatMap((entry) => entry.id ? [{ id: entry.id, number: entry.adjustmentNumber ?? "No number",
+    date: entry.adjustmentDate ?? null, lines: entry.linesProcessed, approved: entry.approved === true, summary: entry.lines ?? [] }] : []));
 export type Adjustment = z.infer<typeof adjustmentRowsSchema>[number];
 
 /** A quantity of one batch on one shelf, as the count is made against it. */

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import NewStockAdjustmentPage from "../../pages/(workspace)/warehouse/stock-adjustments/new/page";
 import StockAdjustmentsPage from "../../pages/(workspace)/warehouse/stock-adjustments/page";
 import { ApiProvider } from "../../shared/api/api-provider";
-import { SessionProvider } from "../../shared/auth/session-provider";
+import { SessionProvider, useCurrentUser } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
 import { adjustmentFormSchema, adjustmentRequest, countInStoredUnit, itemRecords, parseTarget, recordAdjustmentFormSchema, recordAdjustmentRequest, suggestedNumber, systemInCountUnit, transferNoteRecords } from "./adjustments";
 
@@ -45,12 +45,17 @@ function open(address: string, permissions: string[]) {
     calls.push(`${input.method} ${url.pathname}${url.search}`);
     if (url.pathname === "/api/v1/items") return Response.json({ data: [{ id: "i1", code: "GS-1", name: "Gloves", availableQuantity: 40, unitOfMeasure: { symbol: "pcs" } }], pageIndex: 1, pageCount: 1 });
     if (url.pathname === "/api/v1/stock-adjustment" && input.method === "POST") return Response.json({ id: "a2", approved: false });
-    if (url.pathname === "/api/v1/stock-adjustment") return Response.json({ data: [{ id: "a1", adjustmentNumber: "ADJ-1", adjustmentDate: "2026-10-01T00:00:00Z", linesProcessed: 2, approved: false }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
+    if (url.pathname === "/api/v1/stock-adjustment/material-options") return Response.json({
+      data: [{ id: "m1", name: "Orange Flavour Powder", code: "RMO004" }], pageIndex: 1, pageCount: 1,
+    });
+    if (url.pathname === "/api/v1/stock-adjustment") return Response.json({ data: [{ id: "a1", adjustmentNumber: "ADJ-1", adjustmentDate: "2026-10-01T00:00:00Z", linesProcessed: 2, approved: false,
+      lines: [{ id: "ln1", name: "Orange Flavour Powder", codeOrBatch: "R-03310240", variance: -2_000_000, uoM: { symbol: "mg" } }] }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/warehouse/stock-adjustments", element: <StockAdjustmentsPage /> }, { path: "/warehouse/stock-adjustments/new", element: <NewStockAdjustmentPage /> },
     { path: "/warehouse/stock-adjustments/:id", element: <p>Saved adjustment</p> }], { initialEntries: [address] });
-  render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
+  function Workspace() { return useCurrentUser() ? <ApiProvider><RouterProvider router={router} /></ApiProvider> : null; }
+  render(<SessionProvider><Workspace /></SessionProvider>);
   return calls;
 }
 
@@ -58,6 +63,8 @@ it("lists material adjustments and offers a new one only to those who may record
   const calls = open("/warehouse/stock-adjustments", ["CanViewMaterialStockAdjustment"]);
   expect(await screen.findByText("ADJ-1")).toBeTruthy();
   expect(screen.getByText("Awaiting approval")).toBeTruthy();
+  expect(screen.getByText("Orange Flavour Powder")).toBeTruthy();
+  expect(screen.getByText(/R-03310240/)).toBeTruthy();
   expect(screen.queryByRole("link", { name: /New adjustment/ })).toBeNull();
   expect(calls.some((call) => call.includes("targetType=1"))).toBe(true);
   cleanup();
@@ -71,6 +78,14 @@ it("opens a new adjustment with a suggested number and one empty line, writing n
   expect(((await screen.findByRole("textbox", { name: /Adjustment number/ })) as HTMLInputElement).value).toMatch(/^ADJ-/);
   expect(await screen.findByRole("combobox", { name: /Batch and shelf/ })).toBeTruthy();
   expect(calls.filter((call) => !call.startsWith("GET"))).toEqual([]);
+});
+
+it("loads material options from the department-scoped adjustment endpoint", async () => {
+  const calls = open("/warehouse/stock-adjustments/new", ["CanViewMaterialStockAdjustment", "CanCreateMaterialStockAdjustment"]);
+  fireEvent.click(await screen.findByRole("combobox", { name: "Material" }));
+  expect(await screen.findByRole("option", { name: /RMO004.*Orange Flavour Powder/ })).toBeTruthy();
+  expect(calls.some((call) => call.startsWith("GET /api/v1/stock-adjustment/material-options?kind=0"))).toBe(true);
+  expect(calls.some((call) => call.startsWith("GET /api/v1/material?"))).toBe(false);
 });
 
 const recordLine = (extra: object = {}) => ({ record: option("i1"), counted: 38, reason: option("1"), notes: "", system: 40, unit: "pcs", ...extra });

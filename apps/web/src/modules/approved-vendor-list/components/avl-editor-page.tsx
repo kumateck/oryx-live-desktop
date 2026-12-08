@@ -75,9 +75,15 @@ export function VendorListEditorPage({ mode }: { mode: EditorMode }) {
   ]), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const crumbs = [{ label: "Approved vendor list", to: avlRoot }];
   if (options.isLoading || loading) return <FormPageSkeleton label="Loading approved vendor list" />;
+  const submittingCorrection = mode === "edit" && source?.status === ListStatus.Approved;
+  const fixedRevision = submittingCorrection || (mode === "edit" && Boolean(source?.correctionOfId));
+  const inReview = source?.status === ListStatus.Pending
+    && (source.reviewStatus === ReviewStatus.AwaitingReview || source.reviewStatus === ReviewStatus.Returned);
   const wrongStatus = mode === "draft" && (source?.status !== ListStatus.Draft || source.draftVersion === undefined)
     ? "This revision is no longer an editable draft."
-    : mode === "edit" && (source?.status !== ListStatus.Pending || (source.reviewStatus !== ReviewStatus.AwaitingReview && source.reviewStatus !== ReviewStatus.Returned))
+    : submittingCorrection && source.hasListInPreparation
+      ? "Finish or discard the vendor list already in preparation before starting a correction."
+    : mode === "edit" && !submittingCorrection && !inReview
       ? "This revision is no longer open for correction." : null;
   const failure = missing ?? (error || options.error ? apiErrorMessage(error ?? options.error) : wrongStatus);
   if (failure || (mode !== "new" && !source) || !options.data) return <article className="space-y-4"><PageHeader title={titles[mode]} crumbs={crumbs} />
@@ -95,22 +101,25 @@ export function VendorListEditorPage({ mode }: { mode: EditorMode }) {
     const denied = permission.check(); if (denied) return setMessage(denied);
     setSaving(true);
     const body = { annexureNumber: annexure.trim(), revisionNumber, lines: lines.map(lineRequest) };
-    const supersedesRevision = source?.previousRevisionId ? null : supersedes.trim() ? Number(supersedes) : null;
+    const supersedesRevision = fixedRevision ? loaded?.supersedesRevision ?? null : source?.previousRevisionId ? null : supersedes.trim() ? Number(supersedes) : null;
     const result = mode === "draft" ? await saveDraft({ ...avlAudit, id, domainEntitiesApprovedVendorListsSaveApprovedVendorListDraftRequest: { ...body, supersedesRevision, draftVersion: source?.draftVersion ?? null } })
       : mode === "new" ? await create({ ...avlAudit, domainEntitiesApprovedVendorListsSaveApprovedVendorListRequest: { ...body, supersedesRevision: supersedes.trim() ? Number(supersedes) : null } })
       : mode === "revise" ? await revise({ ...avlAudit, domainEntitiesApprovedVendorListsReviseApprovedVendorListRequest: body })
-      : await update({ ...avlAudit, id, domainEntitiesApprovedVendorListsSaveApprovedVendorListRequest: { ...body, supersedesRevision: source?.previousRevisionId ? null : supersedes.trim() ? Number(supersedes) : null, reviewVersion: source?.reviewVersion ?? null } });
+      : await update({ ...avlAudit, id, domainEntitiesApprovedVendorListsSaveApprovedVendorListRequest: { ...body, supersedesRevision, reviewVersion: loaded?.reviewVersion ?? null } });
     setSaving(false);
     if ("error" in result) return setMessage(apiErrorMessage(result.error));
-    toast.success(mode === "edit" ? "List corrected" : "Draft saved");
+    toast.success(submittingCorrection ? "Correction sent for review" : mode === "edit" ? "List corrected" : "Draft saved");
     void navigate(`${avlRoot}/${typeof result.data === "string" ? result.data : id}/details`);
   };
-  const fixedSupersedes = mode === "revise" || Boolean(source?.previousRevisionId);
+  const fixedSupersedes = fixedRevision || mode === "revise" || Boolean(source?.previousRevisionId);
   return <article className="min-w-0 space-y-4">
     <PageHeader title={titles[mode]} crumbs={[...crumbs, { label: titles[mode] }]} />
+    {submittingCorrection ? <p className="text-sm text-muted-foreground">
+      This correction keeps revision {source.revisionNumber}. The approved copy stays in use until the correction is approved.
+    </p> : null}
     <section aria-label="Header" className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-3">
       <div className="space-y-1.5"><Label htmlFor="avl-annexure">Annexure No.</Label><Input id="avl-annexure" value={annexure} onChange={(e) => setAnnexure(e.target.value)} /></div>
-      <div className="space-y-1.5"><Label htmlFor="avl-revision">Revision No.</Label><Input id="avl-revision" inputMode="numeric" value={revision} onChange={(e) => setRevision(e.target.value)} /></div>
+      <div className="space-y-1.5"><Label htmlFor="avl-revision">Revision No.</Label><Input id="avl-revision" inputMode="numeric" value={revision} readOnly={fixedRevision} onChange={(e) => setRevision(e.target.value)} /></div>
       <div className="space-y-1.5"><Label htmlFor="avl-supersedes">Supersedes</Label><Input id="avl-supersedes" inputMode="numeric" value={supersedes} disabled={fixedSupersedes} onChange={(e) => setSupersedes(e.target.value)} />
         {fixedSupersedes ? <p className="text-xs text-muted-foreground">The revision this one replaces.</p> : null}</div>
     </section>
@@ -119,7 +128,7 @@ export function VendorListEditorPage({ mode }: { mode: EditorMode }) {
     <ClientDataTable label="Materials on the list" columns={columns} rows={lines} getRowId={(r) => r.key} fill={false} emptyTitle="No materials yet" />
     {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => void navigate((mode === "edit" || mode === "draft") ? `${avlRoot}/${id}/details` : avlRoot)}>Cancel</Button>
-      <Button disabled={saving || !permission.allowed} onClick={() => void save()}>{saving ? "Saving…" : mode === "edit" ? "Save correction" : "Save draft"}</Button></div>
+      <Button disabled={saving || !permission.allowed} onClick={() => void save()}>{saving ? "Saving…" : submittingCorrection ? "Send correction for review" : mode === "edit" ? "Save correction" : "Save draft"}</Button></div>
     {editing ? <LineDialog line={editing === "new" ? null : editing} others={lines} options={options.data} onClose={() => setEditing(null)}
       onSave={(line) => { setLines((all) => all.some((l) => l.key === line.key) ? all.map((l) => l.key === line.key ? line : l) : [...all, line]); setEditing(null); }} /> : null}
   </article>;
