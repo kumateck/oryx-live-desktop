@@ -4,6 +4,12 @@ import { avlModelType } from "../lib/keys";
 
 const vendorListApi = procurementApi.enhanceEndpoints({
   endpoints: {
+    putApiV1ApprovedVendorListById: (definition) => {
+      definition.invalidatesTags = addTags(definition.invalidatesTags, (result, error, { id }) => error ? [] : [
+        { type: "DocumentReview", id: `${avlModelType}:${typeof result === "string" ? result : id}` },
+        { type: "PendingReviews", id: "all" },
+      ]);
+    },
     postApiV1ApprovedVendorListByIdSubmit: (definition) => {
       definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, { id }) => error ? [] : [
         { type: "DocumentReview", id: `${avlModelType}:${id}` }, { type: "PendingReviews", id: "all" },

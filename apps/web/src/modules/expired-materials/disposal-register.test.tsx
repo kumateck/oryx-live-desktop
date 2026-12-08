@@ -58,7 +58,7 @@ it("routes packaging approval and permanent disposal separately and shows the di
   await screen.findByText("AR AR-71");
   await chooseAction("Actions for PACK-1", "Approve disposal");
   let dialog = await screen.findByRole("dialog");
-  expect(within(dialog).getByText("Disposal request note")).toBeTruthy();
+  expect(await within(dialog).findByText("Disposal request note")).toBeTruthy();
   expect(within(dialog).getByText(/Expired on shelf/).textContent).toBe(requestNote);
   const reason = await within(dialog).findByRole<HTMLTextAreaElement>("textbox", { name: "Review reason" });
   expect(reason.value).toBe("");

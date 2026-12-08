@@ -61,6 +61,10 @@ Frontend-only. No backend change. Rebuilt from `oryx-next` (`components/pages/su
 
 The adjustment pages follow `?target=`: `1` materials (the default), `0` general store items, `2` finished products, with a switch on the list. The stores menu's **Stock adjustment** entry opens `/new?target=0`, which earlier showed the material form.
 
+Adjustments are recorded in the signed-in user's department. The list shows that department's adjustments with the items or batches counted and their variances. A new material adjustment searches only linked materials and accepts a count only for a batch on a shelf in that department.
+
+Stock discrepancy reports use searchable **Material**, **Batch**, and **Shelf** fields. Changing the material clears the batch, shelf, and count. Changing the batch clears the shelf and count.
+
 - **Items** are searched from the general inventory and counted in the item's unit. Counts must be whole numbers: the server keeps an item's quantity as an integer and drops any fraction when the adjustment is applied.
 - **Finished products** are counted against a finished goods transfer note the store has received (`onlyApproved`); approving changes the quantity that note records.
 - The same rules as materials: no repeated line, no count equal to the system's, a note for "Other". The server has only the material permissions (`CanViewMaterialStockAdjustment`, `CanCreateMaterialStockAdjustment`); they cover all three.

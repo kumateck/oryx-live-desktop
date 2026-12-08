@@ -17,7 +17,7 @@ const month = z.string().regex(/^\d{4}-\d{2}/).transform((value) => value.slice(
 export const summarySchema = z.object({
   id: z.string(), annexureNumber: text, revisionNumber: z.number(), supersedesRevision: z.number().nullish().transform((v) => v ?? null),
   status: z.number(), reviewStatus: z.number().nullish().transform((v) => v ?? null), lineCount: z.number().catch(0),
-  createdAt: text, approvedAt: text, preparedBy: text,
+  createdAt: text, approvedAt: text, preparedBy: text, correctionOfId: text,
 });
 export type ListSummary = z.infer<typeof summarySchema>;
 export const summariesSchema = z.array(summarySchema);
@@ -33,6 +33,7 @@ export const lineSchema = z.object({
 export type ListLine = z.infer<typeof lineSchema>;
 export const detailSchema = summarySchema.extend({
   previousRevisionId: text, supersededAt: text, reviewVersion: z.number().nullish().transform((v) => v ?? null),
+  followUpCorrectionId: text, hasListInPreparation: z.boolean().optional(),
   draftVersion: z.number().int().nonnegative().optional(),
   lines: z.array(lineSchema).nullish().transform((lines) => lines ?? []),
   preparedBySignatory: signatory, checkedBy: signatory, approvedBy: signatory,
