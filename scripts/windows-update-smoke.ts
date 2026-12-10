@@ -7,6 +7,7 @@ import { copyFile, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promis
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pipeline } from "node:stream/promises";
 import { jsonObject, parseJson, versionParts, type Json } from "../shared/desktop-updates.ts";
 if (process.platform !== "win32" || process.env.GITHUB_ACTIONS !== "true") throw new Error("Run this installed-update smoke only on a disposable GitHub Windows runner");
 const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -31,8 +32,18 @@ const ps = (script: string) => command("powershell.exe", ["-NoProfile", "-NonInt
 const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
 const stop = () => ps("Get-Process OryxLiveDesktop -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2");
 async function until<T>(read: () => Promise<T | null>, label: string, attempts = 120): Promise<T> {
-  for (let attempt = 0; attempt < attempts; attempt++) { try { const value = await read(); if (value !== null) return value; } catch { /* wait for install/window readiness */ } await delay(500); }
-  throw new Error(`Timed out waiting for ${label}`);
+  let lastError = "";
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const value = await read();
+      if (value !== null) return value;
+      lastError = "";
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+    await delay(500);
+  }
+  throw new Error(`Timed out waiting for ${label}${lastError ? `: ${lastError}` : ""}`);
 }
 class Page {
   private id = 0;
@@ -60,12 +71,19 @@ class Page {
   }
   close(): void { this.socket.close(); }
 }
+async function pageSocket(match: string): Promise<string | null> {
+  const rows = parseJson(await (await fetch("http://127.0.0.1:9229/json/list")).text());
+  if (!Array.isArray(rows)) return null;
+  for (const row of rows) {
+    const target = jsonObject(row);
+    if (typeof target.url === "string" && target.url.includes(match) && typeof target.webSocketDebuggerUrl === "string") {
+      return target.webSocketDebuggerUrl;
+    }
+  }
+  return null;
+}
 async function page(match: string): Promise<Page> {
-  const url = await until(async () => {
-    const rows = parseJson(await (await fetch("http://127.0.0.1:9229/json/list")).text()); if (!Array.isArray(rows)) return null;
-    for (const row of rows) { const target = jsonObject(row); if (typeof target.url === "string" && target.url.includes(match) && typeof target.webSocketDebuggerUrl === "string") return target.webSocketDebuggerUrl; }
-    return null;
-  }, match);
+  const url = await until(() => pageSocket(match), match);
   const socket = new WebSocket(url);
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => { socket.close(); reject(new Error("Cannot connect to the smoke window within 10 seconds")); }, 10_000);
@@ -74,13 +92,54 @@ async function page(match: string): Promise<Page> {
   });
   return new Page(socket);
 }
+
+async function clickUpdateButton(panel: Page, selector: "#action" | "#later", label: string, phase: "available" | "ready") {
+  await until(async () => {
+    const clicked = await panel.evaluate(`(async () => {
+      const state = await window.oryxInstaller.status();
+      if (state.phase !== ${JSON.stringify(phase)}) throw new Error(JSON.stringify(state));
+      const button = document.querySelector(${JSON.stringify(selector)});
+      if (button?.disabled !== false || button.textContent !== ${JSON.stringify(label)}) {
+        throw new Error("Update panel action is " + (button?.textContent ?? "missing"));
+      }
+      // Give the debugger time to receive this result before the reminder closes its window.
+      if (button.id === "later") setTimeout(() => button.click(), 100);
+      else button.click();
+      return true;
+    })()`);
+    return clicked === true ? true : null;
+  }, `enabled "${label}" action`);
+}
+
+async function waitForUpdate(page: Page, isReady: (state: ReturnType<typeof jsonObject>) => boolean, label: string, attempts?: number) {
+  const state = await until(async () => {
+    const current = jsonObject(await page.evaluate("window.oryxUpdates.status()"));
+    if (isReady(current) || current.phase === "error") return current;
+    throw new Error(JSON.stringify(current));
+  }, label, attempts);
+  if (state.phase === "error") throw new Error(`Failed while waiting for ${label}: ${state.error}`);
+}
+
+const downloadProgressObserved = Promise.withResolvers<void>();
 const server = createServer(async (request, response) => {
   if (request.url === "/downloads/desktop/windows/latest.json") {
     response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); response.end(await readFile(join(directory, "feed/desktop/windows/latest.json"))); return;
   }
   if (request.url === `/downloads/desktop/windows/${targetVersion}/OryxLiveDesktop-Setup.exe`) {
-    const file = join(directory, "target.exe"); response.writeHead(200, { "Content-Length": (await stat(file)).size });
-    try { for await (const chunk of createReadStream(file, { highWaterMark: 64 * 1024 })) { if (response.destroyed) break; response.write(chunk); await delay(5); } response.end(); } catch { response.destroy(); }
+    const file = join(directory, "target.exe");
+    response.writeHead(200, { "Content-Length": (await stat(file)).size });
+    try {
+      // Keep the download in progress until the running desktop reports that it received bytes.
+      await pipeline(createReadStream(file, { highWaterMark: 64 * 1024 }), async function* (chunks) {
+        let first = true;
+        for await (const chunk of chunks) {
+          yield chunk;
+          if (!first) continue;
+          first = false;
+          await downloadProgressObserved.promise;
+        }
+      }, response);
+    } catch { response.destroy(); }
     return;
   }
   response.writeHead(200, { "Content-Type": "text/html" }); response.end('<meta name="application-name" content="Oryx Live"><title>Oryx update smoke</title>Installed-update fixture');
@@ -103,21 +162,21 @@ try {
   const launch = () => { const child = spawn(executable, ["--remote-debugging-port=9229"], { detached: true, stdio: "ignore", env }); child.unref(); };
   launch(); appPage = await page("http://127.0.0.1:3001"); updatePage = await page("update_window");
   await appPage.evaluate('window.oryxSession.save("fixture-refresh-token")');
-  await updatePage.evaluate('setTimeout(() => document.querySelector("#later").click(), 100); true'); await delay(1000); updatePage.close(); updatePage = null;
+  await clickUpdateButton(updatePage, "#later", "Remind me later", "available");
+  await until(async () => await pageSocket("update_window") === null ? true : null, "update reminder to close");
+  updatePage.close(); updatePage = null;
   // A fresh invocation, including while the companion keeps the app alive, must remind again.
   launch(); updatePage = await page("update_window");
-  await updatePage.evaluate('document.querySelector("#action").click()');
-  await until(async () => { const value = jsonObject(await appPage?.evaluate("window.oryxUpdates.status()") ?? null); return value.phase === "downloading" && typeof value.received === "number" && value.received > 0 ? true : null; }, "download progress");
-  await until(async () => jsonObject(await appPage?.evaluate("window.oryxUpdates.status()") ?? null).phase === "ready" ? true : null, "verified installer", 600);
+  await clickUpdateButton(updatePage, "#action", "Download update", "available");
+  await waitForUpdate(appPage, (state) => state.phase === "downloading" && typeof state.received === "number" && state.received > 0, "download progress");
+  downloadProgressObserved.resolve();
+  await waitForUpdate(appPage, (state) => state.phase === "ready", "verified installer", 600);
   await appPage.evaluate('window.oryxSmokeUnsaved = (event) => event.preventDefault(); window.addEventListener("beforeunload", window.oryxSmokeUnsaved); true');
-  await updatePage.evaluate('document.querySelector("#action").click()');
-  await until(async () => {
-    const value = jsonObject(await appPage?.evaluate("window.oryxUpdates.status()") ?? null);
-    return value.phase === "ready" && typeof value.error === "string" && value.error.includes("unsaved changes") ? true : null;
-  }, "unsaved-work installation refusal");
+  await clickUpdateButton(updatePage, "#action", "Install and restart", "ready");
+  await waitForUpdate(appPage, (state) => state.phase === "ready" && typeof state.error === "string" && state.error.includes("unsaved changes"), "unsaved-work installation refusal");
   assert.equal(jsonObject(await appPage.evaluate("window.oryxUpdates.status()")).currentVersion, version);
   await appPage.evaluate('window.removeEventListener("beforeunload", window.oryxSmokeUnsaved); delete window.oryxSmokeUnsaved; true');
-  await updatePage.evaluate('document.querySelector("#action").click()');
+  await clickUpdateButton(updatePage, "#action", "Install and restart", "ready");
   await until(async () => {
     const installed = await ps(`$v=(Get-Item ${literal(executable)}).VersionInfo.ProductVersion; $running=@(Get-Process OryxLiveDesktop -ErrorAction SilentlyContinue).Count; if($running -gt 0){Write-Output $v}`);
     return installed.startsWith(targetVersion) ? true : null;
@@ -129,6 +188,7 @@ try {
   assert.equal(jsonObject(await appPage.evaluate("window.oryxUpdates.status()")).currentVersion, targetVersion);
   console.log(`PASS: installed ${version} → signed universal ${targetVersion}, launch reminder, progress, unsaved-work refusal, NSIS install/restart, saved server and OS-encrypted session`);
 } finally {
+  downloadProgressObserved.resolve();
   appPage?.close(); updatePage?.close(); await stop().catch(() => {});
   server.close(); await writeFile(packageFile, original); await rm(directory, { recursive: true, force: true });
 }
