@@ -53,7 +53,7 @@ const batches = { finishedGoodsTransferNotes: [batch("n1", "B-10", 0), batch("n2
 const awaitingApproval = () => allocation({ approved: false, status: 0, products: [{ product: { id: "p1", name: "Dicnac 100", code: "FP-1", price: 9 }, productPacking: { id: "k1", name: "10 x 10", packPerShipper: 100 },
   fulfilledQuantities: [{ quantity: 250, finishedGoodsTransferNote: { id: "n1" }, batchPackagingRecord: { batchNumber: "B-10" } }, { quantity: 120, finishedGoodsTransferNote: { id: "n2" }, batchPackagingRecord: { batchNumber: "B-2" } }] }] });
 interface Call { method: string; path: string; search: string; body?: unknown }
-function open(address: string, permissions: string[], record: object = allocation()) {
+function open(address: string, permissions: string[], record: object = allocation(), documents = () => Response.json({}), waybillProforma?: object) {
   const backend = stubBackend({ permissions });
   rememberSession();
   const calls: Call[] = [];
@@ -63,7 +63,8 @@ function open(address: string, permissions: string[], record: object = allocatio
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const url = new URL(input.url);
     calls.push({ method: input.method, path: url.pathname, search: url.search, ...(input.method !== "GET" ? { body: await input.clone().json().catch(() => null) } : {}) });
-    if (url.pathname === "/api/v1/finished-goods/allocations/a-1/documents") return Response.json({});
+    if (url.pathname === "/api/v1/finished-goods/allocations/a-1/documents") return documents();
+    if (url.pathname === "/api/v1/production-orders/a-1/waybill" && input.method === "POST") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/allocate" && input.method === "GET") return Response.json({ data: [record], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname === "/api/v1/production-orders/allocate/a-1" && input.method === "GET") return Response.json(record);
     if (url.pathname === "/api/v1/finished-goods/allocations/a-1/load") return new Response(null, { status: 204 });
@@ -83,6 +84,9 @@ function open(address: string, permissions: string[], record: object = allocatio
       id: "pi-sent", code: "PFIN/FGP/26/009", status: 1, allocateProductionOrder: record,
       attachments: purchaseOrderAttached ? [{ id: "attachment-1", name: "customer-po.pdf", link: "/api/v1/file/proformainvoice/pi-sent/file-1" }] : [],
     });
+    if (url.pathname === "/api/v1/production-orders/proforma-invoice/pi-waybill" && waybillProforma) {
+      return Response.json({ id: "pi-waybill", ...waybillProforma });
+    }
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/crm/allocations", element: <AllocationsRoute /> }, { path: "/crm/allocations/:id", element: <AllocationRoute /> }, { path: "/crm/proforma-invoice/:id", element: <ProformaInvoiceRoute /> }], { initialEntries: [address] });
@@ -108,6 +112,66 @@ it("shows an uploaded PO as attached and offers the file in Verify customer PO",
   const verify = within(await screen.findByRole("dialog"));
   await user.click(await verify.findByRole("combobox", { name: /Attached purchase order/ }));
   expect(await screen.findByRole("option", { name: "customer-po.pdf" })).toBeTruthy();
+}, 20_000);
+
+it("shows the missing proforma or issued invoice beside the waybill action", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanCreateWaybillForFgw"]);
+  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(await dialog.findByText("Generate proforma invoice on the allocation.")).toBeTruthy();
+  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" });
+  expect(submit.disabled).toBe(true);
+  await user.click(submit);
+  expect(writes(calls)).toEqual([]);
+});
+
+it.each([
+  { status: 0, approved: false, attachments: [], verifiedAt: null, next: "Send the proforma to the customer.", remaining: 5 },
+  { status: 1, approved: false, attachments: [], verifiedAt: null, next: "Attach the customer's purchase order.", remaining: 4 },
+  { status: 1, approved: false, attachments: [{ id: "file-1", name: "PO.pdf" }], verifiedAt: null, next: "Verify customer PO on the proforma.", remaining: 3 },
+  { status: 1, approved: false, attachments: [], verifiedAt: "2026-10-02T09:00:00Z", next: "Complete the proforma approval.", remaining: 2 },
+  { status: 1, approved: true, attachments: [], verifiedAt: "2026-10-02T09:00:00Z", next: "Issue the invoice against the verified customer PO.", remaining: 1 },
+])("shows $next and only the steps still outstanding", async ({ status, approved, attachments, verifiedAt, next, remaining }) => {
+  const user = userEvent.setup();
+  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanViewProformaInvoice", "CanCreateWaybillForFgw"], allocation(),
+    () => Response.json({ proformaId: "pi-waybill", customerPoVerifiedAt: verifiedAt }), { status, approved, attachments });
+  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const checklist = within(await dialog.findByRole("region", { name: "Waybill prerequisites" }));
+  const steps = checklist.getAllByRole("listitem");
+  expect(steps).toHaveLength(remaining);
+  expect(steps[0]?.textContent).toBe(next);
+  expect(checklist.getByRole("link", { name: "Open proforma invoice" }).getAttribute("href")).toBe("/crm/proforma-invoice/pi-waybill");
+  expect(dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" }).disabled).toBe(true);
+  expect(writes(calls)).toEqual([]);
+});
+
+it("retries the invoice lookup, shows validation beside Save, and creates one waybill against the issued invoice", async () => {
+  const user = userEvent.setup();
+  const invoiceId = "01a26037-41da-7386-bb71-def6abf7691e";
+  let lookupFails = true;
+  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanCreateWaybillForFgw"], allocation({
+    loadedVehicle: "GN-123-25", loadedDriver: "Sample driver", loadedDriverPhone: "0200000000", loadedAt: "2026-10-02T10:00:00Z",
+  }), () => lookupFails ? new Response(null, { status: 500 }) : Response.json({ invoiceId, invoiceCode: "INV-9", customerPoVerifiedAt: "2026-10-02T09:00:00Z" }));
+  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(await dialog.findByText(/Could not check the allocation documents/)).toBeTruthy();
+  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" });
+  expect(submit.disabled).toBe(true);
+  lookupFails = false;
+  await user.click(dialog.getByRole("button", { name: "Retry document lookup" }));
+  expect(await dialog.findByText("Issued invoice INV-9")).toBeTruthy();
+  await user.click(submit);
+  expect(await dialog.findByText("Correct the highlighted fields before creating the waybill.")).toBeTruthy();
+  expect(writes(calls)).toEqual([]);
+  for (const [name, value] of [["Waybill number", "WB-9"], ["Transporter", "Sample transport"], ["Storage and transport conditions", "Keep dry"]] as const) {
+    await user.type(await dialog.findByRole("textbox", { name: new RegExp(`^${name}`) }), value);
+  }
+  await user.click(submit);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes(calls)).toEqual(["POST /api/v1/production-orders/a-1/waybill"]);
+  expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ invoiceId, code: "WB-9", vehicleRegistration: "GN-123-25", deliveryAddress: "Accra" });
 }, 20_000);
 
 it("lists packing lists and allocations behind their own permissions and loads an allocation only after confirming", async () => {

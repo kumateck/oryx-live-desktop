@@ -57,9 +57,16 @@ export const invoiceSchema = invoice.transform(readInvoice);
 export const invoiceRowsSchema = z.array(invoice).nullish().transform((value) => (value ?? []).flatMap((entry) => { const row = readInvoice(entry); return row ? [row] : []; }));
 export type ProformaInvoice = z.infer<typeof invoiceRowsSchema>[number];
 
-export const waybillSchema = z.object({ code: z.string().trim().min(1, "Enter the waybill number").max(100, "Keep the number under 100 characters"), comment: z.string(), invoiceId: z.string().uuid("Choose the issued invoice"),
-  vehicleRegistration: z.string().trim().min(1), driverName: z.string().trim().min(1), driverPhone: z.string().trim().min(1),
-  transporter: z.string().trim().min(1), deliveryAddress: z.string().trim().min(1), storageConditions: z.string().trim().min(1), sealNumber: z.string() });
+export const waybillSchema = z.object({
+  code: z.string().trim().min(1, "Enter the waybill number").max(100, "Use a waybill number of at most 100 characters"),
+  vehicleRegistration: z.string().trim().min(1, "Enter the vehicle registration"),
+  driverName: z.string().trim().min(1, "Enter the driver's name"),
+  driverPhone: z.string().trim().min(1, "Enter the driver's contact number"),
+  transporter: z.string().trim().min(1, "Enter the transporter"),
+  deliveryAddress: z.string().trim().min(1, "Enter the actual delivery address"),
+  storageConditions: z.string().trim().min(1, "Enter the storage and transport conditions"),
+  sealNumber: z.string(), comment: z.string(),
+});
 export type WaybillValues = z.infer<typeof waybillSchema>;
 const fileTypes = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx", ".xlsx"];
 export const attachTypes = fileTypes.join(",");
