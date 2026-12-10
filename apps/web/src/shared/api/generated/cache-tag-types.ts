@@ -332,6 +332,7 @@ export const generatedTagTypes = [
   "specification-print/raw-material",
   "staff-requisition",
   "stock-adjustment",
+  "stock-adjustment/material-option",
   "stock-discrepancy",
   "stock-issue",
   "stock-issue/packaging",

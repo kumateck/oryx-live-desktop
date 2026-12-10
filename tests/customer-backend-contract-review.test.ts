@@ -1915,7 +1915,7 @@ function whitePlaceboPreparationSchema(contract: ReturnType<typeof object>) {
 }
 
 function beforeWhitePlaceboActorNames() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductTestFormulaSelection();
   const properties = object(whitePlaceboPreparationSchema(contract).properties ?? null);
   delete properties.issuedByName;
   delete properties.recordedByName;
@@ -1923,7 +1923,7 @@ function beforeWhitePlaceboActorNames() {
 }
 
 test("White Placebo preparation adds optional actor display names to the reviewed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductTestFormulaSelection();
   const schema = whitePlaceboPreparationSchema(contract);
   const properties = object(schema.properties ?? null);
   for (const name of ["issuedByName", "recordedByName"]) {
@@ -1932,5 +1932,59 @@ test("White Placebo preparation adds optional actor display names to the reviewe
   }
   assert.equal(contractDigest(beforeWhitePlaceboActorNames()), "6611b88e07e1af32d788cbfefd1c971ff1f1c78dec670e848a69d0d54e0b3380");
   assert.equal(contractDigest(contract), "09f372d82e02b1c7063a2b59ef8819b79fbb505f9264e0a7138defc2df07e76a");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+const adjustmentOptionsPage = "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[SHARED.CollectionItemDto, SHARED, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]";
+
+function beforeWarehouseWorkflowChanges() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  delete paths["/api/v1/stock-adjustment/material-options"];
+  const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
+  const responses = object(update.responses ?? null);
+  delete responses["201"];
+  delete responses["403"];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  delete schemas[adjustmentOptionsPage];
+  const summary = object(object(schemas["DOMAIN.Entities.ApprovedVendorLists.ApprovedVendorListSummaryDto"] ?? null).properties ?? null);
+  const detail = object(object(schemas["DOMAIN.Entities.ApprovedVendorLists.ApprovedVendorListDto"] ?? null).properties ?? null);
+  delete summary.correctionOfId;
+  delete detail.correctionOfId;
+  delete detail.followUpCorrectionId;
+  delete detail.hasListInPreparation;
+  return contract;
+}
+
+function beforeProductTestFormulaSelection() {
+  const contract = beforeWarehouseWorkflowChanges();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const properties = object(object(schemas["DOMAIN.Entities.AnalyticalTestRequests.AnalyticalTestRequestDto"] ?? null).properties ?? null);
+  delete properties.chemicalArdId;
+  delete properties.worksheetFormulaDefinitions;
+  return contract;
+}
+
+test("product test formula selection adds two optional worksheet fields", () => {
+  const contract = beforeWarehouseWorkflowChanges();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const schema = object(schemas["DOMAIN.Entities.AnalyticalTestRequests.AnalyticalTestRequestDto"] ?? null);
+  const properties = object(schema.properties ?? null);
+  assert.deepEqual(properties.chemicalArdId, { type: "string", format: "uuid", nullable: true });
+  assert.deepEqual(properties.worksheetFormulaDefinitions, { type: "object", nullable: true, additionalProperties: { type: "string", nullable: true } });
+  assert.ok(!Array.isArray(schema.required) || !schema.required.some(name => name === "chemicalArdId" || name === "worksheetFormulaDefinitions"));
+  assert.equal(contractDigest(beforeProductTestFormulaSelection()), "09f372d82e02b1c7063a2b59ef8819b79fbb505f9264e0a7138defc2df07e76a");
+  assert.equal(contractDigest(contract), "9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("department-scoped adjustment choices and vendor corrections extend the typed contract", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const options = object(object(paths["/api/v1/stock-adjustment/material-options"] ?? null).get ?? null);
+  assert.ok(object(object(options.responses ?? null)["200"] ?? null).content);
+  const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
+  assert.deepEqual(Object.keys(object(update.responses ?? null)).sort(), ["201", "204", "400", "403", "409"]);
+  assert.equal(contractDigest(beforeWarehouseWorkflowChanges()), "9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

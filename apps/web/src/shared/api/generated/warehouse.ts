@@ -1581,6 +1581,25 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1StockAdjustmentMaterialOptions: build.query<
+      GetApiV1StockAdjustmentMaterialOptionsApiResponse,
+      GetApiV1StockAdjustmentMaterialOptionsApiArg
+    >({
+      providesTags: [{ type: "stock-adjustment/material-option", id: "LIST" }, { type: "stock-adjustment", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/stock-adjustment/material-options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          kind: queryArg.kind,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -2644,6 +2663,18 @@ export type GetPackagingStockIssueQueueApiArg = {
   searchQuery?: string;
   issued?: boolean;
   productId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1StockAdjustmentMaterialOptionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601SharedCollectionItemDto20Shared20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1StockAdjustmentMaterialOptionsApiArg = {
+  kind?: DomainEntitiesMaterialsMaterialKind;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -4935,6 +4966,16 @@ export type ApiControllersStockIssueQueueDtoRead = {
   requisitions?: AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesRequisitionsRequisitionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798ERead;
   products?: SharedCollectionItemDto[] | null;
 };
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601SharedCollectionItemDto20Shared20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: SharedCollectionItemDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
 export const {
   usePostApiV1DamagedGoodsMutation,
   useGetApiV1DamagedGoodsQuery,
@@ -5096,4 +5137,6 @@ export const {
   useLazyGetRawStockIssueQueueQuery,
   useGetPackagingStockIssueQueueQuery,
   useLazyGetPackagingStockIssueQueueQuery,
+  useGetApiV1StockAdjustmentMaterialOptionsQuery,
+  useLazyGetApiV1StockAdjustmentMaterialOptionsQuery,
 } = injectedRtkApi;

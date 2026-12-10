@@ -115,10 +115,13 @@ it("offers correction and printing only with their keys", async () => {
   expect(screen.getByRole("menuitem", { name: "Print" })).toBeTruthy();
 });
 
-it("requires the delete permission even for an editor", async () => {
+it("offers correction of a current list to editors without exposing revision or deletion", async () => {
   const denied = open(<VendorListDetailPage />, [view, "CanEditApprovedVendorList"], { list: detail(1) });
   await screen.findByRole("heading", { name: "Revision 17" });
-  expect(screen.queryByRole("button", { name: /Actions for Revision 17/ })).toBeNull();
+  await openMenu(/Actions for Revision 17/);
+  expect(screen.getByRole("menuitem", { name: "Correct list" })).toBeTruthy();
+  expect(screen.queryByRole("menuitem", { name: "New revision" })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: "Delete revision" })).toBeNull();
   expect(denied.writes()).toHaveLength(0);
 });
 
@@ -194,6 +197,29 @@ it("sends a correction only with the edit key, with the review version it was op
   expect(allowed.writes()[0]).toMatchObject({ path: "/api/v1/approved-vendor-list/l1", method: "PUT", body: { revisionNumber: 17, reviewVersion: 3,
     lines: [{ materialId: "m1", manufacturerId: "mf1", supplierId: "s1", quantityPerPack: 25, approvalDate: "2024-06-01", validityDate: "2027-06-01" }] } });
   await screen.findByText("Saved revision details");
+});
+
+it("submits a correction of the current list using its existing revision and supersedes numbers", async () => {
+  const allowed = open(<VendorListEditorPage mode="edit" />, [view, "CanEditApprovedVendorList"], { list: detail(1) });
+  const revision = await screen.findByLabelText("Revision No.");
+  expect(revision.hasAttribute("readonly")).toBe(true);
+  expect(screen.getByRole("button", { name: "Add material" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Send correction for review" }));
+  await screen.findByText("Saved revision details");
+  expect(allowed.writes()).toMatchObject([{ path: "/api/v1/approved-vendor-list/l1", method: "PUT",
+    body: { revisionNumber: 17, supersedesRevision: 16, reviewVersion: 3 } }]);
+});
+
+it("shows an in-progress correction on the same revision and keeps its number fixed", async () => {
+  const correction = detail(0, { approvedAt: "2026-11-20T12:00:00Z", reviewStatus: 1 });
+  open(<VendorListDetailPage />, [view, "CanEditApprovedVendorList"], { list: correction });
+  expect(await screen.findByRole("heading", { name: "Revision 17" })).toBeTruthy();
+  expect(screen.getByText(/This revision has a correction in progress/)).toBeTruthy();
+  cleanup(); forgetSession();
+
+  open(<VendorListEditorPage mode="edit" />, [view, "CanEditApprovedVendorList"], { list: correction });
+  expect((await screen.findByLabelText("Revision No.")).hasAttribute("readonly")).toBe(true);
+  expect(screen.getByRole("button", { name: "Save correction" })).toBeTruthy();
 });
 
 it("saves the first revision as an empty draft", async () => {

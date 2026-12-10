@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { GitBranchPlus, Pencil, Printer, Send, Trash2 } from "lucide-react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { ConfirmActionDialog, TableMenu, type ActionItem } from "@/shared/actions";
@@ -41,17 +41,50 @@ function useActions(list: ListDetail | null, onPrint: () => void, onDelete: () =
   const navigate = useNavigate();
   if (!list) return [];
   const inReview = list.status === ListStatus.Pending && (list.reviewStatus === ReviewStatus.AwaitingReview || list.reviewStatus === ReviewStatus.Returned);
+  const canStart = list.status === ListStatus.Approved && !list.hasListInPreparation;
   const items: ActionItem[] = [{ id: "print", label: "Print", icon: Printer, require: avlKeys.print, onSelect: onPrint }];
   if (list.status === ListStatus.Draft) {
     items.push({ id: "edit-draft", label: "Edit draft", icon: Pencil, require: avlKeys.editDraft, onSelect: () => void navigate(`${avlRoot}/${list.id}/draft`) });
     items.push({ id: "submit", label: "Submit for review", icon: Send, require: avlKeys.submit,
       disabled: list.lines.length === 0 || list.draftVersion === undefined, onSelect: onSubmit });
   }
-  if (inReview) items.push({ id: "correct", label: "Correct list", icon: Pencil, require: avlKeys.edit, onSelect: () => void navigate(`${avlRoot}/${list.id}/edit`) });
-  if (list.status === ListStatus.Approved) items.push({ id: "revise", label: "New revision", icon: GitBranchPlus, require: avlKeys.revise, onSelect: () => void navigate(`${avlRoot}/revise`) });
+  if (inReview || canStart) items.push({ id: "correct", label: "Correct list", icon: Pencil, require: avlKeys.edit, onSelect: () => void navigate(`${avlRoot}/${list.id}/edit`) });
+  if (canStart) items.push({ id: "revise", label: "New revision", icon: GitBranchPlus, require: avlKeys.revise, onSelect: () => void navigate(`${avlRoot}/revise`) });
   items.push({ id: "delete", label: "Delete revision", icon: Trash2, destructive: true, separated: true,
     require: avlActionPermissions.delete, onSelect: onDelete });
   return items;
+}
+
+function CorrectionHistory({ list }: { list: ListDetail }) {
+  if (list.followUpCorrectionId) {
+    return <Link className="text-sm text-primary underline underline-offset-2" to={`${avlRoot}/${list.followUpCorrectionId}/details`}>
+      View submitted correction
+    </Link>;
+  }
+  if (list.correctionOfId && list.status === ListStatus.Pending) {
+    return <p className="text-sm text-muted-foreground">
+      The <Link className="text-primary underline underline-offset-2" to={`${avlRoot}/${list.correctionOfId}/details`}>previously approved copy</Link> stays in use until this correction is approved.
+    </p>;
+  }
+  if (list.status === ListStatus.Pending && list.approvedAt) {
+    return <p className="text-sm text-muted-foreground">
+      This revision has a correction in progress. Procurement uses its last approved details until the correction is approved.
+    </p>;
+  }
+  return null;
+}
+
+function VendorListFacts({ list }: { list: ListDetail }) {
+  return <section aria-label="List" className="space-y-3 rounded-lg border bg-card p-4">
+    <Badge variant={stageVariant(list)}>{stageLabel(list.status, list.reviewStatus)}</Badge>
+    <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <Fact label="Annexure No.">{list.annexureNumber ?? "–"}</Fact><Fact label="Revision No.">{list.revisionNumber}</Fact>
+      <Fact label="Supersedes">{list.supersedesRevision ?? "–"}</Fact>
+      <Signed label="Prepared by" person={list.preparedBySignatory} /><Signed label="Checked by" person={list.checkedBy} /><Signed label="Approved by" person={list.approvedBy} />
+    </dl>
+    {list.status === ListStatus.Superseded ? <p className="text-sm text-muted-foreground">Superseded {formatDate(list.supersededAt) ?? ""}.</p> : null}
+    <CorrectionHistory list={list} />
+  </section>;
 }
 
 /** One revision: its header, its lines (lapsed ones marked), its review and its signatures. */
@@ -80,18 +113,10 @@ export function VendorListDetailPage() {
   if (query.isLoading) return <DetailPageSkeleton label="Loading approved vendor list" />;
   if (query.error || !list) return <article className="space-y-4"><PageHeader title="Approved vendor list" crumbs={crumbs} />
     <p role="alert" className="text-sm text-destructive">{query.error ? apiErrorMessage(query.error) : "The server returned a list the app could not read."}</p></article>;
-  const title = `Revision ${list.revisionNumber}`;
+  const title = `Revision ${list.revisionNumber}${list.correctionOfId ? " correction" : ""}`;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<TableMenu label={`Actions for ${title}`} items={actions} />} />
-    <section aria-label="List" className="space-y-3 rounded-lg border bg-card p-4">
-      <Badge variant={stageVariant(list)}>{stageLabel(list.status, list.reviewStatus)}</Badge>
-      <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Fact label="Annexure No.">{list.annexureNumber ?? "–"}</Fact><Fact label="Revision No.">{list.revisionNumber}</Fact>
-        <Fact label="Supersedes">{list.supersedesRevision ?? "–"}</Fact>
-        <Signed label="Prepared by" person={list.preparedBySignatory} /><Signed label="Checked by" person={list.checkedBy} /><Signed label="Approved by" person={list.approvedBy} />
-      </dl>
-      {list.status === ListStatus.Superseded ? <p className="text-sm text-muted-foreground">Superseded {formatDate(list.supersededAt) ?? ""}. It no longer restricts procurement.</p> : null}
-    </section>
+    <VendorListFacts list={list} />
     <ClientDataTable label="Materials" columns={columns} rows={list.lines} getRowId={(r) => r.id} fill={false} emptyTitle="No materials on this list" />
     {/* The "Checked by" step; Correct list edits it while it is in review. */}
     {list.status !== ListStatus.Draft ? <ReviewPanel record={{ modelType: avlModelType, modelId: list.id }} label="approved vendor list"

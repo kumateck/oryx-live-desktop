@@ -1,24 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
-import { useDebouncedValue } from "../hooks/use-debounced-value";
+import { useLocation, useSearchParams } from "react-router";
 import { usePageSearchTarget } from "./page-search";
 import { isSearchShortcut, isTypingTarget, normalizeSearchTerm, searchParam, withSearchTerm } from "./search-term";
 
 /** State of the header search box: what is typed, where it is sent, and the keyboard shortcut. */
 export function useHeaderSearch() {
   const target = usePageSearchTarget();
+  const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
   const applied = normalizeSearchTerm(params.get(searchParam));
-  const [draft, setDraft] = useState(applied);
+  const [entry, setEntry] = useState({ pathname, draft: applied });
+  const draft = entry.pathname === pathname ? entry.draft : applied;
+  if (entry.pathname !== pathname) setEntry({ pathname, draft: applied });
+  const setDraft = (value: string) => setEntry({ pathname, draft: value });
   const [open, setOpen] = useState(applied !== "");
   const input = useRef<HTMLInputElement>(null);
-  const settled = useDebouncedValue(normalizeSearchTerm(draft), 300);
 
   // Typing filters the open page once the user pauses. Pages that take no search are left alone.
   useEffect(() => {
-    if (!target || settled === applied) return;
-    setParams((current) => withSearchTerm(current, settled), { replace: true });
-  }, [target, settled, applied, setParams]);
+    const term = normalizeSearchTerm(draft);
+    if (!target || term === applied) return;
+    const timer = window.setTimeout(() => {
+      setParams((current) => withSearchTerm(current, term), { replace: true });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [target, draft, applied, pathname, setParams]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

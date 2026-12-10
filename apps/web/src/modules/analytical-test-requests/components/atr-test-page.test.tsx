@@ -13,23 +13,36 @@ const me = { id: testUserId, firstName: "Ada", lastName: "Mensah" };
 const field = (id: string, label: string, rank: number) => ({ id, rank, required: true, question: { type: 0, label } });
 
 /** A fresh request whose test has no response yet, like the first draft of a new ATR. */
-function open(existingEmptyResponse = false) {
+function open(existingEmptyResponse = false, withApprovedFormula = false) {
   const backend = stubBackend({ permissions: ["CanStartProductTest", "CanExecuteFormulaResponse"] });
   const auth = backend.fetcher.getMockImplementation();
   const requests: string[] = [];
   let responseId: string | null = existingEmptyResponse ? "response-1" : null;
   const saved = new Map<string, string>();
+  const oldFormula = JSON.stringify({ type: 0, expression: ":oldReading", variables: { oldReading: { label: "Original reading" } } });
+  const approvedFormula = JSON.stringify({ type: 0, expression: ":approvedReading", variables: { approvedReading: { label: "Approved reading" } } });
+  const fields = withApprovedFormula
+    ? [{ id: "appearance", rank: 1, required: true, question: { type: 10, label: "Assay", options: [{ name: oldFormula }] } }]
+    : [field("appearance", "Appearance", 1), field("colour", "Colour", 2)];
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
-    const path = new URL(input.url).pathname;
+    const { pathname: path, searchParams } = new URL(input.url);
     requests.push(`${input.method} ${path}`);
-    if (path === "/api/v1/qa/analytical-tests/atr-1") return Response.json({ id: "atr-1", status: 3, stage: 2, batchManufacturingRecord: { id: "bmr-1", batchNumber: "B-1" },
+    if (path === "/api/v1/qa/analytical-tests/atr-1") return Response.json({ id: "atr-1", status: 3, stage: 2,
+      ...(withApprovedFormula ? { chemicalArdId: "ard-bound", worksheetFormulaDefinitions: { appearance: approvedFormula } } : {}),
+      batchManufacturingRecord: { id: "bmr-1", batchNumber: "B-1" },
       productionActivityStep: { id: "step-1" }, productionScheduleProduct: { product: { id: "product-1", name: "Paracetamol" } } });
-    if (path === "/api/v1/product-ard/product/product-1") return Response.json([{ stage: 2, form: { id: "form-1", name: "Finished product test" } }]);
-    if (path === "/api/v1/form/form-1") return Response.json({ id: "form-1", name: "Finished product test", sections: [{ id: "s1", name: "Physical", fields: [field("appearance", "Appearance", 1), field("colour", "Colour", 2)] }] });
+    if (path === "/api/v1/product-ard/product/product-1") return Response.json([
+      ...(withApprovedFormula ? [{ id: "ard-other", stage: 2, form: { id: "form-other", name: "Other worksheet" } }] : []),
+      { id: "ard-bound", stage: 2, form: { id: "form-1", name: "Finished product test" } },
+    ]);
+    if (path === "/api/v1/form/form-1") return Response.json({ id: "form-1", name: "Finished product test", sections: [{ id: "s1", name: "Physical", fields }] });
     if (path === "/api/v1/form/assignees/bmr/bmr-1") return Response.json({ id: "assignee-1", fieldAssignees: [
       { formField: { id: "appearance", question: { label: "Appearance" } }, assignee: me }, { formField: { id: "colour", question: { label: "Colour" } }, assignee: me }] });
-    if (path === "/api/v1/form/response") return responseId ? Response.json(responseId) : new Response(null, { status: 404 });
+    if (path === "/api/v1/form/response") {
+      expect(searchParams.get("formId")).toBe("form-1");
+      return responseId ? Response.json(responseId) : new Response(null, { status: 404 });
+    }
     if (path === "/api/v1/form/responses/draft") {
       const body = await input.clone().json() as { formFieldId: string; value: string; responseId?: string };
       if (existingEmptyResponse) expect(body.responseId).toBe("response-1");
@@ -50,6 +63,14 @@ function open(existingEmptyResponse = false) {
   return requests;
 }
 afterEach(() => { cleanup(); forgetSession(); });
+
+it("uses the formula selected at Start test before a worksheet response exists", async () => {
+  const requests = open(false, true);
+  expect(await screen.findByLabelText(/Value for .*approvedReading/)).toBeTruthy();
+  expect(screen.queryByLabelText(/Value for .*oldReading/)).toBeNull();
+  expect(requests).toContain("GET /api/v1/form/form-1");
+  expect(requests).not.toContain("GET /api/v1/form/form-other");
+});
 
 it("saves the first reading into an empty response created by formula repair", async () => {
   open(true);

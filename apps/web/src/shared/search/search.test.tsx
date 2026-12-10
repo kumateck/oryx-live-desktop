@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router";
+import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import { AnimatedSearch } from "../../components/shell/animated-search";
 import { PageSearchProvider, usePageSearch } from "./page-search";
@@ -52,6 +52,26 @@ it("restores a search from the address and shows when the page is busy", async (
   expect(page()).toBe("mensah|?q=mensah");
   expect((await screen.findByRole("searchbox", { name: "Search users" }) as HTMLInputElement).value).toBe("mensah");
   expect(screen.getByRole("status", { name: "Searching" })).toBeTruthy();
+});
+
+it("keeps the list search out of the record it opens and restores it on return", async () => {
+  function Detail() {
+    const term = usePageSearch("batches");
+    const navigate = useNavigate();
+    return <><p>{term || "All batches"}</p><button type="button" onClick={() => void navigate(-1)}>Back</button></>;
+  }
+  open("/materials?q=rmo004", <Routes>
+    <Route path="/materials" element={<><Records /><Link to="/materials/m1?type=0">Open material</Link></>} />
+    <Route path="/materials/m1" element={<Detail />} />
+  </Routes>);
+  await screen.findByRole("searchbox", { name: "Search users" });
+  fireEvent.click(screen.getByRole("link", { name: "Open material" }));
+  const search = await screen.findByRole<HTMLInputElement>("searchbox", { name: "Search batches" });
+  expect(search.value).toBe("");
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)); });
+  expect(screen.getByText("All batches")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect((await screen.findByRole<HTMLInputElement>("searchbox", { name: "Search users" })).value).toBe("rmo004");
 });
 
 it("offers pages to open and leaves the address alone on a page with nothing to search", async () => {

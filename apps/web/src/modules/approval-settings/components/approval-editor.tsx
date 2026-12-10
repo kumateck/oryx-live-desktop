@@ -37,7 +37,7 @@ export function ApprovalEditor({ record, onClose, repairing = false }: { record?
     const denied = permission.check();
     if (denied) { setError(denied); return; }
     if (directory.loading || directory.error) { setError(directory.error ?? "Wait for the approver directory."); return; }
-    if (values.stages.some((stage) => stage.type === "Role" ? !directory.roles.some((role) => role.value === stage.role?.value) : !directory.users.some((user) => user.value === stage.user?.value))) {
+    if (values.stages.some((stage) => stage.type === "Role" ? [stage.role, ...(stage.alternativeRoles ?? [])].some((selected) => !directory.roles.some((role) => role.value === selected?.value)) : !directory.users.some((user) => user.value === stage.user?.value))) {
       setError("Choose current approvers from the directory before saving."); return;
     }
     if (saving.current) return;

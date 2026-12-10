@@ -12,6 +12,7 @@ import { DisposalRegisterPage } from "./components/disposal-register-page";
 import { disposalPath, disposalPermissions } from "./lib/disposals";
 
 afterEach(() => { cleanup(); forgetSession(); });
+const requestNote = "Expired on shelf\nSegregated by the warehouse team.";
 
 function open(permissions: string[]) {
   const backend = stubBackend({ permissions });
@@ -29,7 +30,7 @@ function open(permissions: string[]) {
       const visible = Number(url.searchParams.get("status")) === status;
       return Response.json({ data: visible ? [{ id: "disp-1", status, materialName: "Carton", batchNumber: "PACK-1", arNumber: "AR-71",
         warehouseName: "Packaging", shelfName: "P1", quantity: 20, unit: "pcs", requestedBy: "Warehouse", ownRequest: false,
-        requestReason: "Expired on shelf", ...(status === 3 ? { disposalReference: "Certificate 7", disposedBy: "Stores",
+        requestReason: requestNote, ...(status === 3 ? { disposalReference: "Certificate 7", disposedBy: "Stores",
           disposedAt: "2026-12-01T08:00:00Z" } : {}) }] : [], totalRecordCount: visible ? 1 : 0 });
     }
     if (input.method === "POST" && url.pathname.startsWith(root + "/disp-1/")) {
@@ -57,7 +58,11 @@ it("routes packaging approval and permanent disposal separately and shows the di
   await screen.findByText("AR AR-71");
   await chooseAction("Actions for PACK-1", "Approve disposal");
   let dialog = await screen.findByRole("dialog");
-  await user.type(await within(dialog).findByRole("textbox", { name: "Review reason" }), "QA approved");
+  expect(await within(dialog).findByText("Disposal request note")).toBeTruthy();
+  expect(within(dialog).getByText(/Expired on shelf/).textContent).toBe(requestNote);
+  const reason = await within(dialog).findByRole<HTMLTextAreaElement>("textbox", { name: "Review reason" });
+  expect(reason.value).toBe("");
+  await user.type(reason, "QA approved");
   await user.click(within(dialog).getByRole("button", { name: "Approve disposal" }));
   await waitFor(() => expect(writes).toHaveLength(1));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -75,4 +80,13 @@ it("routes packaging approval and permanent disposal separately and shows the di
     ["/api/v1/material-disposals/packaging/disp-1/complete", { reason: "Certificate 7" }],
   ]);
   expect(new Set(reads)).toEqual(new Set(["/api/v1/material-disposals/packaging"]));
+});
+
+it("shows the same request note in the rejection dialog", async () => {
+  const permissions = disposalPermissions[1];
+  open([permissions.view, permissions.reject]);
+  await screen.findByText("AR AR-71");
+  await chooseAction("Actions for PACK-1", "Reject disposal");
+  const dialog = await screen.findByRole("dialog", { name: /Reject disposal/ });
+  expect(within(dialog).getByText(/Expired on shelf/).textContent).toBe(requestNote);
 });

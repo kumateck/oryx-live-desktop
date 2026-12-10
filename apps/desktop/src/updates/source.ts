@@ -1,7 +1,7 @@
-import { parseSiteUrl } from "../site-config.ts";
+import { parseSiteUrl, publicSiteOrigin } from "../site-config.ts";
 
 /** Where every install looks for desktop releases unless a build or launch names another source. */
-export const defaultUpdateOrigin = "https://oryx.kumateck.com";
+export const defaultUpdateOrigin = publicSiteOrigin;
 
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

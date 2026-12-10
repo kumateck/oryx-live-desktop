@@ -29,7 +29,11 @@ export function VendorListsPage() {
   const current = rows.find((row) => row.status === ListStatus.Approved) ?? null;
   const pending = rows.some((row) => row.status === ListStatus.Pending || row.status === ListStatus.Draft);
   const columns = useMemo(() => column.columns([
-    column.accessor("revisionNumber", { header: "Revision", size: 100, cell: ({ row }) => <span className="font-medium">Rev. {row.original.revisionNumber}</span> }),
+    column.accessor("revisionNumber", { header: "Revision", size: 115, cell: ({ row }) => <div>
+      <span className="font-medium">Rev. {row.original.revisionNumber}</span>
+      {row.original.correctionOfId || (row.original.status === ListStatus.Pending && row.original.approvedAt)
+        ? <span className="block text-xs text-muted-foreground">Correction</span> : null}
+    </div> }),
     column.accessor((r) => r.supersedesRevision ?? -1, { id: "supersedes", header: "Supersedes", size: 110, cell: ({ row }) => row.original.supersedesRevision ?? "–" }),
     column.accessor((r) => r.annexureNumber ?? "", { id: "annexure", header: "Annexure No.", cell: ({ row }) => row.original.annexureNumber ?? "–" }),
     column.accessor("lineCount", { header: "Lines", size: 80 }),
@@ -50,7 +54,7 @@ export function VendorListsPage() {
         {current && !pending && has(avlKeys.revise) ? <Button size="sm" onClick={() => void navigate(`${avlRoot}/revise`)}><GitBranchPlus />New revision</Button> : null}
         {!current && !pending && has(avlKeys.create) && parsed?.success ? <Button size="sm" onClick={() => void navigate(`${avlRoot}/new`)}><FilePlus2 />Prepare list</Button> : null}
       </div></header>
-    {pending ? <p className="text-sm text-muted-foreground">A revision is already in preparation.</p> : null}
+    {pending ? <p className="text-sm text-muted-foreground">A vendor list is already in preparation.</p> : null}
     <ClientDataTable label="Approved vendor list revisions" columns={columns} rows={rows} getRowId={(r) => r.id}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}
       onRowOpen={(r) => void navigate(`${avlRoot}/${r.id}/details`)}
