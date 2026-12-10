@@ -10,6 +10,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
+import { attachmentFromLink } from "@/shared/attachments/file-type";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { useAccess } from "@/shared/auth/use-access";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
@@ -126,6 +127,9 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
   const customer = allocation?.customer ?? null;
   const first = allocation?.products[0] ?? null;
   const back = isInvoice ? invoicesPath : proformaPath;
+  const attached = invoice.attachments.length > 0;
+  const poStatus = invoice.customerPoVerifiedAt ? "Verified" : attached ? "Attached · awaiting verification" : "No purchase order attached";
+  const sentNote = invoice.customerPoVerifiedAt ? "Customer PO verified." : attached ? "Verify the attached customer PO before issuing the invoice." : "Attach the customer PO before verification.";
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`${name} ${invoice.code}`} crumbs={[{ label: isInvoice ? "Invoices" : "Proforma invoices", to: back }, { label: invoice.code }]} actions={<>
       <PrintButton preview={(close) => <PrintPreviewDialog title={`${name} · ${invoice.code}`} ready={!loading && !unavailable} note={unavailable ? "Prices could not be checked, so this document cannot be printed." : null} onClose={close}>
@@ -147,10 +151,10 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
     </div>
     {invoice.customerPoVerifiedAt && !invoice.approved ? <p role="status" className="text-sm text-muted-foreground">Customer PO verified. Complete the configured invoice approval before issuing the invoice.</p> : null}
     {invoice.customerPoVerifiedAt && invoice.status === 2 && !invoice.issuedInvoiceId ? <p role="status" className="text-sm text-muted-foreground">The previous invoice is voided. Its history is retained; Finance can issue a replacement against this verified PO.</p> : null}
-    <DetailGroup title="Customer PO and issued invoice"><DetailItem label="PO number" value={invoice.customerPoNumber} /><DetailItem label="PO verified" value={formatDateTime(invoice.customerPoVerifiedAt)} />
+    <DetailGroup title="Customer PO and issued invoice"><DetailItem label="Customer PO" value={poStatus} /><DetailItem label="PO number" value={invoice.customerPoNumber} /><DetailItem label="PO verified" value={formatDateTime(invoice.customerPoVerifiedAt)} />
       <DetailItem label="Issued invoice" value={invoice.issuedInvoiceCode} /><DetailItem label="Issued" value={formatDateTime(invoice.invoiceIssuedAt)} /></DetailGroup>
     {open === "verify" || open === "issue" || open === "void" ? <CustomerPoDialog invoice={invoice} action={open} onClose={() => setOpen(null)} /> : null}
-    <div className="flex flex-wrap items-center gap-2"><Standing status={invoice.status} /><span className="text-sm text-muted-foreground">{invoiceStatusLabels[invoice.status]?.note ?? ""}</span></div>
+    <div className="flex flex-wrap items-center gap-2"><Standing status={invoice.status} /><span className="text-sm text-muted-foreground">{invoice.status === invoiceStatus.sent ? sentNote : invoiceStatusLabels[invoice.status]?.note ?? ""}</span></div>
     <KeyFacts>
       <KeyFact label="Invoice date" value={formatDateTime(invoice.createdAt) ?? "–"} />
       <KeyFact label="Production order" value={allocation?.orderId ? <Link className="text-primary underline-offset-2 hover:underline" to={`/crm/production-order/${allocation.orderId}`}>{allocation.orderCode ?? "Open"}</Link> : allocation?.orderCode ?? "–"} />
@@ -163,7 +167,9 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
     </div>
     <section className="space-y-2"><h2 className="text-sm font-semibold">Products</h2><InvoiceLines lines={priced.lines} loading={loading} unavailable={unavailable} /></section>
     {allocation ? <section className="space-y-2"><h2 className="text-sm font-semibold">Packing list</h2><PackingListTable allocation={allocation} /></section> : null}
-    <AttachmentList title="Customer purchase order" files={invoice.attachments} empty="No purchase order attached yet." />
+    <AttachmentList title="Customer purchase order" files={invoice.attachments.map((file) => ({
+      ...file, link: file.link ? attachmentFromLink(file.link, file.name, window.location.origin)?.link ?? null : null,
+    }))} empty="No purchase order attached yet." />
     {open === "load" && allocation ? <StepDialog step="load" allocation={allocation} onClose={() => setOpen(null)} /> : null}
     {open === "attach" ? <AttachDialog invoice={invoice} onClose={() => setOpen(null)} /> : null}
     {open === "send" ? <ConfirmActionDialog require={dispatchPermissions.sendProforma} destructive={false} title={`Send ${invoice.code} to ${customer?.name ?? "the customer"}?`} description={`Record the proforma as sent to ${customer?.email ?? "the customer's address on record"} at the prices shown. Confirm it has been provided to the customer.`}

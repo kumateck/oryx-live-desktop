@@ -57,6 +57,7 @@ function open(address: string, permissions: string[], record: object = allocatio
   const backend = stubBackend({ permissions });
   rememberSession();
   const calls: Call[] = [];
+  let purchaseOrderAttached = false;
   const session = backend.fetcher.getMockImplementation();
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
@@ -74,6 +75,14 @@ function open(address: string, permissions: string[], record: object = allocatio
     if (url.pathname === "/api/v1/configuration/ProformaInvoice/count") return Response.json(7);
     if (url.pathname === "/api/v1/production-orders/proforma-invoice" && input.method === "POST") return Response.json("pi-1");
     if (url.pathname === "/api/v1/production-orders/proforma-invoice/pi-1") return Response.json({ id: "pi-1", code: "PFIN/FGP/26/008", status: 0, createdAt: "2026-10-01T10:00:00Z", allocateProductionOrder: record, products: [{ id: "l1", product: { id: "p1", name: "Dicnac 100", code: "FP-1", price: 9 }, quantity: 370 }] });
+    if (url.pathname === "/api/v1/file/ProformaInvoice/pi-sent" && input.method === "POST") {
+      purchaseOrderAttached = true;
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname === "/api/v1/production-orders/proforma-invoice/pi-sent") return Response.json({
+      id: "pi-sent", code: "PFIN/FGP/26/009", status: 1, allocateProductionOrder: record,
+      attachments: purchaseOrderAttached ? [{ id: "attachment-1", name: "customer-po.pdf", link: "/api/v1/file/proformainvoice/pi-sent/file-1" }] : [],
+    });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/crm/allocations", element: <AllocationsRoute /> }, { path: "/crm/allocations/:id", element: <AllocationRoute /> }, { path: "/crm/proforma-invoice/:id", element: <ProformaInvoiceRoute /> }], { initialEntries: [address] });
@@ -82,6 +91,24 @@ function open(address: string, permissions: string[], record: object = allocatio
 }
 // The currency lookup is a read the server takes as a POST; it changes nothing.
 const writes = (calls: readonly Call[]) => calls.filter((call) => call.method !== "GET" && call.path !== "/api/v1/collection").map((call) => `${call.method} ${call.path}`);
+
+it("shows an uploaded PO as attached and offers the file in Verify customer PO", async () => {
+  const user = userEvent.setup();
+  open("/crm/proforma-invoice/pi-sent", ["CanViewProformaInvoice", "CanSendProformaInvoice", "CanVerifyFinishedGoodsCustomerPo"]);
+  expect(await screen.findByText("No purchase order attached")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Attach purchase order" }));
+  const attach = within(await screen.findByRole("dialog"));
+  const upload = await attach.findByLabelText(/Customer's purchase order/, { selector: "input[type=file]" });
+  await user.upload(upload, new File(["test"], "customer-po.pdf", { type: "application/pdf" }));
+  await user.click(attach.getByRole("button", { name: "Attach" }));
+
+  expect(await screen.findByText("Attached · awaiting verification")).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "customer-po.pdf" })).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Verify customer PO" }));
+  const verify = within(await screen.findByRole("dialog"));
+  await user.click(await verify.findByRole("combobox", { name: /Attached purchase order/ }));
+  expect(await screen.findByRole("option", { name: "customer-po.pdf" })).toBeTruthy();
+}, 20_000);
 
 it("lists packing lists and allocations behind their own permissions and loads an allocation only after confirming", async () => {
   const user = userEvent.setup();
