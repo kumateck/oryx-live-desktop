@@ -15,7 +15,11 @@ export function ApprovalStage({ form, index, count, roles, users, disabled, move
     name: [`stages.${index}.type`, "document", `stages.${index}.role`, `stages.${index}.alternativeRoles`] });
   const fields: WizardField<ApprovalValues>[] = [
     { type: InputTypes.RADIO, name: `stages.${index}.type`, label: "Approver type", options: [{ value: "Role", label: "Role" }, { value: "User", label: "User" }] },
-    { type: InputTypes.SELECT, name: type === "Role" ? `stages.${index}.role` : `stages.${index}.user`, label: type === "Role" ? "Approver role" : "Approver user", source: "sync", mode: "single", options: type === "Role" ? roles : users, required: true, disabled },
+    type === "Role"
+      ? { type: InputTypes.SELECT, name: `stages.${index}.role`, label: "Approver role", source: "sync", mode: "single",
+          options: roles, required: true, disabled, searchable: true, placeholder: "Select a role", searchPlaceholder: "Search roles" }
+      : { type: InputTypes.SELECT, name: `stages.${index}.user`, label: "Approver user", source: "sync", mode: "single",
+          options: users, required: true, disabled },
     ...(type === "Role" && (allowsAlternativeRoles(document?.value) || alternatives?.length) ? [{
       type: InputTypes.SELECT, name: `stages.${index}.alternativeRoles`, label: "Alternative approver roles",
       source: "sync", mode: "multiple", options: roles.filter((option) => option.value !== role?.value),
