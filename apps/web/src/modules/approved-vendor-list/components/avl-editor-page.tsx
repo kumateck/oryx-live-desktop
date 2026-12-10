@@ -76,7 +76,7 @@ export function VendorListEditorPage({ mode }: { mode: EditorMode }) {
   const crumbs = [{ label: "Approved vendor list", to: avlRoot }];
   if (options.isLoading || loading) return <FormPageSkeleton label="Loading approved vendor list" />;
   const submittingCorrection = mode === "edit" && source?.status === ListStatus.Approved;
-  const fixedRevision = submittingCorrection || (mode === "edit" && Boolean(source?.correctionOfId));
+  const fixedRevision = mode === "edit" && Boolean(source?.approvedAt || source?.correctionOfId || submittingCorrection);
   const inReview = source?.status === ListStatus.Pending
     && (source.reviewStatus === ReviewStatus.AwaitingReview || source.reviewStatus === ReviewStatus.Returned);
   const wrongStatus = mode === "draft" && (source?.status !== ListStatus.Draft || source.draftVersion === undefined)
@@ -115,7 +115,7 @@ export function VendorListEditorPage({ mode }: { mode: EditorMode }) {
   return <article className="min-w-0 space-y-4">
     <PageHeader title={titles[mode]} crumbs={[...crumbs, { label: titles[mode] }]} />
     {submittingCorrection ? <p className="text-sm text-muted-foreground">
-      This correction keeps revision {source.revisionNumber}. The approved copy stays in use until the correction is approved.
+      Submit changes to revision {source.revisionNumber} for approval. Procurement uses the last approved details in the meantime.
     </p> : null}
     <section aria-label="Header" className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-3">
       <div className="space-y-1.5"><Label htmlFor="avl-annexure">Annexure No.</Label><Input id="avl-annexure" value={annexure} onChange={(e) => setAnnexure(e.target.value)} /></div>

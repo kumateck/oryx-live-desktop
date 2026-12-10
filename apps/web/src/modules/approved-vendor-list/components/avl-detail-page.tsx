@@ -66,6 +66,11 @@ function CorrectionHistory({ list }: { list: ListDetail }) {
       The <Link className="text-primary underline underline-offset-2" to={`${avlRoot}/${list.correctionOfId}/details`}>previously approved copy</Link> stays in use until this correction is approved.
     </p>;
   }
+  if (list.status === ListStatus.Pending && list.approvedAt) {
+    return <p className="text-sm text-muted-foreground">
+      This revision has a correction in progress. Procurement uses its last approved details until the correction is approved.
+    </p>;
+  }
   return null;
 }
 
