@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
 import { forgetSession } from "@/test/backend";
@@ -7,7 +7,7 @@ import { mountSettings, settingsBackend } from "@/modules/settings-support/testi
 import { ApprovalEditPage } from "./approval-edit-page";
 import { ApprovalConfigurationsWorkspace } from "./approval-configurations-workspace";
 
-// jsdom has no layout; the real select scrolls its keyboard-focused option into view.
+// jsdom has no layout; the searchable list scrolls its keyboard-focused option into view.
 HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 const broken = { id: "legacy-stock", itemType: "Stock", escalationDuration: "00:00:00", approvalStages: [false, true, false].map((required) => ({ role: null, user: null, required, order: 0 })) };
@@ -20,8 +20,8 @@ async function repairDraft() {
   expect(await screen.findAllByText("Choose a role")).toHaveLength(3);
   await user.click(screen.getByRole("button", { name: "Remove stage 3" }));
   await user.click(screen.getByRole("button", { name: "Remove stage 1" }));
-  fireEvent.keyDown(screen.getByRole("combobox", { name: "Approver role" }), { key: "ArrowDown" });
-  fireEvent.keyDown(await screen.findByRole("option", { name: "General Manager Production" }), { key: "Enter" });
+  await user.click(await screen.findByRole("combobox", { name: "Approver role" }));
+  await user.click(await screen.findByRole("option", { name: "General Manager Production" }));
   expect(screen.getByRole("checkbox", { name: "Required approval" }).getAttribute("aria-checked")).toBe("true");
   return user;
 }
