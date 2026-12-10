@@ -14,6 +14,8 @@ The server owns its rules (backend `docs/approved-vendor-list.md`). This page co
 | `/qa/approved-vendor-list/:id/draft` | view + `CanEditApprovedVendorListDraft` | Saves changes with the version of the draft that was opened. |
 | `/qa/approved-vendor-list/:id/edit` | view + edit | Corrects a list awaiting review or returned, or sends a same-revision correction of the current approved list through review again. It sends the review version it was opened at. |
 
+Correcting the current list opens review on the same record and keeps its revision number. The overview tracks that record through approval, and procurement uses its last approved details until the correction is approved.
+
 A line names a raw material, a manufacturer and a supplier. The pickers offer the manufacturers mapped to the material first, then the suppliers mapped to supply it from that manufacturer, then everything else. A new name can be entered instead. A draft saves the proposed name. Submission creates the record and maps it when the user holds the corresponding manufacturer and supplier permissions. Qty/Pack (kg) defaults to the manufacturer mapping's single pack size. Dates are month and year, as on the paper form. A line lapses on the first day of its validity month. The validity month must be after the approval month.
 
 The print follows the paper layout: the material table with #, Item code, Material name, Manufacturer name & address, Supplier name, Qty/Pack (kg), Date of approval and Validity date. It closes with three signature lines, Prepared by, Checked by and Approved by. The print reads `GET approved-vendor-list/{id}/print`, which needs the print key.

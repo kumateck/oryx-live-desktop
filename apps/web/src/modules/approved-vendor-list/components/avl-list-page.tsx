@@ -31,7 +31,8 @@ export function VendorListsPage() {
   const columns = useMemo(() => column.columns([
     column.accessor("revisionNumber", { header: "Revision", size: 115, cell: ({ row }) => <div>
       <span className="font-medium">Rev. {row.original.revisionNumber}</span>
-      {row.original.correctionOfId ? <span className="block text-xs text-muted-foreground">Correction</span> : null}
+      {row.original.correctionOfId || (row.original.status === ListStatus.Pending && row.original.approvedAt)
+        ? <span className="block text-xs text-muted-foreground">Correction</span> : null}
     </div> }),
     column.accessor((r) => r.supersedesRevision ?? -1, { id: "supersedes", header: "Supersedes", size: 110, cell: ({ row }) => row.original.supersedesRevision ?? "–" }),
     column.accessor((r) => r.annexureNumber ?? "", { id: "annexure", header: "Annexure No.", cell: ({ row }) => row.original.annexureNumber ?? "–" }),
