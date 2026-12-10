@@ -26,11 +26,13 @@ The current UI is a layout foundation, not a migrated ERP workflow. A desktop-se
 
 The desktop shell loads the **Oryx web application**; the web application talks to the backend API. The address entered on the setup page is the web application's, never the backend's. An address that answers but is not the web application (it has no `<meta name="application-name" content="Oryx Live">`) is refused with a message.
 
+The shell uses `https://oryx.kumateck.com` whenever that public server is selected. It upgrades a saved or newly entered `http://oryx.kumateck.com` address before opening the page, so its connection and encrypted sign-in use the same origin. Customer intranet HTTP addresses are accepted as entered.
+
 The menu bar (`apps/desktop/src/menu.ts`) carries what the shell itself can do:
 
 | Menu | Item | Does |
 | --- | --- | --- |
-| Server | Connected to … | Shows the saved address. |
+| Server | Connected to … | Shows the configured server address. |
 | Server | Reconnect (Ctrl/Cmd+Shift+R) | Loads the saved server again. |
 | Server | Change Server… (Ctrl/Cmd+Shift+S) | Back to the setup page with the address filled in. |
 | Server | Forget Server… | After confirming: removes the saved address and the sign-in kept for it. |

@@ -13,7 +13,7 @@ Every installed desktop app checks `https://oryx.kumateck.com` for new desktop r
 | --- | --- | --- |
 | Desktop app (the installed shell) | **First** `https://oryx.kumateck.com/downloads/desktop/windows/latest.json`. If that fails, the connected server's own `/downloads/desktop/windows/latest.json`. If both fail, the last release this install already verified. At launch, every 30 minutes, when the app is opened again, and from **Check for updates**. | The testing release pipeline signs the installer and publishes it to the testing server, which `oryx.kumateck.com` serves. Customer servers can keep publishing their own copy, which becomes the fallback. |
 | Web app the desktop loads | The connected server's `/deployment.json`, every minute while visible. The web app always comes from the server the install is connected to. | The web release for that server (testing pipeline, or the customer deployment agent). |
-| Server address for a new install | The setup page fills in `https://oryx.kumateck.com` when no server is saved. The person still confirms it, or enters their own server. Installs that already have a saved server keep it. | No action. |
+| Server address on setup or launch | The setup page fills in `https://oryx.kumateck.com` when no server is saved. The person confirms it or enters their own server. The shell upgrades a saved or entered `http://oryx.kumateck.com` address to HTTPS before connecting. | No action. |
 
 Before this change, an install checked only the server it was connected to, and checked nothing until a server was connected.
 
