@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { forgetSession } from "@/test/backend";
 import { mountSettings, settingsBackend } from "@/modules/settings-support/testing";
@@ -12,6 +13,35 @@ const record = approvalRecordSchema.parse({ id: "approval-one", itemType: "Purch
   { role: { id: "role-one", name: "QA" }, user: null, required: true, order: 1 },
   { role: null, user: { id: "user-one", name: "Ada" }, required: false, order: 2 },
 ] });
+
+it("filters approver roles by name and saves the chosen role on creation", async () => {
+  const user = userEvent.setup();
+  const close = vi.fn();
+  const calls = settingsBackend(["CanCreateNewApproval"], (request) => {
+    if (request.method === "POST") return Response.json("created-workflow");
+    return Response.json(new URL(request.url).pathname.endsWith("Role")
+      ? [{ id: "warehouse", name: "Warehouse Supervisor" }, { id: "procurement", name: "Procurement Manager" }]
+      : []);
+  });
+  mountSettings(<ApprovalEditor onClose={close} />);
+  fireEvent.keyDown(await screen.findByRole("combobox", { name: "Approval document" }), { key: "ArrowDown" });
+  fireEvent.keyDown(await screen.findByRole("option", { name: "Purchase Order" }), { key: "Enter" });
+
+  const role = await screen.findByRole("combobox", { name: "Approver role" });
+  await waitFor(() => expect(role.hasAttribute("disabled")).toBe(false));
+  await user.click(role);
+  const search = await screen.findByPlaceholderText("Search roles");
+  await user.type(search, "superV");
+  expect(screen.queryByRole("option", { name: "Procurement Manager" })).toBeNull();
+  expect(screen.getByRole("option", { name: "Warehouse Supervisor" })).toBeTruthy();
+  await user.keyboard("{Enter}");
+  expect(role.textContent).toContain("Warehouse Supervisor");
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const save = calls.find((call) => call.method === "POST" && call.path === "/api/v1/approval");
+  expect(JSON.parse(save?.body ?? "null")?.approvalStages).toEqual([{ roleId: "warehouse", required: true, order: 1 }]);
+}, 10000);
+
 it("saves reordered stages without changing required flags or delay", async () => {
   const close = vi.fn();
   const calls = settingsBackend(["CanViewApprovals", "CanEditApprovalWorkflow"], (request) => {
