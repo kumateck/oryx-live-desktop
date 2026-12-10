@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { DesktopUpdateRuntime } from "./updates/runtime";
 import { CompanionRuntime } from "./companion/runtime";
 import { buildMenu } from "./menu";
-import { parseSiteUrl } from "./site-config";
+import { parseConnectionSiteUrl } from "./site-config";
 import { isSitePage, reconnectSite } from "./site-navigation";
 import { allowSignaturePageRequest, allowWacomPermission, defaultDesktopPermissionCheck, isWacomSignaturePage } from "./wacom-signature-access";
 import { createSessionVault, type Cipher } from "./session-vault";
@@ -166,7 +166,7 @@ async function createWindow(): Promise<void> {
     if (!allowed) event.preventDefault();
   });
   try {
-    siteUrl = parseSiteUrl((await readFile(configPath(), "utf8")).trim());
+    siteUrl = parseConnectionSiteUrl(await readFile(configPath(), "utf8"));
   } catch { siteUrl = ""; }
   updates = new DesktopUpdateRuntime(window, __dirname, {
     site: () => siteUrl, connection: () => connectionPageUrl,
@@ -238,7 +238,7 @@ app.whenReady().then(async () => {
   ipcMain.handle("site:set-url", async (event, value: string): Promise<SiteStatus> => {
     assertConnectionPage(event.senderFrame?.url ?? "");
     if (typeof value !== "string") throw new Error("Invalid server address.");
-    const next = parseSiteUrl(value);
+    const next = parseConnectionSiteUrl(value);
     // A sign-in belongs to one server; it is not carried to another.
     if (next !== siteUrl) await vault.forget();
     siteUrl = next;
