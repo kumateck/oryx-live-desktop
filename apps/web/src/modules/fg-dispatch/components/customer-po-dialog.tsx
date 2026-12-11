@@ -46,6 +46,8 @@ export function CustomerPoDialog({ invoice, action, onClose }: { invoice: Profor
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     onClose();
   });
-  return <FormDialog allowed={permission.allowed} title={`${titles[action]} · ${invoice.code}`} description={action === "verify" ? "The attached PO is evidence; verification freezes its number, date and agreement with the saved pack prices." : "Invoice issuance and voiding are explicit finance tasks, recorded separately from physical stock movements."}
+  const verifyInstructions = invoice.attachments.length === 0 ? "Attach the customer's purchase order on the proforma first."
+    : "Enter the number and date from the customer's PO. Select the attached file and confirm that every line agrees with the proforma.";
+  return <FormDialog allowed={permission.allowed} title={`${titles[action]} · ${invoice.code}`} description={action === "verify" ? verifyInstructions : "Invoice issuance and voiding are explicit finance tasks, recorded separately from physical stock movements."}
     form={form} fields={fields} submitLabel={titles[action]} busy={verifying.isLoading || issuing.isLoading || voiding.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }
