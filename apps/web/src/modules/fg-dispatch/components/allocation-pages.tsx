@@ -1,87 +1,35 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatShippers } from "@/shared/packing/packs";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, FileText, PackageCheck, Pencil, Truck } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Spinner } from "@/components/ui/spinner";
-import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
+import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { NoAccess } from "@/shared/auth/no-access";
-import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { useAccess } from "@/shared/auth/use-access";
-import { useGeneratedCode } from "@/shared/codes/use-generated-code";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDate, formatDateTime } from "@/shared/format/dates";
-import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
-import { InputTypes } from "@/shared/forms/input-types";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { useReviewOpen } from "@/shared/reviews/use-document-signatures";
 import { PrintButton } from "@/shared/print/print-button";
 import { usePageSearch } from "@/shared/search/page-search";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
-import { useGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery, useGetApiV1ProductionOrdersAllocateQuery, usePostApiV1ProductionOrdersByAllocateProductionOrderIdWaybillMutation,
-  usePutApiV1ProductionOrdersDeliverByAllocateProductionOrderIdMutation, usePutApiV1ProductionOrdersLoadByAllocateProductionOrderIdMutation } from "../api/dispatch-api";
+import { useGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery, useGetApiV1ProductionOrdersAllocateQuery } from "../api/dispatch-api";
 import { allocationKinds, allocationPath, allocationsPath, audit, dispatchPermissions, nextStep, packingRows, packingTotals, stepLabels, type AllocationKind, type DispatchStep } from "../lib/dispatch";
-import { allocationRowsSchema, allocationSchema, waybillSchema, type Allocation, type WaybillValues } from "../schemas/dispatch-schema";
+import { allocationRowsSchema, allocationSchema, type Allocation } from "../schemas/dispatch-schema";
 import { PackingListPrint, PackingListTable } from "./packing-list-view";
 import { CostingConfirmationDialog } from "./costing-confirmation-dialog";
 import { GoodsActionDialog, goodsKeys } from "./goods-action-dialog";
-import { useGetApiV1FinishedGoodsAllocationsByIdDocumentsQuery } from "../api/goods-api";
 import { DeliveryEvidence } from "./delivery-evidence";
 import { AllocationDocuments } from "./allocation-documents";
 import { ProformaDialog } from "./proforma-dialog";
+import { WaybillDialog } from "./waybill-dialog";
 import { EditPackingListDialog } from "@/modules/production-orders/components/edit-packing-list";
 import { orderPermissions } from "@/modules/production-orders/lib/orders";
-
-const waybillFields: WizardField<WaybillValues>[] = [
-  { type: InputTypes.TEXT, name: "code", label: "Waybill number", required: true },
-  { type: InputTypes.TEXT, name: "vehicleRegistration", label: "Vehicle registration", required: true },
-  { type: InputTypes.TEXT, name: "driverName", label: "Driver", required: true },
-  { type: InputTypes.TEXT, name: "driverPhone", label: "Driver contact", required: true },
-  { type: InputTypes.TEXT, name: "transporter", label: "Transporter", required: true },
-  { type: InputTypes.TEXTAREA, name: "deliveryAddress", label: "Actual delivery address", required: true },
-  { type: InputTypes.TEXTAREA, name: "storageConditions", label: "Storage and transport conditions", required: true },
-  { type: InputTypes.TEXT, name: "sealNumber", label: "Seal number (where used)" },
-  { type: InputTypes.RICHTEXT, name: "comment", label: "Comments" },
-];
-function WaybillDialog({ allocation, onClose }: { allocation: Allocation; onClose: () => void }) {
-  const permission = usePermissionAction(dispatchPermissions.createWaybill);
-  const [create, mutation] = usePostApiV1ProductionOrdersByAllocateProductionOrderIdWaybillMutation();
-  const code = useGeneratedCode("Waybill");
-  const documents = useGetApiV1FinishedGoodsAllocationsByIdDocumentsQuery({ ...audit, id: allocation.id });
-  const [message, setMessage] = useState("");
-  const form = useForm<WaybillValues>({ resolver: zodResolver(waybillSchema), defaultValues: { code: "", comment: "", invoiceId: "", vehicleRegistration: allocation.loadedVehicle ?? "", driverName: allocation.loadedDriver ?? "", driverPhone: allocation.loadedDriverPhone ?? "", transporter: "", deliveryAddress: allocation.customer.address ?? "", storageConditions: "", sealNumber: "" } });
-  void form.formState.errors;
-  // The next waybill number is suggested once; what the user types is never replaced.
-  useEffect(() => { if (code.ready) void code.suggest().then((next) => { if (next && !form.getValues("code")) form.setValue("code", next, { shouldValidate: true }); }); }, [code.ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (documents.data?.invoiceId) form.setValue("invoiceId", documents.data.invoiceId); }, [documents.data?.invoiceId, form]);
-  const busy = mutation.isLoading;
-  const submit = form.handleSubmit(async (values) => {
-    const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    setMessage("");
-    const result = await create({ ...audit, allocateProductionOrderId: allocation.id, domainEntitiesProductionOrdersCreateProductionOrderWaybill: { ...values, comment: values.comment.trim() || null } });
-    if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success(`Waybill ${values.code} created`);
-    onClose();
-  });
-  return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
-    <DialogContent className="sm:max-w-xl">
-      <DialogHeader><DialogTitle>Create waybill · {allocation.orderCode ?? "order"}</DialogTitle><DialogDescription>The waybill travels with the goods to {allocation.customer.name}.</DialogDescription></DialogHeader>
-      <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
-        <DialogBody className="space-y-3"><p className="text-sm">Issued invoice: {documents.data?.invoiceCode ?? "Issue the invoice against the verified customer PO first."}</p><FormWizard form={form} fields={waybillFields} />{message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}</DialogBody>
-        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? <><Spinner />Saving…</> : "Create waybill"}</Button></DialogFooter>
-      </form>
-    </DialogContent>
-  </Dialog>;
-}
 
 /** One step of getting an allocation to the customer: loading and delivery are confirmed, a waybill is filled in. */
 export function StepDialog({ step, allocation, onClose }: { step: DispatchStep; allocation: Allocation; onClose: () => void }) {
