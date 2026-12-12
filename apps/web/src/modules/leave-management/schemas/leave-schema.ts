@@ -3,6 +3,8 @@ import type { Leave } from "../lib/leave";
 import { day, weekdays, LeaveCategory, LeaveStatus } from "../lib/leave";
 const option = z.object({ value: z.uuid(), label: z.string() }).nullable();
 const category = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+/** The server refuses leave and absence without somebody to reach while the person is away. */
+export const needsContact = (value: number): boolean => value === LeaveCategory.Leave || value === LeaveCategory.Absence;
 export const leaveSchema = z
   .object({
     category,
@@ -28,8 +30,8 @@ export const leaveSchema = z
     }
     if ((v.category === LeaveCategory.Leave || v.category === LeaveCategory.Absence) && !v.leaveType)
       error("leaveType", "Choose the employee's eligible leave type.");
-    if (v.category === LeaveCategory.Absence && !v.contactPerson) error("contactPerson", "A contact person is required for absence.");
-    if (v.category === LeaveCategory.Absence && !v.contactPhone) error("contactPhone", "A contact number is required for absence.");
+    if (needsContact(v.category) && !v.contactPerson) error("contactPerson", "Enter a contact person.");
+    if (needsContact(v.category) && !v.contactPhone) error("contactPhone", "Enter a contact phone number.");
     if (v.contactPhone && !/^\+?[\d\s().-]{5,50}$/.test(v.contactPhone)) error("contactPhone", "Enter a valid contact phone number.");
     if (v.category === LeaveCategory.OfficialDuty && !v.destination) error("destination", "A destination is required for official duty.");
   });

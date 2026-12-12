@@ -10,7 +10,8 @@ import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollRoot, type Payslip } from "../schemas/contracts";
-import { PayslipDocument, payslipTotals, payslipLineTypes } from "./payslip-document";
+import { PayslipDocument, daysPaid, payslipTotals, payslipLineTypes } from "./payslip-document";
+import { money } from "../lib/money";
 const c = dataTableColumns<Payslip["lineItems"][number] & { id: string }>();
 const columns = c.columns([
   c.accessor((row) => payslipLineTypes[row.type], { id: "type", header: "Type" }),
@@ -52,12 +53,14 @@ function Detail({ id }: { id: string }) {
         <KeyFact label="Designation" value={row.designation} />
         <KeyFact label="Period starts" value={formatDate(row.periodStart)} />
         <KeyFact label="Period ends" value={formatDate(row.periodEnd)} />
+        <KeyFact label="Days paid" value={daysPaid(row)} />
+        {row.leftOn ? <KeyFact label="Left on" value={formatDate(row.leftOn)} /> : null}
       </KeyFacts>
       <dl className="grid gap-4 rounded-md border p-4 sm:grid-cols-2 lg:grid-cols-3">
         {payslipTotals.map(([key, label]) => (
           <div key={key}>
             <dt className="text-sm text-muted-foreground">{label} (GHS)</dt>
-            <dd className="font-medium">{row[key].toLocaleString(undefined, { maximumFractionDigits: 20 })}</dd>
+            <dd className="font-medium">{money(row[key])}</dd>
           </div>
         ))}
       </dl>

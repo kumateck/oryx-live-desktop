@@ -4,10 +4,9 @@ import { formatDate, formatDateTime } from "@/shared/format/dates";
 import { employeeTypeLabels, employeeStatusLabels, activeStatusLabels, inactiveStatusLabels } from "../lib/access";
 import { religionOptions } from "../lib/employee-payload";
 const gender = (value: number | undefined) => (value === 0 ? "Male" : value === 1 ? "Female" : null);
-export function EmployeeHistoryDetails({ employee: e }: { employee: Employee }) {
+function FamilyMembers({ employee: e }: { employee: Employee }) {
   return (
-    <div className="space-y-5">
-      {" "}
+    <>
       <section className="space-y-2">
         <h2 className="font-semibold">Children</h2>
         {e.children?.length ? (
@@ -40,6 +39,14 @@ export function EmployeeHistoryDetails({ employee: e }: { employee: Employee }) 
           <p className="text-muted-foreground">No siblings recorded.</p>
         )}
       </section>
+    </>
+  );
+}
+export function EmployeeHistoryDetails({ employee: e, showPrivate }: { employee: Employee; showPrivate: boolean }) {
+  return (
+    <div className="space-y-5">
+      {" "}
+      {showPrivate ? <FamilyMembers employee={e} /> : null}
       <section className="space-y-2">
         <h2 className="font-semibold">Education and training</h2>
         {e.educationBackground?.length ? (

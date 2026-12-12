@@ -53,6 +53,9 @@ export const reportViewKeys = {
   45: "CanViewSupplierDirectoryReport", // SupplierDirectory
   46: "CanViewManufacturerDirectoryReport", // ManufacturerDirectory
   47: "CanPrintApprovedVendorList", // ApprovedVendorList
+  48: "CanViewAttendanceExceptionsReport", // AttendanceExceptions
+  49: "CanViewAttendanceHoursReport", // AttendanceHours
+  50: "CanViewAttendanceTrendReport", // AttendanceTrend
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */

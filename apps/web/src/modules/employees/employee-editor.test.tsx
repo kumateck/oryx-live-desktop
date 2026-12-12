@@ -8,8 +8,8 @@ import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { EmployeeEditorPage } from "./components/employee-editor-page";
 import type { Employee } from "./api/employee-api";
-function open(dateOfBirth = "1990-01-01", dateEmployed = "2020-01-01") {
-  const backend = stubBackend({ permissions: ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails"] }); const auth = backend.fetcher.getMockImplementation();
+function open(dateOfBirth = "1990-01-01", dateEmployed = "2020-01-01", permissions = ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails", "CanViewEmployeePrivateDetails"]) {
+  const backend = stubBackend({ permissions }); const auth = backend.fetcher.getMockImplementation();
   const employee: Employee = { id: "employee1", firstName: "Ama", lastName: "Test", gender: 0, type: 0, status: 1, inactiveStatus: 3, level: 0, dateOfBirth, dateEmployed, staffNumber: "TEST001", children: [{ fullName: "Child", gender: 0 }] };
   const state = { employee, photoFails: true }; const calls: { method: string; path: string; body: string; audit: string | null }[] = [];
   backend.fetcher.mockImplementation(async (input, init) => {
@@ -59,4 +59,26 @@ it("submits an existing year-one employee date through the profile editor", asyn
     dateOfBirth: "0001-01-01T00:00:00Z",
     dateEmployed: "0001-01-01T00:00:00Z",
   });
+});
+
+it("hides private fields from an editor without the permission and still saves the rest", async () => {
+  const user = userEvent.setup();
+  const page = open(undefined, undefined, ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails"]);
+  const name = await screen.findByLabelText(/^First name/);
+  for (const label of [/^Date of birth/, /^Residential address/, /^Religion/, /^Marital status/, /account number/, /^SSNIT number/, /^Ghana card number/]) expect(screen.queryByLabelText(label)).toBeNull();
+  for (const heading of ["Father", "Next of kin", "Children", "Siblings", "Payment information"]) expect(screen.queryByRole("heading", { name: heading })).toBeNull();
+  expect(screen.getByRole("note").textContent).toContain("Saving keeps them as they are");
+  await user.clear(name);
+  await user.type(name, "Akua");
+  await user.click(screen.getByRole("button", { name: "Save employee" }));
+  await screen.findByText("Saved profile detail");
+  expect(page.writes()).toHaveLength(1);
+});
+
+it("shows private fields to an editor with the permission", async () => {
+  open();
+  await screen.findByLabelText(/^SSNIT number/);
+  expect(screen.getByLabelText(/^Ghana card number/)).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Next of kin" })).toBeTruthy();
+  expect(screen.queryByRole("note")).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes as I } from "@/shared/forms/input-types";
 import { hrApi } from "../api/shift-api";
 import { audit, employeeSchema, employeeName, type Schedule, type Assignment, type ShiftEmployee } from "../schemas/contracts";
+import { useChangeReason } from "@/shared/shifts/use-change-reason";
 import { useShiftCommand } from "../hooks/use-shift-command";
 const schema = z
   .object({ replacement: z.object({ value: z.uuid(), label: z.string() }).nullable() })
@@ -25,6 +27,8 @@ export function SwapDialog({
   onClose: () => void;
 }) {
   const command = useShiftCommand(schedule, "swap", rows, onClose);
+  const change = useChangeReason(schedule);
+  const [reasonError, setReasonError] = useState("");
   const available = hrApi.useGetApiV1EmployeeByShiftScheduleIdAvailableQuery({ ...audit, shiftScheduleId: schedule.id, date: assignment.scheduleDate });
   const parsed = z.array(employeeSchema).safeParse(available.currentData);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { replacement: null } });
@@ -63,7 +67,9 @@ export function SwapDialog({
           noValidate
           className="flex min-h-0 flex-1 flex-col gap-4"
           onSubmit={form.handleSubmit(async (v) => {
-            if (v.replacement)
+            const missing = change.problem();
+            setReasonError(missing ?? "");
+            if (v.replacement && !missing)
               await command.run({
                 shiftScheduleId: schedule.id,
                 shiftCategoryId: assignment.shiftCategory.id,
@@ -71,17 +77,19 @@ export function SwapDialog({
                 scheduleDate: assignment.scheduleDate,
                 employeeId: employee.employeeId,
                 newEmployeeId: v.replacement.value,
+                ...change.body,
               });
           })}
         >
           <DialogBody>
-            <fieldset disabled={command.busy || !command.allowed || unavailable}>
+            <fieldset disabled={command.busy || !command.allowed || unavailable} className="space-y-4">
               <FormWizard form={form} fields={fields} />
+              {change.field}
             </fieldset>
             {unavailable ? <p role="alert">Available replacements could not be verified. Close and retry.</p> : null}
-            {command.error ? (
+            {reasonError || command.error ? (
               <p role="alert" className="text-destructive">
-                {command.error}
+                {reasonError || command.error}
               </p>
             ) : null}
           </DialogBody>

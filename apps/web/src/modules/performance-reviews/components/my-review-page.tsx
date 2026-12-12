@@ -36,7 +36,7 @@ function Review({ id }: { id: string }) {
       <KeyFact label="Overall rating" value={row.overallRating === null || row.overallRating === undefined ? "Not rated" : ratingLabels[row.overallRating]} />
     </KeyFacts>
     <section className="space-y-1"><h2 className="font-semibold">Self-assessment</h2>
-      <p className="text-sm text-muted-foreground">{row.selfAssessmentSubmittedAt ? `Submitted ${formatDateTime(row.selfAssessmentSubmittedAt)}` : "Not submitted"}</p>
+      <p className="text-sm text-muted-foreground">{row.selfAssessmentSubmittedAt ? `Submitted ${formatDateTime(row.selfAssessmentSubmittedAt)}` : "Not submitted"}{row.selfAssessmentRecordedByName ? ` · Entered for the employee by ${row.selfAssessmentRecordedByName}` : ""}</p>
       {row.selfAssessmentComments ? <p className="whitespace-pre-wrap break-words text-sm">{row.selfAssessmentComments}</p> : null}</section>
     <section className="space-y-1"><h2 className="font-semibold">Manager assessment</h2>
       <p className="text-sm text-muted-foreground">{row.managerSubmittedAt ? `Submitted ${formatDateTime(row.managerSubmittedAt)}` : "Not submitted"}</p>

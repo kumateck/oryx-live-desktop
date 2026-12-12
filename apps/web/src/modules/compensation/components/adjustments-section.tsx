@@ -38,7 +38,7 @@ export function AdjustmentsSection({ employeeId, kind }: { employeeId: string; k
     c.accessor((row) => (row.isRecurring === null ? "Not applicable" : row.isRecurring ? "Yes" : "No"), { id: "recurring", header: "Recurring" }),
     c.accessor((row) => (row.isTaxable === null ? "Not applicable" : row.isTaxable ? "Yes" : "No"), { id: "taxable", header: "Taxable" }),
     c.accessor((row) => formatDate(row.effectiveFrom) ?? "Not recorded", { id: "from", header: "From" }),
-    c.accessor((row) => formatDate(row.effectiveTo) ?? "No end date", { id: "to", header: "Until" }),
+    c.accessor((row) => row.isRecurring === false ? "Once only" : (formatDate(row.effectiveTo) ?? "No end date"), { id: "to", header: "Until" }),
     c.display({
       id: "actions",
       header: "",

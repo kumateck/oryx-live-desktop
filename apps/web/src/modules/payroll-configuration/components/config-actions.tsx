@@ -9,7 +9,11 @@ function Delete({ record, onClose }: { record: ConfigRecord; onClose: () => void
   return (
     <ConfirmActionDialog
       title="Delete payroll configuration"
-      description="This removes the configuration from future calculations. Existing processed payroll snapshots are retained by the server. Review any open payroll runs before proceeding."
+      description={
+        record.kind === "band"
+          ? "This deletes the whole set of tax bands from this date. Later payrolls use the set before it. Payslips already made keep their amounts."
+          : "Later payrolls no longer use this. Payslips already made keep their amounts. Review any open payroll run first."
+      }
       require="CanManagePayrollConfiguration"
       confirmLabel="Delete configuration"
       busyLabel="Deleting…"

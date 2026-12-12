@@ -64,8 +64,8 @@ export function useSalarySave(employeeId: string, original: Compensation | null,
         fail(apiErrorMessage(person.error));
         return;
       }
-      if (person.data?.id !== employeeId || person.data.status !== 0) {
-        fail("The selected employee is no longer active.");
+      if (person.data?.id !== employeeId || (person.data.status !== 0 && person.data.status !== 1)) {
+        fail("The selected employee could not be verified as a current or former employee.");
         return;
       }
       if (!allowsNow("CanViewPayrollConfiguration") && (body.payGradeId !== (original?.payGradeId ?? null) || (body.payGradeId && body.basicSalary !== original?.basicSalary))) {

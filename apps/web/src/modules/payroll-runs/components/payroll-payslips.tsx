@@ -3,6 +3,7 @@ import { ServerDataTable, dataTableColumns, useServerTable, pageMeta } from "@/s
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollRoot, type Payslip } from "../schemas/contracts";
+import { money } from "../lib/money";
 const c = dataTableColumns<Payslip>();
 const columns = c.columns([
   c.accessor("staffNumber", { header: "Staff ID", enableSorting: false }),
@@ -16,10 +17,10 @@ const columns = c.columns([
     ),
   }),
   c.accessor("department", { header: "Department", enableSorting: false }),
-  c.accessor("grossPay", { header: "Gross pay (GHS)", enableSorting: false }),
-  c.accessor("payeTax", { header: "PAYE (GHS)", enableSorting: false }),
-  c.accessor("totalDeductions", { header: "Deductions (GHS)", enableSorting: false }),
-  c.accessor("netPay", { header: "Net pay (GHS)", enableSorting: false }),
+  c.accessor("grossPay", { header: "Gross pay (GHS)", enableSorting: false, cell: ({ row }) => money(row.original.grossPay) }),
+  c.accessor("payeTax", { header: "PAYE (GHS)", enableSorting: false, cell: ({ row }) => money(row.original.payeTax) }),
+  c.accessor("totalDeductions", { header: "Deductions (GHS)", enableSorting: false, cell: ({ row }) => money(row.original.totalDeductions) }),
+  c.accessor("netPay", { header: "Net pay (GHS)", enableSorting: false, cell: ({ row }) => money(row.original.netPay) }),
 ]);
 export function PayrollPayslips({ id }: { id: string }) {
   const table = useServerTable({ resetKey: id });

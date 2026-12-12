@@ -9,6 +9,7 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { performanceApi } from "@/shared/performance/api";
 import { reviewStatuses, ratingLabels, ReviewStatus, performanceAudit, type Review } from "@/shared/performance/contracts";
+import { RecordSelfAssessment } from "./record-self-assessment";
 import { ReviewActions } from "./review-actions";
 const c = dataTableColumns<Review["goalRatings"][number]>();
 const columns = c.columns([
@@ -46,7 +47,7 @@ function Detail({ id }: { id: string }) {
       </KeyFacts>
       <section className="space-y-2">
         <h2 className="font-semibold">Self-assessment</h2>
-        <p className="text-muted-foreground">Submitted: {row.selfAssessmentSubmittedAt ? formatDateTime(row.selfAssessmentSubmittedAt) : "Not submitted"}</p>
+        <p className="text-muted-foreground">Submitted: {row.selfAssessmentSubmittedAt ? formatDateTime(row.selfAssessmentSubmittedAt) : "Not submitted"}{row.selfAssessmentRecordedByName ? ` · Entered by ${row.selfAssessmentRecordedByName}` : ""}</p>
         <p className="whitespace-pre-wrap break-words">{row.selfAssessmentComments || "No comments"}</p>
       </section>
       <section className="space-y-2">
@@ -69,6 +70,7 @@ function Detail({ id }: { id: string }) {
           <Link className="underline underline-offset-4" to={`/hr/goals/reviews/${encodeURIComponent(id)}`}>their own view of this review</Link>.
         </p>
       ) : null}
+      {row.status === ReviewStatus.SelfAssessment ? <RecordSelfAssessment review={row} /> : null}
       <ModelApprovalHistory id={id} model="PerformanceReview" audit={performanceAudit} />
     </article>
   );

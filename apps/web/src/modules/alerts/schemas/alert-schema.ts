@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DomainEntitiesAlertsCreateAlertRequest } from "@/shared/api/generated/settings";
+import type { AlertBody } from "../api/alert-api";
 import { delaySchema, optionSchema, referenceSchema, settingsPageSchema, timeSpanSchema } from "@/modules/settings-support/forms";
 import { readDelay, writeDelay } from "@/modules/settings-support/forms";
 import { channelOptions, eventLabels, eventValues } from "../lib/events";
@@ -31,7 +31,7 @@ export function alertDefaults(record?: AlertRecord): AlertValues {
     delay: record ? readDelay(record.timeFrame) ?? { days: 0, hours: 0, minutes: 0, seconds: "0" } : { days: 0, hours: 0, minutes: 0, seconds: "0" },
   };
 }
-export function alertPayload(values: AlertValues): DomainEntitiesAlertsCreateAlertRequest {
+export function alertPayload(values: AlertValues): AlertBody {
   const notificationType = eventValues.find((value) => String(value) === values.event?.value);
   if (notificationType === undefined) throw new Error("Choose an alert event");
   return { title: values.title.trim(), notificationType, timeFrame: writeDelay(values.delay),

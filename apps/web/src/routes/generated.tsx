@@ -321,6 +321,12 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "employment-contracts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employment-contracts/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employment-contracts/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "goals", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/goals/page")).default }) },
           { path: "reviews", Component: Outlet, children: [
@@ -344,6 +350,15 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/human-resources-report/total-staff-report/page")).default }) }
           ] }
         ] },
+        { path: "leave-balances", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leave-balances/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leave-balances/[id]/page")).default }) }
+          ] },
+          { path: "opening", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leave-balances/opening/page")).default }) }
+          ] }
+        ] },
         { path: "leave-configuration", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leave-configuration/page")).default }) }
         ] },
@@ -361,6 +376,12 @@ export const routes: RouteObject[] = [
             { path: ":category", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leave-management/create/[category]/page")).default }) }
             ] }
+          ] }
+        ] },
+        { path: "leavers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leavers/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leavers/[id]/page")).default }) }
           ] }
         ] },
         { path: "overtime-management", Component: Outlet, children: [
@@ -400,8 +421,25 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/performance-reviews/[id]/page")).default }) }
           ] }
         ] },
+        { path: "recruitment", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/recruitment/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/recruitment/[id]/page")).default }) }
+          ] },
+          { path: "candidates", Component: Outlet, children: [
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/recruitment/candidates/[id]/page")).default }) }
+            ] }
+          ] }
+        ] },
         { path: "shift-schedule-upload", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/shift-schedule-upload/page")).default }) }
+        ] },
+        { path: "staff-cases", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/[id]/page")).default }) }
+          ] }
         ] },
         { path: "staff-requisition", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-requisition/page")).default }) },
@@ -414,6 +452,9 @@ export const routes: RouteObject[] = [
           { path: "create", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-requisition/create/page")).default }) }
           ] }
+        ] },
+        { path: "training-records", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/training-records/page")).default }) }
         ] }
       ] },
       { path: "hr-dashboard", Component: Outlet, children: [
@@ -502,6 +543,12 @@ export const routes: RouteObject[] = [
       ] },
       { path: "logistics-dashboard", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/logistics-dashboard/page")).default }) }
+      ] },
+      { path: "my-leave", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-leave/page")).default }) }
+      ] },
+      { path: "my-shifts", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-shifts/page")).default }) }
       ] },
       { path: "plan-shift", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/plan-shift/page")).default }) },
@@ -662,6 +709,21 @@ export const routes: RouteObject[] = [
           { path: "monthly-report", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/schedules/monthly-report/page")).default }) }
           ] }
+        ] },
+        { path: "shift-handovers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/shift-handovers/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/shift-handovers/[id]/page")).default }) },
+            { path: "edit", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/shift-handovers/[id]/edit/page")).default }) }
+            ] }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/shift-handovers/new/page")).default }) }
+          ] }
+        ] },
+        { path: "step-exceptions", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/step-exceptions/page")).default }) }
         ] },
         { path: "stock-transfer-requests", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/stock-transfer-requests/page")).default }) },
@@ -1090,6 +1152,9 @@ export const routes: RouteObject[] = [
         { path: "departments", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/departments/page")).default }) }
         ] },
+        { path: "employment-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/employment-rules/page")).default }) }
+        ] },
         { path: "equipments", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/equipments/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -1100,6 +1165,12 @@ export const routes: RouteObject[] = [
         ] },
         { path: "holidays", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/holidays/page")).default }) }
+        ] },
+        { path: "leave-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/leave-rules/page")).default }) }
+        ] },
+        { path: "leaver-checklist", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/leaver-checklist/page")).default }) }
         ] },
         { path: "locations", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/locations/page")).default }) }
@@ -1170,6 +1241,15 @@ export const routes: RouteObject[] = [
         { path: "shift-categories", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/shift-categories/page")).default }) }
         ] },
+        { path: "shift-crews", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/shift-crews/page")).default }) }
+        ] },
+        { path: "shift-patterns", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/shift-patterns/page")).default }) }
+        ] },
+        { path: "shift-roster-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/shift-roster-rules/page")).default }) }
+        ] },
         { path: "shift-schedule", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/shift-schedule/page")).default }) }
         ] },
@@ -1181,6 +1261,15 @@ export const routes: RouteObject[] = [
         ] },
         { path: "sites", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/sites/page")).default }) }
+        ] },
+        { path: "skills", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/skills/page")).default }) }
+        ] },
+        { path: "staffing-needs", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/staffing-needs/page")).default }) }
+        ] },
+        { path: "step-signing", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/step-signing/page")).default }) }
         ] },
         { path: "suppliers", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/suppliers/page")).default }) },
@@ -1234,6 +1323,9 @@ export const routes: RouteObject[] = [
         { path: "working-hours-policy", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/working-hours-policy/page")).default }) }
         ] }
+      ] },
+      { path: "shift-swaps", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/shift-swaps/page")).default }) }
       ] },
       { path: "stock", Component: Outlet, children: [
         { path: "available", Component: Outlet, children: [
