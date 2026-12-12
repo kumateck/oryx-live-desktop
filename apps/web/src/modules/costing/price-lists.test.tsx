@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
+import { PageSearchProvider } from "@/shared/search/page-search";
+import { AnimatedSearch } from "@/components/shell/animated-search";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { openMenu } from "@/test/menu";
 import { modules } from "../registry";
@@ -23,6 +25,7 @@ const packing = "10000000-0000-4000-8000-000000000002";
 const product = "10000000-0000-4000-8000-000000000003";
 const currency = "10000000-0000-4000-8000-000000000004";
 const dollars = "10000000-0000-4000-8000-000000000005";
+const correctionId = "10000000-0000-4000-8000-000000000006";
 const revision = { id, division: 1, documentNumber: "FIN/PL/001", revisionNumber: 21, previousRevisionId: null,
   supersedesRevision: 20, effectiveFrom: "2026-12-01T00:00:00Z", revisionReason: "Packaging review", status: 4,
   stage: "Draft", reviewStatus: null, version: 3, lineCount: 2, preparedBy: "Price Officer", createdAt: "2026-11-21T12:00:00Z", approvedAt: null,
@@ -30,25 +33,42 @@ const revision = { id, division: 1, documentNumber: "FIN/PL/001", revisionNumber
 const line = { id: "line1", productId: product, productPackingId: packing, packingStyle: "24 x 100 ml bottles", productCode: "FP001", productName: "Suspension",
   price: 240, previousPrice: 220, previousCurrencySymbol: "GHS", priceUoM: "pack", currencyId: currency, currencyName: "Cedi", currencySymbol: "GHS" };
 interface Call { method: string; path: string; query: string; body: object | null }
-function open(address: string, permissions: string[], stage = revision) {
+function open(address: string, permissions: string[], stage = revision, paged = false) {
   const backend = stubBackend({ permissions }); const session = backend.fetcher.getMockImplementation();
   rememberSession(); const calls: Call[] = [];
+  let deleted = false;
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const url = new URL(input.url); const path = url.pathname;
-    calls.push({ method: input.method, path, query: url.search, body: input.method === "GET" ? null : await input.clone().json() });
+    calls.push({ method: input.method, path, query: url.search, body: input.body ? await input.clone().json() : null });
     if (path === "/api/v1/collection") return Response.json({ Currency: [{ id: currency, name: "Cedi", symbol: "GHS" }, { id: dollars, name: "US Dollar", symbol: "$" }] });
-    if (path === "/api/v1/costing/price-lists") return Response.json({ data: [stage], pageIndex: 1, pageCount: 1, totalRecordCount: 1,
-      latestApproved: { ...stage, status: 1, stage: "Current" }, openRevisionId: null, nextRevisionNumber: 22 });
-    if (path === `/api/v1/costing/price-lists/${id}/lines` && input.method === "GET") return Response.json({ data: [line,{ ...line, id: "line2", productPackingId: "other", packingStyle: "100 ml bottle", price: 12 }], pageIndex: 1, pageCount: 1, totalRecordCount: 2 });
-    if (path === `/api/v1/costing/price-lists/${id}`) return Response.json(stage);
+    if (path === "/api/v1/costing/price-lists") return Response.json({ data: deleted ? [] : [stage], pageIndex: 1, pageCount: 1, totalRecordCount: deleted ? 0 : 1,
+      latestApproved: deleted ? null : { ...stage, status: 1, stage: "Current" }, openRevisionId: null, nextRevisionNumber: 22 });
+    if (path.endsWith("/lines") && input.method === "GET") {
+      const other = { ...line, id: "line2", productPackingId: "other", productCode: "FP002", productName: "Capsules", packingStyle: "100 ml bottle", price: 12 };
+      const pageIndex = Number(url.searchParams.get("page") ?? "1");
+      const search = url.searchParams.get("searchQuery")?.toLowerCase();
+      const matches = [line, other].filter((item) => !search || [item.productName, item.productCode, item.packingStyle]
+        .some((value) => value.toLowerCase().includes(search)));
+      const data = paged && !search ? [pageIndex === 2 ? line : other] : matches;
+      return Response.json({ data, pageIndex, pageCount: paged && !search ? 2 : 1, totalRecordCount: paged && !search ? 31 : matches.length });
+    }
+    if (path === `/api/v1/costing/price-lists/${id}/correction`) return Response.json(correctionId, { status: 201 });
+    if (path === `/api/v1/costing/price-lists/${correctionId}`) return Response.json({ ...revision, id: correctionId, correctionOfId: id });
+    if (path === `/api/v1/costing/price-lists/${id}`) {
+      if (input.method === "DELETE") { deleted = true; return new Response(null, { status: 204 }); }
+      return deleted ? new Response(null, { status: 404 }) : Response.json(stage);
+    }
     if (path === `/api/v1/costing/price-lists/${id}/print`) return Response.json({ revision: stage, lines: [line] });
     if (path === `/api/v1/costing/price-lists/${id}/submit` || input.method === "PUT") return new Response(null,{ status:204 });
     if (path.includes("document-review")) return Response.json({ reviewRequired: true, canConfirm:false, canReturn:false, canResubmit:false, review:null });
     return new Response(null,{status:404});
   });
-  const router = createMemoryRouter([{path:"/finance/costing",element:<PriceListRevisionsPage/>},
-    {path:"/finance/costing/revisions/:id",element:<PriceListDetailPage/>}],{initialEntries:[address]});
+  const router = createMemoryRouter([{
+    element: <PageSearchProvider><AnimatedSearch groups={[]} /><Outlet /></PageSearchProvider>,
+    children: [{ path: "/finance/costing", element: <PriceListRevisionsPage /> },
+      { path: "/finance/costing/revisions/:id", element: <PriceListDetailPage /> }],
+  }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router}/></ApiProvider></SessionProvider>);
   return calls;
 }
@@ -76,6 +96,68 @@ it("shows pack-specific prices and hides writes and print without their own keys
   expect(screen.queryByRole("button",{name:"Add product pack"})).toBeNull();
   expect(screen.queryByRole("button",{name:/Actions for Revision/})).toBeNull();
   expect(calls.some(call=>call.method!=="GET" || call.path.endsWith("/print"))).toBe(false);
+});
+
+it("searches all product packs by code, syncs the header, and returns to the first page when cleared", async () => {
+  const calls = open(`/finance/costing/revisions/${id}`, [priceListKeys.view], revision, true);
+  await screen.findByText("Capsules");
+  await userEvent.click(screen.getByRole("button", { name: "Next page" }));
+  await screen.findByText("Suspension");
+  const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search product pack prices" });
+  await userEvent.type(input, "fp001");
+  await waitFor(() => expect(calls.some((call) => {
+    const query = new URLSearchParams(call.query);
+    return call.path.endsWith("/lines") && query.get("page") === "1" && query.get("searchQuery") === "fp001";
+  })).toBe(true));
+  expect(await screen.findByText("Suspension")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Open search" }));
+  expect(screen.getByRole<HTMLInputElement>("searchbox", { name: "Search products and packing styles" }).value).toBe("fp001");
+  await userEvent.clear(input);
+  expect(await screen.findByText("Capsules")).toBeTruthy();
+});
+
+it.each(["Scheduled", "Current", "Superseded"])("deletes a %s revision after confirmation and refreshes the list", async (stage) => {
+  const calls = open("/finance/costing?division=1", [priceListKeys.view, priceListKeys.delete], { ...revision, status: 1, stage });
+  await screen.findByText("Rev. 21");
+  await openMenu("Actions for revision 21");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Delete revision" }));
+  const dialog = await screen.findByRole("dialog", { name: "Delete revision 21?" });
+  expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+  await userEvent.click(within(dialog).getByRole("button", { name: "Delete revision" }));
+  expect(await screen.findByText("No price-list revisions yet")).toBeTruthy();
+  expect(calls.find((call) => call.method === "DELETE")).toMatchObject({
+    path: `/api/v1/costing/price-lists/${id}`, query: "?version=3",
+  });
+});
+
+it("hides deletion and correction on an approved revision without their own permissions", async () => {
+  const calls = open("/finance/costing?division=1", [priceListKeys.view, priceListKeys.edit],
+    { ...revision, status: 1, stage: "Current" });
+  await screen.findByText("Rev. 21");
+  expect(screen.queryByRole("button", { name: "Actions for revision 21" })).toBeNull();
+  await userEvent.click(screen.getByText("Rev. 21"));
+  await screen.findByText("GHS 240.00");
+  expect(screen.queryByRole("button", { name: "Actions for Revision 21" })).toBeNull();
+  expect(calls.filter((call) => call.method === "POST" || call.method === "DELETE")).toEqual([]);
+});
+
+it("opens a correction draft under the same revision number", async () => {
+  const calls = open(`/finance/costing/revisions/${id}`, [priceListKeys.view, priceListKeys.correct, priceListKeys.edit],
+    { ...revision, status: 1, stage: "Current" });
+  await screen.findByText("GHS 240.00");
+  await openMenu("Actions for Revision 21");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Correct revision" }));
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Prepare correction" }));
+  expect(await screen.findByRole("heading", { name: "Correction to revision 21" })).toBeTruthy();
+  expect(calls.find((call) => call.method === "POST")).toMatchObject({
+    path: `/api/v1/costing/price-lists/${id}/correction`, query: "?version=3",
+  });
+  await openMenu("Actions for Correction to revision 21");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Correct header" }));
+  const header = within(await screen.findByRole("dialog", { name: "Correct revision header" }));
+  expect(header.getByRole("textbox", { name: /Document number/ })).toBeTruthy();
+  expect(header.queryByText("Revision number")).toBeNull();
+  expect(header.queryByText("Effective from")).toBeNull();
 });
 it("submits the exact revision version using the submit permission", async () => {
   const calls=open(`/finance/costing/revisions/${id}`,[priceListKeys.view,priceListKeys.submit]);

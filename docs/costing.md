@@ -1,6 +1,6 @@
 # Finance costing
 
-Finance & Cashflow → Costing lists division price-list revisions, following the Approved Vendor List document pattern. Each row is a whole division revision. Opening it shows searchable, paged product pack prices. Forms use the existing FormDialog/FormWizard, Select and DatePicker; printing uses PrintPreviewDialog and the shared print sheet.
+Finance & Cashflow → Costing lists division price-list revisions, following the Approved Vendor List document pattern. Each row is a whole division revision. On the revision page, the search above Product pack prices matches product name, code or packing style across all pages. Forms use FormDialog/FormWizard, Select and DatePicker. Printing uses PrintPreviewDialog and the shared print sheet.
 
 | Page | Route | Access |
 | --- | --- | --- |
@@ -12,9 +12,13 @@ Finance & Cashflow → Costing lists division price-list revisions, following th
 
 Prepare a draft for the division, set the document number, revision number, effective date and reason, then set its pack prices. Only one draft or pending revision can exist per division. The revision source and open-state information come from the server independently of the table's current page and search.
 
-Send for review opens the existing document review workflow. A required `CostingPriceList` approval workflow must be configured first. A reviewer may return it for correction; confirmed revisions go to their assigned human approval stages. Approved and rejected revisions are immutable. “New revision” copies the latest approved document, including an approved future revision, and requires a later number and effective date.
+Send for review opens the existing document review workflow. A required `CostingPriceList` approval workflow must be configured first. A reviewer may return it for correction. Confirmed revisions go to their assigned human approval stages. “New revision” copies the latest approved document, including an approved future revision, and requires a later number and effective date.
+
+Use **Correct revision** on an approved revision to prepare a correction to its header or pack prices. The correction keeps the revision number and effective date. Submit it for review and approval. The approved document and prices continue to apply while the correction is in progress. Final approval publishes the corrected copy under the original revision, with the earlier prices retained for historical reporting.
 
 An approved revision becomes current only when its effective date and approval time have both arrived. Dates are calendar dates at midnight UTC. Approval after the effective date takes effect at approval time. Earlier approved revisions remain current until then; historical rows are retained as superseded. No scheduled job or rewrite of product master prices is required.
+
+Use **Delete revision** from the row or revision menu to remove it from use, including scheduled, current and superseded revisions. The system retains the revision number, price snapshots, approval history, and deletion time and actor. Once the current revision is deleted, pricing uses the previous effective approved revision, or the existing legacy price fallback if none remains. Historical pricing uses the revisions that were in effect on the relevant date. If a revision in progress refers to a deleted predecessor, prepare a replacement from the latest remaining approved revision.
 
 ## Packing styles and currency
 
@@ -32,7 +36,7 @@ The Print action has its own permission and requests only the selected document 
 
 ## Permissions and deployment
 
-All ten keys are under Finance → Costing: `CanViewCostingPriceList`, `CanCreateCostingPriceList`, `CanEditCostingPriceList`, `CanReviseCostingPriceList`, `CanSubmitCostingPriceList`, `CanReviewCostingPriceList`, `CanReturnCostingPriceList`, `CanApproveCostingPriceList`, `CanRejectCostingPriceList`, `CanPrintCostingPriceList`.
+The price-list keys are under Finance → Costing. Assign `CanCorrectCostingPriceList` to roles that can prepare corrections and `CanDeleteCostingPriceList` to roles that can remove revisions. Corrections use the existing edit, submit, review and approval permissions for subsequent steps.
 
 Deploy the backend and additive migrations before this desktop change. Existing `ManageCosting` roles receive view/create/edit/revise/submit/print grants with the same access types. Review/return/approve/reject are new oversight tasks granted to nobody by the migration; configure these and the required approval stages through the existing access/workflow settings. Customer agreement management keeps its existing permission and behavior.
 
