@@ -1,4 +1,4 @@
-import { CalendarMode, assignmentKey, type Assignment, type Schedule } from "./contracts";
+import { CalendarMode, RosterStatus, assignmentKey, type Assignment, type Schedule } from "./contracts";
 export const day = (v: Date): string => `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, "0")}-${String(v.getDate()).padStart(2, "0")}`;
 export function calendarRange(anchor: Date, mode: CalendarMode): { from: string; to: string } {
   const from = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
@@ -43,5 +43,6 @@ export function visibleAssignments(rows: Assignment[], anchor: Date, mode: Calen
 export function scheduleWriteProblem(schedule: Schedule, now = new Date()): string | null {
   if (schedule.scheduleStatus === 3 || schedule.scheduleStatus === 4) return "Cancelled or expired schedules cannot receive assignment changes.";
   if (schedule.endDate.slice(0, 10) < day(now)) return "This schedule ended. Historical assignments cannot be changed here.";
+  if (schedule.rosterStatus === RosterStatus.Submitted) return "This roster is waiting for approval. Withdraw it, or ask the approver to return it, before changing it.";
   return null;
 }

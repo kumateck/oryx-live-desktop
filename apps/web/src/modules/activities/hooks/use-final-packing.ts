@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { useCurrentUser } from "@/shared/auth/session-provider";
+import { signingRefusal, type SigningRefusal } from "@/shared/step-signing/step-signing-api";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import {
   useGetApiV1ProductionScheduleExtraPackingByProductByProductionScheduleProductIdQuery, useGetApiV1ProductionScheduleFinalPackingProductByProductionScheduleProductIdQuery,
@@ -37,6 +38,8 @@ export function useFinalPacking(batchId: string, activity: Activity) {
   const [saveReturns] = usePostApiV1ProductionScheduleReturnAfterProductionMutation();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  /** Set when the server wants a reason or an exception before this person signs. */
+  const [signing, setSigning] = useState<SigningRefusal | null>(null);
   const busy = useRef(false);
   const created = useRef(false);
   const [uncertain, setUncertain] = useState(false);
@@ -85,7 +88,7 @@ export function useFinalPacking(batchId: string, activity: Activity) {
     return true;
   };
 
-  const save = async (input: { stepId: string; batchSize: number; inputs: YieldInputs; figures: YieldFigures; reason: string; entries: Readonly<Record<string, MaterialEntry>> }): Promise<boolean> => {
+  const save = async (input: { stepId: string; batchSize: number; inputs: YieldInputs; figures: YieldFigures; reason: string; entries: Readonly<Record<string, MaterialEntry>>; signingReason?: string }): Promise<boolean> => {
     if (busy.current || created.current || uncertain || pendingReturn || recorded) return false;
     const denied = permission.check();
     if (denied || error) { setMessage(denied ?? error ?? "Packing data could not be verified."); return false; }
@@ -129,9 +132,14 @@ export function useFinalPacking(batchId: string, activity: Activity) {
       const accessChanged = permission.check();
       if (accessChanged) { setMessage(accessChanged); return false; }
       writeStarted = true;
-      const result = await savePacking({ ...audit, domainEntitiesProductionSchedulesPackingCreateFinalPacking: finalPackingRequest({
+      const request = finalPackingRequest({
         category, batchId, stepId: input.stepId, packingId: source.packing.id, batchSize, inputs, packsPerShipper: source.packing.packsPerShipper,
-        figures, reason: input.reason, materials: materialRequests(materials, input.entries) }) });
+        figures, reason: input.reason, materials: materialRequests(materials, input.entries) });
+      const signed = input.signingReason ? { ...request, signingReason: input.signingReason } : request;
+      const result = await savePacking({ ...audit, domainEntitiesProductionSchedulesPackingCreateFinalPacking: signed });
+      const refusal = "error" in result ? signingRefusal(result.error) : null;
+      setSigning(refusal);
+      if (refusal) return false;
       if ("error" in result) { if (result.error && ambiguous(result.error)) setUncertain(true); setMessage(apiErrorMessage(result.error)); return false; }
       created.current = true;
       if (!(await sendReturn(returnedMaterials(materials, input.entries, unitIds)))) return false;
@@ -160,7 +168,7 @@ export function useFinalPacking(batchId: string, activity: Activity) {
     loading: recordQuery.isLoading || issuedQuery.isLoading || extraQuery.isLoading || doneQuery.isLoading,
     error,
     retry: () => { void recordQuery.refetch(); void issuedQuery.refetch(); void extraQuery.refetch(); void doneQuery.refetch(); },
-    saving, message, save, retryReturn, uncertain, completed,
+    saving, message, signing, save, retryReturn, uncertain, completed,
   };
 }
 export type FinalPackingState = ReturnType<typeof useFinalPacking>;

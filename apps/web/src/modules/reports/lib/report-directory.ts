@@ -73,6 +73,9 @@ export const reportEntries: readonly ReportEntry[] = [
   single("leave-overview", "people", K.LeaveOverview),
   single("daily-attendance", "people", K.DailyAttendance),
   single("department-attendance", "people", K.DepartmentAttendance),
+  single("attendance-exceptions", "people", K.AttendanceExceptions),
+  single("attendance-hours", "people", K.AttendanceHours),
+  single("attendance-trend", "people", K.AttendanceTrend),
 ];
 
 export function reportEntry(slug: string | undefined): ReportEntry | null {

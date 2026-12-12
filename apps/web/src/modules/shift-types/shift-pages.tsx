@@ -1,30 +1,32 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useForm, type FieldValues } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { departmentApi, departmentAudit } from "@/modules/departments/departments";
 import { dayFromServer, dayToServer } from "@/modules/holidays/holidays";
+import { useSave } from "@/modules/settings-support/forms";
 import { SettingsFormDialog, SettingsHeader } from "@/modules/settings-support/ui";
-import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
+import { ConfirmActionDialog, ReasonDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { ClientDataTable, ServerDataTable, dataTableColumns, pageMeta, useServerTable, type DataTableColumn, type DataTableRow } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { rosterApi, rosterPermissions } from "@/shared/shifts/roster-api";
 import type { WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
 import { formatDate } from "@/shared/format/dates";
 import { usePageSearch } from "@/shared/search/page-search";
 import { dayOptions, daysText, frequencyLabel, frequencyOptions, policyApi, policyDefaults, policyFormSchema, policyInForce, policyRowsSchema, rotationLabel, rotationOptions, scheduleChangeBlock, scheduleStatuses, shiftApi, shiftAudit,
-  shiftCategoryFormSchema, shiftCategoryRowsSchema, shiftHours, shiftPermissions, shiftScheduleFormSchema, shiftScheduleRowsSchema, shiftTypeDefaults, shiftTypeFormSchema, shiftTypeRowsSchema, tomorrow,
+  shiftCategoryFormSchema, shiftCategoryRowsSchema, paidHours, shiftPermissions, shiftScheduleFormSchema, shiftScheduleRowsSchema, shiftTypeDefaults, shiftTypeFormSchema, shiftTypeRowsSchema, tomorrow,
   type PolicyFormValues, type ShiftCategory, type ShiftCategoryFormValues, type ShiftSchedule, type ShiftScheduleFormValues, type ShiftType, type ShiftTypeFormValues, type WorkingHoursPolicy } from "./shifts";
 
 interface PageQuery { data?: { data?: unknown; pageIndex?: number; totalRecordCount?: number } | undefined; error?: Parameters<typeof apiErrorMessage>[0]; isLoading: boolean; isFetching: boolean; refetch: () => unknown }
 /** The list page every shift setting shares: heading, Add button, a paged and searched table, and the two dialogs. */
-function ShiftListPage<TRow extends DataTableRow & { id: string; name: string }>({ title, description, noun, addPermission, removePermission, columns, rows, unreadable, query, table, search, dialog, onRemove, removeNote }: {
+function ShiftListPage<TRow extends DataTableRow & { id: string; name: string }>({ title, description, noun, addPermission, removePermission, columns, rows, unreadable, query, table, search, dialog, onRemove, removeNote, removeDialog }: {
   title: string; description: string; noun: string; addPermission: string; removePermission: string; columns: (edit: (row: TRow) => void, remove: (row: TRow) => void) => DataTableColumn<TRow>[]; rows: readonly TRow[]; unreadable: boolean; query: PageQuery;
-  table: ReturnType<typeof useServerTable>; search: string; dialog: (row: TRow | null, close: () => void) => ReactNode; onRemove: (row: TRow) => Promise<string | null>; removeNote: string;
+  table: ReturnType<typeof useServerTable>; search: string; dialog: (row: TRow | null, close: () => void) => ReactNode; onRemove: (row: TRow) => Promise<string | null>; removeNote: string; removeDialog?: (row: TRow, close: () => void) => ReactNode;
 }) {
   const [editing, setEditing] = useState<TRow | "new" | null>(null);
   const [removing, setRemoving] = useState<TRow | null>(null);
@@ -36,7 +38,7 @@ function ShiftListPage<TRow extends DataTableRow & { id: string; name: string }>
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} error={query.error ? apiErrorMessage(query.error) : unreadable ? `The server returned ${title.toLowerCase()} the app could not read.` : null} onRetry={() => { void query.refetch(); }}
       emptyTitle={search.trim() ? `No ${title.toLowerCase()} match this search` : `No ${title.toLowerCase()}`} emptyDescription={search.trim() ? "Search by name." : `Add the first ${noun}.`} />
     {editing ? dialog(editing === "new" ? null : editing, () => setEditing(null)) : null}
-    {removing ? <ConfirmActionDialog require={removePermission} title={`Delete ${removing.name}?`} description={removeNote} confirmLabel={`Delete ${noun}`} busyLabel="Deleting…" onClose={() => setRemoving(null)} onConfirm={() => onRemove(removing)} /> : null}
+    {removing ? removeDialog?.(removing, () => setRemoving(null)) ?? <ConfirmActionDialog require={removePermission} title={`Delete ${removing.name}?`} description={removeNote} confirmLabel={`Delete ${noun}`} busyLabel="Deleting…" onClose={() => setRemoving(null)} onConfirm={() => onRemove(removing)} /> : null}
   </section>;
 }
 function useList(label: string) {
@@ -49,10 +51,6 @@ const menu = <TRow extends { name: string }>(row: TRow, permissions: { edit: str
   { id: "edit", label: "Edit", icon: Pencil, require: permissions.edit, onSelect: () => edit(row), ...(block ? { disabled: true, disabledReason: block } : {}) },
   { id: "remove", label: "Delete", icon: Trash2, require: permissions.remove, destructive: true, separated: true, onSelect: () => remove(row), ...(block ? { disabled: true, disabledReason: block } : {}) }]} />;
 const actions = <TRow extends DataTableRow & { name: string }>(column: ReturnType<typeof dataTableColumns<TRow>>, cell: (row: TRow) => ReactNode) => column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => cell(row.original) });
-function useSave<TValues extends FieldValues>(run: (values: TValues) => Promise<{ error?: Parameters<typeof apiErrorMessage>[0] } | object>, done: string, close: () => void) {
-  const [message, setMessage] = useState("");
-  return { message, submit: async (values: TValues) => { setMessage(""); const result = await run(values); if ("error" in result && result.error) { setMessage(apiErrorMessage(result.error)); return; } toast.success(done); close(); } };
-}
 
 // ----- shift types
 const typeColumn = dataTableColumns<ShiftType>();
@@ -62,6 +60,8 @@ const typeFields: WizardField<ShiftTypeFormValues>[] = [
   { type: InputTypes.CLOCK, name: "startTime", label: "Start time", required: true },
   { type: InputTypes.CLOCK, name: "endTime", label: "End time", required: true, description: "A shift that ends earlier than it starts runs into the next day." },
   { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "days", label: "Applicable days", required: true, placeholder: "Select applicable days", options: dayOptions, className: "md:col-span-2" },
+  { type: InputTypes.NUMBER, name: "breakMinutes", label: "Unpaid break (minutes)", required: true, min: 0, description: "0, or at least 60. It is not counted as working time. A shorter break is paid, so leave it at 0." },
+  { type: InputTypes.SWITCH, name: "runsOnHolidays", label: "Runs on public holidays", description: "Otherwise public holidays are left free when the shift is rostered." },
 ];
 function ShiftTypeDialog({ item, onClose }: { item: ShiftType | null; onClose: () => void }) {
   const [create, creating] = shiftApi.usePostApiV1ShiftTypeMutation();
@@ -70,7 +70,8 @@ function ShiftTypeDialog({ item, onClose }: { item: ShiftType | null; onClose: (
   const save = useSave<ShiftTypeFormValues>(async (values) => {
     const rotationType = ([0, 1] as const).find((value) => String(value) === values.rotation?.value);
     if (rotationType === undefined || !values.startTime || !values.endTime) return {};
-    const body = { shiftName: values.name, rotationType, startTime: values.startTime, endTime: values.endTime, applicableDays: values.days.map((day) => Number(day.value) as 0 | 1 | 2 | 3 | 4 | 5 | 6) };
+    const body = { shiftName: values.name, rotationType, startTime: values.startTime, endTime: values.endTime, applicableDays: values.days.map((day) => Number(day.value) as 0 | 1 | 2 | 3 | 4 | 5 | 6),
+      unpaidBreakMinutes: values.breakMinutes, runsOnHolidays: values.runsOnHolidays };
     return item ? update({ ...shiftAudit.types, id: item.id, domainEntitiesShiftTypesCreateShiftTypeRequest: body }) : create({ ...shiftAudit.types, domainEntitiesShiftTypesCreateShiftTypeRequest: body });
   }, item ? "Shift type updated" : "Shift type added", onClose);
   return <SettingsFormDialog title={item ? `Edit ${item.name}` : "Add a shift type"} description="A shift: when it starts and ends, and on which days it is worked." form={form} fields={typeFields} saving={creating.isLoading || updating.isLoading} message={save.message}
@@ -85,13 +86,14 @@ export function ShiftTypesPage() {
   const columns = useMemo(() => (edit: (row: ShiftType) => void, del: (row: ShiftType) => void) => typeColumn.columns([
     typeColumn.accessor("name", { header: "Shift name", cell: ({ row }) => <span className="font-medium">{row.original.name}</span> }),
     typeColumn.accessor((row) => rotationLabel(row.rotation), { id: "rotation", header: "Category", size: 140 }),
-    typeColumn.accessor((row) => `${row.startTime} – ${row.endTime}`, { id: "time", header: "Start and end", size: 240, cell: ({ row }) => { const hours = shiftHours(row.original.startTime, row.original.endTime);
-      return <span className="whitespace-nowrap">{row.original.startTime} – {row.original.endTime}{hours === null ? null : <span className="text-muted-foreground"> · {Number(hours.toFixed(2))} h</span>}</span>; } }),
+    typeColumn.accessor((row) => `${row.startTime} – ${row.endTime}`, { id: "time", header: "Start and end", size: 300, cell: ({ row }) => { const hours = paidHours(row.original);
+      return <span className="whitespace-nowrap">{row.original.startTime} – {row.original.endTime}{hours === null ? null : <span className="text-muted-foreground"> · {Number(hours.toFixed(2))} h{row.original.breakMinutes ? ` + ${row.original.breakMinutes} min unpaid break` : ""}</span>}</span>; } }),
     typeColumn.accessor((row) => daysText(row.days), { id: "days", header: "Shift days" }),
+    typeColumn.accessor((row) => row.runsOnHolidays ? "Worked" : "Free", { id: "holidays", header: "Public holidays", size: 140 }),
     actions(typeColumn, (row) => menu(row, shiftPermissions.types, edit, del)),
   ]), []);
   return <ShiftListPage title="Shift types" description="The shifts staff can be scheduled on." noun="shift type" addPermission={shiftPermissions.types.add} removePermission={shiftPermissions.types.remove} columns={columns} rows={parsed?.success ? parsed.data : []} unreadable={Boolean(parsed && !parsed.success)} query={query} table={table} search={search}
-    dialog={(row, close) => <ShiftTypeDialog key={row?.id ?? "new"} item={row} onClose={close} />} removeNote="The shift will no longer be offered on schedules. Schedules that already use it keep it."
+    dialog={(row, close) => <ShiftTypeDialog key={row?.id ?? "new"} item={row} onClose={close} />} removeNote="The shift will no longer be offered on schedules. Schedules that already use it keep it. It cannot be deleted while a shift pattern uses it."
     onRemove={async (row) => { const result = await remove({ ...shiftAudit.types, id: row.id }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Shift type deleted"); return null; }} />;
 }
 
@@ -155,6 +157,7 @@ export function ShiftSchedulesPage() {
   const { search, table, setBusy } = useList("shift schedules");
   const query = shiftApi.useGetApiV1ShiftSchedulesQuery({ ...shiftAudit.schedules, page: table.page, pageSize: table.pageSize, searchQuery: search });
   const [remove] = shiftApi.useDeleteApiV1ShiftSchedulesByIdMutation();
+  const [cancelPublished] = rosterApi.useCancelPublishedScheduleMutation();
   const parsed = useMemo(() => query.data ? shiftScheduleRowsSchema.safeParse(query.data.data ?? []) : null, [query.data]);
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching, setBusy]);
   const columns = useMemo(() => (edit: (row: ShiftSchedule) => void, del: (row: ShiftSchedule) => void) => scheduleColumn.columns([
@@ -169,6 +172,9 @@ export function ShiftSchedulesPage() {
   ]), []);
   return <ShiftListPage title="Shift schedule" description="The periods in which departments work their shifts." noun="shift schedule" addPermission={shiftPermissions.schedules.add} removePermission={shiftPermissions.schedules.remove} columns={columns} rows={parsed?.success ? parsed.data : []} unreadable={Boolean(parsed && !parsed.success)} query={query} table={table} search={search}
     dialog={(row, close) => <ShiftScheduleDialog key={row?.id ?? "new"} item={row} onClose={close} />} removeNote="The schedule and the shifts assigned on it are removed."
+    removeDialog={(row, close) => row.published && row.endDate && new Date(row.endDate) >= new Date() ? <ReasonDialog require={{ kind: "all", permissions: [shiftPermissions.schedules.remove, rosterPermissions.changePublished] }} title={`Cancel ${row.name}?`}
+      description="Staff are already working to this roster. They are told that their shifts on it are off." label="Reason for cancelling" confirmLabel="Cancel schedule" busyLabel="Cancelling…" onClose={close}
+      onConfirm={async (reason) => { const result = await cancelPublished({ id: row.id, reason }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Shift schedule cancelled"); return null; }} /> : null}
     onRemove={async (row) => { const result = await remove({ ...shiftAudit.schedules, id: row.id }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Shift schedule deleted"); return null; }} />;
 }
 
@@ -177,6 +183,7 @@ const policyColumn = dataTableColumns<WorkingHoursPolicy>();
 const policyFields: WizardField<PolicyFormValues>[] = [
   { type: InputTypes.NUMBER, name: "maxDay", label: "Maximum hours a day", required: true, min: 1, max: 24 },
   { type: InputTypes.NUMBER, name: "maxWeek", label: "Maximum hours a week", required: true, min: 1, max: 168 },
+  { type: InputTypes.NUMBER, name: "averagingWeeks", label: "Weeks the weekly limit is averaged over", required: true, min: 1, max: 4, description: "1 applies the limit to every week. A longer period suits continuous shifts, where long weeks are made up by short ones." },
   { type: InputTypes.NUMBER, name: "restDay", label: "Minimum daily rest (hours)", required: true, min: 0, max: 24 },
   { type: InputTypes.NUMBER, name: "restWeek", label: "Minimum weekly rest (hours)", required: true, min: 0, max: 168 },
   { type: InputTypes.DATE, name: "effectiveFrom", label: "Effective from", required: true, fromYear: 2020, toYear: 2100 },
@@ -184,8 +191,11 @@ const policyFields: WizardField<PolicyFormValues>[] = [
 function PolicyDialog({ onClose }: { onClose: () => void }) {
   const [create, creating] = policyApi.usePostApiV1WorkingHoursPolicyMutation();
   const form = useForm<PolicyFormValues>({ resolver: zodResolver(policyFormSchema), defaultValues: policyDefaults });
-  const save = useSave<PolicyFormValues>(async (values) => values.effectiveFrom ? create({ ...shiftAudit.policy, domainEntitiesShiftAssignmentsCreateWorkingHoursPolicyRequest: { maxHoursPerDay: values.maxDay, maxHoursPerWeek: values.maxWeek, minDailyRestHours: values.restDay,
-    minWeeklyRestHours: values.restWeek, effectiveFrom: dayToServer(values.effectiveFrom) } }) : {}, "Working hours policy added", onClose);
+  const save = useSave<PolicyFormValues>(async (values) => {
+    if (!values.effectiveFrom) return {};
+    const body = { maxHoursPerDay: values.maxDay, maxHoursPerWeek: values.maxWeek, averagingWeeks: values.averagingWeeks, minDailyRestHours: values.restDay, minWeeklyRestHours: values.restWeek, effectiveFrom: dayToServer(values.effectiveFrom) };
+    return create({ ...shiftAudit.policy, domainEntitiesShiftAssignmentsCreateWorkingHoursPolicyRequest: body });
+  }, "Working hours policy added", onClose);
   return <SettingsFormDialog title="Add a working hours policy" description="The limits take effect on the date given. Earlier policies stay on record." form={form} fields={policyFields} saving={creating.isLoading} message={save.message} submitLabel="Add policy" onClose={onClose} onSubmit={save.submit} />;
 }
 export function WorkingHoursPolicyPage() {
@@ -199,7 +209,7 @@ export function WorkingHoursPolicyPage() {
   const columns = useMemo(() => policyColumn.columns([
     policyColumn.accessor("effectiveFrom", { header: "Effective from", size: 190, cell: ({ row }) => <span className="font-medium">{formatDate(row.original.effectiveFrom) ?? "–"}{row.original.id === current?.id ? <Badge variant="outline" className="ml-2">In force</Badge> : null}</span> }),
     policyColumn.accessor("maxDay", { header: "Max hours a day", cell: ({ row }) => `${row.original.maxDay} h` }),
-    policyColumn.accessor("maxWeek", { header: "Max hours a week", cell: ({ row }) => `${row.original.maxWeek} h` }),
+    policyColumn.accessor("maxWeek", { header: "Max hours a week", cell: ({ row }) => row.original.averagingWeeks > 1 ? `${row.original.maxWeek} h, averaged over ${row.original.averagingWeeks} weeks` : `${row.original.maxWeek} h` }),
     policyColumn.accessor("restDay", { header: "Min daily rest", cell: ({ row }) => `${row.original.restDay} h` }),
     policyColumn.accessor("restWeek", { header: "Min weekly rest", cell: ({ row }) => `${row.original.restWeek} h` }),
     policyColumn.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for the policy of ${formatDate(row.original.effectiveFrom) ?? "an unknown date"}`} items={[

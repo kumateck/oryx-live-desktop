@@ -20,10 +20,10 @@ const labels = {
 } as const;
 const notes = {
   submit:
-    "Generate payslips for active employees and begin approval. The current server can skip employees whose calculations fail. Review the generated count and totals before approval.",
-  approve: "Approve your currently assigned stage after complete employee, payslip and total reconciliation. This does not transfer money.",
-  reject:
-    "Return this payroll to draft with a reason. Its existing payslips remain; cancel and replace it before generating again to avoid duplicate payslips.",
+    "Generate payslips for everyone employed during the period and begin approval. Someone who joined or left part way, or took unpaid leave, is paid for their days. A person who left gets their final pay. If someone cannot be paid, such as an employee with no salary, nothing is submitted and the message names them. Approved overtime up to the end of the period is included at the configured overtime rates. Submitting a rejected run again replaces its earlier payslips.",
+  approve:
+    "Approve your assigned stage after the employees, payslips and totals are checked. You cannot approve a payroll you prepared or one that uses pay you changed. This does not transfer money.",
+  reject: "Return this payroll to draft with a reason. Once the pay is corrected it can be submitted again, which generates new payslips.",
   process:
     "Record that this approved payroll has been processed or paid. This changes its financial status and cannot be cancelled afterward. No bank transfer is sent by this action.",
   cancel: "Cancel this payroll run while retaining its payroll and approval history. Processed payroll cannot be cancelled.",

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmActionDialog } from "@/shared/actions";
 import { useCurrentUser } from "@/shared/auth/session-provider";
+import { SigningAction } from "@/shared/step-signing/step-signing-api";
 import { useStepCommands } from "../../hooks/use-step-commands";
 import { useStepRecords } from "../../hooks/use-step-records";
 import { batchTask, batchTaskPermissions, extraMaterialPath, finalPackingPath } from "../../lib/activity-access";
@@ -16,6 +17,7 @@ import type { Activity, ActivityStep } from "../../schemas/activity-schema";
 import { AtrDialog } from "./atr-dialog";
 import { FinishedGoodsDialog } from "./finished-goods-dialog";
 import { ReasonDialog } from "./reason-dialog";
+import { SigningNotice } from "./signing-notice";
 import { StepRecordsView } from "./step-records-view";
 import { StockRequisitionDialog } from "./stock-requisition-dialog";
 import { useGetApiV1ProductionSchedulePackageMaterialStockByProductionScheduleProductIdQuery } from "@/modules/schedules/api/schedule-api";
@@ -97,6 +99,8 @@ export function StepWorkspace({ activity, step }: { activity: Activity; step: Ac
       {policy.canFullReturn && may(batchTaskPermissions.returns) ? <Button type="button" size="sm" variant="outline" className="text-destructive" disabled={busy} onClick={() => setOpen("return")}><RotateCcw />Full return</Button> : null}
     </div>
     {commands.message ? <p role="alert" className="text-sm text-destructive">{commands.message}</p> : null}
+    {commands.signing ? <SigningNotice key={`${step.id}-${commands.signing.kind}`} refusal={commands.signing.refusal} stepId={step.id} action={commands.signing.kind === "start" ? SigningAction.Start : SigningAction.Complete} require={batchTask(batchTaskPermissions.step)}
+      onSign={async (reason) => commands.signing && await commands.signWithReason(commands.signing.kind, reason) === true ? null : "The step was not signed. The reason is shown on the page."} /> : null}
 
     {open === "complete" ? <ConfirmActionDialog require={batchTask(batchTaskPermissions.step)} title={`Complete "${step.name}"?`} description={`The batch moves on to its next step. A completed step cannot be reopened. ${batchLabel}.`}
       confirmLabel="Complete step" busyLabel="Completing…" destructive={false} onClose={() => setOpen(null)}

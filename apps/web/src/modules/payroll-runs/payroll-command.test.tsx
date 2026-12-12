@@ -25,6 +25,7 @@ function open() {
     run: structuredClone(payrollRun),
     slips: [structuredClone(payslip)],
     employeeIds: [employeeId],
+    joinedLater: new Array<string>(),
     requester: requesterId,
     assigned: true,
     writeStatus: 204,
@@ -41,10 +42,10 @@ function open() {
     if (path.endsWith("/payslips")) return Response.json({ data: state.slips, pageIndex: 1, pageCount: 1, totalRecordCount: state.slips.length });
     if (path === "/api/v1/employee")
       return Response.json({
-        data: state.employeeIds.map((id) => ({ id, status: 0 })),
+        data: [...state.employeeIds.map((id) => ({ id, status: 0 })), ...state.joinedLater.map((id) => ({ id, status: 0, dateEmployed: "2026-11-02T00:00:00Z" }))],
         pageIndex: 1,
         pageCount: 1,
-        totalRecordCount: state.employeeIds.length,
+        totalRecordCount: state.employeeIds.length + state.joinedLater.length,
       });
     if (path.includes("/approval/my-pending/"))
       return state.assigned ? Response.json({ id: runId, modelType: "PayrollRun", requestedBy: { id: state.requester } }) : new Response(null, { status: 403 });
@@ -74,6 +75,12 @@ it("approves only after current payroll, complete payslips, active employees and
   await approve();
   await waitFor(() => expect(page.writes).toHaveLength(1));
   expect(page.writes[0]).toMatchObject({ path: `/api/v1/approval/approve/PayrollRun/${runId}`, audit: "HR Management" });
+});
+it("leaves out an employee who joined after the period", async () => {
+  const page = open();
+  page.state.joinedLater = ["958da105-a506-44a9-8ff5-8d005a54f294"];
+  await approve();
+  await waitFor(() => expect(page.writes).toHaveLength(1));
 });
 it.each(["stale", "skipped", "self", "unassigned"] as const)("refuses payroll approval when %s", async (kind) => {
   const page = open();

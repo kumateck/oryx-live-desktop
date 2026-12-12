@@ -10,7 +10,7 @@ import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
 import { openMenu } from "../../test/menu";
-import { daysText, policyFormSchema, policyInForce, policyRowsSchema, scheduleChangeBlock, shiftHours, shiftScheduleFormSchema, shiftTypeFormSchema } from "./shifts";
+import { rotationLabel, daysText, paidHours, policyFormSchema, policyInForce, policyRowsSchema, scheduleChangeBlock, shiftHours, shiftScheduleFormSchema, shiftTypeFormSchema } from "./shifts";
 
 HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.setPointerCapture = () => {};
@@ -19,10 +19,11 @@ HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 
 it("applies the shift rules", () => {
+  expect([rotationLabel(0), rotationLabel(1)]).toEqual(["Fixed", "Rotational"]); // The server's RotationType.
   // A night shift runs into the next day.
   expect([shiftHours("8:00 AM", "4:30 PM"), shiftHours("10:00 PM", "6:00 AM"), shiftHours("", "6:00 AM")]).toEqual([8.5, 8, null]);
   expect([daysText([1, 2]), daysText([0, 1, 2, 3, 4, 5, 6])]).toEqual(["Monday, Tuesday", "Every day"]);
-  const shift = { name: "Night", rotation: { value: "0", label: "Rotational" }, startTime: "10:00 PM", endTime: "6:00 AM", days: [{ value: "1", label: "Monday" }] };
+  const shift = { name: "Night", rotation: { value: "1", label: "Rotational" }, startTime: "10:00 PM", endTime: "6:00 AM", days: [{ value: "1", label: "Monday" }], breakMinutes: 0, runsOnHolidays: false };
   expect(shiftTypeFormSchema.safeParse(shift).success).toBe(true);
   expect(shiftTypeFormSchema.safeParse({ ...shift, endTime: "10:00 PM" }).error?.issues[0]?.message).toBe("The shift cannot start and end at the same time");
   expect(shiftTypeFormSchema.safeParse({ ...shift, days: [] }).error?.issues[0]?.message).toBe("Choose at least one day");
@@ -33,7 +34,11 @@ it("applies the shift rules", () => {
   expect(shiftScheduleFormSchema(now).safeParse({ ...schedule, startDate: new Date(2026, 9, 3) }).success).toBe(true);
   const policies = policyRowsSchema.parse([{ id: "old", effectiveFrom: "2025-01-01T00:00:00Z", maxHoursPerDay: 8 }, { id: "next", effectiveFrom: "2027-01-01T00:00:00Z" }, { id: "now", effectiveFrom: "2026-01-01T00:00:00Z" }]);
   expect([policies.map((policy) => policy.id), policyInForce(policies, now)?.id]).toEqual([["next", "now", "old"], "now"]);
-  expect(policyFormSchema.safeParse({ maxDay: 14, maxWeek: 40, restDay: 12, restWeek: 48, effectiveFrom: new Date() }).error?.issues[0]?.message).toBe("Work and rest together cannot be more than 24 hours a day");
+  expect([30, 60, 240].map((breakMinutes) => shiftTypeFormSchema.safeParse({ ...shift, breakMinutes }).error?.issues[0]?.message)).toEqual(
+    ["An unpaid break is at least 60 minutes. Enter 0 when the break is paid.", undefined, "The break must be shorter than half the shift"]);
+  expect(paidHours({ startTime: "8:00 AM", endTime: "5:00 PM", breakMinutes: 60 })).toBe(8);
+  expect(policies.map((policy) => policy.averagingWeeks)).toEqual([1, 1, 1]); // A server from before averaging.
+  expect(policyFormSchema.safeParse({ maxDay: 14, maxWeek: 40, averagingWeeks: 1, restDay: 12, restWeek: 48, effectiveFrom: new Date() }).error?.issues[0]?.message).toBe("Work and rest together cannot be more than 24 hours a day");
 });
 
 const page = (data: unknown[]) => Response.json({ data, pageIndex: 1, pageCount: 1, totalRecordCount: data.length });

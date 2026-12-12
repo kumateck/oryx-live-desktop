@@ -129,3 +129,17 @@ installed Windows/display-scaling acceptance. The browser's native CSV download
 event check stalled; export-menu dispatch and actual workbook/CSV contents are
 covered automatically. The temporary preview sources/server were removed. No
 customer server access, backend migration, push or deployment was performed.
+
+## Attendance analysis
+
+Three reports set uploaded attendance against the roster. Each has its own key, and all need a start and end date.
+
+| Report | Key | Shows |
+| --- | --- | --- |
+| Attendance exceptions | `CanViewAttendanceExceptionsReport` | Late and early, absent without approved leave, missing clock-ins and clock-outs, work outside the shift |
+| Attendance hours | `CanViewAttendanceHoursReport` | Planned, worked and extra hours per person and month, and the days behind them |
+| Attendance trend | `CanViewAttendanceTrendReport` | Attendance, absence and lateness by department and month, and by day |
+
+Every report lists the days with no attendance uploaded. Nobody is counted as absent on those days. Extra hours are time beyond the planned shift, not approved overtime. The rules are in `oryx-backend/docs/attendance-import-and-reports.md`.
+
+The endpoints are handwritten in `modules/reports/api/attendance-analysis.ts` and checked against a schema, because they are not in the versioned OpenAPI file yet. The backend must be deployed first.

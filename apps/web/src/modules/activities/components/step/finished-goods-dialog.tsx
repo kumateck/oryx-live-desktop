@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { ListDataTable, dataTableColumns } from "@/shared/datatable";
+import { SigningAction, signingRefusal, type SigningRefusal } from "@/shared/step-signing/step-signing-api";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDateTime, formatMonthYear } from "@/shared/format/dates";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
@@ -16,8 +17,10 @@ import {
   useGetApiV1ProductionScheduleFinalPackingProductByProductionScheduleProductIdQuery, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteBmrByBatchManufacturingRecordIdQuery,
   useGetApiV1ProductionScheduleManufacturingProductByProductionScheduleProductIdQuery, usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation,
 } from "../../api/activity-api";
+import { batchTask, batchTaskPermissions } from "../../lib/activity-access";
 import { transferProblem, transferRequest, transferTotals, transferYield } from "../../lib/finished-goods";
 import { finalPackingTotalsSchema, transferBatchRecordSchema, transferFormSchema, transferNotesSchema, type TransferFormValues, type TransferNote } from "../../schemas/finished-goods-schema";
+import { SigningNotice } from "./signing-notice";
 
 const audit = { module: "Production", subModule: "Goods Received Notes" } as const;
 const column = dataTableColumns<TransferNote>();
@@ -37,6 +40,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
   const notesQuery = useGetApiV1ProductionScheduleFinishedGoodsTransferNoteBmrByBatchManufacturingRecordIdQuery({ ...audit, batchManufacturingRecordId: record?.id ?? "" }, { skip: !record });
   const [create, mutation] = usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation();
   const [message, setMessage] = useState("");
+  const [signing, setSigning] = useState<SigningRefusal | null>(null);
 
   const packing = useMemo(() => { const parsed = finalPackingTotalsSchema.safeParse(missing(packingQuery.error) ? null : packingQuery.data ?? null); return parsed.success ? parsed.data : null; }, [packingQuery.data, packingQuery.error]);
   const notes = useMemo(() => { const parsed = transferNotesSchema.safeParse(missing(notesQuery.error) ? null : notesQuery.data ?? null); return parsed.success ? parsed.data : []; }, [notesQuery.data, notesQuery.error]);
@@ -59,7 +63,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
     column.accessor("state", { header: "Status", size: 190 }),
   ]), [layout]);
 
-  const submit = form.handleSubmit(async (values) => {
+  const send = (signingReason?: string) => form.handleSubmit(async (values) => {
     setMessage("");
     if (!layout || !record) return;
     const quantity = transferYield(values.shippers, values.loose, totals.remaining, layout);
@@ -67,7 +71,11 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
     if (quantity > totals.remaining) { form.setError("shippers", { message: `Only ${countText(left, layout.baseName)} is left to transfer` }); return; }
     const body = transferRequest({ quantity, record, stepId, totals });
     if (!body) return;
-    const result = await create({ ...audit, domainEntitiesMaterialsBatchCreateFinishedGoodsTransferNoteRequest: body });
+    const signed = signingReason ? { ...body, signingReason } : body;
+    const result = await create({ ...audit, domainEntitiesMaterialsBatchCreateFinishedGoodsTransferNoteRequest: signed });
+    const refusal = "error" in result ? signingRefusal(result.error) : null;
+    setSigning(refusal);
+    if (refusal) return;
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success(`${fgText(quantity, layout)} sent to the finished goods store`);
     onClose();
@@ -77,7 +85,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
     <DialogContent className="sm:max-w-3xl">
       <DialogHeader><DialogTitle>Transfer finished goods</DialogTitle>
         <DialogDescription>{productName}{record?.batchNumber ? `, batch ${record.batchNumber}` : ""}. The finished goods store confirms what it receives.</DialogDescription></DialogHeader>
-      <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+      <form noValidate onSubmit={(event) => { event.stopPropagation(); void send()(event); }} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-4">
           {loading ? <Skeleton className="h-40 w-full" /> : failure ? <p role="alert" className="text-sm text-destructive">{apiErrorMessage(failure)}</p> : <>
             <dl className="grid gap-3 sm:grid-cols-3"><Figure label="Packed" value={show(totals.packed)} /><Figure label="Already transferred" value={show(totals.transferred)} />
@@ -98,6 +106,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
               <ListDataTable label="Earlier transfers" columns={columns} rows={notes} getRowId={(note) => note.id} /></section> : null}
           </>}
           {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
+          {signing ? <SigningNotice refusal={signing} stepId={stepId} action={SigningAction.TransferNote} require={batchTask(batchTaskPermissions.finishedGoods)} onSign={async (reason) => { await send(reason)(); return null; }} /> : null}
         </DialogBody>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={mutation.isLoading} onClick={onClose}>Cancel</Button>

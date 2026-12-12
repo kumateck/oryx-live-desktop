@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { overtimeDay, overtimeDuration, type Overtime } from "../lib/overtime";
+import { longestOvertime, overtimeDay, overtimeDuration, type Overtime } from "../lib/overtime";
 const option = z.object({ value: z.uuid(), label: z.string() });
 export const overtimeSchema = z
   .object({
@@ -16,7 +16,7 @@ export const overtimeSchema = z
     if (!v.date) error("date", "Choose the overtime date.");
     if (!v.department) error("department", "Choose a department.");
     if (overtimeDuration(v.start, v.end) === null)
-      error("end", "Use valid times with the end after the start on the same day. Overnight overtime is not supported by the current server calculation.");
+      error("end", `Choose a different end time. Overtime may run past midnight but not for more than ${longestOvertime} hours.`);
     if (new Set(v.employees.map((employee) => employee.value)).size !== v.employees.length) error("employees", "Select each employee once.");
   });
 export type OvertimeValues = z.infer<typeof overtimeSchema>;

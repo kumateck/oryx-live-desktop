@@ -55,12 +55,6 @@ export function useLeaveSave(original: Leave | null, onSaved: (id: string) => vo
             setError("This request changed after the editor opened. Reload it before saving.");
             return;
           }
-          if (!values.leaveType) {
-            setError(
-              "The current server requires a leave type when updating a request, including exit passes and official duty. Select an eligible type or contact your administrator.",
-            );
-            return;
-          }
         }
         const employee = await readEmployee({ ...leaveAudit, id: values.employee.value }, false);
         if ("error" in employee) {

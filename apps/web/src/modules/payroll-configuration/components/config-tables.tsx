@@ -2,10 +2,9 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { formatDate } from "@/shared/format/dates";
 import { payrollConfigApi } from "../api/config-api";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import type { PayGrade, TaxBand, PensionRate } from "../schemas/contracts";
+import type { PayGrade, PensionRate, OvertimeRate } from "../schemas/contracts";
 import { ConfigActions } from "./config-actions";
 const grade = dataTableColumns<PayGrade>();
-const band = dataTableColumns<TaxBand>();
 const rate = dataTableColumns<PensionRate>();
 const gradeColumns = grade.columns([
   grade.accessor("name", { header: "Grade" }),
@@ -17,14 +16,6 @@ const gradeColumns = grade.columns([
   }),
   grade.display({ id: "actions", header: "", size: 40, cell: ({ row }) => <ConfigActions record={{ kind: "grade", row: row.original }} /> }),
 ]);
-const bandColumns = band.columns([
-  band.accessor("lowerBound", { header: "Lower bound (GHS)" }),
-  band.accessor((row) => row.upperBound ?? "Uncapped", { id: "upper", header: "Upper bound (GHS)" }),
-  band.accessor("rate", { header: "Rate (%)" }),
-  band.accessor((row) => formatDate(row.effectiveFrom) ?? "Not recorded", { id: "from", header: "Effective from" }),
-  band.accessor((row) => formatDate(row.effectiveTo) ?? "No end date", { id: "to", header: "Effective until" }),
-  band.display({ id: "actions", header: "", size: 40, cell: ({ row }) => <ConfigActions record={{ kind: "band", row: row.original }} /> }),
-]);
 const pensionColumns = rate.columns([
   rate.accessor("employeeRate", { header: "Employee (%)" }),
   rate.accessor("employerRate", { header: "Employer (%)" }),
@@ -33,6 +24,18 @@ const pensionColumns = rate.columns([
   rate.accessor((row) => formatDate(row.effectiveFrom) ?? "Not recorded", { id: "from", header: "Effective from" }),
   rate.accessor((row) => formatDate(row.effectiveTo) ?? "No end date", { id: "to", header: "Effective until" }),
   rate.display({ id: "actions", header: "", size: 40, cell: ({ row }) => <ConfigActions record={{ kind: "pension", row: row.original }} /> }),
+]);
+const overtime = dataTableColumns<OvertimeRate>();
+const paidGrades = (row: OvertimeRate): string =>
+  [row.juniorStaff ? "Junior staff" : "", row.seniorStaff ? "Senior staff" : "", row.seniorManagement ? "Senior management" : ""].filter(Boolean).join(", ");
+const overtimeColumns = overtime.columns([
+  overtime.accessor((row) => formatDate(row.effectiveFrom) ?? "Not recorded", { id: "from", header: "Effective from" }),
+  overtime.accessor("workingDayRate", { header: "Working day (x)" }),
+  overtime.accessor("restDayRate", { header: "Rest day (x)" }),
+  overtime.accessor("holidayRate", { header: "Public holiday (x)" }),
+  overtime.accessor("monthlyHours", { header: "Hours a month" }),
+  overtime.accessor(paidGrades, { id: "grades", header: "Paid to" }),
+  overtime.display({ id: "actions", header: "", size: 40, cell: ({ row }) => <ConfigActions record={{ kind: "overtime", row: row.original }} /> }),
 ]);
 export function GradesTable() {
   const query = payrollConfigApi.usePayrollGradesQuery();
@@ -52,29 +55,6 @@ export function GradesTable() {
     />
   );
 }
-export function BandsTable() {
-  const query = payrollConfigApi.usePayrollTaxBandsQuery();
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        The server returns bands with no end date. End-dated bands are not included in this list; this is not a complete historical tax schedule.
-      </p>
-      <ClientDataTable
-        label="PAYE tax bands"
-        columns={bandColumns}
-        rows={query.currentData ?? []}
-        getRowId={(row) => row.id}
-        loading={query.isLoading}
-        refreshing={query.isFetching && !query.isLoading}
-        error={query.error ? apiErrorMessage(query.error) : null}
-        onRetry={() => void query.refetch()}
-        initialPageSize={30}
-        emptyTitle="No current tax bands"
-        emptyDescription="Add the organisation's configured tax bands."
-      />
-    </div>
-  );
-}
 export function PensionTable() {
   const query = payrollConfigApi.usePayrollPensionRatesQuery();
   return (
@@ -91,5 +71,29 @@ export function PensionTable() {
       emptyTitle="No SSNIT rates"
       emptyDescription="Add the organisation's configured effective-dated rates."
     />
+  );
+}
+export function OvertimeTable() {
+  const query = payrollConfigApi.usePayrollOvertimeRatesQuery();
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        Approved overtime is paid at these multiples of hourly basic pay. A rate applies until the next one starts. Payroll cannot be submitted with approved
+        overtime that no rate covers.
+      </p>
+      <ClientDataTable
+        label="Overtime rates"
+        columns={overtimeColumns}
+        rows={query.currentData ?? []}
+        getRowId={(row) => row.id}
+        loading={query.isLoading}
+        refreshing={query.isFetching && !query.isLoading}
+        error={query.error ? apiErrorMessage(query.error) : null}
+        onRetry={() => void query.refetch()}
+        initialPageSize={30}
+        emptyTitle="No overtime rates"
+        emptyDescription="Add the organisation's overtime rates before paying overtime."
+      />
+    </div>
   );
 }

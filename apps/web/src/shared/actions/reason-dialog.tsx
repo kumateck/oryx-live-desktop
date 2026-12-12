@@ -7,15 +7,15 @@ import { Textarea } from "@/components/ui/textarea";
 import type { PermissionRequirement } from "../auth/access";
 import { permissionDeniedMessage, usePermissionAction } from "../auth/use-permission-action";
 
-const maxLength = 1000;
+const longestReason = 1000;
 
 /**
  * Asks for the reason before an action that refuses a record, such as rejecting a request. The reason is required
- * (1–1000 characters) and is passed to `onConfirm`, which returns why it failed, or null when it worked; a failure
+ * (1–1000 characters, or `maxLength` when the server takes fewer) and is passed to `onConfirm`, which returns why it failed, or null when it worked; a failure
  * keeps the dialog open with the reason still typed.
  */
-export function ReasonDialog({ title, description, label, placeholder, confirmLabel, busyLabel, require, onConfirm, onClose }: {
-  title: string; description: string; label: string; placeholder?: string; confirmLabel: string; busyLabel: string;
+export function ReasonDialog({ title, description, label, placeholder, confirmLabel, busyLabel, maxLength = longestReason, require, onConfirm, onClose }: {
+  title: string; description: string; label: string; placeholder?: string; maxLength?: number; confirmLabel: string; busyLabel: string;
   require: PermissionRequirement; onConfirm: (reason: string) => Promise<string | null>; onClose: () => void;
 }) {
   const id = useId();

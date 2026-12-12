@@ -10,7 +10,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useGeneratedCode } from "@/shared/codes/use-generated-code";
-import { overtimeAudit, overtimeRoot, overtimeDetail, overtimeDuration, OvertimeStatus, type Overtime } from "../lib/overtime";
+import { overtimeAudit, overtimeRoot, overtimeDetail, overtimeDuration, longestOvertime, OvertimeStatus, type Overtime } from "../lib/overtime";
 import { overtimeSchema, overtimeDefaults, type OvertimeValues } from "../schemas/overtime-schema";
 import { useOvertimeLookups } from "../hooks/use-overtime-lookups";
 import { useOvertimeSave } from "../hooks/use-overtime-save";
@@ -76,8 +76,8 @@ function Editor({ original }: { original: Overtime | null }) {
         crumbs={[{ label: "Overtime management", to: overtimeRoot }, { label: evidence ? "Edit request" : "New request" }]}
       />
       <p className="text-sm text-muted-foreground">
-        Overtime uses the existing approval workflow. Times must end later on the same calendar day; the current server does not calculate overnight overtime
-        correctly.
+        Overtime goes through its approval workflow. An end time before the start is counted as the next day, up to {longestOvertime} hours. One person can have
+        one request for a date.
       </p>
       {!evidence ? (
         <div className="flex flex-wrap items-center gap-2">

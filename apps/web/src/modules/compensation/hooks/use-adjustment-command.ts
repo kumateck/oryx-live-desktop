@@ -4,7 +4,7 @@ import { hrApi } from "@/shared/api/generated/hr";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { compensationApi } from "../api/compensation-api";
-import { adjustmentDurationProblem, adjustmentPayload, type AdjustmentValues } from "../schemas/editor-schema";
+import { adjustmentPayload, type AdjustmentValues } from "../schemas/editor-schema";
 import type { AdjustmentKind, Adjustment } from "../schemas/contracts";
 export function useAdjustmentCommand(kind: AdjustmentKind, employeeId: string, original: Adjustment | null, onDone: () => void) {
   const gate = usePermissionAction({ kind: "all", permissions: ["CanViewCompensation", "CanManageCompensation"] });
@@ -42,13 +42,11 @@ export function useAdjustmentCommand(kind: AdjustmentKind, employeeId: string, o
         const result = await remove({ employeeId, kind, id: original.id });
         if ("error" in result) return fail(apiErrorMessage(result.error));
       } else {
-        const durationProblem = values ? adjustmentDurationProblem(values, kind) : null;
-        if (durationProblem) return fail(durationProblem);
         const body = values ? adjustmentPayload(values, employeeId, kind) : null;
         if (!body) return fail("Review the adjustment type, amount and effective dates.");
         const person = await employee({ module: "HR Management", subModule: "Employee Compensation", id: employeeId }, false);
         if ("error" in person) return fail(apiErrorMessage(person.error));
-        if (person.data?.id !== employeeId || person.data.status !== 0) return fail("The selected employee is no longer active.");
+        if (person.data?.id !== employeeId || (person.data.status !== 0 && person.data.status !== 1)) return fail("The selected employee could not be verified as a current or former employee.");
         const duplicate = records.data.some(
           (row) =>
             row.type === body.type &&

@@ -12,6 +12,7 @@ export function EmployeeEmploymentDetails({ employee: e }: { employee: Employee 
       <DetailItem label="Status" value={e.status === undefined ? null : employeeStatusLabels[e.status]} />
       <DetailItem label="Active status" value={e.activeStatus === undefined ? null : activeStatusLabels[e.activeStatus]} />
       <DetailItem label="Inactive status" value={e.inactiveStatus === undefined ? null : inactiveStatusLabels[e.inactiveStatus]} />
+      {e.status === 1 ? <DetailItem label="Exit date" value={formatDate(e.exitDate)} /> : null}
       <DetailItem label="Department" value={e.department?.name} />
       <DetailItem label="Designation" value={e.designation?.name} />
       <DetailItem label="Grade" value={e.level === undefined ? null : ["Junior staff", "Senior staff", "Senior management"][e.level]} />

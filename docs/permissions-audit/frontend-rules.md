@@ -213,6 +213,18 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | `/hr/employee-management/:id/edit/:type` | route | all | `CanUpdateEmployeeInfo` |  |  |
 | `/hr/employee-management/:id/details` | route | all | `CanViewEmployeeDetails` |  |  |
 
+## employment-contracts
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/employment-contracts` | root | all | `CanViewEmploymentContracts` |  |  |
+
+## employment-rules
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/employment-rules` | root | all | `CanViewEmploymentRules` |  |  |
+
 ## equipment
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
@@ -399,6 +411,13 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | --- | --- | --- | --- | --- | --- |
 | `/extrals/job-requests` | root | all | `CanViewJobRequests` |  |  |
 
+## leave-balances
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/leave-balances` | root | all | `CanViewLeaveBalances` |  |  |
+| `/hr/leave-balances/opening` | route | all | `CanViewLeaveBalances`, `CanSetOpeningLeaveBalances` |  | needs several keys |
+
 ## leave-management
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
@@ -407,11 +426,29 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | `/hr/leave-management/create/:category` | route | all | `CanViewLeaveRequests`, `CanCreateLeaveRequest` |  | needs several keys |
 | `/hr/leave-management/:id/edit` | route | all | `CanViewLeaveRequests`, `CanEditLeaveRequest` |  | needs several keys |
 
+## leave-rules
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/leave-rules` | root | all | `CanViewLeaveRules` |  |  |
+
 ## leave-types
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
 | --- | --- | --- | --- | --- | --- |
 | `/hr/leave-configuration` | root | all | `CanViewLeaveType` |  |  |
+
+## leaver-checklist
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/leaver-checklist` | root | all | `CanViewLeaverChecklist` |  |  |
+
+## leavers
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/leavers` | root | all | `CanViewLeavers` |  |  |
 
 ## location-chart
 
@@ -515,6 +552,18 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | `/warehouse/materials/unlink` | route | some | `CanViewUnlinkedRawMaterials`, `CanViewUnlinkedPackagingMaterials` |  | OR of several keys |
 | `/warehouse/materials/unlink` | route?type=0 | all | `CanViewUnlinkedRawMaterials` |  |  |
 | `/warehouse/materials/unlink` | route?type=1 | all | `CanViewUnlinkedPackagingMaterials` |  |  |
+
+## my-leave
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/my-leave` | root | all | `CanViewOwnLeave` |  |  |
+
+## my-shifts
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/my-shifts` | root | all | `CanViewOwnShifts` |  |  |
 
 ## oos-investigations
 
@@ -777,6 +826,13 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | `/warehouse/receiving-area` | root | some | `CanViewRawMaterialsItems`, `CanViewPackagingMaterialsItems` |  | OR of several keys |
 | `/warehouse/receiving-area/:id/create-checklist` | route | some | `CanCreateChecklistForRawMaterials`, `CanCreateChecklistForPackagingMaterials` |  | OR of several keys |
 
+## recruitment
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/recruitment` | root | all | `CanViewVacancies` |  |  |
+| `/hr/recruitment/candidates/:id` | route | all | `CanViewVacancies`, `CanViewCandidates` |  | needs several keys |
+
 ## rejected-area
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
@@ -888,17 +944,49 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | --- | --- | --- | --- | --- | --- |
 | `/settings/shift-categories` | root | all | `CanViewShiftCategories` |  |  |
 
+## shift-crews
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/shift-crews` | root | all | `CanViewShiftCrews` |  |  |
+
+## shift-handovers
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/production/shift-handovers` | root | all | `CanViewShiftHandovers` |  |  |
+| `/production/shift-handovers/new` | route | all | `CanViewShiftHandovers`, `CanWriteShiftHandover` |  | needs several keys |
+| `/production/shift-handovers/:id/edit` | route | all | `CanViewShiftHandovers`, `CanWriteShiftHandover` |  | needs several keys |
+
+## shift-patterns
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/shift-patterns` | root | all | `CanViewShiftPatterns` |  |  |
+
 ## shift-planning
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
 | --- | --- | --- | --- | --- | --- |
 | `/plan-shift` | root | all | `CanViewShiftSchedule` |  |  |
 
+## shift-roster-rules
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/shift-roster-rules` | root | all | `CanViewShiftRosterRules` |  |  |
+
 ## shift-schedules
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
 | --- | --- | --- | --- | --- | --- |
 | `/settings/shift-schedule` | root | all | `CanViewShiftSchedule` |  |  |
+
+## shift-swaps
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/shift-swaps` | root | all | `CanViewShiftSwapRequests` |  |  |
 
 ## shift-types
 
@@ -945,11 +1033,23 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | --- | --- | --- | --- | --- | --- |
 | `/settings/sites` | root | all | `CanViewSite` |  |  |
 
+## skills
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/skills` | root | all | `CanViewSkills` |  |  |
+
 ## sourcing
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
 | --- | --- | --- | --- | --- | --- |
 | `/procurement/requisition` | root | all | `CanViewPurchaseRequisitions` |  |  |
+
+## staff-cases
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/staff-cases` | root | all | `CanViewStaffCases` |  |  |
 
 ## staff-requisitions
 
@@ -958,6 +1058,30 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 | `/hr/staff-requisition` | root | all | `CanViewStaffRequisition` |  |  |
 | `/hr/staff-requisition/create` | route | all | `CanViewStaffRequisition`, `CanCreateStaffRequisition` |  | needs several keys |
 | `/hr/staff-requisition/:id/edit` | route | all | `CanViewStaffRequisition`, `CanEditStaffRequisition` |  | needs several keys |
+
+## staff-training
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/hr/training-records` | root | all | `CanViewTrainingRecords` |  |  |
+
+## staffing-needs
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/staffing-needs` | root | all | `CanViewStaffingNeeds` |  |  |
+
+## step-exceptions
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/production/step-exceptions` | root | all | `CanViewStepExceptions` |  |  |
+
+## step-signing-rules
+
+| Path | Applies to | Kind | Keys | Dept | Finding |
+| --- | --- | --- | --- | --- | --- |
+| `/settings/step-signing` | root | all | `CanViewStepSigningRules` |  |  |
 
 ## stock-adjustments
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { api } from "@/shared/api/base-api";
-import { runSchema, runsSchema, slipsSchema, slipSchema, type PayrollRun, type Payslip } from "../schemas/contracts";
+import { payChangesSchema, payrollChecksSchema, runSchema, runsSchema, slipsSchema, slipSchema, type PayChange, type PayrollCheck, type PayrollRun, type Payslip } from "../schemas/contracts";
 const headers = { Module: "HR Management", SubModule: "Payroll Runs" };
 const type = "PayrollRuns" as const;
 export const payrollApi = api.enhanceEndpoints({ addTagTypes: [type] }).injectEndpoints({
@@ -22,6 +22,18 @@ export const payrollApi = api.enhanceEndpoints({ addTagTypes: [type] }).injectEn
       rawResponseSchema: slipsSchema,
       catchSchemaFailure: () => ({ status: "CUSTOM_ERROR", error: "Invalid payslip list returned by the server." }),
       providesTags: (_result, _error, arg) => [{ type, id: arg.id }],
+    }),
+    payrollRunPayChanges: build.query<PayChange[], string>({
+      query: (id) => ({ url: `/api/v1/payroll/runs/${encodeURIComponent(id)}/pay-changes`, headers }),
+      rawResponseSchema: payChangesSchema,
+      catchSchemaFailure: () => ({ status: "CUSTOM_ERROR", error: "Invalid pay changes returned by the server." }),
+      providesTags: (_result, _error, id) => [{ type, id }],
+    }),
+    payrollRunChecks: build.query<PayrollCheck[], string>({
+      query: (id) => ({ url: `/api/v1/payroll/runs/${encodeURIComponent(id)}/checks`, headers }),
+      rawResponseSchema: payrollChecksSchema,
+      catchSchemaFailure: () => ({ status: "CUSTOM_ERROR", error: "Invalid payroll checks returned by the server." }),
+      providesTags: (_result, _error, id) => [{ type, id }],
     }),
     payrollPayslip: build.query<Payslip, string>({
       query: (id) => ({ url: `/api/v1/payroll/payslips/${encodeURIComponent(id)}`, headers }),
