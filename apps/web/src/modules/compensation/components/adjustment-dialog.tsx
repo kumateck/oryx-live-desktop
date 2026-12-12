@@ -1,4 +1,4 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogBody, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -13,6 +13,8 @@ export function AdjustmentDialog({ employeeId, kind, onClose }: { employeeId: st
     resolver: zodResolver(adjustmentSchema),
     defaultValues: { type: null, amount: Number.NaN, description: "", recurring: false, taxable: true, from: null, to: null },
   });
+  const recurring = useWatch({ control: form.control, name: "recurring" });
+  const repeats = kind === "relief" || recurring;
   const fields: WizardField<AdjustmentValues>[] = [
     {
       type: I.SELECT,
@@ -27,12 +29,12 @@ export function AdjustmentDialog({ employeeId, kind, onClose }: { employeeId: st
     ...(kind !== "relief"
       ? [
           { type: I.TEXT, name: "description", label: "Description" } satisfies WizardField<AdjustmentValues>,
-          { type: I.SWITCH, name: "recurring", label: "Recurring" } satisfies WizardField<AdjustmentValues>,
+          { type: I.SWITCH, name: "recurring", label: "Every month", description: "Off means once, in the first payroll that covers the date." } satisfies WizardField<AdjustmentValues>,
         ]
       : []),
     ...(kind === "addition" ? [{ type: I.SWITCH, name: "taxable", label: "Taxable" } satisfies WizardField<AdjustmentValues>] : []),
-    { type: I.DATE, name: "from", label: "Effective from", required: true },
-    { type: I.DATE, name: "to", label: "Effective until" },
+    { type: I.DATE, name: "from", label: repeats ? "Starts" : "Date", required: true },
+    ...(repeats ? [{ type: I.DATE, name: "to", label: "Ends", description: "Leave empty if it has no end." } satisfies WizardField<AdjustmentValues>] : []),
   ];
   return (
     <Dialog
@@ -45,8 +47,9 @@ export function AdjustmentDialog({ employeeId, kind, onClose }: { employeeId: st
         <DialogHeader>
           <DialogTitle>Add {kind === "relief" ? "annual tax relief" : kind}</DialogTitle>
           <DialogDescription>
-            This affects future payroll calculations for the selected employee. Non-recurring entries require an end date: the current server applies records to
-            every payroll period that overlaps their effective dates.
+            {kind === "relief"
+              ? "The yearly amount lowers the tax of a resident employee, a twelfth each month, in every payroll it covers."
+              : "The full amount is used even when the employee works part of the month."}
           </DialogDescription>
         </DialogHeader>
         <form

@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
-import { CalendarMode, ScheduleStatus, type Schedule, type Assignment } from "./schemas/contracts";
+import { CalendarMode, RosterStatus, ScheduleStatus, type Schedule, type Assignment } from "./schemas/contracts";
 import { calendarRange, visibleAssignments, assignmentProblem } from "./lib/calendar";
+import { exchangeChoices } from "./lib/exchange";
 import { assignmentReconciliation, swapReconciliation } from "./lib/reconcile";
-import { batchPolicyProblem, type ShiftPolicy } from "./lib/batch-policy";
+import { rosterResultSchema } from "@/shared/shifts/roster-result";
 const id = "01a152ee-6948-7e40-a0f0-8c01e2a43ea9";
 const employeeId = "79e15fc7-4f91-45e3-abbb-330d35956510";
 const schedule: Schedule = {
@@ -13,6 +14,7 @@ const schedule: Schedule = {
   frequency: 0,
   departmentId: id,
   scheduleStatus: ScheduleStatus.New,
+  rosterStatus: RosterStatus.Draft,
   shiftType: [{ id, shiftName: "Day", startTime: "08:00:00", endTime: "16:00:00" }],
 };
 const row: Assignment = {
@@ -35,9 +37,11 @@ it("rejects duplicate employee groups, foreign schedule identity and out-of-rang
   expect(assignmentProblem([{ ...row, employees: [...row.employees, ...row.employees] }], schedule)).toMatch(/repeated employee/);
   expect(assignmentProblem([{ ...row, scheduleDate: "2100-01-01T00:00:00Z" }], schedule)).toMatch(/outside/);
 });
-it("does not report full batch completion when a day or employee was skipped", () => {
-  expect(assignmentReconciliation([row], schedule, body)).toMatch(/did not assign every/);
-  expect(assignmentReconciliation([row, { ...row, scheduleDate: schedule.endDate }], schedule, body)).toBeNull();
+it("compares the calendar with the days the server reported", () => {
+  const reported = (days: number) => rosterResultSchema.parse({ assigned: [{ employeeId, days }], skipped: [{ name: "Kofi", reason: "Not an active employee." }] });
+  expect(assignmentReconciliation([row], [body], reported(2))).toMatch(/does not show every day/);
+  expect(assignmentReconciliation([row, { ...row, scheduleDate: schedule.endDate }], [body], reported(2))).toBeNull();
+  expect(assignmentReconciliation([row], [body], rosterResultSchema.parse({}))).toMatch(/rostered nobody/);
 });
 it("verifies a replacement and preserves all other assignments", () => {
   const newId = "02157256-a433-4895-a50d-ea5d67beb3b9";
@@ -45,21 +49,16 @@ it("verifies a replacement and preserves all other assignments", () => {
   expect(swapReconciliation([row], [{ ...row, employees: [{ employeeId: newId }] }], command)).toBeNull();
   expect(swapReconciliation([row], [row], command)).toMatch(/not confirmed/);
 });
-it("checks the whole proposed batch against weekly limits rather than one new shift at a time", () => {
-  const policy: ShiftPolicy = {
-    id,
-    maxHoursPerDay: 8,
-    maxHoursPerWeek: 40,
-    minDailyRestHours: 12,
-    minWeeklyRestHours: 48,
-    effectiveFrom: "2098-01-01T00:00:00Z",
-    effectiveTo: null,
-  };
-  expect(batchPolicyProblem(schedule, id, [policy])).toBeNull();
-  expect(batchPolicyProblem({ ...schedule, startDate: "2099-01-05T00:00:00Z", endDate: "2099-01-11T00:00:00Z" }, id, [policy])).toMatch(/weekly/);
-  expect(
-    batchPolicyProblem({ ...schedule, shiftType: [{ ...schedule.shiftType[0], id, shiftName: "Long", startTime: "08:00:00", endTime: "23:00:00" }] }, id, [
-      policy,
-    ]),
-  ).toMatch(/daily/);
+it("verifies both halves of an exchange", () => {
+  const other = "02157256-a433-4895-a50d-ea5d67beb3b9";
+  const later = { ...row, scheduleDate: schedule.endDate, employees: [{ employeeId: other, firstName: "Kofi" }] };
+  const command = { shiftScheduleId: id, shiftCategoryId: id, shiftTypeId: id, scheduleDate: row.scheduleDate, employeeId, newEmployeeId: other,
+    return: { shiftCategoryId: id, shiftTypeId: id, scheduleDate: later.scheduleDate } };
+  const swapped = [{ ...row, employees: [{ employeeId: other }] }, { ...later, employees: [{ employeeId }] }];
+  expect(swapReconciliation([row, later], swapped, command)).toBeNull();
+  expect(swapReconciliation([row, later], [{ ...row, employees: [{ employeeId: other }] }, later], command)).toMatch(/exchange was not confirmed/);
+  expect(exchangeChoices([row, later], row, employeeId, "2098-01-01")).toEqual([{ employee: later.employees[0], shifts: [later] }]);
+  // Not the same shift, and not one that has passed.
+  expect(exchangeChoices([{ ...row, employees: [...row.employees, ...later.employees] }], row, employeeId, "2098-01-01")).toEqual([]);
+  expect(exchangeChoices([later], row, employeeId, "2100-01-01")).toEqual([]);
 });

@@ -13,6 +13,7 @@ import { formatDate } from "@/shared/format/dates";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollRoot, payrollPermissions as p, statuses, type PayrollRun } from "../schemas/contracts";
+import { AnnualPayeDialog } from "./annual-paye-dialog";
 import { CreatePayrollDialog } from "./create-payroll-dialog";
 const schema = z.object({ status: z.object({ value: z.enum(["0", "1", "2", "3", "4"]), label: z.string() }).nullable() });
 const fields: WizardField<z.infer<typeof schema>>[] = [
@@ -46,6 +47,7 @@ const columns = c.columns([
 export function PayrollListPage() {
   const { has } = useAccess();
   const [creating, setCreating] = useState(false);
+  const [annual, setAnnual] = useState(false);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { status: null } });
   const selected = useWatch({ control: form.control, name: "status" });
   const status =
@@ -69,7 +71,16 @@ export function PayrollListPage() {
       <PageHeader
         title="Payroll runs"
         crumbs={[{ label: "Human resources" }, { label: "Payroll runs" }]}
-        actions={has(p.create) ? <Button onClick={() => setCreating(true)}>Create payroll run</Button> : null}
+        actions={
+          <>
+            {has(p.annualPaye) ? (
+              <Button variant="outline" onClick={() => setAnnual(true)}>
+                Annual PAYE return
+              </Button>
+            ) : null}
+            {has(p.create) ? <Button onClick={() => setCreating(true)}>Create payroll run</Button> : null}
+          </>
+        }
       />
       <div className="max-w-xs">
         <FormWizard form={form} fields={fields} />
@@ -91,6 +102,7 @@ export function PayrollListPage() {
         emptyTitle="No matching payroll runs"
         emptyDescription="Change the status filter or create a draft run."
       />
+      {annual ? <AnnualPayeDialog onClose={() => setAnnual(false)} /> : null}
       {creating ? <CreatePayrollDialog onClose={() => setCreating(false)} /> : null}
     </section>
   );

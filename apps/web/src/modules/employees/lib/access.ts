@@ -1,4 +1,4 @@
-export const employeePermissions = { active: "CanViewActiveEmployee", inactive: "CanViewInactiveEmployee", new: "CanViewNewEmployee", register: "CanRegisterEmployee", update: "CanUpdateEmployeeInfo", email: "CanUpdateEmployeeEmail", details: "CanViewEmployeeDetails", department: "CanViewDepartmentEmployee", export: "CanExportDepartmentEmployee" } as const;
+export const employeePermissions = { active: "CanViewActiveEmployee", inactive: "CanViewInactiveEmployee", new: "CanViewNewEmployee", register: "CanRegisterEmployee", update: "CanUpdateEmployeeInfo", email: "CanUpdateEmployeeEmail", details: "CanViewEmployeeDetails", privateDetails: "CanViewEmployeePrivateDetails", department: "CanViewDepartmentEmployee", export: "CanExportDepartmentEmployee" } as const;
 export const employeeAudit = { module: "HR Management", subModule: "Employee management" } as const;
 export enum EmployeeType { Casual = 0, Permanent = 1 }
 export enum EmployeeStatus { Active = 0, Inactive = 1, New = 2 }

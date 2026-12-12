@@ -2,7 +2,7 @@ import { eventLabels, eventValues } from "./event-catalog";
 /** Type names are shared with the existing Alert Configuration editor. */
 const destinations: Partial<Record<number, string>> = {
   0: "/production/activities",
-  1: "/settings/shift-schedule",
+  1: "/my-shifts",
   2: "/procurement/material-distribution",
   3: "/warehouse/materials/linked",
   4: "/warehouse/materials/linked",
@@ -22,6 +22,14 @@ const destinations: Partial<Record<number, string>> = {
   18: "/it/my-issues",
   19: "/it/my-issues",
   20: "/extrals/job-requests",
+  22: "/hr/payroll-runs",
+  23: "/plan-shift",
+  24: "/shift-swaps",
+  25: "/hr/training-records",
+  26: "/production/step-exceptions",
+  27: "/production/shift-handovers",
+  28: "/hr/employment-contracts",
+  29: "/hr/leavers",
 };
 export function notificationLabel(type: number | null): string {
   const event = eventValues.find((value) => value === type);

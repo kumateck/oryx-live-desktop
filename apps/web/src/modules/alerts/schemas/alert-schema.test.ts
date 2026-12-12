@@ -8,6 +8,10 @@ it("preserves mixed role/user recipients, channels, event, and fractional delay 
   expect(alertFormSchema.safeParse({ ...values, channels: [] }).success).toBe(false);
   expect(alertFormSchema.safeParse({ ...values, roles: [], users: [] }).success).toBe(false);
 });
+it("accepts the late payroll approval event", () => {
+  const record = alertRecordSchema.parse({ ...sampleAlert, notificationType: 22 });
+  expect(alertPayload(alertDefaults(record)).notificationType).toBe(22);
+});
 it("rejects unsupported events and incomplete alert reads", () => {
   expect(alertRecordSchema.safeParse({ ...sampleAlert, notificationType: 99 }).success).toBe(false);
   expect(alertRecordSchema.safeParse({ ...sampleAlert, timeFrame: "not-a-duration" }).success).toBe(false);

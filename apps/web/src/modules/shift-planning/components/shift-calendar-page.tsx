@@ -14,14 +14,19 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { hrApi } from "../api/shift-api";
 import { scheduleSchema, assignmentSchema, statuses, frequencies, audit, CalendarMode, type Schedule } from "../schemas/contracts";
 import { assignmentProblem, visibleAssignments, scheduleWriteProblem, calendarRange } from "../lib/calendar";
+import { publishedChangeKeys } from "@/shared/shifts/use-change-reason";
+import { RosterPanel } from "./roster-panel";
 import { CalendarRows } from "./calendar-rows";
 const Assign = lazy(() => import("./assign-dialog").then((m) => ({ default: m.AssignDialog })));
+const RosterCrews = lazy(() => import("./roster-crews-dialog").then((m) => ({ default: m.RosterCrewsDialog })));
 const schema = z.object({ date: z.date().nullable() });
 const fields: WizardField<z.infer<typeof schema>>[] = [{ type: I.DATE, name: "date", label: "Calendar date", required: true }];
 function Calendar({ schedule }: { schedule: Schedule }) {
   const { allows } = useAccess();
+  const changeKeys = publishedChangeKeys(schedule);
   const [mode, setMode] = useState(CalendarMode.Week);
   const [assigning, setAssigning] = useState<Schedule | null>(null);
+  const [rostering, setRostering] = useState<Schedule | null>(null);
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: { date: new Date(`${schedule.startDate.slice(0, 10)}T00:00:00`) },
@@ -43,10 +48,18 @@ function Calendar({ schedule }: { schedule: Schedule }) {
         title={schedule.scheduleName}
         crumbs={[{ label: "Plan shift", to: "/plan-shift" }, { label: "Calendar" }]}
         actions={
-          !scheduleWriteProblem(schedule) &&
-          allows({ kind: "all", permissions: ["CanCreateShiftSchedule", "CanViewEmployeeDetails", "CanViewShiftCategories", "CanViewWorkingHoursPolicy"] }) ? (
-            <Button onClick={() => setAssigning(structuredClone(schedule))}>Assign employees</Button>
-          ) : null
+          scheduleWriteProblem(schedule) ? null : (
+            <>
+              {allows({ kind: "all", permissions: ["CanCreateShiftSchedule", "CanViewShiftCrews", "CanViewShiftPatterns", "CanViewShiftCategories", ...changeKeys] }) ? (
+                <Button variant="outline" onClick={() => setRostering(structuredClone(schedule))}>
+                  Roster crews
+                </Button>
+              ) : null}
+              {allows({ kind: "all", permissions: ["CanCreateShiftSchedule", "CanViewEmployeeDetails", "CanViewShiftCategories", ...changeKeys] }) ? (
+                <Button onClick={() => setAssigning(structuredClone(schedule))}>Assign employees</Button>
+              ) : null}
+            </>
+          )
         }
       />
       <KeyFacts>
@@ -55,6 +68,7 @@ function Calendar({ schedule }: { schedule: Schedule }) {
         <KeyFact label="Frequency" value={frequencies[schedule.frequency]} />
         <KeyFact label="Status" value={statuses[schedule.scheduleStatus]} />
       </KeyFacts>
+      <RosterPanel schedule={schedule} />
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
         {schedule.shiftType.map((s) => (
           <li key={s.id}>
@@ -99,6 +113,17 @@ function Calendar({ schedule }: { schedule: Schedule }) {
             schedule={assigning}
             onClose={() => {
               setAssigning(null);
+              void query.refetch();
+            }}
+          />
+        </Suspense>
+      ) : null}
+      {rostering ? (
+        <Suspense fallback={<p role="status">Loading crews…</p>}>
+          <RosterCrews
+            schedule={rostering}
+            onClose={() => {
+              setRostering(null);
               void query.refetch();
             }}
           />

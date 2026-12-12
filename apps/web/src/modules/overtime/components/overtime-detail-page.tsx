@@ -59,12 +59,12 @@ function Detail({ id }: { id: string }) {
         <KeyFact
           label="Requested duration"
           value={duration === null ? "Cannot verify" : `${duration.toLocaleString()} hours`}
-          note={duration === null ? "The server supports same-day overtime." : "Calculated from the displayed times."}
+          note={duration === null ? "The recorded times are missing or not valid." : "Calculated from the displayed times."}
         />
       </KeyFacts>
       <p className="text-sm text-muted-foreground">
         Requested by {[row.createdBy?.firstName, row.createdBy?.lastName].filter(Boolean).join(" ") || "an unnamed user"} ·{" "}
-        {formatDateTime(row.createdAt) ?? "date not recorded"}. Server reported whole hours: {row.totalHours ?? "not recorded"}.
+        {formatDateTime(row.createdAt) ?? "date not recorded"}.
       </p>
       <section className="space-y-2">
         <h2 className="font-semibold">Justification</h2>

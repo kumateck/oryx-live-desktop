@@ -32,7 +32,7 @@ it("tells new arrivals from what was already waiting, and never announces one tw
   clock = 2000;
   expect(log.claim("Shipment arrived")).toBe(true);
   expect([arrivalSummary(3), arrivalSummary(4)]).toEqual([null, "4 new notifications"]);
-  expect([notificationLabel(2), notificationLabel(99), notificationLabel(null), notificationLink(15), notificationLink(1)]).toEqual(["Shipment arrived", "Notification", "Notification", "/warehouse/expired-materials", "/settings/shift-schedule"]);
+  expect([notificationLabel(2), notificationLabel(99), notificationLabel(null), notificationLink(15), notificationLink(1), notificationLink(23), notificationLink(24), notificationLink(25), notificationLink(26), notificationLink(27), notificationLink(28), notificationLink(29)]).toEqual(["Shipment arrived", "Notification", "Notification", "/warehouse/expired-materials", "/my-shifts", "/plan-shift", "/shift-swaps", "/hr/training-records", "/production/step-exceptions", "/production/shift-handovers", "/hr/employment-contracts", "/hr/leavers"]);
 });
 
 interface Call { method: string; path: string }

@@ -35,10 +35,13 @@ function Editor({ category, original }: { category: Category; original: Leave | 
       <p className="text-sm text-muted-foreground">
         {evidence
           ? "This changes request details. A rejected request must be reapplied separately to restart review."
-          : "Saving submits this request to the existing server approval workflow. Leave entitlements are determined by the server."}
+          : "Saving submits this request to the existing server approval workflow. Days are taken from the balance at once and go back if it is rejected."}
       </p>
       <form noValidate onSubmit={form.handleSubmit(save.save)} className="space-y-4">
         <fieldset disabled={save.busy || !save.allowed || Boolean(save.savedId)}>
+          <p role="status" className="mb-3 text-sm">
+            {typeof query.currentData?.annualLeaveDays === "number" ? `Annual leave left this year: ${query.currentData.annualLeaveDays} days` : ""}
+          </p>
           <FormWizard form={form} fields={leaveFields(category, Boolean(evidence), load)} className="sm:grid-cols-2" />
         </fieldset>
         {save.error ? (

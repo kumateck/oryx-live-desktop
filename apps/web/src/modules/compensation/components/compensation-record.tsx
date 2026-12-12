@@ -2,7 +2,7 @@ import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { formatDate } from "@/shared/format/dates";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { allowanceLabels } from "../schemas/editor-schema";
-import type { Compensation } from "../schemas/contracts";
+import { taxStatuses, type Compensation } from "../schemas/contracts";
 const c = dataTableColumns<Compensation["allowances"][number]>();
 const columns = c.columns([
   c.accessor((row) => allowanceLabels[row.type] ?? "Other", { id: "type", header: "Type" }),
@@ -28,7 +28,9 @@ export function CompensationRecord({ row }: { row: Compensation }) {
           { label: "Branch", value: row.bankBranch },
           { label: "Account number", value: row.bankAccountNumber },
           { label: "TIN", value: row.tinNumber },
-          { label: "Tier 3 voluntary enrollment", value: row.tier3VoluntaryEnrolled ? "Yes" : "No" },
+          { label: "Taxed as", value: taxStatuses[row.taxStatus] },
+          { label: "SSNIT and Tier 2", value: row.ssnitExempt ? "Does not contribute" : "Contributes" },
+          { label: "Tier 3", value: row.tier3VoluntaryEnrolled ? `${row.tier3Rate}% of basic salary` : "No" },
         ].map((fact) => (
           <div key={fact.label}>
             <dt className="text-sm text-muted-foreground">{fact.label}</dt>

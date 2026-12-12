@@ -14,12 +14,13 @@ Permissions remain `CanView/Create/Edit/Recall/CancelLeave...`, `CanView/Create/
 
 ## Server gaps retained explicitly
 
-- Leave recall accepts only an employee ID and selects its first approved request, including historical requests. Live requires exactly one approved request for the employee across complete pages and matching request identity. Ambiguous recall is refused, rather than choosing a different request.
-- Recall always credits annual leave on the current server, even for official duty/non-deducting leave. Live refuses recall unless this is leave with a verified balance-deducting type. Correct support for other recalls requires a server balance calculation fix.
-- Cancellation records status but currently does not restore annual leave deducted at creation. Confirmation explicitly identifies the HR reconciliation requirement. No client-side balance mutation attempts to compensate.
-- Updating official duty/exit passes currently requires a leave type on the server, although creation does not. Live explains and validates that contract. A request without an eligible type cannot be correctly edited until the server fixes its update rule.
-- Overtime total hours truncate fractions and become negative overnight on the server. Live displays exact requested fractional same-day hours alongside the reported whole hours and refuses new/edited overnight periods. Overnight support needs a server contract/calculation change.
-- Reapplication resets approval records on the server; the UI states this and does not disguise it as a normal edit. Several backend actions use authentication without fine-grained authorization/concurrency guarantees. Frontend preflight cannot eliminate a race with another client.
+- Recall sends the chosen request, so another approved request for the same employee does not matter.
+- The server returns days only for leave that used them, so official duty and other leave can be recalled too.
+- Cancelling approved leave returns its days to the balance.
+- Official duty and exit passes can be edited without a leave type.
+- Applying again after a rejection needs `CanCreateLeaveRequest`.
+- Overtime may run past midnight, up to 12 hours. The server calculates the same hours with fractions.
+- Reapplication restarts the approval, and the server checks the new dates and balance; the UI states this and does not disguise it as a normal edit. Several backend actions use authentication without fine-grained authorization/concurrency guarantees. Frontend preflight cannot eliminate a race with another client.
 
 ## Desktop session repair
 

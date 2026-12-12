@@ -18,10 +18,12 @@ const original: Leave = {
   startDate: "2026-11-02T00:00:00Z",
   endDate: "2026-11-03T00:00:00Z",
   leaveTypeId: typeId,
+  contactPerson: "Contact",
+  contactPersonNumber: "0200000000",
 };
 function Probe({ existing, files, category }: { existing: Leave | null; files: File[]; category: Category }) {
   const save = useLeaveSave(existing, () => {});
-  const values = { ...leaveDefaults(category, original), destination: "Supplier site", files };
+  const values = { ...leaveDefaults(category, existing ?? original), destination: "Supplier site", files };
   return (
     <>
       <button disabled={!save.allowed || save.busy} onClick={() => void save.save(values)}>
@@ -120,4 +122,13 @@ it("does not repeat an ambiguous create when the user retries after a server fai
   await user.click(screen.getByRole("button"));
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("previous save was not confirmed"));
   expect(page.writes()).toHaveLength(1);
+});
+it("updates official duty that has no leave type", async () => {
+  const duty: Leave = { ...original, requestCategory: 3, leaveTypeId: null };
+  const page = open(duty, [], 3);
+  page.state.fresh = structuredClone(duty);
+  await waitFor(() => expect(screen.getByRole("button").hasAttribute("disabled")).toBe(false));
+  await userEvent.click(screen.getByRole("button"));
+  await screen.findByText("Request saved");
+  expect(JSON.parse(page.writes()[0]?.body ?? "{}")).toMatchObject({ requestCategory: 3, leaveTypeId: null });
 });
