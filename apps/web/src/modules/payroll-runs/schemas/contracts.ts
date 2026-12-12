@@ -48,10 +48,43 @@ export const slipSchema = z.object({
   payeTax: amount,
   totalDeductions: amount,
   netPay: amount,
+  monthlySalary: amount,
+  pensionablePay: amount,
+  tier3Contribution: amount,
+  otherTaxablePay: amount,
+  bonus: amount,
+  bonusAtSpecialRate: amount,
+  bonusTax: amount,
+  overtimeAtSpecialRate: amount,
+  overtimeTax: amount,
+  periodDays: z.number().int().nonnegative(),
+  paidDays: z.number().int().nonnegative(),
+  unpaidLeaveDays: z.number().int().nonnegative(),
+  /** Set on the final pay of someone who has left. */
+  leftOn: date.nullish().transform((value) => value ?? null),
   lineItems: z.array(
     z.object({ description: text, type: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]), amount }),
   ),
 });
+export const payChangeKinds = ["Salary", "Addition", "Deduction", "Tax relief"] as const;
+export const payChangesSchema = z.array(
+  z.object({
+    employeeId: z.uuid(),
+    employeeName: text,
+    staffNumber: text,
+    kind: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+    description: text,
+    amount,
+    previousAmount: amount.nullish(),
+    removed: z.boolean(),
+    effectiveFrom: date,
+    changedBy: text,
+    changedAt: date,
+  }),
+);
+export const payrollChecksSchema = z.array(z.object({ employeeId: z.uuid(), employeeName: text, staffNumber: text, message: z.string().min(1) }));
+export type PayrollCheck = z.infer<typeof payrollChecksSchema>[number];
+export type PayChange = z.infer<typeof payChangesSchema>[number];
 const meta = { pageIndex: z.number().int().positive(), pageCount: z.number().int().nonnegative(), totalRecordCount: z.number().int().nonnegative() };
 export const runsSchema = z.object({ ...meta, data: z.array(runSchema) });
 export const slipsSchema = z.object({ ...meta, data: z.array(slipSchema) });
@@ -67,5 +100,10 @@ export const payrollPermissions = {
   payslip: "CanViewPayslip",
   advice: "CanExportBankAdvice",
   register: "CanExportPayrollRegister",
+  paye: "CanExportPayeReturn",
+  annualPaye: "CanExportAnnualPayeReturn",
+  ssnit: "CanExportSsnitReturn",
+  tier2: "CanExportTier2Return",
+  compensation: "CanViewCompensation",
 } as const;
 export const statuses = ["Draft", "Pending approval", "Approved", "Processed", "Cancelled"] as const;

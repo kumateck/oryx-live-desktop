@@ -145,6 +145,22 @@ export const navigationCatalog = [
         "permissions": [
           "CanTransferApprovalRights"
         ]
+      },
+      {
+        "id": "main.my-shifts",
+        "label": "My Shifts",
+        "path": "/my-shifts",
+        "permissions": [
+          "CanViewOwnShifts"
+        ]
+      },
+      {
+        "id": "main.my-leave",
+        "label": "My Leave",
+        "path": "/my-leave",
+        "permissions": [
+          "CanViewOwnLeave"
+        ]
       }
     ]
   },
@@ -814,6 +830,30 @@ export const navigationCatalog = [
         "path": "/production/white-placebo",
         "permissions": [
           "CanViewWhitePlacebo"
+        ]
+      },
+      {
+        "id": "production-planning.shift-handovers",
+        "label": "Shift Handovers",
+        "path": "/production/shift-handovers",
+        "permissions": [
+          "CanViewShiftHandovers"
+        ]
+      },
+      {
+        "id": "production-planning.step-exceptions",
+        "label": "Step Exceptions",
+        "path": "/production/step-exceptions",
+        "permissions": [
+          "CanViewStepExceptions"
+        ]
+      },
+      {
+        "id": "production-planning.step-signing",
+        "label": "Batch Step Signing",
+        "path": "/settings/step-signing",
+        "permissions": [
+          "CanViewStepSigningRules"
         ]
       }
     ]
@@ -1794,7 +1834,9 @@ export const navigationCatalog = [
         "label": "Leave Management",
         "permissions": [
           "CanViewLeaveRequests",
-          "CanViewLeaveType"
+          "CanViewLeaveType",
+          "CanViewLeaveBalances",
+          "CanViewLeaveRules"
         ],
         "children": [
           {
@@ -1811,6 +1853,22 @@ export const navigationCatalog = [
             "path": "/hr/leave-configuration",
             "permissions": [
               "CanViewLeaveType"
+            ]
+          },
+          {
+            "id": "human-resource.leave-management.leave-balances",
+            "label": "Leave Balances",
+            "path": "/hr/leave-balances",
+            "permissions": [
+              "CanViewLeaveBalances"
+            ]
+          },
+          {
+            "id": "human-resource.leave-management.leave-rules",
+            "label": "Leave Rules",
+            "path": "/settings/leave-rules",
+            "permissions": [
+              "CanViewLeaveRules"
             ]
           }
         ]
@@ -1849,7 +1907,12 @@ export const navigationCatalog = [
           "CanViewShiftTypes",
           "CanViewShiftCategories",
           "CanViewWorkingHoursPolicy",
-          "CanViewShiftScheduleReportUpload"
+          "CanViewShiftScheduleReportUpload",
+          "CanViewShiftCrews",
+          "CanViewShiftPatterns",
+          "CanViewShiftSwapRequests",
+          "CanViewShiftRosterRules",
+          "CanViewStaffingNeeds"
         ],
         "children": [
           {
@@ -1882,6 +1945,46 @@ export const navigationCatalog = [
             "path": "/settings/shift-categories",
             "permissions": [
               "CanViewShiftCategories"
+            ]
+          },
+          {
+            "id": "human-resource.shift-scheduling.shift-crews",
+            "label": "Shift Crews",
+            "path": "/settings/shift-crews",
+            "permissions": [
+              "CanViewShiftCrews"
+            ]
+          },
+          {
+            "id": "human-resource.shift-scheduling.shift-patterns",
+            "label": "Shift Patterns",
+            "path": "/settings/shift-patterns",
+            "permissions": [
+              "CanViewShiftPatterns"
+            ]
+          },
+          {
+            "id": "human-resource.shift-scheduling.shift-swaps",
+            "label": "Shift Swaps",
+            "path": "/shift-swaps",
+            "permissions": [
+              "CanViewShiftSwapRequests"
+            ]
+          },
+          {
+            "id": "human-resource.shift-scheduling.roster-rules",
+            "label": "Roster Rules",
+            "path": "/settings/shift-roster-rules",
+            "permissions": [
+              "CanViewShiftRosterRules"
+            ]
+          },
+          {
+            "id": "human-resource.shift-scheduling.staffing-needs",
+            "label": "Staffing Needs",
+            "path": "/settings/staffing-needs",
+            "permissions": [
+              "CanViewStaffingNeeds"
             ]
           },
           {
@@ -1972,6 +2075,92 @@ export const navigationCatalog = [
               "CanViewPerformanceReviews"
             ]
           }
+        ]
+      },
+      {
+        "id": "human-resource.training",
+        "label": "Training",
+        "permissions": [
+          "CanViewTrainingRecords",
+          "CanViewSkills"
+        ],
+        "children": [
+          {
+            "id": "human-resource.training.training-records",
+            "label": "Training Records",
+            "path": "/hr/training-records",
+            "permissions": [
+              "CanViewTrainingRecords"
+            ]
+          },
+          {
+            "id": "human-resource.training.skills",
+            "label": "Skills",
+            "path": "/settings/skills",
+            "permissions": [
+              "CanViewSkills"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "human-resource.recruitment",
+        "label": "Recruitment",
+        "path": "/hr/recruitment",
+        "permissions": [
+          "CanViewVacancies"
+        ]
+      },
+      {
+        "id": "human-resource.employment",
+        "label": "Contracts and Leavers",
+        "permissions": [
+          "CanViewEmploymentContracts",
+          "CanViewLeavers",
+          "CanViewEmploymentRules",
+          "CanViewLeaverChecklist"
+        ],
+        "children": [
+          {
+            "id": "human-resource.employment.contracts",
+            "label": "Employment Contracts",
+            "path": "/hr/employment-contracts",
+            "permissions": [
+              "CanViewEmploymentContracts"
+            ]
+          },
+          {
+            "id": "human-resource.employment.leavers",
+            "label": "Leavers",
+            "path": "/hr/leavers",
+            "permissions": [
+              "CanViewLeavers"
+            ]
+          },
+          {
+            "id": "human-resource.employment.rules",
+            "label": "Employment Rules",
+            "path": "/settings/employment-rules",
+            "permissions": [
+              "CanViewEmploymentRules"
+            ]
+          },
+          {
+            "id": "human-resource.employment.leaver-checklist",
+            "label": "Leaver Checklist",
+            "path": "/settings/leaver-checklist",
+            "permissions": [
+              "CanViewLeaverChecklist"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "human-resource.staff-cases",
+        "label": "Discipline and Grievances",
+        "path": "/hr/staff-cases",
+        "permissions": [
+          "CanViewStaffCases"
         ]
       }
     ]
@@ -2435,7 +2624,10 @@ export const navigationCatalog = [
           "CanExportPackagingMaterialSpecification",
           "CanViewSupplierDirectoryReport",
           "CanViewManufacturerDirectoryReport",
-          "CanPrintApprovedVendorList"
+          "CanPrintApprovedVendorList",
+          "CanViewAttendanceExceptionsReport",
+          "CanViewAttendanceHoursReport",
+          "CanViewAttendanceTrendReport"
         ]
       }
     ]

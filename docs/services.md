@@ -41,7 +41,7 @@ Read-only viewer builds expose only an assigned-file read and render-error callb
 
 ## Five-domain migration in progress (2026-10-21)
 
-Reports compose existing `/api/v1/report/*`, material/product catalogs and production-schedule endpoints. Validated handwritten adapters correct four response shapes without editing generated endpoints. Employee workflows use existing `/api/v1/employee` profile/assignment/status/email endpoints, multipart `/api/v1/file/Employee/{id}`, and the existing onboarding invitation endpoint. Attendance uses existing summary/day reads and multipart `/api/v1/attendance-records/upload/{date}` with the date query parameter as well. No server endpoint was added. See [contracts and limitations](implementation-2026-10-20/reports-and-hr.md) and the [implementation tracker](implementation-2026-10-20/README.md).
+Reports compose existing `/api/v1/report/*`, material/product catalogs and production-schedule endpoints. Validated handwritten adapters correct four response shapes without editing generated endpoints. Employee workflows use existing `/api/v1/employee` profile/assignment/status/email endpoints, multipart `/api/v1/file/Employee/{id}`, and the existing onboarding invitation endpoint. Attendance uses existing summary/day reads and multipart `/api/v1/attendance-records/upload`, which takes several days in one file. No server endpoint was added. See [contracts and limitations](implementation-2026-10-20/reports-and-hr.md) and the [implementation tracker](implementation-2026-10-20/README.md).
 
 ## Desktop session persistence — 2026-10-21
 

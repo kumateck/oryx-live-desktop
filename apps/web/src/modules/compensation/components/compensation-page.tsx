@@ -16,7 +16,12 @@ import { CompensationRecord } from "./compensation-record";
 import { CompensationHistory } from "./compensation-history";
 import { SalaryEditor } from "./salary-editor";
 import { AdjustmentsSection } from "./adjustments-section";
-const selection = z.object({ employee: z.object({ value: z.uuid(), label: z.string() }).nullable() });
+const currentStaff = { value: "0" as const, label: "Current staff" };
+const registers = [currentStaff, { value: "1" as const, label: "Former staff" }];
+const selection = z.object({
+  register: z.object({ value: z.enum(["0", "1"]), label: z.string() }).nullable(),
+  employee: z.object({ value: z.uuid(), label: z.string() }).nullable(),
+});
 function EmployeeCompensation({ id, name }: { id: string; name: string }) {
   const query = compensationApi.useEmployeeCompensationQuery(id);
   const { has } = useAccess();
@@ -65,13 +70,15 @@ function EmployeeCompensation({ id, name }: { id: string; name: string }) {
 }
 export function CompensationPage() {
   const dispatch = useApiDispatch();
-  const form = useForm<z.infer<typeof selection>>({ resolver: zodResolver(selection), defaultValues: { employee: null } });
+  const form = useForm<z.infer<typeof selection>>({ resolver: zodResolver(selection), defaultValues: { register: currentStaff, employee: null } });
+  const register = useWatch({ control: form.control, name: "register" });
+  const status = register?.value === "1" ? 1 : 0;
   const employee = useWatch({ control: form.control, name: "employee" });
   const load = useCallback(
     async (searchQuery: string, page: number, signal: AbortSignal) => {
       const request = dispatch(
         hrApi.endpoints.getApiV1Employee.initiate(
-          { module: "HR Management", subModule: "Employee Compensation", status: 0, page, pageSize: 30, searchQuery },
+          { module: "HR Management", subModule: "Employee Compensation", status, page, pageSize: 30, searchQuery },
           { subscribe: false, forceRefetch: true },
         ),
       );
@@ -94,16 +101,17 @@ export function CompensationPage() {
         signal.removeEventListener("abort", abort);
       }
     },
-    [dispatch],
+    [dispatch, status],
   );
   const fields: WizardField<z.infer<typeof selection>>[] = [
-    { type: I.SELECT, name: "employee", label: "Employee", mode: "single", source: "async", loadOptions: load, placeholder: "Choose an active employee" },
+    { type: I.SELECT, name: "register", label: "Show", mode: "single", source: "sync", options: registers, description: "Former staff may still be owed final pay." },
+    { type: I.SELECT, name: "employee", label: "Employee", mode: "single", source: "async", loadOptions: load, placeholder: "Choose an employee" },
   ];
   return (
     <section className="space-y-5">
       <PageHeader title="Employee compensation" crumbs={[{ label: "Human resources" }, { label: "Employee compensation" }]} />
       <div className="max-w-xl">
-        <FormWizard form={form} fields={fields} />
+        <FormWizard key={status} form={form} fields={fields} className="sm:grid-cols-2" />
       </div>
       {employee ? (
         <EmployeeCompensation key={employee.value} id={employee.value} name={employee.label} />

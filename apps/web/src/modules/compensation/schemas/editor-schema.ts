@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { taxStatuses } from "./contracts";
 import type { Compensation, CompensationBody, AdjustmentKind, AdjustmentBody } from "./contracts";
 const option = z.object({ value: z.string(), label: z.string() }).nullable();
 export const salarySchema = z
@@ -10,6 +11,9 @@ export const salarySchema = z
     account: z.string().trim(),
     tin: z.string().trim(),
     tier3: z.boolean(),
+    tier3Rate: z.union([z.number().finite().nonnegative(), z.nan().transform(() => null), z.null()]),
+    taxStatus: z.object({ value: z.enum(["0", "1", "2"]), label: z.string() }),
+    ssnitExempt: z.boolean(),
     from: z.date().nullable(),
     allowances: z
       .array(
@@ -24,6 +28,8 @@ export const salarySchema = z
   })
   .superRefine((v, context) => {
     if (!v.from) context.addIssue({ code: "custom", path: ["from"], message: "Choose the effective date for this new compensation record." });
+    if (v.tier3 && (v.tier3Rate === null || v.tier3Rate <= 0 || v.tier3Rate > 16.5))
+      context.addIssue({ code: "custom", path: ["tier3Rate"], message: "Enter a percentage of basic salary above 0, up to 16.5." });
     if (v.grade && !z.uuid().safeParse(v.grade.value).success) context.addIssue({ code: "custom", path: ["grade"], message: "Choose a valid pay grade." });
   });
 export type SalaryValues = z.infer<typeof salarySchema>;
@@ -37,6 +43,9 @@ export function salaryDefaults(row: Compensation | null): SalaryValues {
     account: row?.bankAccountNumber ?? "",
     tin: row?.tinNumber ?? "",
     tier3: row?.tier3VoluntaryEnrolled ?? false,
+    tier3Rate: row?.tier3VoluntaryEnrolled ? row.tier3Rate : null,
+    taxStatus: row?.taxStatus === 1 ? { value: "1", label: taxStatuses[1] } : row?.taxStatus === 2 ? { value: "2", label: taxStatuses[2] } : { value: "0", label: taxStatuses[0] },
+    ssnitExempt: row?.ssnitExempt ?? false,
     from: null,
     allowances: (row?.allowances ?? []).map((allowance) => ({
       type: {
@@ -62,6 +71,9 @@ export function salaryPayload(v: SalaryValues, employeeId: string): Compensation
     bankAccountNumber: v.account,
     tinNumber: v.tin,
     tier3VoluntaryEnrolled: v.tier3,
+    tier3Rate: v.tier3 ? (v.tier3Rate ?? 0) : 0,
+    taxStatus: v.taxStatus.value === "1" ? 1 : v.taxStatus.value === "2" ? 2 : 0,
+    ssnitExempt: v.ssnitExempt,
     effectiveFrom: dateString(v.from),
     allowances: v.allowances.map((row) => ({
       type: row.type.value === "0" ? 0 : row.type.value === "1" ? 1 : row.type.value === "2" ? 2 : row.type.value === "3" ? 3 : 4,
@@ -101,12 +113,7 @@ export function adjustmentPayload(v: AdjustmentValues, employeeId: string, kind:
     isRecurring: v.recurring,
     isTaxable: v.taxable,
     effectiveFrom: dateString(v.from),
-    effectiveTo: v.to ? dateString(v.to) : null,
+    // A one-off item is taken once, so it has no end.
+    effectiveTo: v.to && (kind === "relief" || v.recurring) ? dateString(v.to) : null,
   };
-}
-
-export function adjustmentDurationProblem(values: AdjustmentValues, kind: AdjustmentKind): string | null {
-  return kind !== "relief" && !values.recurring && !values.to
-    ? "A non-recurring adjustment needs an end date. The current server applies every overlapping effective record regardless of its recurring flag."
-    : null;
 }

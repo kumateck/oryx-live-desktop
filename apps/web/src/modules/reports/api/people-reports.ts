@@ -9,6 +9,8 @@ import { ReportKey, reportsAudit, type ReportOutput } from "../lib/report-model"
 import { binaryChoice, ternaryChoice, departmentParam, periodParams, reportBoundary } from "../lib/filter-params";
 import { employeeMasterSheet, staffGradeDepartmentsSheet, staffGradeTotalsSheet, movementDepartmentsSheet, movementTotalsSheet, staffDepartmentsSheet, staffTotalsSheet, genderDepartmentsSheet, genderTotalsSheet, leaveDepartmentsSheet, turnoverDepartmentsSheet } from "../lib/people-adapters-1";
 import { dailyAttendanceSheet, departmentAttendanceSheet, attendanceExceptionsSheet, attendanceTotalsSheet } from "../lib/attendance-adapters";
+import { attendanceExceptionsOutput, attendanceHoursOutput, attendanceTrendOutput } from "../lib/attendance-analysis-sheets";
+import { attendanceAnalysisApi } from "./attendance-analysis";
 import { reportContractApi } from "./contract-adapters";
 import { reportRequest } from "./request";
 const options = { subscribe: false, forceRefetch: true };
@@ -61,6 +63,14 @@ export async function loadPeopleReport(dispatch: ApiDispatch, key: ReportKey, fi
         attendanceExceptionsSheet("Attendance exceptions", (result.systemStatistics?.departments ?? []).filter((row) => !f.department || row.department === (f.department.name ?? f.department.label))),
         ...(!f.department && result.systemStatistics?.totals ? [attendanceTotalsSheet("Organisation attendance totals", [result.systemStatistics.totals])] : [])],
         warnings: f.department ? ["Organisation attendance totals are shown only when all departments are selected."] : [] };
+    }
+    case ReportKey.AttendanceExceptions: case ReportKey.AttendanceHours: case ReportKey.AttendanceTrend: {
+      if (!f.startDate || !f.endDate) throw new Error("Choose a start date and an end date.");
+      const args = { ...reportsAudit, ...departmentParam(f), startDate: reportBoundary(f.startDate), endDate: reportBoundary(f.endDate) };
+      const endpoints = attendanceAnalysisApi.endpoints;
+      if (key === ReportKey.AttendanceExceptions) return attendanceExceptionsOutput(await request(dispatch(endpoints.readAttendanceExceptions.initiate(args, options)), signal));
+      if (key === ReportKey.AttendanceHours) return attendanceHoursOutput(await request(dispatch(endpoints.readAttendanceHours.initiate(args, options)), signal));
+      return attendanceTrendOutput(await request(dispatch(endpoints.readAttendanceTrend.initiate(args, options)), signal));
     }
     default: throw new Error("This report does not belong to HR reporting.");
   }

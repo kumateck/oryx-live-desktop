@@ -1,46 +1,31 @@
-import { assignmentKey, type Assignment, type AssignBody, type SwapBody, type Schedule } from "./contracts";
-export function assignmentReconciliation(rows: Assignment[], schedule: Schedule, body: AssignBody): string | null {
-  const date = new Date(`${schedule.startDate.slice(0, 10)}T00:00:00Z`);
-  const end = schedule.endDate.slice(0, 10);
-  const wanted = new Set(body.employeeIds);
-  let count = 0;
-  for (; date.toISOString().slice(0, 10) <= end; date.setUTCDate(date.getUTCDate() + 1)) {
-    if (++count > 366) return "The schedule exceeds the supported 366-day reconciliation limit.";
-    const day = date.toISOString().slice(0, 10);
-    const row = rows.find(
-      (r) => r.scheduleDate.slice(0, 10) === day && r.shiftType.shiftTypeId === body.shiftTypeId && r.shiftCategory.id === body.shiftCategoryId,
-    );
-    if (!row || [...wanted].some((id) => !row.employees.some((e) => e.employeeId === id)))
-      return "The server accepted the assignment request but did not assign every selected employee on every schedule date. Inspect the calendar; do not repeat the batch.";
+import { assignmentKey, type Assignment, type AssignBody, type ReturnShift, type SwapBody } from "./contracts";
+import type { RosterResult } from "./roster-result";
+/** Checks the calendar against what the server said it saved. */
+export function assignmentReconciliation(rows: Assignment[], groups: Pick<AssignBody, "shiftTypeId" | "shiftCategoryId" | "employeeIds">[], result: RosterResult): string | null {
+  for (const item of result.assigned) {
+    const group = groups.find((g) => g.employeeIds.includes(item.employeeId));
+    const days = rows.filter(
+      (r) =>
+        r.shiftType.shiftTypeId === group?.shiftTypeId &&
+        r.shiftCategory.id === group.shiftCategoryId &&
+        r.employees.some((e) => e.employeeId === item.employeeId),
+    ).length;
+    if (!group || !item.days || days < item.days)
+      return "The server accepted the change, but the calendar does not show every day it reported. Inspect the calendar; do not repeat the batch.";
   }
-  return null;
+  return result.assigned.length ? null : "The server accepted the change but rostered nobody. Inspect the calendar.";
 }
 export function swapReconciliation(before: Assignment[], after: Assignment[], body: SwapBody): string | null {
-  const target = after.find(
-    (r) =>
-      r.scheduleDate.slice(0, 10) === body.scheduleDate.slice(0, 10) &&
-      r.shiftType.shiftTypeId === body.shiftTypeId &&
-      r.shiftCategory.id === body.shiftCategoryId,
-  );
-  if (!target || target.employees.some((e) => e.employeeId === body.employeeId) || !target.employees.some((e) => e.employeeId === body.newEmployeeId))
-    return "The replacement was not confirmed in the calendar. Inspect the current assignment before retrying.";
-  const unchanged = (rows: Assignment[]) =>
-    rows
-      .flatMap((r) =>
-        r.employees
-          .filter(
-            (e) =>
-              !(
-                r.scheduleDate.slice(0, 10) === body.scheduleDate.slice(0, 10) &&
-                r.shiftType.shiftTypeId === body.shiftTypeId &&
-                r.shiftCategory.id === body.shiftCategoryId &&
-                (e.employeeId === body.employeeId || e.employeeId === body.newEmployeeId)
-              ),
-          )
-          .map((e) => `${assignmentKey(r)}:${e.employeeId}`),
-      )
-      .sort();
+  const key = (shift: ReturnShift, employeeId: string) => `${shift.scheduleDate.slice(0, 10)}:${shift.shiftCategoryId}:${shift.shiftTypeId}:${employeeId}`;
+  const people = (rows: Assignment[]) => rows.flatMap((r) => r.employees.map((e) => `${assignmentKey(r)}:${e.employeeId}`));
+  const left = [key(body, body.employeeId), ...(body.return ? [key(body.return, body.newEmployeeId)] : [])];
+  const joined = [key(body, body.newEmployeeId), ...(body.return ? [key(body.return, body.employeeId)] : [])];
+  const now = new Set(people(after));
+  if (left.some((item) => now.has(item)) || joined.some((item) => !now.has(item)))
+    return `The ${body.return ? "exchange" : "replacement"} was not confirmed in the calendar. Inspect the current assignment before retrying.`;
+  const changed = new Set([...left, ...joined]);
+  const unchanged = (rows: Assignment[]) => people(rows).filter((item) => !changed.has(item)).sort();
   if (JSON.stringify(unchanged(before)) !== JSON.stringify(unchanged(after)))
-    return "Other assignments changed during replacement. Review the complete calendar.";
+    return "Other assignments changed at the same time. Review the complete calendar.";
   return null;
 }

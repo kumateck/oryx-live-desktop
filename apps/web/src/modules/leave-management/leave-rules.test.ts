@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { day, recallBalanceProblem, uniqueRecallTarget, leaveEvidence, mayCancel, mayRecall, mayEdit, weekdays, LeaveStatus, type Leave } from "./lib/leave";
+import { day, leaveEvidence, mayCancel, mayRecall, mayEdit, weekdays, LeaveStatus, type Leave } from "./lib/leave";
 import { leaveSchema, leaveDefaults, changeProblem } from "./schemas/leave-schema";
 const employee = "258da105-a506-44a9-8ff5-8d005a54f294";
 const leaveType = "558da105-a506-44a9-8ff5-8d005a54f294";
@@ -14,6 +14,8 @@ const base: Leave = {
   paidDays: 0,
   unpaidDays: 2,
   leaveTypeId: leaveType,
+  contactPerson: "Contact",
+  contactPersonNumber: "0200000000",
 };
 it("accepts the zero-valued leave category and preserves zero leave totals", () => {
   const values = leaveDefaults(0, base);
@@ -34,16 +36,25 @@ it("counts weekdays exactly and validates absence contacts and duration", () => 
   expect(leaveSchema.safeParse({ ...values, contactPhone: "" }).success).toBe(false);
   expect(leaveSchema.safeParse({ ...values, to: date("2026-10-28") }).success).toBe(false);
 });
+it("asks for a contact before the server refuses leave without one", () => {
+  const leave = { ...leaveDefaults(0, base), contactPerson: "Contact", contactPhone: "0200000000" };
+  expect(leaveSchema.safeParse(leave).success).toBe(true);
+  expect(leaveSchema.safeParse({ ...leave, contactPerson: "" }).success).toBe(false);
+  expect(leaveSchema.safeParse({ ...leave, contactPhone: "" }).success).toBe(false);
+});
 it("requires one calendar day for an exit pass and validates all date orderings", () => {
   const values = leaveDefaults(2, { ...base, leaveTypeId: null });
   expect(leaveSchema.safeParse(values).success).toBe(false);
   expect(leaveSchema.safeParse({ ...values, to: values.from }).success).toBe(true);
   expect(leaveSchema.safeParse({ ...leaveDefaults(0, base), to: date("2026-10-25") }).success).toBe(false);
 });
-it("cancels only future approved requests, using the server's calendar-day boundary", () => {
+it("cancels waiting requests and future approved leave, using the server's calendar-day boundary", () => {
   expect(mayCancel({ ...base, leaveStatus: 1 }, "2026-10-25")).toBe(true);
   expect(mayCancel({ ...base, leaveStatus: 1 }, "2026-10-26")).toBe(false);
-  expect(mayCancel(base, "2026-10-25")).toBe(false);
+  expect(mayCancel(base, "2026-10-28")).toBe(true);
+  expect(mayCancel({ ...base, leaveStatus: LeaveStatus.Reapplied }, "2026-10-28")).toBe(true);
+  for (const leaveStatus of [LeaveStatus.Rejected, LeaveStatus.Expired, LeaveStatus.Recalled, LeaveStatus.Cancelled] as const)
+    expect(mayCancel({ ...base, leaveStatus }, "2026-10-25")).toBe(false);
 });
 it("recalls only ongoing approved leave or official duty, including the final day", () => {
   expect(mayRecall({ ...base, leaveStatus: 1 }, "2026-10-27")).toBe(true);
@@ -61,18 +72,4 @@ it("preserves state evidence and allows reapplication only after rejection", () 
   expect(changeProblem(base, "reapply", values)).toContain("rejected");
   expect(changeProblem({ ...base, leaveStatus: 2 }, "reapply", values)).toBeNull();
   expect(day(values.date)).toBe("2026-11-02");
-});
-
-it("refuses employee-only recall when another historical approved request could be selected", () => {
-  const approved = { ...base, leaveStatus: LeaveStatus.Approved };
-  expect(uniqueRecallTarget(approved, [approved])).toBe(true);
-  expect(uniqueRecallTarget(approved, [approved, { ...approved, id: "old-request", startDate: "2020-01-01", endDate: "2020-01-02" }])).toBe(false);
-  expect(uniqueRecallTarget(approved, [{ ...approved, id: "different" }])).toBe(false);
-  expect(uniqueRecallTarget(approved, [approved, { ...approved, id: "other-employee", employeeId: "other" }])).toBe(true);
-});
-
-it("does not recall official duty or non-deducting leave through the server's unconditional balance-credit command", () => {
-  expect(recallBalanceProblem({ ...base, requestCategory: 3 })).toContain("credits annual leave");
-  expect(recallBalanceProblem({ ...base, leaveType: { deductFromBalance: false } })).not.toBeNull();
-  expect(recallBalanceProblem({ ...base, leaveType: { deductFromBalance: true } })).toBeNull();
 });

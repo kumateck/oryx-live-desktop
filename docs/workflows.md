@@ -102,7 +102,7 @@ Read-only desktop acceptance (2026-10-20): rebuilt Word/PDF/Excel engines render
 
 ## Reports and employee migration (2026-10-21)
 
-Report generation creates a complete filtered snapshot; failed pagination/cancellation cannot produce a partial export. Readiness never treats unavailable definitions as configured. Employee edits preserve existing employment state after fresh evidence checks; assignment is the separate explicit activation workflow. Profile-save and photograph-upload failures have separate retry behavior. Attendance upload requires a valid preview and confirmation, and leaves identity/transaction validation with the server. The overall five-domain migration is still in progress; see [workflow details and remaining work](implementation-2026-10-20/reports-and-hr.md).
+Report generation creates a complete filtered snapshot; failed pagination/cancellation cannot produce a partial export. Readiness never treats unavailable definitions as configured. Employee edits preserve existing employment state after fresh evidence checks; assignment is the separate explicit activation workflow. Profile-save and photograph-upload failures have separate retry behavior. Attendance upload accepts an export covering several days, marks rows it cannot read in the preview, and after confirmation shows what the server saved, what it already had and which rows it left out. Both upload screens use `shared/attendance`. The overall five-domain migration is still in progress; see [workflow details and remaining work](implementation-2026-10-20/reports-and-hr.md).
 
 ## Desktop session persistence — 2026-10-21
 
@@ -110,11 +110,15 @@ Closing or quitting Oryx Live preserves the encrypted desktop sign-in. Reopening
 
 ## HR operational requests — 2026-10-21
 
-Live supports leave creation/detail edits, explicit rejected-request reapplication, future approved cancellation and guarded ongoing recall; overtime and staff requisition authoring/details and pending/new deletion. Each action rechecks current permissions and fresh state. Ambiguous creates cannot be repeated silently; failed leave files retry only attachment upload. Unsafe balance-credit recalls and unsupported overnight overtime are refused. Cancellation identifies the server balance-reconciliation gap. Full rules and remaining server fixes are in `implementation-2026-10-20/hr-requests-and-session.md`.
+Live supports leave creation/detail edits, explicit rejected-request reapplication, future approved cancellation and guarded ongoing recall; overtime and staff requisition authoring/details and pending/new deletion. Each action rechecks current permissions and fresh state. Ambiguous creates cannot be repeated silently; failed leave files retry only attachment upload. Recall ends the chosen request. Overtime may run past midnight, up to 12 hours. Cancelling, rejecting and recalling leave return its days to the balance. Full rules and remaining server fixes are in `implementation-2026-10-20/hr-requests-and-session.md`.
+
+Leave balances (`/hr/leave-balances`) list each active employee's leave year. Opening a person shows every line behind the balance, and, with the keys, adds or removes days with a reason or sets their days a year. Starting balances are pasted from a spreadsheet as staff number and days left, checked line by line, and saved all together. Leave rules (`/settings/leave-rules`) set when days are given, the leave year, the minimum and the carry-over, with optional rules per staff grade; nobody is given days until they are saved. My leave (`/my-leave`) shows the signed-in person their own balance, record and requests. The server rules are in the backend's `docs/leave-balances.md`.
+
+Making an employee inactive requires an exit reason and an exit date, which turnover and exit reports use.
 
 ## Payroll configuration and processing — 2026-10-21
 
-Payroll configuration changes recheck fresh evidence and permissions. Effective-dated compensation preserves current bank/allowance values and requires a later start date. Adjustment lists read every page. Payroll generation, assigned-stage review, processing and cancellation are explicit confirmed actions with audit headers. Approval reconciles every active employee and payslip and all summary totals. Generic payroll decisions route to dedicated HR review; drafts retaining prior payslips cannot regenerate duplicates. Existing server calculation/history/bank-snapshot limits remain explicit. See `implementation-2026-10-20/payroll.md`.
+Payroll configuration changes recheck fresh evidence and permissions. Effective-dated compensation preserves current bank/allowance values and requires a later start date. Adjustment lists read every page. Payroll generation, assigned-stage review, processing and cancellation are explicit confirmed actions with audit headers. Approval reconciles every active employee and payslip and all summary totals. Generic payroll decisions route to dedicated HR review; a rejected draft can be submitted again, which replaces its payslips. Final pay, part months, unpaid leave and one-off items are worked out by the server (backend `docs/payroll.md`). Bank advice uses current bank details. See `implementation-2026-10-20/payroll.md`.
 
 ### Performance cycles, goals and review approval
 
@@ -122,7 +126,27 @@ Cycle transitions require separate confirmation and fresh evidence. Goal authori
 
 ### Shift calendar, assignments, replacements and bulk import
 
-Schedules use their actual five-status enum. All four calendar views filter actual dates because server range/day endpoints are unfiltered. Confirmed assignment/replacement freezes evidence, rereads current state and employee availability, checks active exact-department membership and current permissions, and verifies post-write results. Whole-period assignments and imports check the complete proposed batch against hours/rest limits; the server assigns every calendar day. XLSX imports preview literal staff/category/type values and reconcile every expected employee/date rather than claiming 204 means every row succeeded. Sent commands are not replayed automatically. The corrupting update-schedule endpoint is not used. See `implementation-2026-10-20/shifts.md`.
+Schedules use their actual five-status enum. All four calendar views filter actual dates because server range/day endpoints are unfiltered. Confirmed assignment/replacement freezes evidence, rereads current state, employee availability and permissions, and verifies post-write results. The server alone decides who may be rostered: it applies working days, holidays, leave, hours and rest, and reports everyone it left out and why (backend `docs/shift-rostering.md`). Assignment, Shift upload and Upload Center show that report and check the calendar against it. People can be removed for a day or the rest of the schedule. Sent commands are not replayed automatically. See `implementation-2026-10-20/shifts.md`.
+
+Shift crews and Shift patterns, under Shift Scheduling, hold the groups that work together and the rotations they follow. Roster crews on a shift calendar puts several crews on the schedule at once, each starting on its own day of the pattern; Spread crews evenly sets those days. It needs `CanCreateShiftSchedule`, and the view keys of crews, patterns and categories for its choices. Advice such as long runs of nights is shown but does not stop the roster. A shift type has an unpaid break and can run on public holidays, and a working hours policy can average the weekly limit over up to four weeks.
+
+A shift calendar shows whether the roster is a draft, waiting for approval or published, what must be corrected first, and its history. Submit, withdraw, approve and return each ask before sending. A submitted roster offers no changes. On a published one, assigning, rostering crews, replacing, removing and uploading need `CanChangePublishedShiftRoster` as well as their own key, and ask for a reason through `shared/shifts/use-change-reason.tsx`; use it for any new change to a roster. Cancelling a published schedule also needs both keys and a reason.
+
+My shifts shows a person their own published shifts, lets them ask a colleague to take or exchange one, and lists swaps waiting for their answer. Shift swaps is where a supervisor decides them. Roster rules, in settings, holds whether approval is required, the days of notice, and who may swap.
+
+Skills and Staffing needs, in settings, say what each batch step and each line needs. Training records, under Human resources, lists who is trained and what is running out; a wrong record is withdrawn with a reason. A shift calendar lists the days that are short of people.
+
+When the signing rules are on, starting or completing a step, recording final packing and transferring finished goods can be refused because the person is off shift or not trained. The page says why and lets them give a reason and sign, or ask for an exception, as the rules allow. Nothing is sent again without their action. Step exceptions, under Production, is where someone else decides.
+
+Shift handovers, under Production, holds what each shift leaves for the next. Choosing the department fills in its open batches, which the writer can take out. A draft can be changed or deleted; once handed over it is locked, and someone else receives it. The server rules are in the backend `docs/production-staffing.md`.
+
+Employment contracts, under Human resources, opens on the people who need attention: no contract, or one or a probation about to end. A person's page holds their contracts and job history, and is where a new contract is recorded or a probation confirmed or extended. Employment rules, in settings, hold the usual lengths that fill in the form.
+
+Leavers lists who is leaving. Each department signs off its own lines of the checklist, set under Leaver checklist in settings. The page says what still holds up completing, and only people who manage leavers see the reason, the unused leave and the final pay note. Completing it ends the person's access.
+
+Recruitment opens a vacancy from an approved staff requisition and takes each candidate from applying to hired, which sends the joining form. The actions follow the candidate's stage. Details can be erased once someone is no longer considered.
+
+Discipline and grievances holds staff cases. The server never returns a case to the person it names, and someone other than whoever decided answers an appeal. My leave also lets staff request their own leave and take back a request that is still waiting. The server rules are in the backend `docs/hr-functions.md`.
 
 ### Store-vendor maintenance
 

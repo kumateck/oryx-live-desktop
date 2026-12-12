@@ -95,6 +95,11 @@ export const performanceApi = api.enhanceEndpoints({ addTagTypes: [tag] }).injec
       query: ({ id, body }) => ({ url: `${path("reviews", id)}/self-assessment`, method: "POST", body, headers }),
       invalidatesTags: (_r, error) => (error ? [] : list),
     }),
+    /** Enters the self-assessment for another employee. */
+    recordSelfAssessment: build.mutation<void, { id: string; body: SelfAssessment }>({
+      query: ({ id, body }) => ({ url: `${path("reviews", id)}/self-assessment/on-behalf`, method: "POST", body, headers }),
+      invalidatesTags: (_r, error) => (error ? [] : list),
+    }),
     submitManagerReview: build.mutation<void, { id: string; body: ManagerAssessment }>({
       query: ({ id, body }) => ({ url: `${path("reviews", id)}/manager-review`, method: "POST", body, headers }),
       invalidatesTags: (_r, error) => (error ? [] : list),

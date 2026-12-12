@@ -1,7 +1,7 @@
 import type { WizardField, SelectPage } from "@/shared/forms/form-wizard-types";
 import { InputTypes as I } from "@/shared/forms/input-types";
 import { LeaveCategory } from "../lib/leave";
-import type { LeaveValues } from "../schemas/leave-schema";
+import { needsContact, type LeaveValues } from "../schemas/leave-schema";
 export function leaveFields(
   category: 0 | 1 | 2 | 3,
   editing: boolean,
@@ -24,17 +24,14 @@ export function leaveFields(
       label: "Leave type",
       mode: "single",
       source: "async",
-      required: editing || category === LeaveCategory.Leave || category === LeaveCategory.Absence,
+      required: category === LeaveCategory.Leave || category === LeaveCategory.Absence,
       loadOptions: (search, page, signal) => loader("type", search, page, signal),
-      description:
-        editing && category >= 2
-          ? "The current server requires a leave type for updates. Existing types must match the employee's designation."
-          : "Only active types assigned to the employee's designation are offered.",
+      description: "Only active types assigned to the employee's designation are offered.",
     },
     { type: I.DATE, name: "from", label: "Start date", required: true },
     { type: I.DATE, name: "to", label: "End date", required: true },
-    { type: I.TEXT, name: "contactPerson", label: "Contact person", required: category === LeaveCategory.Absence },
-    { type: I.TEXT, name: "contactPhone", label: "Contact phone number", required: category === LeaveCategory.Absence },
+    { type: I.TEXT, name: "contactPerson", label: "Contact person", required: needsContact(category) },
+    { type: I.TEXT, name: "contactPhone", label: "Contact phone number", required: needsContact(category) },
     { type: I.TEXT, name: "destination", label: "Destination", required: category === LeaveCategory.OfficialDuty },
     { type: I.TEXTAREA, name: "justification", label: "Justification", rows: 4, className: "sm:col-span-2" },
     {

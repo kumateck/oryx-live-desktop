@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
@@ -8,7 +8,7 @@ import { useAccess } from "@/shared/auth/use-access";
 import { payrollConfigApi } from "@/shared/payroll/config-api";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { salarySchema, salaryDefaults, type SalaryValues } from "../schemas/editor-schema";
-import type { Compensation } from "../schemas/contracts";
+import { taxStatuses, type Compensation } from "../schemas/contracts";
 import { useSalarySave } from "../hooks/use-salary-save";
 import { AllowanceFields } from "./allowances-fields";
 export function SalaryEditor({ employeeId, current, onClose }: { employeeId: string; current: Compensation | null; onClose: () => void }) {
@@ -18,6 +18,7 @@ export function SalaryEditor({ employeeId, current, onClose }: { employeeId: str
   const grades = payrollConfigApi.usePayrollGradesQuery(undefined, { skip: !canGrades });
   const form = useForm<SalaryValues>({ resolver: zodResolver(salarySchema), defaultValues: salaryDefaults(original) });
   const save = useSalarySave(employeeId, original, onClose);
+  const tier3 = useWatch({ control: form.control, name: "tier3" });
   const fields: WizardField<SalaryValues>[] = [
     { type: I.NUMBER, name: "salary", label: "Basic salary (GHS)", min: 0, required: true },
     {
@@ -35,11 +36,18 @@ export function SalaryEditor({ employeeId, current, onClose }: { employeeId: str
     { type: I.TEXT, name: "account", label: "Bank account number" },
     { type: I.TEXT, name: "tin", label: "TIN" },
     {
-      type: I.SWITCH,
-      name: "tier3",
-      label: "Tier 3 voluntary pension enrollment",
-      description: "Recorded as enrollment information. The current server calculation does not create a Tier 3 contribution from this flag.",
+      type: I.SELECT,
+      name: "taxStatus",
+      label: "Taxed as",
+      mode: "single",
+      source: "sync",
+      options: taxStatuses.map((label, value) => ({ value: String(value), label })),
+      required: true,
+      description: "Non-residents and casual workers are taxed at the flat rates in the payroll rules.",
     },
+    { type: I.SWITCH, name: "ssnitExempt", label: "No SSNIT or Tier 2", description: "For someone who does not contribute, such as a person already drawing a pension." },
+    { type: I.SWITCH, name: "tier3", label: "Pays into Tier 3", description: "Taken from pay before tax." },
+    ...(tier3 ? [{ type: I.NUMBER, name: "tier3Rate", label: "Tier 3 contribution (% of basic salary)", min: 0, max: 16.5, required: true } satisfies WizardField<SalaryValues>] : []),
   ];
   return (
     <section className="space-y-3 rounded-md border p-4">

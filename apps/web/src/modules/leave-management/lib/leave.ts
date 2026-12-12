@@ -28,8 +28,7 @@ export const leavePermissions = {
 } as const;
 export const leaveAudit = { module: "HR Management", subModule: "Leave Management" };
 export const leaveRoot = "/hr/leave-management";
-export const categories = ["Leave", "Absence", "Exit pass", "Official duty"] as const;
-export const statuses = ["Pending", "Approved", "Rejected", "Expired", "Recalled", "Reapplied", "Cancelled"] as const;
+export { leaveCategoryLabels as categories, leaveStatusLabels as statuses } from "@/shared/leave/labels";
 export const options = (labels: readonly string[]) => labels.map((label, value) => ({ label, value: String(value) }));
 export const day = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export const todayUtc = (): string => new Date().toISOString().slice(0, 10);
@@ -77,7 +76,10 @@ export function leaveEvidence(leave: Leave): string | null {
 export function mayEdit(leave: Leave): boolean {
   return [LeaveStatus.Pending, LeaveStatus.Rejected, LeaveStatus.Reapplied].some((status) => status === leave.leaveStatus);
 }
+export const isWaiting = (leave: Leave): boolean => leave.leaveStatus === LeaveStatus.Pending || leave.leaveStatus === LeaveStatus.Reapplied;
+/** A request nobody has finished deciding can be cancelled whatever its dates; approved leave only before it starts. */
 export function mayCancel(leave: Leave, today = todayUtc()): boolean {
+  if (isWaiting(leave)) return true;
   return leave.leaveStatus === LeaveStatus.Approved && Boolean(leave.startDate && leave.startDate.slice(0, 10) > today);
 }
 export function mayRecall(leave: Leave, today = todayUtc()): boolean {
@@ -86,17 +88,4 @@ export function mayRecall(leave: Leave, today = todayUtc()): boolean {
     (leave.requestCategory === LeaveCategory.Leave || leave.requestCategory === LeaveCategory.OfficialDuty) &&
     Boolean(leave.startDate && leave.endDate && leave.startDate.slice(0, 10) <= today && leave.endDate.slice(0, 10) >= today)
   );
-}
-
-/** Recall is employee-scoped on the server, so any second approved request makes the target ambiguous. */
-export function uniqueRecallTarget(row: Leave, approved: readonly Leave[]): boolean {
-  const candidates = approved.filter((request) => request.employeeId === row.employeeId);
-  return Boolean(row.id && row.employeeId && candidates.length === 1 && candidates[0]?.id === row.id);
-}
-
-/** The current recall endpoint always credits annual leave, even for non-deducting requests. */
-export function recallBalanceProblem(row: Leave): string | null {
-  return row.requestCategory === LeaveCategory.Leave && row.leaveType?.deductFromBalance === true
-    ? null
-    : "The server currently credits annual leave on every recall. This request did not use a verified annual-leave deduction and cannot be recalled safely until that calculation is corrected.";
 }

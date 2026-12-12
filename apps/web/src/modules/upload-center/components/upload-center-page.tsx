@@ -3,13 +3,17 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { hrApi } from "@/shared/api/generated/hr";
 import { identityApi } from "@/shared/api/generated/identity";
+import { attendanceUploadApi } from "@/shared/attendance/upload-api";
+import { AttendanceUploadOutcome } from "@/shared/attendance/upload-outcome";
+import { attendanceUnreported, attendanceUploadSchema, type AttendanceUploadResult } from "@/shared/attendance/upload-result";
 import { useCurrentUser } from "@/shared/auth/session-provider";
 import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { RosterOutcome } from "@/shared/shifts/roster-outcome";
+import { rosterResultSchema, rosterUnreported, type RosterResult } from "@/shared/shifts/roster-result";
 import { SearchableSelect } from "@/shared/forms/searchable-select";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { SettingsHeader } from "@/modules/settings-support/ui";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { uploadApi } from "../api/upload-api";
 import { attendance, productStock, shiftSchedule } from "../lib/sheets";
@@ -50,28 +54,32 @@ function ProductTab() {
 }
 
 function AttendanceTab() {
-  const today = new Date().toISOString().slice(0, 10);
-  const [date, setDate] = useState(today);
-  const [upload] = uploadApi.useUploadAttendanceMutation();
-  return <UploadSheet profile={attendance} require={uploadPermissions.attendance} ready={date ? null : "Choose the attendance date."}
-    options={<Choice label="Attendance date"><Input type="date" value={date} max={today} onChange={(event) => setDate(event.target.value)} /></Choice>}
-    submit={async (file) => { const result = await upload({ file, date: new Date(`${date}T00:00:00`).toISOString() }); return "error" in result ? apiErrorMessage(result.error) : null; }} />;
+  const [outcome, setOutcome] = useState<AttendanceUploadResult | null>(null);
+  const [upload] = attendanceUploadApi.useUploadAttendanceExportMutation();
+  return <div className="space-y-3">{outcome ? <section aria-label="Attendance upload result" className="rounded-lg border bg-card p-4"><AttendanceUploadOutcome result={outcome} /></section> : null}
+    <UploadSheet profile={attendance} require={uploadPermissions.attendance} ready={null} options={<p className="text-sm text-muted-foreground md:col-span-3">The file can cover several days. Records already in Oryx are not repeated.</p>}
+      submit={async (file) => { setOutcome(null); const result = await upload({ file }); if ("error" in result) return apiErrorMessage(result.error);
+        const reported = attendanceUploadSchema.safeParse(result.data); if (!reported.success) return attendanceUnreported; setOutcome(reported.data); return null; }} /></div>;
 }
 
 function ScheduleTab() {
   const departments = useDepartments();
   const [department, setDepartment] = useState<SelectOption | null>(null);
   const [shift, setShift] = useState<string>("");
+  const [outcome, setOutcome] = useState<RosterResult | null>(null);
   const shifts = hrApi.useGetApiV1ShiftSchedulesDepartmentByIdQuery(department ? { module: "Management", subModule: "Shift Upload", id: department.value } : skipToken);
   const [upload] = uploadApi.useUploadShiftAssignmentsMutation();
   const options = (shifts.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.scheduleName ?? "Shift schedule" }] : []);
-  return <UploadSheet profile={shiftSchedule} require={uploadPermissions.schedule} ready={!department ? "Choose the department." : !shift ? "Choose the shift schedule." : null}
+  return <div className="space-y-3">{outcome ? <section aria-label="Upload result" className="rounded-lg border bg-card p-4"><RosterOutcome result={outcome} /></section> : null}
+  <UploadSheet profile={shiftSchedule} require={uploadPermissions.schedule} ready={!department ? "Choose the department." : !shift ? "Choose the shift schedule." : null}
     options={<>
       <Choice label="Department"><SearchableSelect clearable={false} label="Department" value={department} onChange={(next) => { if (!next) return; setDepartment(next); setShift(""); }} loadOptions={departments.loadOptions} placeholder="Choose a department" /></Choice>
       <Choice label="Shift schedule"><Select value={shift} onValueChange={setShift} disabled={!department}><SelectTrigger aria-label="Shift schedule" className="w-full"><SelectValue placeholder={department ? options.length ? "Choose a schedule" : "No schedules for this department" : "Choose the department first"} /></SelectTrigger>
         <SelectContent>{options.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select></Choice>
     </>}
-    submit={async (file) => { if (!department || !shift) return "Choose the department and shift schedule."; const result = await upload({ file, departmentId: department.value, shiftId: shift }); return "error" in result ? apiErrorMessage(result.error) : null; }} />;
+    submit={async (file) => { if (!department || !shift) return "Choose the department and shift schedule."; setOutcome(null);
+      const result = await upload({ file, departmentId: department.value, shiftId: shift }); if ("error" in result) return apiErrorMessage(result.error);
+      const reported = rosterResultSchema.safeParse(result.data); if (!reported.success) return rosterUnreported; setOutcome(reported.data); return null; }} /></div>;
 }
 
 const tabs = [

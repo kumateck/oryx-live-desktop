@@ -1,14 +1,15 @@
 import { z } from "zod";
-import { settingsApi } from "@/shared/api/generated/settings";
-import { policiesSchema, batchPolicyProblem } from "../lib/batch-policy";
 import { useRef, useState } from "react";
 import { hrApi, shiftCommandApi } from "../api/shift-api";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { sessionUserId } from "@/shared/auth/session-api";
-import { scheduleSchema, assignmentSchema, employeeSchema, audit, type Schedule, type Assignment, type AssignBody, type SwapBody } from "../schemas/contracts";
+import { scheduleSchema, assignmentSchema, employeeSchema, audit, onShift, type Schedule, type Assignment, type AssignBody, type SwapBody } from "../schemas/contracts";
 import { assignmentProblem, scheduleWriteProblem } from "../lib/calendar";
 import { assignmentReconciliation, swapReconciliation } from "../lib/reconcile";
+import { publishedChangeKeys } from "@/shared/shifts/use-change-reason";
+import { rosterResultSchema, rosterUnreported, type RosterResult } from "@/shared/shifts/roster-result";
+/** Who may be rostered, for how long and with what rest is decided by the server, which reports anyone it leaves out. */
 export function useShiftCommand(original: Schedule, action: "assign" | "swap", snapshot: Assignment[] | null, onDone: () => void) {
   const gate = usePermissionAction({
     kind: "all",
@@ -17,17 +18,16 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
       "CanViewShiftSchedule",
       "CanViewEmployeeDetails",
       "CanViewShiftCategories",
-      ...(action === "assign" ? ["CanViewWorkingHoursPolicy"] : []),
+      ...publishedChangeKeys(original),
     ],
   });
   const running = useRef(false);
   const written = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [policy] = settingsApi.useLazyGetApiV1WorkingHoursPolicyQuery();
+  const [outcome, setOutcome] = useState<RosterResult | null>(null);
   const [read] = hrApi.useLazyGetApiV1ShiftSchedulesByIdQuery();
   const [assignments] = hrApi.useLazyGetApiV1ShiftSchedulesByScheduleIdViewQuery();
-  const [employee] = hrApi.useLazyGetApiV1EmployeeByIdQuery();
   const [category] = hrApi.useLazyGetApiV1ShiftCategoryByIdQuery();
   const [available] = hrApi.useLazyGetApiV1EmployeeByShiftScheduleIdAvailableQuery();
   const [assign] = shiftCommandApi.useAssignPlannedShiftMutation();
@@ -52,13 +52,7 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
         return fail("The schedule changed. Reopen the assignment dialog.");
       const today = new Date();
       const currentDay = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-      if (("scheduleDate" in body ? body.scheduleDate : fresh.startDate).slice(0, 10) < currentDay)
-        return fail("Historical shifts cannot be created or replaced here.");
-      if (action === "assign") {
-        const rates = policiesSchema.parse(await policy({ ...audit }, false).unwrap());
-        const violation = batchPolicyProblem(fresh, body.shiftTypeId, rates);
-        if (violation) return fail(violation);
-      }
+      if ("scheduleDate" in body && body.scheduleDate.slice(0, 10) < currentDay) return fail("A shift that has passed cannot be changed.");
       const blocked = scheduleWriteProblem(fresh);
       if (blocked) return fail(blocked);
       const rows = z
@@ -73,12 +67,6 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
       const ids = "employeeIds" in body ? body.employeeIds : [body.newEmployeeId];
       if (!ids.length || new Set(ids).size !== ids.length) return fail("Choose distinct employees.");
       if (
-        action === "assign" &&
-        "employeeIds" in body &&
-        rows.some((r) => r.shiftCategory.id === body.shiftCategoryId && r.shiftType.shiftTypeId === body.shiftTypeId)
-      )
-        return fail("This category and shift type already have assignments. Inspect the existing calendar instead of repeating the batch.");
-      if (
         action === "swap" &&
         "newEmployeeId" in body &&
         (body.employeeId === body.newEmployeeId ||
@@ -91,16 +79,15 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
           ))
       )
         return fail("The original assignment could not be verified.");
-      const availableRows = z
+      const back = "newEmployeeId" in body ? body.return : undefined;
+      if (back && "newEmployeeId" in body && !rows.some((r) => onShift(r, back, body.newEmployeeId))) return fail("The shift to take in exchange could not be verified.");
+      if (back && back.scheduleDate.slice(0, 10) < currentDay) return fail("A shift that has passed cannot be changed.");
+      // In an exchange the colleague already works, so the server checks both people with the two shifts taken off.
+      const availableRows = back ? null : z
         .array(employeeSchema)
-        .parse(await available({ ...audit, shiftScheduleId: fresh.id, date: "scheduleDate" in body ? body.scheduleDate : fresh.startDate }, false).unwrap());
-      if (ids.some((id) => !availableRows.some((e) => e.employeeId === id)))
+        .parse(await available({ ...audit, shiftScheduleId: fresh.id, ...("scheduleDate" in body ? { date: body.scheduleDate } : {}) }, false).unwrap());
+      if (availableRows && ids.some((id) => !availableRows.some((e) => e.employeeId === id)))
         return fail("A selected employee is no longer available. Refresh the employee choices.");
-      for (const id of ids) {
-        const e = await employee({ ...audit, id }, false).unwrap();
-        if (e.id !== id || e.status !== 0 || e.department?.id !== fresh.departmentId)
-          return fail("Each employee must be active and belong to the schedule's department.");
-      }
       const revoked = gate.check();
       if (revoked) return fail(revoked);
       if (sessionUserId() !== actor) return fail("The signed-in account changed. Reopen the dialog.");
@@ -113,7 +100,15 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
         .parse(await assignments({ ...audit, scheduleId: fresh.id, startDate: fresh.startDate, endDate: fresh.endDate }, false).unwrap());
       const invalid = assignmentProblem(after, fresh);
       if (invalid) return fail(`The request was accepted, but reconciliation failed: ${invalid}`);
-      const reconciliation = "employeeIds" in body ? assignmentReconciliation(after, fresh, body) : swapReconciliation(rows, after, body);
+      if ("employeeIds" in body) {
+        const reported = rosterResultSchema.safeParse(result.data);
+        if (!reported.success) return fail(rosterUnreported);
+        const missing = assignmentReconciliation(after, [body], reported.data);
+        if (missing) return fail(missing);
+        setOutcome(reported.data);
+        return null;
+      }
+      const reconciliation = swapReconciliation(rows, after, body);
       if (reconciliation) return fail(reconciliation);
       onDone();
       return null;
@@ -128,5 +123,5 @@ export function useShiftCommand(original: Schedule, action: "assign" | "swap", s
       setBusy(false);
     }
   };
-  return { run, busy, error, allowed: gate.allowed };
+  return { run, busy, error, outcome, allowed: gate.allowed };
 }

@@ -17,8 +17,7 @@ import { alertDefaults, alertFormSchema, alertPayload, type AlertRecord, type Al
 export function AlertEditor({ record, recipientsOnly = false, onClose }: { record?: AlertRecord; recipientsOnly?: boolean; onClose: () => void }) {
   const form = useForm<AlertValues>({ resolver: zodResolver(alertFormSchema), defaultValues: alertDefaults(record) });
   const directory = useSettingsDirectories();
-  const [create, creating] = alertApi.usePostApiV1AlertMutation();
-  const [update, updating] = alertApi.usePutApiV1AlertByAlertIdMutation();
+  const [saveAlert, saving] = alertApi.useSaveAlertMutation();
   const [setRecipients, settingRecipients] = alertApi.usePutApiV1AlertByAlertIdRecipientsMutation();
   const [error, setError] = useState("");
   const fields: WizardField<AlertValues>[] = [
@@ -38,14 +37,13 @@ export function AlertEditor({ record, recipientsOnly = false, onClose }: { recor
     // Recipients have their own endpoint, which also accepts system alerts; their event and delivery stay fixed.
     const result = record && recipientsOnly
       ? await setRecipients({ ...alertAudit, alertId: record.id, domainEntitiesAlertsUpdateAlertRecipientsRequest: { roleIds: payload.roleIds ?? [], userIds: payload.userIds ?? [] } })
-      : record ? await update({ ...alertAudit, alertId: record.id, domainEntitiesAlertsCreateAlertRequest: payload })
-      : await create({ ...alertAudit, domainEntitiesAlertsCreateAlertRequest: payload });
+      : await saveAlert({ ...(record ? { id: record.id } : {}), body: payload });
     if ("error" in result) { setError(apiErrorMessage(result.error)); return; }
     toast.success(recipientsOnly ? "Recipients updated" : record ? "Alert updated" : "Alert created"); onClose();
   });
   return <SettingsEditorDialog allowed={permission.allowed} title={record ? recipientsOnly ? "Manage recipients" : "Edit alert" : "Create alert"}
     description={recipientsOnly ? record?.isConfigurable === false ? "Choose who receives this system alert. Its event and delivery are managed by the system." : "Choose who receives this alert."
-      : "Configure delivery and recipients for an operational event."} busy={creating.isLoading || updating.isLoading || settingRecipients.isLoading} dirty={form.formState.isDirty} error={error} onClose={onClose} onSave={save}>
+      : "Configure delivery and recipients for an operational event."} busy={saving.isLoading || settingRecipients.isLoading} dirty={form.formState.isDirty} error={error} onClose={onClose} onSave={save}>
     {directory.error ? <div role="alert"><p>{directory.error}</p><Button type="button" variant="outline" onClick={directory.retry}>Retry recipients</Button></div> : null}
     <FormWizard form={form} fields={fields} />
     {!recipientsOnly ? <div><h3 className="mb-2 font-medium">Delivery delay</h3><FormWizard form={form} fields={delayFields} className="grid-cols-2" /></div> : null}
