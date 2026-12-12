@@ -1937,8 +1937,20 @@ test("White Placebo preparation adds optional actor display names to the reviewe
 
 const adjustmentOptionsPage = "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[SHARED.CollectionItemDto, SHARED, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]";
 
-function beforeWarehouseWorkflowChanges() {
+function beforeCostingRevisionActions() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  delete object(paths["/api/v1/costing/price-lists/{id}"] ?? null).delete;
+  delete paths["/api/v1/costing/price-lists/{id}/correction"];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const properties = object(object(schemas["DOMAIN.Entities.Costing.CostingPriceListDetailDto"] ?? null).properties ?? null);
+  delete properties.correctionOfId;
+  delete properties.openCorrectionId;
+  return contract;
+}
+
+function beforeWarehouseWorkflowChanges() {
+  const contract = beforeCostingRevisionActions();
   const paths = object(contract.paths ?? null);
   delete paths["/api/v1/stock-adjustment/material-options"];
   const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
@@ -1979,12 +1991,24 @@ test("product test formula selection adds two optional worksheet fields", () => 
 });
 
 test("department-scoped adjustment choices and vendor corrections extend the typed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCostingRevisionActions();
   const paths = object(contract.paths ?? null);
   const options = object(object(paths["/api/v1/stock-adjustment/material-options"] ?? null).get ?? null);
   assert.ok(object(object(options.responses ?? null)["200"] ?? null).content);
   const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
   assert.deepEqual(Object.keys(object(update.responses ?? null)).sort(), ["201", "204", "400", "403", "409"]);
   assert.equal(contractDigest(beforeWarehouseWorkflowChanges()), "9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("costing revision deletion and correction extend the typed contract", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const resource = "/api/v1/costing/price-lists/{id}";
+  const deletion = object(object(paths[resource] ?? null).delete ?? null);
+  const correction = object(object(paths[resource + "/correction"] ?? null).post ?? null);
+  assert.ok(object(deletion.responses ?? null)["204"]);
+  assert.ok(object(object(correction.responses ?? null)["201"] ?? null).content);
+  assert.equal(contractDigest(beforeCostingRevisionActions()), "e287f5480144e8a8113898947679424ac50f513ecf137071e5fa8980bf33690c");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

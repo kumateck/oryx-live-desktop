@@ -19,6 +19,8 @@ export const {
   usePostApiV1CostingPriceListsMutation: usePreparePriceListMutation,
   usePostApiV1CostingPriceListsReviseMutation: useRevisePriceListMutation,
   usePutApiV1CostingPriceListsByIdMutation: useUpdatePriceListMutation,
+  useDeleteApiV1CostingPriceListsByIdMutation: useDeletePriceListMutation,
+  usePostApiV1CostingPriceListsByIdCorrectionMutation: useCorrectPriceListMutation,
   usePutApiV1CostingPriceListsByIdLinesMutation: useSavePriceListLineMutation,
   usePostApiV1CostingPriceListsByIdSubmitMutation: useSubmitPriceListMutation,
 } = priceListApi;
