@@ -1,3 +1,10 @@
+Costing adds typed operations to delete a price-list revision and prepare a
+correction under its existing revision number. The detail response includes
+optional links to the parent revision and any open correction. The typed
+contract fingerprint is `fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d`.
+Apply the backend's `AddCostingPriceListCorrections` migration before activating
+this feature.
+
 Product test formula selection adds the optional `chemicalArdId` and
 `worksheetFormulaDefinitions` properties to `AnalyticalTestRequestDto`.
 Regenerate with `bun run api:generate` and verify with `bun run api:check`.

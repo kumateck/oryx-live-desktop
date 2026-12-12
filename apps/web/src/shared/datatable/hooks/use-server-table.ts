@@ -16,8 +16,9 @@ export function useServerTable({ pageSize: initialSize = 30, sorting: initialSor
   const [position, setPosition] = useState({ key: resetKey, page: 1 });
   const [pageSize, setSize] = useState(initialSize);
   const [sorting, setSort] = useState<DataTableSorting>(initialSorting ?? []);
-  // Derived rather than reset in an effect, so the first request after a change already asks for page 1.
+  // Reset before requesting rows and when going back to a term that was previously paged.
   const page = position.key === resetKey ? position.page : 1;
+  if (position.key !== resetKey) setPosition({ key: resetKey, page: 1 });
   const onPageChange = useCallback((next: number) => setPosition({ key: resetKey, page: next }), [resetKey]);
   const onPageSizeChange = useCallback((size: number) => { setSize(size); setPosition({ key: resetKey, page: 1 }); }, [resetKey]);
   const onSortingChange = useCallback((next: DataTableSorting) => { setSort(next); setPosition({ key: resetKey, page: 1 }); }, [resetKey]);

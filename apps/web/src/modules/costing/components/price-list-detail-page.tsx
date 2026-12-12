@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
-import { Pencil, Printer, Send } from "lucide-react";
-import { useParams } from "react-router";
+import { Pencil, Printer, Send, Trash2 } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { TableMenu, type ActionItem } from "@/shared/actions";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
@@ -10,9 +10,11 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { usePriceListPrintQuery, usePriceListQuery, useSubmitPriceListMutation } from "../api/price-list-api";
-import { divisionLabel, editablePriceList, listStatus, priceListAudit, priceListDetailSchema, priceListKeys, priceListModel,
+import { divisionLabel, editablePriceList, listStatus, priceListAudit, priceListDetailPath, priceListDetailSchema, priceListKeys, priceListModel,
   priceListPrintSchema, priceListRoot, priceListTone } from "../lib/price-lists";
 import { PriceListHeaderDialog } from "./price-list-header-dialog";
+import { PriceListCorrectionDialog } from "./price-list-correction-dialog";
+import { PriceListDeleteDialog } from "./price-list-delete-dialog";
 import { PriceListLines } from "./price-list-lines";
 const PriceListPrintView = lazy(() => import("./price-list-print").then((module) => ({ default: module.PriceListPrintView })));
 
@@ -27,12 +29,15 @@ function PrintFromServer({ id, onClose }: { id: string; onClose: () => void }) {
 
 export function PriceListDetailPage({ recordId, evidence = false }: { recordId?: string; evidence?: boolean } = {}) {
   const params = useParams();
+  const navigate = useNavigate();
   const id = recordId ?? params.id ?? "";
   const query = usePriceListQuery({ ...priceListAudit, id }, { skip: !id, refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.data ? priceListDetailSchema.safeParse(query.data) : null, [query.data]);
   const revision = parsed?.success ? parsed.data : null;
   const [printing, setPrinting] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
   const [message, setMessage] = useState("");
   const [submit, submitting] = useSubmitPriceListMutation();
   const permission = usePermissionAction(priceListKeys.submit);
@@ -51,14 +56,21 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
       { id: "correct", label: "Correct header", icon: Pencil, require: priceListKeys.edit, onSelect: () => setEditing(true) },
     ] : []),
     ...(revision?.status === listStatus.draft && !evidence ? [
-      { id: "submit", label: "Send for review", icon: Send, require: priceListKeys.submit, disabled: submitting.isLoading, onSelect: () => void send() },
+      { id: "submit", label: revision.correctionOfId ? "Send correction for review" : "Send for review",
+        icon: Send, require: priceListKeys.submit, disabled: submitting.isLoading, onSelect: () => void send() },
+    ] : []),
+    ...(revision?.status === listStatus.approved && !revision.correctionOfId && !revision.openCorrectionId && !evidence ? [
+      { id: "start-correction", label: "Correct revision", icon: Pencil, require: priceListKeys.correct, onSelect: () => setCorrecting(true) },
+    ] : []),
+    ...(revision && !evidence && !(revision.correctionOfId && revision.status === listStatus.approved) ? [
+      { id: "delete", label: "Delete revision", icon: Trash2, require: priceListKeys.delete, destructive: true, onSelect: () => setDeleting(true) },
     ] : []),
   ];
   const crumbs = [{ label: "Price-list revisions", to: priceListRoot }];
   if (query.isLoading) return <DetailPageSkeleton label="Loading price-list revision" />;
   if (query.error || !revision) return <article className="space-y-4"><PageHeader title="Price-list revision" crumbs={crumbs} />
     <p role="alert" className="text-sm text-destructive">{query.error ? apiErrorMessage(query.error) : "The price-list revision could not be read."}</p></article>;
-  const title = `Revision ${revision.revisionNumber}`;
+  const title = revision.correctionOfId ? `Correction to revision ${revision.revisionNumber}` : `Revision ${revision.revisionNumber}`;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<TableMenu label={`Actions for ${title}`} items={actions} />} />
     <section aria-label="Revision" className="space-y-3 rounded-lg border bg-card p-4">
@@ -71,12 +83,21 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
       </dl>
       <p className="text-sm">{revision.revisionReason}</p>
       {revision.stage === "Scheduled" ? <p className="text-sm text-muted-foreground">Approved. The current price list remains in force until this revision's effective date.</p> : null}
+      {revision.openCorrectionId ? <p className="text-sm text-muted-foreground">
+        <Link className="text-primary underline underline-offset-2" to={priceListDetailPath(revision.openCorrectionId)}>Open correction</Link>
+        {" "}Approved prices stay in use until the correction passes review and approval.
+      </p> : null}
+      {revision.correctionOfId ? <Link className="text-sm text-primary underline underline-offset-2"
+        to={priceListDetailPath(revision.correctionOfId)}>Open revision {revision.revisionNumber}</Link> : null}
     </section>
     {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
-    <PriceListLines revision={revision} onChanged={refresh} />
+    <PriceListLines key={revision.id} revision={revision} readOnly={evidence} onChanged={refresh} />
     {revision.status !== listStatus.draft ? <ReviewPanel record={{ modelType: priceListModel, modelId: id }} label="price-list revision"
       keys={{ confirm: priceListKeys.review, return: priceListKeys.return, resubmit: priceListKeys.submit }} onChanged={refresh} /> : null}
     {editing ? <PriceListHeaderDialog division={revision.division} source={revision} editing onClose={() => setEditing(false)} onSaved={refresh} /> : null}
+    {correcting ? <PriceListCorrectionDialog revision={revision} onClose={() => setCorrecting(false)} /> : null}
+    {deleting ? <PriceListDeleteDialog revision={revision} onClose={() => setDeleting(false)}
+      onDeleted={() => void navigate(`${priceListRoot}?division=${revision.division}`, { replace: true })} /> : null}
     {printing ? <PrintFromServer id={id} onClose={() => setPrinting(false)} /> : null}
   </article>;
 }
