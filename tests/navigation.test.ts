@@ -63,6 +63,9 @@ test("the imported Oryx Next catalog is well formed", () => {
   };
   for (const group of navigationCatalog) for (const item of group.items) visit(item);
   assert.equal(activeNavigation(navigationCatalog, "/access-management/roles/create")?.groupId, "it-support");
+  // A trial and a document have their own addresses but belong to the projects they are part of.
+  for (const path of ["/rnd/trials/t1", "/rnd/documents/d1", "/rnd/projects/p1"]) assert.equal(activeNavigation(navigationCatalog, path)?.itemId, "r-and-d.projects");
+  assert.equal(activeNavigation(navigationCatalog, "/rnd/stability-studies/s1")?.itemId, "r-and-d.stability-studies");
 });
 
 test("supplier and manufacturer directories belong to Quality Assurance with their own permissions", () => {

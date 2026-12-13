@@ -26,7 +26,7 @@ const column = dataTableColumns<StockLine>();
 /** The requisition's materials and the batches set aside; a supervisor may set how much of a packaging line is issued. */
 export function IssueLines({ requisition }: { requisition: StockRequisition }) {
   const [adjusting, setAdjusting] = useState<StockLine | null>(null);
-  const open = requisition.status !== 3 && requisition.status !== 4;
+  const open = requisition.status !== 3 && requisition.status !== 4 && !requisition.trial;
   const columns = useMemo(() => column.columns([
     column.accessor("materialName", { header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.materialName}</div><div className="text-xs text-muted-foreground">{row.original.materialCode ?? "No code"}</div>
       {row.original.substituteFor ? <div className="break-words text-xs text-muted-foreground">Substitute for {row.original.substituteFor}</div> : null}</div> }),

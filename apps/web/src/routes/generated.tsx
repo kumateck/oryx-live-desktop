@@ -1115,6 +1115,79 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/reports/warehouse-report/page")).default }) }
         ] }
       ] },
+      { path: "rnd", Component: Outlet, children: [
+        { path: "deviations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/deviations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/deviations/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "documents", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/documents/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "formulation-reviews", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/formulation-reviews/page")).default }) }
+        ] },
+        { path: "production-drafts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/production-drafts/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/production-drafts/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "projects", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/[id]/page")).default }) },
+            { path: "dossier", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/[id]/dossier/page")).default }) }
+            ] },
+            { path: "formulas", Component: Outlet, children: [
+              { path: ":formulaId", Component: Outlet, children: [
+                { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/[id]/formulas/[formulaId]/page")).default }) }
+              ] },
+              { path: "new", Component: Outlet, children: [
+                { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/[id]/formulas/new/page")).default }) }
+              ] }
+            ] },
+            { path: "methods", Component: Outlet, children: [
+              { path: ":methodId", Component: Outlet, children: [
+                { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/projects/[id]/methods/[methodId]/page")).default }) }
+              ] }
+            ] }
+          ] }
+        ] },
+        { path: "stability-chambers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/stability-chambers/page")).default }) }
+        ] },
+        { path: "stability-pulls", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/stability-pulls/page")).default }) }
+        ] },
+        { path: "stability-studies", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/stability-studies/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/stability-studies/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "test-requests", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/test-requests/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/test-requests/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "transfers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/transfers/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/transfers/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "trials", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/rnd/trials/[id]/page")).default }) }
+          ] }
+        ] }
+      ] },
       { path: "services-dashboard", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/services-dashboard/page")).default }) }
       ] },

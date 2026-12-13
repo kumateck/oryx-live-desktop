@@ -17,6 +17,7 @@ const requisition = z.object({
   id: z.string().min(1), code: text, requisitionType: type, status, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), comments: text,
   requestedBy: named, department: named, createdAt: z.string().nullish(), expectedDelivery: z.string().nullish(), items: z.array(item).nullish(),
   productionScheduleProduct: z.object({ batchNumber: text, product: z.object({ name: text }).nullish() }).nullish(),
+  trial: z.object({ batchCode: text, projectTitle: text, productName: text }).nullish(),
   whitePlaceboPreparationId: z.string().uuid().nullish(),
 });
 
@@ -24,8 +25,9 @@ function read(value: z.infer<typeof requisition>) {
   return {
     id: value.id, code: value.code ?? "No number", type: value.requisitionType, status: value.status, approved: value.approved === true, rejected: value.approvalRejectedAt != null, comments: value.comments,
     requestedBy: value.requestedBy?.name ?? null, department: value.department?.name ?? null, createdAt: value.createdAt ?? null, expectedDelivery: value.expectedDelivery ?? null,
-    product: value.productionScheduleProduct?.product?.name ?? null,
-    batchNumber: value.productionScheduleProduct?.batchNumber ?? null,
+    product: value.productionScheduleProduct?.product?.name ?? value.trial?.productName ?? value.trial?.projectTitle ?? null,
+    batchNumber: value.productionScheduleProduct?.batchNumber ?? value.trial?.batchCode ?? null,
+    ...(value.trial ? { trial: true as const } : {}),
     whitePlaceboPreparationId: value.whitePlaceboPreparationId ?? null,
     items: (value.items ?? []).map((line, index) => ({
       id: line.id ?? `line-${index}`, materialId: line.material?.id ?? null, materialName: line.material?.name ?? "Unnamed material", materialCode: line.material?.code ?? null,
