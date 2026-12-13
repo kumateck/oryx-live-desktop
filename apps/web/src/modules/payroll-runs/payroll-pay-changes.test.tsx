@@ -11,7 +11,7 @@ const change = {
   employeeId, employeeName: "Ama Test", staffNumber: "S1", kind: 0, description: null, amount: 1200, previousAmount: 1000, removed: false,
   effectiveFrom: "2026-10-01T00:00:00Z", changedBy: "Kofi Clerk", changedAt: "2026-10-05T09:00:00Z",
 };
-function open(permissions: string[]) {
+function open(permissions: string[], run: object = payrollRun) {
   const backend = stubBackend({ permissions });
   const auth = backend.fetcher.getMockImplementation();
   const reads: string[] = [];
@@ -19,7 +19,8 @@ function open(permissions: string[]) {
     if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
     const path = new URL(input.url).pathname;
     reads.push(path);
-    if (path === `/api/v1/payroll/runs/${runId}`) return Response.json(payrollRun);
+    if (path === `/api/v1/payroll/runs/${runId}`) return Response.json(run);
+    if (path === "/api/v1/approval/required-documents") return Response.json([{ itemType: "PayrollRun", configured: false, approvalId: null }]);
     if (path.endsWith("/pay-changes")) return Response.json([change]);
     return new Response(null, { status: 404 });
   });
@@ -40,4 +41,13 @@ it("neither shows nor requests pay changes without access to compensation", asyn
   expect(await screen.findByText("Bank advice and the tax and pension returns are available once this payroll is approved.")).toBeTruthy();
   expect(screen.queryByText("Pay changes in this run")).toBeNull();
   expect(reads.some((path) => path.endsWith("/pay-changes"))).toBe(false);
+});
+it("says on a draft run that payroll has no approval document, but not once it is approved", async () => {
+  open(["CanViewPayrollRuns"], { ...payrollRun, status: 0, approved: false });
+  expect(await screen.findByText("No approval document is set up for payroll")).toBeTruthy();
+  cleanup(); forgetSession();
+  const reads = open(["CanViewPayrollRuns"], { ...payrollRun, status: 2, approved: true });
+  expect(await screen.findByText("Generated employees")).toBeTruthy();
+  expect(screen.queryByText("No approval document is set up for payroll")).toBeNull();
+  expect(reads).not.toContain("/api/v1/approval/required-documents");
 });

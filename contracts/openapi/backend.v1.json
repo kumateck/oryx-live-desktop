@@ -130116,6 +130116,281 @@
           }
         }
       }
+    },
+    "/api/v1/approval/rejection/{modelType}/{modelId}": {
+      "get": {
+        "tags": [
+          "Approval"
+        ],
+        "summary": "Who rejected a document and why, and whether the caller may send it for approval again. Empty when it is not rejected.",
+        "parameters": [
+          {
+            "name": "modelType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ApprovalRejectionDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ApprovalRejectionDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ApprovalRejectionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approval/resubmit/{modelType}/{modelId}": {
+      "post": {
+        "tags": [
+          "Approval"
+        ],
+        "summary": "Sends a rejected document for approval again, through its review when it has one.",
+        "parameters": [
+          {
+            "name": "modelType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ResubmitForApprovalRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ResubmitForApprovalRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.ResubmitForApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approval/required-documents": {
+      "get": {
+        "tags": [
+          "Approval"
+        ],
+        "summary": "The document types a person always approves, and whether Settings has an approval document for each.",
+        "parameters": [
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.RequiredApprovalDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.RequiredApprovalDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Approvals.RequiredApprovalDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -136424,6 +136699,11 @@
           },
           "materialCode": {
             "type": "string",
+            "nullable": true
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
             "nullable": true
           }
         },
@@ -150125,6 +150405,11 @@
           },
           "approved": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -150167,6 +150452,11 @@
           },
           "itemNumber": {
             "type": "string",
+            "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -153350,6 +153640,11 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -153562,6 +153857,11 @@
           },
           "isFulfilled": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -156265,7 +156565,18 @@
           18,
           19,
           20,
-          21
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
         ],
         "type": "integer",
         "format": "int32"
@@ -160688,6 +160999,11 @@
           },
           "hasWayBill": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -160942,6 +161258,11 @@
           },
           "invoice": {
             "$ref": "#/components/schemas/DOMAIN.Entities.ProductionOrders.ProductionOrderInvoiceDto"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -160997,6 +161318,11 @@
           "sourceCustomerQuotationId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -161097,6 +161423,11 @@
           "sourceCustomerQuotationId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -161815,6 +162146,11 @@
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.Materials.Batch.BatchToSupply"
             },
+            "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -166104,6 +166440,11 @@
           },
           "issuedBy": {
             "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -166619,6 +166960,11 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.ProformaInvoices.ProformaInvoiceProductDto"
             },
             "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -166812,6 +167158,11 @@
           },
           "containerPackageStyle": {
             "$ref": "#/components/schemas/DOMAIN.Entities.Base.PackageStyleDto"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -167000,6 +167351,11 @@
           },
           "approved": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -167211,6 +167567,11 @@
             "nullable": true
           },
           "estimatedDeliveryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approvalRejectedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true
@@ -181090,6 +181451,11 @@
           },
           "approved": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -181236,6 +181602,11 @@
           "whitePlaceboPreparationId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -182631,6 +183002,11 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.RndProjects.RndProjectApprovals"
             },
             "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -182773,6 +183149,11 @@
           },
           "approved": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -185912,6 +186293,11 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.Shipments.ShipmentDocumentApproval"
             },
             "nullable": true
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -186073,6 +186459,11 @@
           },
           "approved": {
             "type": "boolean"
+          },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -200582,6 +200973,58 @@
           "stopPageIndex": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Approvals.ApprovalRejectionDto": {
+        "type": "object",
+        "properties": {
+          "rejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejectedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "canResubmit": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Approvals.ResubmitForApprovalRequest": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "maxLength": 900,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Approvals.RequiredApprovalDto": {
+        "type": "object",
+        "properties": {
+          "itemType": {
+            "type": "string",
+            "nullable": true
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "approvalId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false

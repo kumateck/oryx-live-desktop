@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
@@ -38,6 +39,7 @@ function Detail({ id }: { id: string }) {
         crumbs={[{ label: "Payroll runs", to: payrollRoot }, { label: "Run details" }]}
         actions={<PayrollActions row={row} onChanged={() => void query.refetch()} />}
       />
+      {row.status === PayrollStatus.Draft ? <MissingApprovalNotice type="PayrollRun" /> : null}
       <KeyFacts>
         <KeyFact label="Status" value={statuses[row.status]} />
         <KeyFact label="Generated employees" value={row.employeeCount} />

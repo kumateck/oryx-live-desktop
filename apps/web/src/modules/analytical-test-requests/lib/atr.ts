@@ -41,3 +41,7 @@ export function atrActions(status: number | null, isRetest: boolean, hasAssignee
 }
 export const atrWorksheetAccess = { kind: "some", permissions: [atrPermissions.start, atrPermissions.check] } as const;
 export const atrPrintsFilled = (status: number | null) => status === AtrStatus.TestTaken || status === AtrStatus.Released;
+
+/** The approval document these results go through, as the server routes them: finished, then Beta (division 0) or any other intermediate or bulk. */
+export const atrApprovalDocument = (atr: { stage: number | null; division: number | null }) => atr.stage === 2 ? "ResponseProductFinished"
+  : atr.division === 0 ? "ResponseProductIntermediateBeta" : "ResponseProductIntermediateGeneral";

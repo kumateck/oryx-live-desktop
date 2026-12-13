@@ -43,7 +43,7 @@ export function StepExceptionsPage() {
     if (denied) return denied;
     const result = await decide({ id: choice.item.id, decision: choice.decision, comment });
     if ("error" in result) return apiErrorMessage(result.error);
-    toast.success(choice.decision === "approve" ? "Exception approved" : "Exception refused");
+    toast.success(choice.decision === "approve" ? "Approval recorded" : "Exception refused");
     return null;
   };
   return <section className="page-fill">

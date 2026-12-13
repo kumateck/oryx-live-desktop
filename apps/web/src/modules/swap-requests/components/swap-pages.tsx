@@ -114,7 +114,7 @@ function Detail({ id }: { id: string }) {
       confirmLabel={deciding === "approve" ? "Approve swap" : "Reject swap"} busyLabel="Saving…" onClose={() => setDeciding(null)} onConfirm={async () => {
         const result = deciding === "approve" ? await approve({ ...audit, id: swap.id }) : await reject({ ...audit, id: swap.id });
         if ("error" in result) return apiErrorMessage(result.error);
-        toast.success(deciding === "approve" ? "Swap approved" : "Swap rejected");
+        toast.success(deciding === "approve" ? "Approval recorded" : "Swap rejected");
         void navigate(back);
         return null; }} /> : null}
   </article>;

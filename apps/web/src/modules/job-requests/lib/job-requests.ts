@@ -22,11 +22,11 @@ const person = z.object({ id: z.string().nullish(), firstName: text, lastName: t
 const named = z.object({ id: z.string().nullish(), name: text }).nullish().transform((n) => n?.id ? { id: n.id, name: n.name ?? "Unnamed" } : null);
 export const jobRequestSchema = z.object({
   id: z.string(), code: text, createdAt: text, dateOfIssue: text, preferredCompletionDate: text, descriptionOfWork: text, status: z.number().catch(-1), handlingType: z.number().catch(0),
-  equipmentInstrumentNumber: text, item: text, itemNumber: text, approved: z.boolean().catch(false), assignedAt: text,
+  equipmentInstrumentNumber: text, item: text, itemNumber: text, approved: z.boolean().catch(false), approvalRejectedAt: z.string().nullish(), assignedAt: text,
   department: named, site: named, equipment: named, service: named, issuedBy: person, assignedBy: person, assignedToEmployee: person,
 }).transform((r) => ({
   id: r.id, code: r.code ?? "Uncoded", createdAt: r.createdAt, issued: r.dateOfIssue, wantedBy: r.preferredCompletionDate, description: r.descriptionOfWork, status: r.status, handling: r.handlingType,
-  equipmentNumber: r.equipmentInstrumentNumber, instrument: r.item, instrumentNumber: r.itemNumber, approved: r.approved, assignedAt: r.assignedAt,
+  equipmentNumber: r.equipmentInstrumentNumber, instrument: r.item, instrumentNumber: r.itemNumber, approved: r.approved, rejected: r.approvalRejectedAt != null, assignedAt: r.assignedAt,
   department: r.department, site: r.site, equipment: r.equipment, service: r.service, issuedBy: r.issuedBy, assignedBy: r.assignedBy, assignee: r.assignedToEmployee,
 }));
 export type JobRequest = z.infer<typeof jobRequestSchema>;

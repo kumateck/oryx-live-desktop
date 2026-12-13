@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { useCallback, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useNavigate, useSearchParams } from "react-router";
@@ -68,6 +69,7 @@ export function CreateShipmentDiscrepancyPage() {
   const query = procurementApi.useGetApiV1ProcurementShipmentDocumentByShipmentDocumentIdQuery(valid ? { ...audit, shipmentDocumentId: documentId } : skipToken);
   const parsed = discrepancyDocumentSchema.safeParse(query.data);
   return <article className="min-w-0 space-y-4"><PageHeader title="Record shipment discrepancy" crumbs={[{ label: "Shipment discrepancies", to: "/logistics/shipment-discrepancies" }, { label: "New report" }]} />
+    <MissingApprovalNotice type="ShipmentDiscrepancy" />
     {!valid ? <ChooseDocument onChoose={(id) => setParams({ shipmentDocumentId: id })} /> : <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null}
       error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(document) => <CountShipment key={document.id} document={document} initialLine={params.get("lineId")} />}</RecordState>}
   </article>;

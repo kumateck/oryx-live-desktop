@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { useMemo, useState } from "react";
 import { formsApi, type DomainEntitiesFormsFormDto, type DomainEntitiesFormsResponseDetailDto } from "@/shared/api/generated/forms";
@@ -26,6 +27,7 @@ export function ReworkCheckResults({ record, response, form, kind, onDone }: {
   const [compliance, setCompliance] = useState(inferred);
   if (response.checkedAt || response.approved || response.rejected) return <p role="status">This response has already been checked or decided.</p>;
   return <PermissionGuard require={require}><section className="space-y-3"><h2 className="font-semibold">Check the new test for QA</h2>
+    {material || record.productStage === 2 ? <MissingApprovalNotice type={material ? "ResponseMaterial" : "ResponseProductFinished"} /> : null}
     <CertificatePreview kind={material ? "Material" : "Product"} facts={{ batchNumber: record.task.batchNumber ?? null, made: null, expires: null, arNumber: null, sampled: null, analysed: null, subject: record.task.batchNumber ?? "Rework test" }}
       sections={sections} responses={response.formResponses ?? []} compliance={compliance}
       onCompliance={(id, complies) => setCompliance((rows) => rows.map((row) => row.formSectionId === id ? { ...row, complies, requiresReview: false } : row))} />

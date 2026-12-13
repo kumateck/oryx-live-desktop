@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
@@ -99,10 +101,10 @@ export function NoteListPage() {
     column.accessor((row) => row.expires ?? "", { id: "expires", header: "Expires", size: 130, cell: ({ row }) => formatMonthYear(row.original.expires) ?? "–" }),
     column.accessor((row) => row.packing ?? "", { id: "packing", header: "Packing", size: 190, cell: ({ row }) => <div><div>{row.original.packing ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.perShipper ? `${row.original.perShipper} per shipper` : "No shipper size"}</div></div> }),
     column.accessor("total", { header: "Transferred", size: 210, cell: ({ row }) => <span className="font-medium">{fgText(row.original.total, row.original.layout)}</span> }),
-    column.accessor("received", { header: "Received", size: 210, cell: ({ row }) => row.original.approved ? fgText(row.original.received, row.original.layout) : <span className="text-muted-foreground">Not yet</span> }),
+    column.accessor("received", { header: "Received", size: 210, cell: ({ row }) => row.original.approved ? fgText(row.original.received, row.original.layout) : row.original.rejected ? <ApprovalBadge approved={false} rejected /> : <span className="text-muted-foreground">Not yet</span> }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for batch ${row.original.batchNumber ?? "without a batch number"}`} items={[
       { id: "view", label: "View", icon: Eye, to: notePath(row.original.id) },
-      !row.original.approved && { id: "approve", label: "Receive", icon: Check, require: notePermissions.approve, onSelect: () => setApproving(row.original) },
+      !row.original.approved && !row.original.rejected && { id: "approve", label: "Receive", icon: Check, require: notePermissions.approve, onSelect: () => setApproving(row.original) },
     ]} /> }),
   ]), []);
   return <section className="page-fill">
@@ -125,9 +127,10 @@ function Detail({ note }: { note: TransferNote }) {
   const show = (value: number) => fgText(value, note.layout);
   return <article className="min-w-0 space-y-4">
     <PageHeader title={note.productName} crumbs={[{ label: "Finished goods transfer notes", to: notesPath }, { label: note.number ?? note.batchNumber ?? "Transfer note" }]}
-      actions={!note.approved && has(notePermissions.approve) ? <Button type="button" size="sm" onClick={() => setApproving(true)}><Check />Receive transfer</Button> : null} />
-    <div className="flex flex-wrap items-center gap-2"><Badge variant={note.approved ? "default" : "outline"}>{note.approved ? "Approved" : "Awaiting warehouse receipt"}</Badge>
+      actions={!note.approved && !note.rejected && has(notePermissions.approve) ? <Button type="button" size="sm" onClick={() => setApproving(true)}><Check />Receive transfer</Button> : null} />
+    <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={note.approved} rejected={note.rejected} waitingLabel="Awaiting warehouse receipt" />
       <span className="text-sm text-muted-foreground">{[note.number, `Created ${formatDate(note.createdAt) ?? "on an unrecorded date"}`, note.createdBy ? `by ${note.createdBy}` : null, note.qar ? `QAR ${note.qar}` : null].filter(Boolean).join(" · ")}</span></div>
+    {note.rejected ? <RejectionNotice modelType="FinishedGoodsTransferNote" modelId={note.id} label="transfer note" require={notePermissions.create} /> : null}
     {!note.approved ? <KeyFacts>
       <KeyFact label="Transferred" value={show(note.total)} />
       <KeyFact label="Received" value="Awaiting warehouse receipt" />

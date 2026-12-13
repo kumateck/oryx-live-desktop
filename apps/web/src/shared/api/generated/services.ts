@@ -2161,6 +2161,7 @@ export type DomainEntitiesJobRequestsJobRequestReducedDto = {
   preferredCompletionDate?: string;
   item?: string | null;
   itemNumber?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesJobRequestsJobOrderReducedDto = {
   id?: string;
@@ -2503,6 +2504,7 @@ export type DomainEntitiesJobRequestsJobRequestDto = {
   assignedBy?: DomainEntitiesUsersUserDto;
   service?: DomainEntitiesServicesServiceDto;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesJobRequestsJobRequestDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
