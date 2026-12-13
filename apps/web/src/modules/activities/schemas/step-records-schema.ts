@@ -35,7 +35,7 @@ const transfer = z.object({ ...base, transferNoteNumber: text, fromWarehouse: na
   allocatedQuantity: amount, remainingQuantity: amount, isApproved: z.boolean().nullish(), approved: z.boolean().nullish(),
   isPartial: z.boolean().nullish(), isFulfilled: z.boolean().nullish(), notes: text, qarNumber: text });
 const extra = z.object({ ...base, material: named, unit: named, quantity: amount, status: z.number().nullish(),
-  approved: z.boolean().nullish(), issuedAt: text, issuedBy: named });
+  approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), issuedAt: text, issuedBy: named });
 const returnLine = { destinationWarehouse: named, returned: z.boolean().nullish() };
 const returns = z.object({ ...base, returnDate: text, batchNumber: text, status: z.number().nullish(), isFullReturn: z.boolean().nullish(),
   fullReturns: z.array(z.object({ ...returnLine, materialBatchReservedQuantity: z.object({ quantity: amount, uoM: named,

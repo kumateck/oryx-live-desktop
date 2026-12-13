@@ -10,7 +10,7 @@ import { isOpenSwap, ownShiftPermissions, swapApi, swapReturnText, swapShiftText
 
 type Answer = "accept" | "decline" | "cancel";
 const asks: Record<Answer, { title: string; description: string; confirm: string; busy: string; done: string }> = {
-  accept: { title: "Agree to this swap?", description: "Your supervisor still has to approve it. Until then both of you keep your own shifts.", confirm: "Agree", busy: "Sending…", done: "Sent to your supervisor" },
+  accept: { title: "Agree to this swap?", description: "Both of you keep your own shifts until the swap is approved. If no approval is set up, it happens now.", confirm: "Agree", busy: "Sending…", done: "You agreed to the swap" },
   decline: { title: "Decline this swap?", description: "Your colleague is told that you cannot take the shift.", confirm: "Decline", busy: "Declining…", done: "Swap declined" },
   cancel: { title: "Cancel your swap request?", description: "You keep your own shift.", confirm: "Cancel request", busy: "Cancelling…", done: "Swap request cancelled" },
 };
@@ -39,7 +39,7 @@ export function MySwaps({ employeeId }: { employeeId: string }) {
           <p>{asked ? <>You asked <span className="font-medium">{swap.colleagueName}</span> to take</> : <><span className="font-medium">{swap.requesterName}</span> asks you to take</>} {swapShiftText(swap)}</p>
           {back ? <p>{asked ? "You take in return" : "They take in return"} {back}</p> : null}
           {swap.reason ? <p className="text-muted-foreground">{swap.reason}</p> : null}
-          {swap.decisionComment ? <p className="text-muted-foreground">Supervisor: {swap.decisionComment}</p> : null}
+          {swap.decisionComment ? <p className="text-muted-foreground">Decision: {swap.decisionComment}</p> : null}
         </div>
         <Badge variant={isOpenSwap(swap) ? "secondary" : "outline"}>{swapStatuses[swap.status]}</Badge>
         <PermissionGuard require={ownShiftPermissions.swap}><div className="flex gap-2">

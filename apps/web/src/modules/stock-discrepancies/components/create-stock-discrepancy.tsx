@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
@@ -65,6 +66,7 @@ export function CreateStockDiscrepancyPage() {
   const query = materialsApi.useGetApiV1MaterialShelfQuery(audit);
   const parsed = useMemo(() => shelfSchema.array().safeParse(query.data), [query.data]);
   return <article className="min-w-0 space-y-4"><PageHeader title="Record stock discrepancy" crumbs={[{ label: "Stock discrepancies", to: "/warehouse/stock-discrepancies" }, { label: "New report" }]} />
+    <MissingApprovalNotice type="StockDiscrepancy" />
     <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(shelves) => <CountForm shelves={shelves} />}</RecordState>
   </article>;
 }

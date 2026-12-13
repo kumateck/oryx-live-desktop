@@ -1,4 +1,6 @@
 import { PackagePlus } from "lucide-react";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
+import { batchTaskPermissions } from "../../../lib/activity-access";
 import { extraMaterialTone, recordedBoolean, recordPerson, recordQuantity } from "../../../lib/step-record-details";
 import { extraMaterialStatusLabel } from "../../../lib/step-status";
 import type { ExtraMaterialRecord as Extra } from "../../../schemas/step-records-schema";
@@ -10,6 +12,7 @@ export function ExtraMaterialRecord({ record }: { record: Extra }) {
     recorded={{ at: record.createdAt, by: recordPerson(record.createdBy) }} batchScoped>
     <RecordFigures figures={[["Material", record.material?.name], ["Quantity", recordQuantity(record.quantity, record.unit?.name)]]} />
     <RecordFacts facts={[["Approval complete", recordedBoolean(record.approved)]]} />
+    {record.approvalRejectedAt ? <RejectionNotice modelType="ProductionExtraPacking" modelId={record.id} label="extra material request" require={batchTaskPermissions.extraMaterial} /> : null}
     <RecordTimeline events={[{ label: "Requested", at: record.createdAt, by: recordPerson(record.createdBy) },
       { label: "Issued", at: record.issuedAt, by: recordPerson(record.issuedBy) }]} />
   </ActionRecord>;

@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
@@ -82,6 +83,7 @@ export function PayrollListPage() {
           </>
         }
       />
+      {has(p.create) ? <MissingApprovalNotice type="PayrollRun" /> : null}
       <div className="max-w-xs">
         <FormWizard form={form} fields={fields} />
       </div>

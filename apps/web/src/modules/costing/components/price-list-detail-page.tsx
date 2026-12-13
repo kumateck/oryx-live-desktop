@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Pencil, Printer, Send, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -73,6 +74,7 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
   const title = revision.correctionOfId ? `Correction to revision ${revision.revisionNumber}` : `Revision ${revision.revisionNumber}`;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<TableMenu label={`Actions for ${title}`} items={actions} />} />
+    {!evidence && revision.status !== listStatus.approved ? <MissingApprovalNotice type="CostingPriceList" /> : null}
     <section aria-label="Revision" className="space-y-3 rounded-lg border bg-card p-4">
       <Badge variant={priceListTone(revision.stage)}>{revision.stage}</Badge>
       <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">

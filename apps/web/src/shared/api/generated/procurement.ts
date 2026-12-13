@@ -2625,6 +2625,7 @@ export type DomainEntitiesPurchaseOrdersPurchaseOrderDto = {
   revisionNumber?: number;
   revisions?: DomainEntitiesPurchaseOrdersPurchaseOrderRevisionDto[] | null;
   estimatedDeliveryDate?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesPurchaseOrdersPurchaseOrderDtoRead = {
   id?: string;
@@ -2650,6 +2651,7 @@ export type DomainEntitiesPurchaseOrdersPurchaseOrderDtoRead = {
   revisionNumber?: number;
   revisions?: DomainEntitiesPurchaseOrdersPurchaseOrderRevisionDto[] | null;
   estimatedDeliveryDate?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesPurchaseOrdersPurchaseOrderDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -2857,6 +2859,7 @@ export type DomainEntitiesPurchaseOrdersBillingSheetDto = {
   numberOfPackages?: string | null;
   packageDescription?: string | null;
   containerPackageStyle?: DomainEntitiesBasePackageStyleDto;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesPurchaseOrdersBillingSheetDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -2943,6 +2946,7 @@ export type DomainEntitiesShipmentsShipmentDocumentDto = {
   hasBillingSheet?: boolean;
   hasApprovedBillingSheet?: boolean;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShipmentsShipmentDocumentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {

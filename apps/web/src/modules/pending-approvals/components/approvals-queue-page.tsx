@@ -13,6 +13,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { useGetApiV1ApprovalMyPendingDocumentCountsQuery, useGetApiV1ApprovalMyPendingQuery, useGetApiV1ApprovalMyPendingStatsQuery } from "../api/approval-api";
 import { approvalListPath, approvalPath, approvalsPath, audit, decidedElsewhere, documentLabel, isReadable, waitingDocuments } from "../lib/approval-documents";
 import { approvalRowsSchema, countsSchema, type PendingApproval } from "../schemas/approval-schema";
+import { directDocument } from "../lib/direct-documents";
 import { DelegationPanel } from "./delegation-panel";
 
 /** How many documents of each type wait for the user. The full count is asked first; the older one covers a server without it. */
@@ -32,9 +33,7 @@ function DocumentCards({ documents }: { documents: readonly { type: string; coun
     const body = <><span className="min-w-0"><span className="block break-words font-medium">{documentLabel(type)}</span>
       <span className="block text-xs text-muted-foreground">{place ? `Decided in ${place}` : isReadable(type) ? "Read and decide here" : "Listed here; decided in the web app for now"}</span></span>
       <span className="flex shrink-0 items-center gap-1"><Badge variant={place ? "outline" : "default"}>{count}</Badge>{place ? null : <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />}</span></>;
-    const disposalTarget = type === "RawMaterialDisposal" ? "/warehouse/expired-materials/disposals?kind=raw"
-      : type === "PackagingMaterialDisposal" ? "/warehouse/expired-materials/disposals?kind=packaging" : null;
-    const target = disposalTarget ?? (type === "PerformanceReview" && has("CanViewPerformanceReviews") ? "/hr/performance-reviews" : type === "PayrollRun" && has("CanViewPayrollRuns") ? "/hr/payroll-runs" : type === "Payment" && has("CanApprovePayment") ? "/finance/payment-approvals" : !place ? approvalListPath(type) : null);
+    const target = directDocument(type) ? approvalListPath(type) : (type === "PerformanceReview" && has("CanViewPerformanceReviews") ? "/hr/performance-reviews" : type === "PayrollRun" && has("CanViewPayrollRuns") ? "/hr/payroll-runs" : type === "Payment" && has("CanApprovePayment") ? "/finance/payment-approvals" : !place ? approvalListPath(type) : null);
     return <li key={type}>{!target ? <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4">{body}</div>
       : <Link to={target} aria-label={`${documentLabel(type)}, ${count} waiting`} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-4 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring">{body}</Link>}</li>; })}</ul>;
 }
@@ -68,7 +67,7 @@ function DocumentList({ type }: { type: string }) {
   // The server is asked for one type; anything else it sends back is left out.
   const rows = useMemo(() => parsed?.success ? parsed.data.filter((row) => row.type === type) : [], [parsed, type]);
   return <ClientDataTable label={`${documentLabel(type)} waiting for you`} columns={batchTypes.has(type) ? columns : columnsWithoutBatch} rows={rows} getRowId={(row) => row.id} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}
-    error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned requests the app could not read." : null} onRowOpen={(row) => void navigate(approvalPath(row.type, row.id))}
+    error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned requests the app could not read." : null} onRowOpen={(row) => void navigate(directDocument(row.type)?.page(row.id, row.parentId) ?? approvalPath(row.type, row.id))}
     emptyTitle="Nothing is waiting" emptyDescription={`No ${documentLabel(type).toLowerCase()} needs your decision.`} />;
 }
 
@@ -83,7 +82,8 @@ export function ApprovalsQueuePage() {
 
   if (type) return <section className="page-fill">
     <PageHeader title={documentLabel(type)} crumbs={[{ label: "My pending approvals", to: approvalsPath }, { label: documentLabel(type) }]} />
-    {place ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">These are decided in {place}, not from this list.</p> : <DocumentList type={type} />}
+    {directDocument(type) ? <p className="text-sm text-muted-foreground">Open one to decide it in {place}.</p> : null}
+    {place && !directDocument(type) ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">These are decided in {place}, not from this list.</p> : <DocumentList type={type} />}
   </section>;
 
   return <section className="min-w-0 space-y-4">

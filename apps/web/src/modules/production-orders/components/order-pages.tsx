@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { PackQuantity } from "@/shared/packing/pack-quantity";
 import { addSplits, formatShippers, shipperSplit } from "@/shared/packing/packs";
 import { PackagePlus, Plus } from "lucide-react";
@@ -145,8 +147,9 @@ function Detail({ order }: { order: ProductionOrder }) {
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`Order ${order.code}`} crumbs={[{ label: "Production orders", to: ordersPath }, { label: order.code }]}
       actions={order.status !== 2 && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" disabled={!open} title={open ? undefined : "Every product on this order is packed."} onClick={() => setPacking(true)}><PackagePlus />Generate packing list</Button> : null} />
-    <div className="flex flex-wrap items-center gap-2"><Standing status={order.status} />{order.approved ? <Badge variant="secondary">Approved</Badge> : null}
+    <div className="flex flex-wrap items-center gap-2"><Standing status={order.status} />{order.approved || order.rejected ? <ApprovalBadge approved={order.approved} rejected={order.rejected} /> : null}
       <span className="text-sm text-muted-foreground">Created {formatDate(order.createdAt) ?? "on an unrecorded date"}{order.createdBy ? ` by ${order.createdBy}` : ""}</span></div>
+    {order.rejected ? <RejectionNotice modelType="ProductionOrder" modelId={order.id} label="production order" require={orderPermissions.edit} /> : null}
     <KeyFacts>
       <KeyFact label="Products" value={order.lines.length} />
       <KeyFact label="Ordered" value={formatShippers(addSplits(order.lines.map((line) => ({ shippers: line.shippers, loose: line.loose }))))} note={`${ordered.toLocaleString()} packs · ${packed.toLocaleString()} packed`} />

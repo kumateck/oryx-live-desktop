@@ -7,7 +7,7 @@ const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 
 const sheet = z.object({
-  id: z.string().nullish(), code: text, billOfLading: text, createdAt: z.string().nullish(), status: z.number().nullish(), approved: z.boolean().nullish(),
+  id: z.string().nullish(), code: text, billOfLading: text, createdAt: z.string().nullish(), status: z.number().nullish(), approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(),
   expectedArrivalDate: z.string().nullish(), freeTimeExpiryDate: z.string().nullish(), freeTimeDuration: text, demurrageStartDate: z.string().nullish(), dueDate: z.string().nullish(),
   containerNumber: text, numberOfPackages: text, packageDescription: text, containerPackageStyle: z.object({ id: z.string().nullish(), name: text }).nullish(),
   supplier: z.unknown(), invoice: z.unknown(),
@@ -26,7 +26,7 @@ function read(entry: z.infer<typeof sheet>) {
   const raw = typeof entry.invoice === "object" && entry.invoice ? entry.invoice as { supplier?: unknown } : null;
   const invoice = invoiceSchema.safeParse(raw ? { ...raw, supplier: raw.supplier ?? entry.supplier } : null);
   const reference = z.object({ id: z.string().nullish(), code: text, createdAt: z.string().nullish() }).nullish().safeParse(entry.invoice ?? null);
-  return { id: entry.id, code: entry.code ?? "No number", billOfLading: entry.billOfLading, createdAt: entry.createdAt ?? null, status: entry.status ?? 0, approved: entry.approved === true,
+  return { id: entry.id, code: entry.code ?? "No number", billOfLading: entry.billOfLading, createdAt: entry.createdAt ?? null, status: entry.status ?? 0, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null,
     arrival: entry.expectedArrivalDate ?? null, freeTimeExpiry: entry.freeTimeExpiryDate ?? null, freeTimeDuration: entry.freeTimeDuration, demurrageStart: entry.demurrageStartDate ?? null, dueDate: entry.dueDate ?? null,
     containerNumber: entry.containerNumber, packages: entry.numberOfPackages, packageDescription: entry.packageDescription,
     packageStyle: entry.containerPackageStyle?.id ? { id: entry.containerPackageStyle.id, name: entry.containerPackageStyle.name ?? "Unnamed style" } : null,

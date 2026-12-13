@@ -6,7 +6,8 @@ import { forgetSession } from "@/test/backend";
 import { mountSettings, settingsBackend } from "@/modules/settings-support/testing";
 import { ApprovalEditor } from "./approval-editor";
 import { ApprovalConfigurationsWorkspace } from "./approval-configurations-workspace";
-import { approvalRecordSchema } from "../schemas/approval-settings-schema";
+import { approvalDefaults, approvalRecordSchema } from "../schemas/approval-settings-schema";
+import { withoutWorkflow } from "../lib/documents";
 
 afterEach(() => { cleanup(); forgetSession(); });
 const record = approvalRecordSchema.parse({ id: "approval-one", itemType: "PurchaseOrder", escalationDuration: "2.03:04:05.1234567", approvalStages: [
@@ -67,7 +68,53 @@ it("hides unauthorized workflow actions and never calls the non-persisting deleg
   expect(screen.queryByRole("button", { name: "Create workflow" })).toBeNull();
   expect(screen.queryByRole("button", { name: /^Actions for/ })).toBeNull();
   expect(screen.getByText(/Timed delegation is unavailable/)).toBeTruthy();
-  expect(calls.every((call) => call.path === "/api/v1/approval" && call.method === "GET")).toBe(true);
+  expect(calls.every((call) => ["/api/v1/approval", "/api/v1/approval/required-documents"].includes(call.path) && call.method === "GET")).toBe(true);
+});
+
+const missing = (configured: string[] = []) => ["PayrollRun", "CostingPriceList", "ShipmentDiscrepancy", "StockDiscrepancy", "ResponseMaterial", "ResponseProductFinished", "ResponseProductIntermediateGeneral", "ResponseProductIntermediateBeta"]
+  .map((itemType) => ({ itemType, configured: configured.includes(itemType), approvalId: itemType === "CostingPriceList" ? "price-workflow" : null }));
+const settingsPage = (permissions: string[], required: object) => settingsBackend(permissions, (request) =>
+  Response.json(new URL(request.url).pathname.endsWith("/required-documents") ? required : { data: [record], totalRecordCount: 1 }));
+
+it("lists the documents nobody can approve yet, each linked to where it is set up", async () => {
+  settingsPage(["CanViewApprovals", "CanCreateNewApproval", "CanEditApprovalWorkflow"], missing(["StockDiscrepancy"]));
+  mountSettings(<ApprovalConfigurationsWorkspace />, "/settings/approvals");
+  const href = async (name: string) => (await screen.findByRole("link", { name })).getAttribute("href");
+  expect(await href("Set up payroll")).toBe("/settings/approvals/create?document=PayrollRun");
+  // This one exists but names no required approver, so it is corrected rather than created twice.
+  expect(await href("Set up price lists")).toBe("/settings/approvals/edit/price-workflow");
+  // One shared document covers every kind of test.
+  expect(await href("Set up test results")).toBe("/settings/approvals/create?document=Response");
+  expect(screen.queryByText(/Set up material test results/)).toBeNull();
+  expect(screen.queryByText(/stock discrepancies/)).toBeNull();
+});
+
+it("only names them for someone who cannot add a workflow, and says nothing when all are set up", async () => {
+  settingsPage(["CanViewApprovals"], missing(["ResponseMaterial"]));
+  mountSettings(<ApprovalConfigurationsWorkspace />, "/settings/approvals");
+  expect(await screen.findByText("payroll")).toBeTruthy();
+  expect(screen.getByText("finished product test results")).toBeTruthy();
+  expect(screen.queryByText("material test results")).toBeNull();
+  expect(screen.queryByRole("link", { name: /^Set up/ })).toBeNull();
+  cleanup(); forgetSession();
+  settingsPage(["CanViewApprovals"], missing().map((row) => ({ ...row, configured: true })));
+  mountSettings(<ApprovalConfigurationsWorkspace />, "/settings/approvals");
+  await screen.findByText("Purchase Order");
+  expect(screen.queryByRole("note", { name: "Approval documents needed" })).toBeNull();
+});
+
+it("opens a new workflow with the document already chosen, and ignores one it does not know", async () => {
+  settingsBackend(["CanCreateNewApproval"], () => Response.json([]));
+  mountSettings(<ApprovalEditor document="PayrollRun" onClose={vi.fn()} />);
+  expect((await screen.findByRole("combobox", { name: "Approval document" })).textContent).toContain("Payroll Run");
+  expect(approvalDefaults(undefined, "Nonsense").document).toBeNull();
+});
+
+it("says what removing a workflow means for that document", () => {
+  expect(withoutWorkflow("PayrollRun")).toContain("cannot be submitted or approved");
+  expect(withoutWorkflow("QcSpecification")).toContain("cannot be submitted or approved");
+  expect(withoutWorkflow("ResponseMaterial")).toContain("shared Test results workflow");
+  expect(withoutWorkflow("PurchaseOrder")).toContain("the system approves new ones");
 });
 
 it("explains the malformed legacy Stock configuration without recreating or changing routing", async () => {

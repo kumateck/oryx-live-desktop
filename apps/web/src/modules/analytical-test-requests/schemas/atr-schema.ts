@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const person = z.object({ firstName: text, lastName: text }).nullish().transform((value) => value ? `${value.firstName ?? ""} ${value.lastName ?? ""}`.trim() || null : null);
-const product = z.object({ id: z.string().nullish(), name: text, code: text, labelClaim: text, shelfLife: text }).nullish();
+const product = z.object({ id: z.string().nullish(), name: text, code: text, labelClaim: text, shelfLife: text, division: z.number().nullish() }).nullish();
 
 /** A request to test a product batch at one stage of production. */
 export const atrSchema = z.object({
@@ -21,7 +21,7 @@ export const atrSchema = z.object({
   analysts: (atr.assignees ?? []).map((user) => `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim()).filter(Boolean),
   bmrId: atr.batchManufacturingRecord?.id ?? null, batchNumber: atr.batchManufacturingRecord?.batchNumber ?? null, stepId: atr.productionActivityStep?.id ?? null, step: atr.productionActivityStep?.order ?? null,
   schedule: atr.productionScheduleProduct?.productionSchedule?.code ?? null, productId: atr.productionScheduleProduct?.product?.id ?? null,
-  product: atr.productionScheduleProduct?.product?.name ?? "Unnamed product", productCode: atr.productionScheduleProduct?.product?.code ?? null,
+  product: atr.productionScheduleProduct?.product?.name ?? "Unnamed product", division: atr.productionScheduleProduct?.product?.division ?? null, productCode: atr.productionScheduleProduct?.product?.code ?? null,
   composition: atr.productionScheduleProduct?.product?.labelClaim ?? null, shelfLife: atr.productionScheduleProduct?.product?.shelfLife ?? null, packing: atr.productionScheduleProduct?.productPacking?.name ?? null,
 }));
 export const atrRowsSchema = z.array(z.unknown()).transform((rows) => rows.flatMap((row) => { const parsed = atrSchema.safeParse(row); return parsed.success ? [parsed.data] : []; }));

@@ -7,12 +7,12 @@ import { addTags } from "@/shared/api/add-tags";
 export const notesPath = "/warehouse/finished-goods-transfer-notes";
 export const notePath = (id: string) => `${notesPath}/${id}`;
 export const audit = { module: "Warehouse", subModule: "Finished Goods Transfer Notes" } as const;
-export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn" } as const;
+export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn", create: "CanCreateFgtn" } as const;
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 const date = z.string().nullish().transform((value) => value && new Date(value).getFullYear() >= 1900 ? value : null);
-const note = z.object({ id: z.string().nullish(), createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), transferNoteNumber: text, fromWarehouse: z.object({ name: text }).nullish(), toWarehouse: z.object({ name: text }).nullish(),
+const note = z.object({ id: z.string().nullish(), approvalRejectedAt: z.string().nullish(), createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), transferNoteNumber: text, fromWarehouse: z.object({ name: text }).nullish(), toWarehouse: z.object({ name: text }).nullish(),
   requiresStockReconciliation: z.boolean().nullish(), packingStyleSnapshot: text, packsPerShipperSnapshot: z.number().nullish(), availableQuantity: amount, physicalQuantity: amount, reservedQuantity: amount, dispatchedQuantity: amount, isOnHold: z.boolean().nullish(), holdReason: text, qualityReleased: z.boolean().nullish(),
   quantityPerPack: amount, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: z.number().nullish(),
     basePackingUoM: z.object({ name: z.string().nullish(), symbol: z.string().nullish() }).nullish(),
@@ -30,7 +30,7 @@ function read(entry: z.infer<typeof note>) {
     batchNumber: entry.batchManufacturingRecord?.batchNumber ?? null, made: entry.batchManufacturingRecord?.manufacturingDate ?? null, expires: entry.batchManufacturingRecord?.expiryDate ?? null,
     packing: entry.productPacking?.name ?? entry.packingStyleSnapshot ?? null, perShipper: layout.perShipper ?? 0, layout, unit: entry.uoM?.symbol ?? null, total: entry.totalQuantity, received: entry.quantityReceived,
     needsReconciliation: entry.requiresStockReconciliation === true, physical: entry.physicalQuantity, reserved: entry.reservedQuantity, available: entry.availableQuantity, dispatched: entry.dispatchedQuantity, held: entry.isOnHold === true, holdReason: entry.holdReason, released: entry.qualityReleased === true,
-    loose: entry.loose, allocated: entry.allocatedQuantity, remaining: entry.remainingQuantity, pending: entry.pendingAllocatedQuantity, notes: entry.notes, qar: entry.qarNumber, approved: entry.isApproved === true };
+    loose: entry.loose, allocated: entry.allocatedQuantity, remaining: entry.remainingQuantity, pending: entry.pendingAllocatedQuantity, notes: entry.notes, qar: entry.qarNumber, approved: entry.isApproved === true, rejected: entry.approvalRejectedAt != null };
 }
 /** Packed product sent from production to the finished goods store: what was sent, what the store received, and what is left. */
 export const noteSchema = note.transform(read);

@@ -148,9 +148,21 @@ it("records a proforma response with only the changed line prices", async () => 
   expect(app.writes()[0]).toMatchObject({ path: "/api/v1/service-proforma-invoices/respond", body: { serviceProformaInvoiceId: "p1", invoiceNumber: "PI-9", updatedItems: [{ serviceProformaInvoiceItemId: "pi1", unitPrice: 12 }] } });
 });
 
-it("does not approve a proforma that changed after it was opened", async () => {
+it("offers approval of a proforma only with its own key", async () => {
   const user = userEvent.setup();
   const app = open(<ServiceProformaPage />, ["CanViewServicesPurchaseOrders", "CanCreateServicesPurchaseOrder"]);
+  app.state.proformas = [proforma(1)];
+  await screen.findByText("No selected quotations need a proforma");
+  await user.click(screen.getByRole("button", { name: "Received" }));
+  await screen.findByText(/Cool Air/);
+  if (screen.queryByRole("button", { name: /Actions for Cool Air/ })) await openMenu(/Actions for Cool Air/);
+  expect(screen.queryByRole("menuitem", { name: "Approve" })).toBeNull();
+  expect(app.writes()).toHaveLength(0);
+});
+
+it("does not approve a proforma that changed after it was opened", async () => {
+  const user = userEvent.setup();
+  const app = open(<ServiceProformaPage />, ["CanViewServicesPurchaseOrders", "CanApproveServiceProformaInvoice"]);
   app.state.proformas = [proforma(1)];
   await screen.findByText("No selected quotations need a proforma");
   await user.click(screen.getByRole("button", { name: "Received" }));

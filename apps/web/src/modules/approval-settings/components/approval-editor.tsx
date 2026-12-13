@@ -17,8 +17,8 @@ import { documentOptions, isLegacyApprovalDocument } from "../lib/documents";
 import { approvalDefaults, approvalFormSchema, approvalPayload, approvalRepairRecordSchema, newApprovalStage, type ApprovalConfiguration, type ApprovalValues } from "../schemas/approval-settings-schema";
 import { ApprovalStage } from "./approval-stage";
 
-export function ApprovalEditor({ record, onClose, repairing = false }: { record?: ApprovalConfiguration; onClose: () => void; repairing?: boolean }) {
-  const form = useForm<ApprovalValues>({ resolver: zodResolver(approvalFormSchema), defaultValues: approvalDefaults(record) });
+export function ApprovalEditor({ record, document, onClose, repairing = false }: { record?: ApprovalConfiguration; /** The document a new workflow is for, when it is already known. */ document?: string | null; onClose: () => void; repairing?: boolean }) {
+  const form = useForm<ApprovalValues>({ resolver: zodResolver(approvalFormSchema), defaultValues: approvalDefaults(record, document) });
   const stages = useFieldArray({ control: form.control, name: "stages" });
   const directory = useSettingsDirectories();
   const departments = useProductionDepartments();
