@@ -5,7 +5,7 @@ their OpenAPI contract would produce `any` or `unknown`. Declare the response or
 controller (for example `[ProducesResponseType(StatusCodes.Status200OK, Type = typeof(...))]`), run
 `bun run api:export` and `bun run api:generate`, and the hook appears.
 
-Typed operations: 1341. Skipped: 239.
+Typed operations: 1400. Skipped: 238.
 
 ## identity
 
@@ -319,9 +319,3 @@ Typed operations: 1341. Skipped: 239.
 | TemplateWorkflow | `POST /api/v1/template-workflows/revisions/{revisionId}/return-draft` | 200 response has no declared body type |
 | TemplateWorkflow | `POST /api/v1/template-workflows/revisions/{revisionId}/publish` | 200 response has no declared body type |
 | TemplateWorkflow | `POST /api/v1/template-workflows/revisions/{revisionId}/retire` | 200 response has no declared body type |
-
-## rnd
-
-| Tag | Operation | Reason |
-| --- | --- | --- |
-| RndDevelopmentReport | `GET /api/v1/rnd/projects/{rndProjectId}/development-report` | 200 response has no declared body type |

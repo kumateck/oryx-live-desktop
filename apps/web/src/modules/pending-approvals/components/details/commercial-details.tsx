@@ -12,7 +12,7 @@ import { useGetCustomerQuotationQuery, useGetPayrollRunQuery, useGetPerformanceR
 import { audit } from "../../lib/approval-documents";
 import { DetailState, fullName, queryState } from "./detail-state";
 
-const { useGetApiV1RndProjectsByIdQuery, useGetApiV1RndFormulationReviewsByFormulationIdQuery, useGetApiV1RndTechnologyTransferReviewsByTransferIdQuery, useGetApiV1RndProjectsByRndProjectIdFormulationsAndFormulationIdQuery } = rndApi;
+const { useGetApiV1RndProjectsByIdQuery, useGetApiV1RndFormulationReviewsByFormulationIdQuery } = rndApi;
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : null);
@@ -153,27 +153,5 @@ export function RndFormulationDetails({ id }: { id: string }) {
   return <DetailState {...queryState(query)} value={value?.formulation ? value : null} label="R&D formulation">{(review) => <div className="space-y-4">
     {review.project ? <ProjectFacts project={review.project}><DetailItem label="Formulation version" value={review.formulation?.version === null || review.formulation?.version === undefined ? null : `V${review.formulation.version}`} /></ProjectFacts> : null}
     <FormulaTable items={review.formulation?.items} />
-  </div>}</DetailState>;
-}
-
-const transferStages = ["DueDiligence", "GapAnalysis", "ProtocolApproved", "Completed", "ExecutionInProgress", "ProtocolInReview"];
-const transferSchema = z.object({ rndProjectId: z.string().nullish(), rndFormulationId: z.string().nullish(), gapAnalysisFormId: z.string().nullish(), status: z.number().nullish(), protocolApprovalComments: text });
-/** A technology transfer: handing a formulation from R&D to production. Shown with its project and the formula being transferred. */
-export function RndTransferDetails({ id }: { id: string }) {
-  const query = useGetApiV1RndTechnologyTransferReviewsByTransferIdQuery({ ...audit, transferId: id });
-  const transfer = useParsed(transferSchema, query.data);
-  const projectId = transfer?.rndProjectId ?? null;
-  const formulationId = transfer?.rndFormulationId ?? null;
-  const projectQuery = useGetApiV1RndProjectsByIdQuery(projectId ? { ...audit, id: projectId } : skipToken);
-  const formulationQuery = useGetApiV1RndProjectsByRndProjectIdFormulationsAndFormulationIdQuery(projectId && formulationId ? { ...audit, rndProjectId: projectId, formulationId } : skipToken);
-  const project = useParsed(projectSchema, projectQuery.data);
-  const formulation = useParsed(formulationSchema, formulationQuery.data);
-  const state = queryState(query);
-  const stage = transfer?.status === null || transfer?.status === undefined ? null : transferStages[transfer.status];
-  return <DetailState {...state} loading={state.loading || projectQuery.isLoading || formulationQuery.isLoading} value={transfer} label="technology transfer">{(item) => <div className="space-y-4">
-    {project ? <ProjectFacts project={project}><DetailItem label="Formulation" value={formulation?.version === null || formulation?.version === undefined ? null : `V${formulation.version}`} /><DetailItem label="Transfer stage" value={stage ? words(stage) : null} />
-      <DetailItem label="Gap analysis" value={item.gapAnalysisFormId ? "Linked" : "Not linked"} /><DetailItem label="Protocol comments" value={item.protocolApprovalComments} /></ProjectFacts>
-      : <p role="alert" className="rounded-md border border-destructive/50 p-3 text-sm">The project this transfer belongs to could not be read.</p>}
-    {formulation ? <FormulaTable items={formulation.items} /> : <p role="alert" className="rounded-md border border-destructive/50 p-3 text-sm">The formula being transferred could not be read.</p>}
   </div>}</DetailState>;
 }

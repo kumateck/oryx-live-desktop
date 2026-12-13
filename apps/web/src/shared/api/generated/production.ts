@@ -5241,6 +5241,12 @@ export type DomainEntitiesRequisitionsStockIssueSignatoriesDto = {
     was configured when it was issued); null while the requisition has not been issued. */
   checkStatus?: string | null;
 };
+export type DomainEntitiesRequisitionsRequisitionTrialDto = {
+  id?: string;
+  batchCode?: string | null;
+  projectTitle?: string | null;
+  productName?: string | null;
+};
 export type DomainEntitiesRequisitionsRequisitionDto = {
   id?: string;
   code?: string | null;
@@ -5258,6 +5264,7 @@ export type DomainEntitiesRequisitionsRequisitionDto = {
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
   approvalRejectedAt?: string | null;
+  trial?: DomainEntitiesRequisitionsRequisitionTrialDto;
 };
 export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   id?: string;
@@ -5276,6 +5283,7 @@ export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
   approvalRejectedAt?: string | null;
+  trial?: DomainEntitiesRequisitionsRequisitionTrialDto;
 };
 export type DomainEntitiesProductsProductionProductionStepExtraMaterialDto = {
   id?: string;

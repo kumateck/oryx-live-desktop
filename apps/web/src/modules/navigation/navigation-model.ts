@@ -5,6 +5,8 @@ export interface NavigationItem {
   readonly label: string;
   /** App path, optionally with a query string that selects a tab. */
   readonly path?: string;
+  /** Pages that belong to this entry though their addresses do not start with its path. */
+  readonly covers?: readonly string[];
   /** Shown when the user holds any of these. Absent means no permission is required. */
   readonly permissions?: readonly string[];
   /** Shown only to these accounts (by email, ignoring case), in addition to any permissions. */
@@ -59,7 +61,7 @@ export interface ActiveNavigation { readonly groupId: string; readonly itemId: s
 export function activeNavigation(groups: readonly NavigationGroup[], pathname: string, search = ""): ActiveNavigation | null {
   let best: (ActiveNavigation & { score: number }) | null = null;
   const visit = (groupId: string, item: NavigationItem, trail: readonly string[]) => {
-    const score = item.path ? matchScore(item.path, pathname, search) : -1;
+    const score = Math.max(-1, ...[item.path, ...(item.covers ?? [])].map((path) => path ? matchScore(path, pathname, search) : -1));
     // Later entries win ties so a child is preferred over a parent that shares its path.
     if (score >= 0 && (!best || score >= best.score)) best = { groupId, itemId: item.id, trail, score };
     for (const child of item.children ?? []) visit(groupId, child, [...trail, item.id]);

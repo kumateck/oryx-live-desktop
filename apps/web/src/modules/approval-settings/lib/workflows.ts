@@ -10,7 +10,7 @@ export const audit = { module: "Settings", subModule: "Approvals" } as const;
 /** Documents a workflow can be set up for. The names are the server's. */
 const documents = ["PurchaseRequisition", "TrialRequisition", "StockRequisition", "PurchaseOrder", "BillingSheet", "ShipmentDocument", "ProductionExtraPacking", "FinishedGoodsTransferNote", "StockAdjustment", "ProductionOrder",
   "AllocateProductionOrder", "ProformaInvoice", "CostingPriceList", "CustomerQuotation", "SupplierPricingAgreement", "Payment", "LeaveRequest", "OvertimeRequest", "StaffRequisition", "JobRequest", "PayrollRun", "PerformanceReview",
-  "RndProject", "RndFormulation", "RndTechnologyTransfer", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase", "ApprovedVendorList", "StpRevision"] as const;
+  "RndProject", "RndFormulation", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase", "ApprovedVendorList", "StpRevision"] as const;
 
 /**
  * Routes that send analytical results, or extra material, to one named quality role. The server treats each

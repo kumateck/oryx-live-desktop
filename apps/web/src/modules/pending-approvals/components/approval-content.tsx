@@ -6,7 +6,7 @@ import { ShipmentDiscrepancyApprovalEvidence } from "@/modules/shipment-discrepa
 import type { ReactNode } from "react";
 import { isReadable, type ReadableDocument } from "../lib/approval-documents";
 import { ArdDetails, type ArdRejection } from "./details/ard-details";
-import { CustomerQuotationDetails, PayrollRunDetails, PerformanceReviewDetails, PricingAgreementDetails, RndFormulationDetails, RndProjectDetails, RndTransferDetails } from "./details/commercial-details";
+import { CustomerQuotationDetails, PayrollRunDetails, PerformanceReviewDetails, PricingAgreementDetails, RndFormulationDetails, RndProjectDetails } from "./details/commercial-details";
 import { JobRequestDetails, LeaveRequestDetails, OvertimeRequestDetails, StaffRequisitionDetails } from "./details/people-details";
 import { BillingSheetDetails, PurchaseOrderDetails, RequisitionDetails, ShipmentDetails, StockRequisitionIssueDetails } from "./details/procurement-details";
 import { AllocationDetails, ExtraMaterialDetails, ProductionOrderDetails, ProformaInvoiceDetails, StockAdjustmentDetails, TransferNoteDetails } from "./details/production-details";
@@ -22,7 +22,7 @@ const views: Record<ReadableDocument, (id: string, context: Context) => ReactNod
   ProductionOrder: (id) => <ProductionOrderDetails id={id} />, ProformaInvoice: (id) => <ProformaInvoiceDetails id={id} />, AllocateProductionOrder: (id) => <AllocationDetails id={id} />, StockAdjustment: (id) => <StockAdjustmentDetails id={id} />,
   CustomerQuotation: (id) => <CustomerQuotationDetails id={id} />, SupplierPricingAgreement: (id, context) => <PricingAgreementDetails id={id} supplierId={context.supplierId} />,
   PayrollRun: (id) => <PayrollRunDetails id={id} />, PerformanceReview: (id) => <PerformanceReviewDetails id={id} />, RndProject: (id) => <RndProjectDetails id={id} />, RndFormulation: (id) => <RndFormulationDetails id={id} />,
-  RndTechnologyTransfer: (id) => <RndTransferDetails id={id} />, ApprovedVendorList: (id) => <VendorListApprovalEvidence id={id} />, StpRevision: (id) => <StpRevisionApprovalEvidence id={id} />, Response: (id, context) => <ArdDetails id={id} rejection={context.rejection} />,
+  ApprovedVendorList: (id) => <VendorListApprovalEvidence id={id} />, StpRevision: (id) => <StpRevisionApprovalEvidence id={id} />, Response: (id, context) => <ArdDetails id={id} rejection={context.rejection} />,
 };
 
 /** The document being decided, laid out for reading. Null for a type this app cannot show yet. */

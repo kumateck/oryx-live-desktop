@@ -30,6 +30,9 @@ const destinations: Partial<Record<number, string>> = {
   27: "/production/shift-handovers",
   28: "/hr/employment-contracts",
   29: "/hr/leavers",
+  33: "/rnd/test-requests",
+  34: "/rnd/production-drafts",
+  35: "/rnd/projects",
 };
 export function notificationLabel(type: number | null): string {
   const event = eventValues.find((value) => value === type);
