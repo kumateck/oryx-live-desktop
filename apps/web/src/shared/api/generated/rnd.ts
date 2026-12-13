@@ -1104,6 +1104,7 @@ export type DomainEntitiesRndProjectsRndProjectDto = {
   qtppFormId?: string | null;
   attachmentId?: string | null;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRndFormulationsRndFormulationReviewDto = {
   formulation?: DomainEntitiesRndFormulationsRndFormulationDto;

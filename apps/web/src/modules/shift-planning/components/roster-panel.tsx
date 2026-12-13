@@ -19,7 +19,7 @@ const explained: Record<RosterStatus, string> = {
   [RosterStatus.Submitted]: "The roster is locked until it is approved or returned.",
   [RosterStatus.Published]: "Staff see these shifts in My shifts. Each change needs a reason.",
 };
-const done: Record<RosterStep, string> = { submit: "Roster sent", withdraw: "Roster back in draft", approve: "Roster published", return: "Roster returned to the planner" };
+const done: Record<RosterStep, string> = { submit: "Roster sent", withdraw: "Roster back in draft", approve: "Approval recorded", return: "Roster returned to the planner" };
 const shown = 5;
 
 /** Where the roster stands, what stops it from being published, and the next step. */

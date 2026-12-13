@@ -7,6 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { PurchaseOrderLines } from "@/modules/proforma-requests/components/purchase-order-lines";
 import { PurchaseOrderPrint } from "@/modules/proforma-requests/components/purchase-order-print";
 import type { PurchaseOrder } from "@/modules/proforma-requests/schemas/purchase-order-schema";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { useAccess } from "@/shared/auth/use-access";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
@@ -43,7 +45,7 @@ export function OrderDetail({ order, type }: { order: PurchaseOrder; type: Suppl
       actions={<>{mayRevise ? <Button asChild variant="outline"><Link to={reviseOrderPath(order.id, type)}><FilePenLine />Revise order</Link></Button> : null}
         {mayCancel ? <Button type="button" variant="outline" className="text-destructive" onClick={() => setCancelling(true)}><Ban />Cancel order</Button> : null}
         <PrintButton size="default" preview={(close) => <PurchaseOrderPrint order={order} title="Purchase order" type={type} onClose={close} />} /></>} />
-    <div className="flex flex-wrap items-center gap-2"><OrderStatusBadge status={order.status} /><Badge variant="outline">{supplierTypeLabels[type]} supplier</Badge>
+    <div className="flex flex-wrap items-center gap-2"><OrderStatusBadge status={order.status} />{order.rejected ? <ApprovalBadge approved={false} rejected /> : null}<Badge variant="outline">{supplierTypeLabels[type]} supplier</Badge>
       {order.revised ? <Badge variant="outline">Revision {order.revisionNumber}</Badge> : null}</div>
     <KeyFacts>
       <KeyFact label="Supplier" value={order.supplier.name} note={order.supplier.country ?? undefined} />
@@ -54,6 +56,9 @@ export function OrderDetail({ order, type }: { order: PurchaseOrder; type: Suppl
     </KeyFacts>
     <ReviewPanel record={review.record} keys={review.keys} label="order"
       correction={{ label: "Correct charges", require: finaliseOrderPermissions[type], dialog: (close) => <FinaliseOrderDialog order={order} type={type} onClose={close} /> }} />
+    {order.rejected ? <RejectionNotice modelType={review.record.modelType} modelId={order.id} label="order" require={finaliseOrderPermissions[type]}
+      correction={{ label: "Correct charges", require: finaliseOrderPermissions[type], dialog: (close) => <FinaliseOrderDialog order={order} type={type} onClose={close} /> }}
+      hint="Saving corrected charges submits the order again." /> : null}
     <SupplierSummary supplier={order.supplier} />
     <OrderTerms order={order} />
     <Tabs label="Order records" tabs={tabs} active={active} onSelect={select}>

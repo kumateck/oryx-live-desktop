@@ -29,6 +29,7 @@ const line = (id: string, status: number) => ({ id, quantity: 2_500_000, status,
 const requisition = { id: "r1", code: "PR-0007", requisitionType: 1, status: 1, approved: true, comments: "Needed for the March campaign", createdAt: "2026-09-20T08:00:00Z",
   requestedBy: { id: "u1", name: "Ada Mensah" }, department: { id: "d1", name: "Production" }, items: [line("a", 1), line("b", 1), line("c", 2)] };
 const waiting = { ...requisition, id: "r2", code: "PR-0008", status: 0, approved: false, items: [line("a", 0)] };
+const rejected = { ...waiting, id: "r3", code: "PR-0009", approvalRejectedAt: "2026-12-01T09:00:00Z", items: [{ ...line("a", 0), material: { id: "m-a", code: "RM-a", name: "Material a", kind: 0 } }] };
 const page = (data: unknown[]) => Response.json({ data, pageIndex: 1, pageCount: 1, totalRecordCount: data.length });
 
 function open(address: string, permissions: string[]) {
@@ -48,6 +49,8 @@ function open(address: string, permissions: string[]) {
     if (path === "/api/v1/requisition") return input.method === "GET" ? page([requisition, waiting]) : new Response(null, { status: 204 });
     if (path === "/api/v1/requisition/r1") return Response.json(requisition);
     if (path === "/api/v1/requisition/r2") return Response.json(waiting);
+    if (path === "/api/v1/requisition/r3") return Response.json(rejected);
+    if (path === "/api/v1/approval/rejection/PurchaseRequisition/r3") return Response.json({ rejectedAt: rejected.approvalRejectedAt, rejectedBy: "Kofi Mensah", reason: "Too much", canResubmit: true });
     if (path === "/api/v1/procurement/supplier/m-a/0") return Response.json([{ id: "s1", name: "Acme Chemicals" }, { id: "s2", name: "Bolt Trading" }]);
     if (path === "/api/v1/requisition/source") return Response.json("ok");
     if (path === "/api/v1/material/m1/stock/across-warehouses") return Response.json([{ warehouse: { id: "w1", name: "QC store", type: 0 }, stockQuantity: 5_000_000, expiredQuantity: 1_000_000 }]);
@@ -208,3 +211,15 @@ it("asks another department for stock: only those holding enough are offered, ne
   expect(sent?.path).toBe("/api/v1/production-schedule/stock-transfer");
   expect(sent?.body).toMatchObject({ materialId: "m1", uoMId: "u-mg", requiredQuantity: 2_000_000, sources: [{ fromDepartmentId: "d-qc", quantity: 2_000_000 }] });
 }, 20_000);
+
+it("offers correction and resubmission of a rejected requisition only with the key of its material kind", async () => {
+  open("/production/requisition/r3/details", ["CanViewProductionRawMaterialRequisitions", "CanEditRawMaterialPurchaseRequisition"]);
+  expect(await screen.findByText("Too much")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Submit again" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Correct requisition" })).toBeTruthy();
+  cleanup();
+  open("/production/requisition/r3/details", ["CanViewProductionRawMaterialRequisitions", "CanEditPackageMaterialPurchaseRequisition"]);
+  expect(await screen.findByText("Too much")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Submit again" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Correct requisition" })).toBeNull();
+});

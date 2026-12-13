@@ -10,7 +10,7 @@ const productRef = z.object({ id: z.string().nullish(), name: text, code: text, 
   equipment: z.object({ name: text, location: text }).nullish() }).nullish();
 const allocation = z.object({ deliveryReceiver: text, deliveryEvidence: text, deliveryCondition: text,
   deliveryLines: z.array(z.object({ finishedGoodsTransferNoteId: z.string(), acceptedYield: amount, damagedYield: amount, shortYield: amount })).nullish(), fefoExceptionReason: text, costingConfirmedAt: date, dispatchedAt: date, commercialClearedAt: date, commercialClearanceReason: text, exitReference: text,
-  loadedVehicle: text, loadedDriver: text, loadedDriverPhone: text, loadingLocation: text, loadingInspectionReference: text, id: z.string().nullish(), invoiceCode: text, approved: z.boolean().nullish(), loadedAt: date, deliveredAt: date, createdAt: z.string().nullish(), hasInvoice: z.boolean().nullish(), hasWayBill: z.boolean().nullish(), status: z.number().nullish(),
+  loadedVehicle: text, loadedDriver: text, loadedDriverPhone: text, loadingLocation: text, loadingInspectionReference: text, id: z.string().nullish(), invoiceCode: text, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), loadedAt: date, deliveredAt: date, createdAt: z.string().nullish(), hasInvoice: z.boolean().nullish(), hasWayBill: z.boolean().nullish(), status: z.number().nullish(),
   productionOrder: z.object({ id: z.string().nullish(), code: text, customer }).nullish(),
   products: z.array(z.object({ unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(),
     fulfilledQuantities: z.array(z.object({ yieldQuantity: amount, unitsPerPack: amount, quantity: amount, finishedGoodsTransferNote: z.object({ id: z.string().nullish(), packingStyleSnapshot: text, packsPerShipperSnapshot: z.number().nullish(), quantityPerPack: amount,
@@ -29,7 +29,7 @@ function readAllocation(entry: z.infer<typeof allocation>) {
       storage: item.product?.equipment?.location ?? null, batchSize: item.product?.fullBatchSize ?? null, sources, quantity: sources.reduce((sum, source) => sum + source.quantity, 0) }; });
   return { id: entry.id, deliveryReceiver: entry.deliveryReceiver, deliveryEvidence: entry.deliveryEvidence, deliveryCondition: entry.deliveryCondition, deliveryLines: entry.deliveryLines ?? [], fefoExceptionReason: entry.fefoExceptionReason, costingConfirmedAt: entry.costingConfirmedAt, dispatchedAt: entry.dispatchedAt, commercialClearedAt: entry.commercialClearedAt,
     commercialClearanceReason: entry.commercialClearanceReason, exitReference: entry.exitReference, loadedVehicle: entry.loadedVehicle,
-    loadedDriver: entry.loadedDriver, loadedDriverPhone: entry.loadedDriverPhone, loadingLocation: entry.loadingLocation, invoiceCode: entry.invoiceCode, approved: entry.approved === true, loadedAt: entry.loadedAt, deliveredAt: entry.deliveredAt, createdAt: entry.createdAt ?? null, hasInvoice: entry.hasInvoice === true, hasWaybill: entry.hasWayBill === true,
+    loadedDriver: entry.loadedDriver, loadedDriverPhone: entry.loadedDriverPhone, loadingLocation: entry.loadingLocation, invoiceCode: entry.invoiceCode, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, loadedAt: entry.loadedAt, deliveredAt: entry.deliveredAt, createdAt: entry.createdAt ?? null, hasInvoice: entry.hasInvoice === true, hasWaybill: entry.hasWayBill === true,
     // 0 pending, 1 loaded, 2 waybill sent, 3 delivered.
     status: entry.status ?? 0,
     orderId: entry.productionOrder?.id ?? null, orderCode: entry.productionOrder?.code ?? null, customer: readCustomer(entry.productionOrder?.customer), products };
@@ -39,12 +39,12 @@ export const allocationSchema = allocation.transform(readAllocation);
 export const allocationRowsSchema = z.array(allocation).nullish().transform((value) => (value ?? []).flatMap((entry) => { const row = readAllocation(entry); return row ? [row] : []; }));
 export type Allocation = z.infer<typeof allocationRowsSchema>[number];
 
-const invoice = z.object({ approved: z.boolean().nullish(), issuedInvoiceId: text, issuedInvoiceCode: text, invoiceIssuedAt: date, customerPoNumber: text, customerPoDate: date,
+const invoice = z.object({ approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), issuedInvoiceId: text, issuedInvoiceCode: text, invoiceIssuedAt: date, customerPoNumber: text, customerPoDate: date,
   customerPoVerifiedAt: date, id: z.string().nullish(), code: text, status: z.number().nullish(), createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), allocateProductionOrder: allocation.nullish(),
   products: z.array(z.object({ id: z.string().nullish(), productPackingId: text, unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, quantity: amount })).nullish(), attachments: z.array(z.object({ id: z.string().nullish(), name: text, link: text })).nullish() });
 function readInvoice(entry: z.infer<typeof invoice>) {
   if (!entry.id) return null;
-  return { id: entry.id, approved: entry.approved === true, issuedInvoiceId: entry.issuedInvoiceId, issuedInvoiceCode: entry.issuedInvoiceCode, invoiceIssuedAt: entry.invoiceIssuedAt,
+  return { id: entry.id, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, issuedInvoiceId: entry.issuedInvoiceId, issuedInvoiceCode: entry.issuedInvoiceCode, invoiceIssuedAt: entry.invoiceIssuedAt,
     customerPoNumber: entry.customerPoNumber, customerPoDate: entry.customerPoDate, customerPoVerifiedAt: entry.customerPoVerifiedAt,
     code: entry.code ?? "No number", status: entry.status ?? 0, createdAt: entry.createdAt ?? null, createdBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null,
     allocation: entry.allocateProductionOrder ? readAllocation(entry.allocateProductionOrder) : null,

@@ -1,4 +1,5 @@
 import { documentLabel } from "@/modules/pending-approvals/lib/approval-documents";
+import { stagedDirectDocuments } from "@/modules/pending-approvals/lib/direct-documents";
 
 export const workflowsPath = "/settings/approvals";
 export const createWorkflowPath = `${workflowsPath}/create`;
@@ -9,7 +10,7 @@ export const audit = { module: "Settings", subModule: "Approvals" } as const;
 /** Documents a workflow can be set up for. The names are the server's. */
 const documents = ["PurchaseRequisition", "TrialRequisition", "StockRequisition", "PurchaseOrder", "BillingSheet", "ShipmentDocument", "ProductionExtraPacking", "FinishedGoodsTransferNote", "StockAdjustment", "ProductionOrder",
   "AllocateProductionOrder", "ProformaInvoice", "CostingPriceList", "CustomerQuotation", "SupplierPricingAgreement", "Payment", "LeaveRequest", "OvertimeRequest", "StaffRequisition", "JobRequest", "PayrollRun", "PerformanceReview",
-  "RndProject", "RndFormulation", "RndTechnologyTransfer", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase"] as const;
+  "RndProject", "RndFormulation", "RndTechnologyTransfer", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase", "ApprovedVendorList", "StpRevision"] as const;
 
 /**
  * Routes that send analytical results, or extra material, to one named quality role. The server treats each
@@ -24,7 +25,7 @@ const routes: Record<string, string> = {
 };
 export const isSingleRoleRoute = (type: string) => type in routes;
 export const workflowLabel = (type: string | null | undefined) => type && routes[type] ? routes[type] : documentLabel(type);
-export const workflowDocumentOptions = [...documents.map((value) => ({ value: value as string, label: documentLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)), ...Object.entries(routes).map(([value, label]) => ({ value, label }))];
+export const workflowDocumentOptions = [...[...documents, ...stagedDirectDocuments.map((item) => item.value)].map((value) => ({ value: value as string, label: documentLabel(value) })).sort((a, b) => a.label.localeCompare(b.label)), ...Object.entries(routes).map(([value, label]) => ({ value, label }))];
 
 export interface Wait { days: number; hours: number; minutes: number }
 /** How long a stage may wait before it is escalated, read from the server's "d.hh:mm:ss" or "hh:mm:ss". */

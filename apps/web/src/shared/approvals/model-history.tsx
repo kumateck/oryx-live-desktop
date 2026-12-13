@@ -24,7 +24,7 @@ export function ModelApprovalHistory({ id, model, audit }: { id: string; model: 
           {query.currentData.approvalLogs.map((log, index) => (
             <li key={`${log.approvedAt}-${index}`} className="rounded-md border p-3">
               <p>
-                {log.status === 1 ? "Approved" : log.status === 2 ? "Rejected" : log.status === 0 ? "Pending" : "Decision recorded"} ·{" "}
+                {log.status === 1 ? "Approved" : log.status === 2 ? "Rejected" : log.status === 0 ? "Submitted" : "Decision recorded"} ·{" "}
                 {log.user?.name ?? "Unnamed user"} · {formatDateTime(log.approvedAt) ?? "Date not recorded"}
               </p>
               {log.comments ? <RichTextView html={log.comments} className="mt-1 text-sm" /> : null}

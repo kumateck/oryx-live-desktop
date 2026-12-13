@@ -42,7 +42,7 @@ export function ShiftSwapsPage() {
     if (denied) return denied;
     const result = await decide({ id: choice.swap.id, decision: choice.decision, reason });
     if ("error" in result) return apiErrorMessage(result.error);
-    toast.success(choice.decision === "approve" ? "Swap approved and the roster changed" : "Swap not approved");
+    toast.success(choice.decision === "approve" ? "Approval recorded" : "Swap not approved");
     return null;
   };
   const back = choice ? swapReturnText(choice.swap) : null;

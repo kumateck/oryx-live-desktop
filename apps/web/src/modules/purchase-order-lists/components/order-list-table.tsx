@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { PurchaseOrder } from "@/modules/proforma-requests/schemas/purchase-order-schema";
 import { OrderStatusBadge } from "@/modules/purchase-orders/components/order-status-badge";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
 import { ServerDataTable, dataTableColumns } from "@/shared/datatable";
 import { formatDate } from "@/shared/format/dates";
 import { formatMoney } from "@/shared/procurement/price";
@@ -22,7 +23,7 @@ export function OrderListTable({ rows, search, filtered, paging, loading, refres
     column.accessor((row) => row.expectedDelivery ?? row.estimatedDelivery ?? "", { id: "delivery", header: "Delivery expected", size: 170, cell: ({ row }) => formatDate(row.original.expectedDelivery ?? row.original.estimatedDelivery) ?? dash }),
     column.accessor((row) => row.recorded.grandTotal ?? row.total ?? 0, { id: "value", header: "Value", size: 180, cell: ({ row }) => { const value = row.original.recorded.grandTotal ?? row.original.total;
       return value === null ? <span className="text-muted-foreground">Not costed</span> : <span className="font-medium">{formatMoney(value, row.original.supplier.currency)}</span>; } }),
-    column.accessor("status", { header: "Status", size: 210, cell: ({ row }) => <OrderStatusBadge status={row.original.status} /> }),
+    column.accessor("status", { header: "Status", size: 210, cell: ({ row }) => <div className="flex flex-wrap gap-1"><OrderStatusBadge status={row.original.status} />{row.original.rejected ? <ApprovalBadge approved={false} rejected /> : null}</div> }),
   ]), []);
   return <ServerDataTable label="Purchase orders" columns={columns} rows={rows} getRowId={(row) => row.id} {...paging} loading={loading} refreshing={refreshing} error={error} onRetry={onRetry} onRowOpen={onOpen}
     emptyTitle={search.trim() || filtered ? "No purchase orders match" : "No purchase orders"} emptyDescription={search.trim() || filtered ? "Change the search or the status." : "Orders appear here once suppliers are chosen in price comparison."} />;

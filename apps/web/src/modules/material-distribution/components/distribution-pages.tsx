@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useGetApiV1ProcurementShipmentDocumentByShipmentDocumentIdQuery } from "@/modules/shipment-documents/api/shipment-api";
 import { ShipmentStatusBadge } from "@/modules/shipment-documents/components/shipment-status-badge";
 import { shipmentRowsSchema, shipmentSchema, type Shipment } from "@/modules/shipment-documents/schemas/shipment-schema";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
 import { useAccess } from "@/shared/auth/use-access";
 import { ClientDataTable, ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
@@ -33,7 +34,7 @@ const shipmentColumns = shipmentColumn.columns([
   shipmentColumn.accessor("kind", { header: "Document", size: 170, cell: ({ row }) => row.original.kind === "waybill" ? "Waybill" : "Shipment document" }),
   shipmentColumn.accessor("status", { header: "Stage", size: 130, cell: ({ row }) => <ShipmentStatusBadge status={row.original.status} /> }),
   shipmentColumn.accessor((row) => row.reached[4] ?? "", { id: "arrived", header: "Arrived", size: 190, cell: ({ row }) => formatDateTime(row.original.reached[4]) ?? "–" }),
-  shipmentColumn.accessor("approved", { header: "Arrival", size: 180, cell: ({ row }) => row.original.approved ? <Badge variant="secondary">Approved</Badge> : <Badge variant="outline">Awaiting approval</Badge> }),
+  shipmentColumn.accessor("approved", { header: "Arrival", size: 180, cell: ({ row }) => <ApprovalBadge approved={row.original.approved} rejected={row.original.rejected} /> }),
 ]);
 
 /** Deliveries that have arrived and still have materials to share out. */

@@ -269,3 +269,10 @@ it("keeps saved pack price and currency through proforma generation without quer
   expect(await within(dialog).findByText("GHS 7.00")).toBeTruthy();
   expect(calls.some(call=>call.path.includes("pricing-agreements"))).toBe(false);
 });
+
+it("shows a rejected packing list as rejected, not as waiting for approval", async () => {
+  open("/crm/allocations/a-1", ["CanViewPackingList", "CanGeneratePackingList"], { ...awaitingApproval(), approvalRejectedAt: "2026-12-01T09:00:00Z" });
+  expect(await screen.findByText("This packing list was rejected")).toBeTruthy();
+  expect(screen.queryByText(/waiting for approval. It can be invoiced/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Edit packing list" })).toBeTruthy();
+});

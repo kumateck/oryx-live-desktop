@@ -10,7 +10,7 @@ export const serviceKeys = {
   pricingView: "CanViewServicesPricingSelection", pricingApply: "CanApplyChangesForServicesPricingSelection",
   proformaRequestsView: "CanViewServicesProformaRequests", proformaRequestSend: "CanSendServicesProformaRequest",
   proformaResponsesView: "CanViewServicesProformaResponses", proformaResponseSend: "CanSendServicesProformaResponse",
-  ordersView: "CanViewServicesPurchaseOrders", orderCreate: "CanCreateServicesPurchaseOrder",
+  ordersView: "CanViewServicesPurchaseOrders", orderCreate: "CanCreateServicesPurchaseOrder", proformaApprove: "CanApproveServiceProformaInvoice",
   memoView: "CanViewServicesMemo", memoCreate: "CanCreateServicesMemo",
 } as const;
 

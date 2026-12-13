@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
 import { ServerDataTable, dataTableColumns } from "@/shared/datatable";
 import { formatDate } from "@/shared/format/dates";
 import { requisitionTypeLabels } from "../lib/requisition-status";
@@ -21,7 +22,7 @@ export function RequisitionsTable({ label, rows, search, paging, loading, refres
     column.accessor((row) => row.createdAt ?? "", { id: "requested", header: "Requested", cell: ({ row }) => <div className="min-w-0"><div>{formatDate(row.original.createdAt) ?? "–"}</div>
       <div className="break-words text-xs text-muted-foreground">{[row.original.requestedBy, row.original.department].filter(Boolean).join(" · ") || "Requester not recorded"}</div></div> }),
     column.accessor((row) => row.expectedDelivery ?? "", { id: "expected", header: "Needed by", cell: ({ row }) => formatDate(row.original.expectedDelivery) ?? dash }),
-    column.accessor("status", { header: "Status", cell: ({ row }) => <RequisitionStatusBadge status={row.original.status} type={row.original.type} /> }),
+    column.accessor("status", { header: "Status", cell: ({ row }) => <div className="flex flex-wrap gap-1"><RequisitionStatusBadge status={row.original.status} type={row.original.type} />{row.original.rejected && row.original.status !== 4 ? <ApprovalBadge approved={false} rejected /> : null}</div> }),
   ]), [showType]);
   return <ServerDataTable label={label} columns={columns} rows={rows} getRowId={(row) => row.id} {...paging} loading={loading} refreshing={refreshing} error={error} onRetry={onRetry} onRowOpen={onOpen}
     emptyTitle={search.trim() ? "No requisitions match this search" : emptyTitle} emptyDescription={search.trim() ? "Search by requisition number or remarks." : emptyDescription} />;

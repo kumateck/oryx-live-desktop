@@ -61,7 +61,7 @@ export function AlternativeBatches({ source, mayAsk }: { source: SwapSource; may
     const results = await raise(chosen);
     const asked = results.filter((result) => result.reason === null);
     const refused = results.filter((result) => result.reason !== null);
-    if (asked.length) toast.success(asked.length === 1 ? "1 swap asked for" : `${asked.length} swaps asked for`, { description: "The other store decides each one. The batches change once it approves." });
+    if (asked.length) toast.success(asked.length === 1 ? "1 swap asked for" : `${asked.length} swaps asked for`, { description: "The batches change once each swap is approved." });
     // Only what was not asked for stays chosen, with its reason.
     setPicked(new Set(refused.map((result) => result.key)));
     setOutcomes(refused);

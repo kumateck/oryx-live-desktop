@@ -416,7 +416,7 @@ it("asks for an exception when the step cannot be signed", async () => {
   const dialog = await screen.findByRole("dialog");
   fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Nobody else can run it" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Send request" }));
-  expect(await screen.findByText("Your request was sent. Sign again once it is approved.")).toBeTruthy();
+  expect(await screen.findByText("Your request was sent. Sign again once it is approved, or now if no approval is set up for it.")).toBeTruthy();
   expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/api/v1/step-signing/exceptions", body: JSON.stringify({ productionActivityStepId: "current", action: 0, reason: "Nobody else can run it" }) });
 });
 

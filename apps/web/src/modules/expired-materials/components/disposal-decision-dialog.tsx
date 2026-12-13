@@ -47,7 +47,7 @@ export function DisposalDecisionDialog({ id, batch, kind, decision, requestReaso
     if (denied) { setMessage(denied); return; }
     const result = await operations[decision]({ ...disposalAudit, id, domainEntitiesMaterialsBatchMaterialDisposalEvidence: values });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success(completing ? "Permanent disposal recorded" : decision === "approve" ? "Disposal approved" : "Disposal rejected");
+    toast.success(completing ? "Permanent disposal recorded" : decision === "approve" ? "Approval recorded" : "Disposal rejected");
     onClose();
   };
   return <SettingsFormDialog title={`${label} · ${batch}`}
