@@ -36,7 +36,7 @@ The server defines all of these. `oryx-next` never checked the approve, reject o
 - **Production and stock:** production extra material, finished goods transfer note, stock adjustment, analytical raw data (material or product test results).
 - **Sales:** customer quotation, production order, production order allocation, proforma invoice.
 - **People and services:** leave request, overtime request, staff requisition, job request, payroll run, performance review.
-- **R&D:** project, formulation, technology transfer.
+- **R&D:** project, formulation.
 
 Where the app already has the document's page, the same components are used (order lines and totals, billing sheet charges, requisition facts).
 
@@ -160,7 +160,7 @@ and a rejected document can be corrected and submitted again.
 | Proforma invoice | `CanGenerateProformaInvoice` |
 | Production order | `CanEditOrder` |
 
-R&D projects and trial requisitions can be submitted again through the API; the desktop has no pages for them yet.
+Trial requisitions can be submitted again through the API; the desktop has no page for them.
 A decision's comment is at most 1,000 characters.
 
 ## Records decided on their own page (2026-12-13)

@@ -855,6 +855,14 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewStepSigningRules"
         ]
+      },
+      {
+        "id": "production-planning.rnd-drafts",
+        "label": "Drafts from R&D",
+        "path": "/rnd/production-drafts",
+        "permissions": [
+          "CanViewRndProductionDrafts"
+        ]
       }
     ]
   },
@@ -875,12 +883,11 @@ export const navigationCatalog = [
         "label": "Projects",
         "path": "/rnd/projects",
         "permissions": [
-          "CanViewRndProjects",
-          "CanViewRndFormulations",
-          "CanViewRndTrialBatches",
-          "CanViewRndAnalyticalMethods",
-          "CanViewRndStabilityStudies",
-          "CanViewRndTechnologyTransfers"
+          "CanViewRndProjects"
+        ],
+        "covers": [
+          "/rnd/trials",
+          "/rnd/documents"
         ]
       },
       {
@@ -892,11 +899,43 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "r-and-d.stability-studies",
+        "label": "Stability Studies",
+        "path": "/rnd/stability-studies",
+        "permissions": [
+          "CanViewRndStabilityStudies"
+        ]
+      },
+      {
+        "id": "r-and-d.stability-pulls",
+        "label": "Stability Pulls",
+        "path": "/rnd/stability-pulls",
+        "permissions": [
+          "CanViewRndStabilityStudies"
+        ]
+      },
+      {
         "id": "r-and-d.stability-chambers",
         "label": "Stability Chambers",
         "path": "/rnd/stability-chambers",
         "permissions": [
-          "CanManageRndStabilityChambers"
+          "CanViewRndStabilityStudies"
+        ]
+      },
+      {
+        "id": "r-and-d.transfers",
+        "label": "Technology Transfers",
+        "path": "/rnd/transfers",
+        "permissions": [
+          "CanViewRndTechnologyTransfers"
+        ]
+      },
+      {
+        "id": "r-and-d.deviations",
+        "label": "Deviations",
+        "path": "/rnd/deviations",
+        "permissions": [
+          "CanViewRndDeviations"
         ]
       }
     ]
@@ -915,7 +954,8 @@ export const navigationCatalog = [
           "CanViewPackagingMaterialGoodsReceiptNotes",
           "CanViewMaterialRetests",
           "CanViewResponseReworkTasks",
-          "CanRecalculatePercentageFormulaResults"
+          "CanRecalculatePercentageFormulaResults",
+          "CanViewRndTestRequests"
         ],
         "children": [
           {
@@ -958,6 +998,14 @@ export const navigationCatalog = [
             "path": "/qc/percentage-recalculation",
             "permissions": [
               "CanRecalculatePercentageFormulaResults"
+            ]
+          },
+          {
+            "id": "quality-control.testing.rnd-test-requests",
+            "label": "R&D Test Requests",
+            "path": "/rnd/test-requests",
+            "permissions": [
+              "CanViewRndTestRequests"
             ]
           }
         ]

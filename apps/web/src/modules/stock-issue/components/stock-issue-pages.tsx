@@ -43,7 +43,7 @@ const column = dataTableColumns<StockRequisition>();
 const columns = column.columns([
   column.accessor("code", { header: "Requisition", size: 190, cell: ({ row }) => <span className="break-words font-medium">{row.original.code}</span> }),
   column.accessor((row) => row.product ?? "", { id: "product", header: "For", cell: ({ row }) => <div className="min-w-0"><div className="break-words">{row.original.product ?? "–"}</div>
-    <div className="break-words text-xs text-muted-foreground">{[row.original.schedule, row.original.batch ? `Batch ${row.original.batch}` : null].filter(Boolean).join(" · ") || "No schedule"}</div></div> }),
+    <div className="break-words text-xs text-muted-foreground">{[row.original.schedule, row.original.trial ? "R&D trial" : null, row.original.batch ? `Batch ${row.original.batch}` : null].filter(Boolean).join(" · ") || "No schedule"}</div></div> }),
   column.accessor((row) => row.requestedBy ?? "", { id: "requestedBy", header: "Requested by", cell: ({ row }) => <div className="min-w-0"><div className="break-words">{row.original.requestedBy ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.department ?? ""}</div></div> }),
   column.accessor((row) => row.createdAt ?? "", { id: "requested", header: "Requested", size: 170, cell: ({ row }) => formatDateTime(row.original.createdAt) ?? "–" }),
   column.accessor((row) => row.items.length, { id: "materials", header: "Materials", size: 110 }),
@@ -87,7 +87,7 @@ export function StockIssueListPage() {
     <ServerDataTable label="Stock requisitions" columns={columns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(row.whitePlaceboPreparationId ? whitePlaceboPreparationPath(row.whitePlaceboPreparationId) : issueRequisitionPath(row.id, kind ?? 0))}
       error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned requisitions the app could not read." : null}
-      emptyTitle={search.trim() ? "No requisitions match this search" : shown.empty} emptyDescription={search.trim() ? "Search by requisition number." : "Requisitions appear here when production asks your store for materials."} />
+      emptyTitle={search.trim() ? "No requisitions match this search" : shown.empty} emptyDescription={search.trim() ? "Search by requisition number." : "Requisitions appear here when production or an R&D trial asks your store for materials."} />
   </section>;
 }
 
@@ -105,6 +105,7 @@ function Issue({ requisition, kind }: { requisition: StockRequisition; kind: 0 |
   const [confirming, setConfirming] = useState(false);
   const [issue] = usePostApiV1RequisitionIssueStockRequisitionByStockRequisitionIdMutation();
   const block = issueBlock(requisition);
+  const changeable = requisition.status !== 3 && requisition.status !== 4 && !requisition.trial;
   const back = stockIssueListPath(kind);
   const remarks = richTextToPlain(requisition.comments);
   const reference = requisition.contentRevision ? `${requisition.code} · Revision ${requisition.contentRevision}` : requisition.code;
@@ -112,7 +113,7 @@ function Issue({ requisition, kind }: { requisition: StockRequisition; kind: 0 |
     <PageHeader title={`Stock requisition ${reference}`} crumbs={[{ label: "Issue stock requisitions", to: back }, { label: reference }]} actions={<>
       <PrintButton preview={(close) => <PrintPreviewDialog landscape title={`Stock requisition voucher · ${requisition.code}`} onClose={close}>
         <PrintHeader title="Stock requisition voucher" reference={reference} />
-        <PrintFacts facts={[{ label: "Product", value: [requisition.product, requisition.productCode].filter(Boolean).join(" · ") }, { label: "Schedule", value: requisition.schedule }, { label: "Batch", value: requisition.batch },
+        <PrintFacts facts={[{ label: "Product", value: [requisition.product, requisition.productCode].filter(Boolean).join(" · ") }, { label: requisition.trial ? "R&D project" : "Schedule", value: requisition.trial ? requisition.trial.project : requisition.schedule }, { label: "Batch", value: requisition.batch },
           { label: "Requested by", value: requisition.requestedBy }, { label: "Department", value: requisition.department }, { label: "Requested on", value: formatDateTime(requisition.createdAt) }]} />
         {remarks ? <p className="print-note"><strong>Justification:</strong> {remarks}</p> : null}
         <VoucherTable lines={requisition.items} />
@@ -124,7 +125,8 @@ function Issue({ requisition, kind }: { requisition: StockRequisition; kind: 0 |
     {block && requisition.status !== 3 ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">{block}</p> : null}
     <KeyFacts>
       <KeyFact label="Product" value={requisition.product ?? "–"} note={requisition.productCode ?? undefined} />
-      <KeyFact label="Schedule" value={requisition.schedule ?? "–"} note={requisition.batch ? `Batch ${requisition.batch}` : undefined} />
+      <KeyFact label="Schedule" value={requisition.trial ? "R&D trial" : requisition.schedule ?? "–"} note={requisition.batch ? `Batch ${requisition.batch}` : undefined} />
+      {requisition.trial?.project ? <KeyFact label="R&D project" value={requisition.trial.project} /> : null}
       <KeyFact label="Requested by" value={requisition.requestedBy ?? "Not recorded"} note={requisition.department ?? undefined} />
       <KeyFact label="Requested on" value={formatDateTime(requisition.createdAt) ?? "–"} />
       {requisition.signatories.issuedBy ? <KeyFact label="Issued by" value={requisition.signatories.issuedBy.name} note={formatDateTime(requisition.signatories.issuedBy.signedAt) ?? undefined} /> : null}
@@ -134,13 +136,14 @@ function Issue({ requisition, kind }: { requisition: StockRequisition; kind: 0 |
     {/* The warehouse check of the issue is its review. A returned issue is corrected through the issued-material repair. */}
     {requisition.signatories.issueId ? <ReviewPanel record={{ modelType: "StockRequisitionIssue", modelId: requisition.signatories.issueId }} keys={issueCheckKeys[kind]} label="issue" /> : null}
     {requisition.comments ? <section className="space-y-1 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">Justification</h2><RichTextView html={requisition.comments} className="text-sm" /></section> : null}
+    {/* A trial records exactly what it was given, so R&D cancels and asks again instead of the store changing materials or batches. */}
     {/* The material, like its batches, can change only while the stock has not left the store. Substitutes are on raw-material BOMs only. */}
-    {requisition.status !== 3 && requisition.status !== 4 ? <MaterialChoices requisitionId={requisition.id} kind={kind} /> : null}
+    {changeable ? <MaterialChoices requisitionId={requisition.id} kind={kind} /> : null}
     {/* Batches can only be swapped while the stock has not left the store. */}
-    {requisition.status !== 3 && requisition.status !== 4 ? <AlternativeBatches source={{ requisitionId: requisition.id }} mayAsk={has(issuePermissions[kind])} /> : null}
+    {changeable ? <AlternativeBatches source={{ requisitionId: requisition.id }} mayAsk={has(issuePermissions[kind])} /> : null}
     <IssueLines requisition={requisition} />
     {confirming ? <ConfirmActionDialog require={issuePermissions[kind]} destructive={false} title={`Issue ${requisition.code}?`}
-      description={`The batches shown leave your store for ${requisition.department ?? "production"}${requisition.batch ? `, for batch ${requisition.batch}` : ""}. This cannot be undone.`} confirmLabel="Issue stock" busyLabel="Issuing…" onClose={() => setConfirming(false)}
+      description={`The batches shown leave your store for ${requisition.trial ? "R&D" : requisition.department ?? "production"}${requisition.batch ? `, for batch ${requisition.batch}` : ""}. This cannot be undone.`} confirmLabel="Issue stock" busyLabel="Issuing…" onClose={() => setConfirming(false)}
       onConfirm={async () => { const result = await issue({ ...audit, stockRequisitionId: requisition.id });
         if ("error" in result) return apiErrorMessage(result.error);
         toast.success(`${requisition.code} issued`, { description: "The stock has left your store." });

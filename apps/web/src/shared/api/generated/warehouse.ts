@@ -329,20 +329,6 @@ const injectedRtkApi = api.injectEndpoints({
           },
         }),
       }),
-    postApiV1RequisitionIssueTrialRequisitionByRequisitionId: build.mutation<
-      PostApiV1RequisitionIssueTrialRequisitionByRequisitionIdApiResponse,
-      PostApiV1RequisitionIssueTrialRequisitionByRequisitionIdApiArg
-    >({
-      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "requisition/issue-trial-requisition", id: "LIST" }, { type: "requisition", id: "LIST" }, { type: "requisition/issue-trial-requisition", id: queryArg.requisitionId }]),
-      query: (queryArg) => ({
-        url: `/api/v1/requisition/issue-trial-requisition/${queryArg.requisitionId}`,
-        method: "POST",
-        headers: {
-          Module: queryArg["module"],
-          SubModule: queryArg.subModule,
-        },
-      }),
-    }),
     postApiV1RequisitionSource: build.mutation<
       PostApiV1RequisitionSourceApiResponse,
       PostApiV1RequisitionSourceApiArg
@@ -1819,14 +1805,6 @@ export type PostApiV1RequisitionIssueStockRequisitionByStockRequisitionIdApiArg 
     /** The sub module this request falls under */
     subModule?: string;
   };
-export type PostApiV1RequisitionIssueTrialRequisitionByRequisitionIdApiResponse = void;
-export type PostApiV1RequisitionIssueTrialRequisitionByRequisitionIdApiArg = {
-  requisitionId: string;
-  /** The module this request falls under */
-  module?: string;
-  /** The sub module this request falls under */
-  subModule?: string;
-};
 export type PostApiV1RequisitionSourceApiResponse = /** status 200 OK */ string;
 export type PostApiV1RequisitionSourceApiArg = {
   /** The module this request falls under */
@@ -3293,6 +3271,12 @@ export type DomainEntitiesRequisitionsStockIssueSignatoriesDto = {
     was configured when it was issued); null while the requisition has not been issued. */
   checkStatus?: string | null;
 };
+export type DomainEntitiesRequisitionsRequisitionTrialDto = {
+  id?: string;
+  batchCode?: string | null;
+  projectTitle?: string | null;
+  productName?: string | null;
+};
 export type DomainEntitiesRequisitionsRequisitionDto = {
   id?: string;
   code?: string | null;
@@ -3310,6 +3294,7 @@ export type DomainEntitiesRequisitionsRequisitionDto = {
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
   approvalRejectedAt?: string | null;
+  trial?: DomainEntitiesRequisitionsRequisitionTrialDto;
 };
 export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   id?: string;
@@ -3328,6 +3313,7 @@ export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
   approvalRejectedAt?: string | null;
+  trial?: DomainEntitiesRequisitionsRequisitionTrialDto;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesRequisitionsRequisitionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -5009,7 +4995,6 @@ export const {
   useGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery,
   useLazyGetApiV1RequisitionByRequisitionIdAlternativeBatchesQuery,
   usePostApiV1RequisitionIssueStockRequisitionByStockRequisitionIdMutation,
-  usePostApiV1RequisitionIssueTrialRequisitionByRequisitionIdMutation,
   usePostApiV1RequisitionSourceMutation,
   useGetApiV1RequisitionSourceQuery,
   useLazyGetApiV1RequisitionSourceQuery,

@@ -394,3 +394,17 @@ it("filters the full issue queue by a product code and can return to all product
   // Returning to all products may reuse the already cached unfiltered queue.
   expect(screen.getByText("SR-1")).toBeTruthy();
 }, 20_000);
+
+it("issues an R&D trial's requisition like Production's, without letting the store change it", async () => {
+  const user = userEvent.setup();
+  const record = requisition("sr-1", { productionScheduleProduct: null, trial: { id: "t", batchCode: "TRB-2026-0001", projectTitle: "Paracetamol 500 mg", productName: null } });
+  const { calls } = open("/warehouse/stock-requisition/sr-1", ["CanViewRawMaterialRequisitions", "CanIssueRawMaterialRequisitions"], record);
+  expect(await screen.findByText("Batch TRB-2026-0001")).toBeTruthy();
+  expect(screen.getByText("R&D trial")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Issue stock" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getByText(/leave your store for R&D, for batch TRB-2026-0001/)).toBeTruthy();
+  await user.click(dialog.getByRole("button", { name: "Issue stock" }));
+  await waitFor(() => expect(writes(calls)).toEqual([{ method: "POST", path: "/api/v1/requisition/issue-stock-requisition/sr-1" }]));
+  expect(calls.some((call) => /material-options|alternative-batches/.test(call.path))).toBe(false);
+}, 20_000);

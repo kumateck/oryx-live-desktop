@@ -568,3 +568,13 @@ The additive contract fingerprint is
 `f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea`.
 Removing them restores the costing revision contract, `fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d`.
 Deploy the backend and its `MarkRejectedApprovals` and `CentralizeRemainingApprovals` migrations first.
+
+## R&D rebuild
+
+`bun scripts/import-rnd.ts EXPORT.json` replaces every `/api/v1/rnd/` operation and every R&D schema with the backend's and
+removes `/api/v1/requisition/issue-trial-requisition/{requisitionId}`: trials now ask the store for lots themselves.
+This is not additive. The replaced parts are kept in `contracts/openapi/reviewed/before-rnd-rebuild.json.gz`, so a test can
+rebuild the approval rejection contract, `f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea`, and show that
+nothing else changed. The contract fingerprint is
+`372e4adbef852d909bd54d1c543c89966b8c1d14f14f258164db07ff20309367`.
+Deploy the backend and its `RebuildRnd` migration before activating the desktop changes: the pages do not work with an older backend.
