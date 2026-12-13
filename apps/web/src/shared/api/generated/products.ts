@@ -3509,6 +3509,7 @@ export type DomainEntitiesRndProjectsRndProject = {
   attachment?: DomainEntitiesAttachmentsAttachment;
   approved?: boolean;
   approvals?: DomainEntitiesRndProjectsRndProjectApprovals[] | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRndProjectsRndProjectRead = {
   id?: string;
@@ -3538,6 +3539,7 @@ export type DomainEntitiesRndProjectsRndProjectRead = {
   attachment?: DomainEntitiesAttachmentsAttachmentRead;
   approved?: boolean;
   approvals?: DomainEntitiesRndProjectsRndProjectApprovalsRead[] | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRndFormulationsRndFormulationStatus = 0 | 1 | 2 | 3;
 export type DomainEntitiesRndFormulationsRndFormulationItemSubstitute = {
@@ -5354,6 +5356,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNote = {
   isPartial?: boolean;
   isFulfilled?: boolean;
   acceptedAt?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteRead = {
   id?: string;
@@ -5396,6 +5399,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteRead = {
   isPartial?: boolean;
   isFulfilled?: boolean;
   acceptedAt?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesWarehousesDistributedFinishedProductStatus = 0 | 1;
 export type DomainEntitiesWarehousesDistributedFinishedProduct = {
@@ -6337,6 +6341,7 @@ export type DomainEntitiesPurchaseOrdersPurchaseOrder = {
   departmentId?: string | null;
   department?: DomainEntitiesDepartmentsDepartment;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesPurchaseOrdersPurchaseOrderRead = {
   id?: string;
@@ -6379,6 +6384,7 @@ export type DomainEntitiesPurchaseOrdersPurchaseOrderRead = {
   departmentId?: string | null;
   department?: DomainEntitiesDepartmentsDepartment;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesShipmentsDocType = 0 | 1;
 export type DomainEntitiesShipmentsShipmentStatus = 0 | 1 | 2 | 3 | 4;
@@ -6448,6 +6454,7 @@ export type DomainEntitiesShipmentsShipmentDocument = {
   status?: DomainEntitiesShipmentsShipmentStatus;
   approved?: boolean;
   approvals?: DomainEntitiesShipmentsShipmentDocumentApproval[] | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesShipmentsShipmentDocumentRead = {
   id?: string;
@@ -6473,6 +6480,7 @@ export type DomainEntitiesShipmentsShipmentDocumentRead = {
   status?: DomainEntitiesShipmentsShipmentStatus;
   approved?: boolean;
   approvals?: DomainEntitiesShipmentsShipmentDocumentApprovalRead[] | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesShipmentsShipmentDiscrepancyApproval = {
   userId?: string | null;
@@ -6789,6 +6797,7 @@ export type DomainEntitiesRequisitionsRequisition = {
   approvals?: DomainEntitiesRequisitionsRequisitionApproval[] | null;
   items?: DomainEntitiesRequisitionsRequisitionItem[] | null;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRequisitionsRequisitionRead = {
   id?: string;
@@ -6819,6 +6828,7 @@ export type DomainEntitiesRequisitionsRequisitionRead = {
   approvals?: DomainEntitiesRequisitionsRequisitionApprovalRead[] | null;
   items?: DomainEntitiesRequisitionsRequisitionItem[] | null;
   approved?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRequisitionsRequisitionItem = {
   id?: string;

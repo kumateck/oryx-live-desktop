@@ -14,7 +14,7 @@ const item = z.object({
   batches: z.array(z.object({ quantityToTake: amount, warehouseLocationShelfId: text, batch: z.object({ id: text, batchNumber: text, uoM: z.object({ symbol: text }).nullish() }).nullish() })).nullish(),
 });
 const requisition = z.object({
-  id: z.string().min(1), code: text, requisitionType: type, status, approved: z.boolean().nullish(), comments: text,
+  id: z.string().min(1), code: text, requisitionType: type, status, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), comments: text,
   requestedBy: named, department: named, createdAt: z.string().nullish(), expectedDelivery: z.string().nullish(), items: z.array(item).nullish(),
   productionScheduleProduct: z.object({ batchNumber: text, product: z.object({ name: text }).nullish() }).nullish(),
   whitePlaceboPreparationId: z.string().uuid().nullish(),
@@ -22,7 +22,7 @@ const requisition = z.object({
 
 function read(value: z.infer<typeof requisition>) {
   return {
-    id: value.id, code: value.code ?? "No number", type: value.requisitionType, status: value.status, approved: value.approved === true, comments: value.comments,
+    id: value.id, code: value.code ?? "No number", type: value.requisitionType, status: value.status, approved: value.approved === true, rejected: value.approvalRejectedAt != null, comments: value.comments,
     requestedBy: value.requestedBy?.name ?? null, department: value.department?.name ?? null, createdAt: value.createdAt ?? null, expectedDelivery: value.expectedDelivery ?? null,
     product: value.productionScheduleProduct?.product?.name ?? null,
     batchNumber: value.productionScheduleProduct?.batchNumber ?? null,

@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { CertificateChangeRequestNotice, PendingCertificateEditButton } from "@/shared/ard-view/pending-certificate-actions";
 import { TestCorrectionPanel } from "@/shared/qc/test-correction-panel";
@@ -64,6 +65,7 @@ export function BatchResultsPage() {
     void navigate(route.notePath);
   };
   return <BatchFrame sheet={sheet} title="Analytical raw data" crumb="Results">
+    {canGenerate ? <MissingApprovalNotice type="ResponseMaterial" /> : null}
     <div className="flex flex-wrap justify-end gap-2">
       <Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
       <PermissionGuard require={qcPermissions.check[route.kind]}><Button type="button" disabled={!sheet.rawForm} onClick={() => { void sheet.reload(); setPreviewing(true); }}>{submitted ? "View certificate" : "Preview certificate"}</Button></PermissionGuard>

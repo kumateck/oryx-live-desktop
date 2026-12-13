@@ -9,7 +9,7 @@ const product = z.object({ product: z.object({ id: z.string().nullish(), code: t
   fulfilledQuantities: z.array(z.object({ quantity: amount })).nullish(), fulfilled: z.boolean().nullish(), remainingQuantity: z.number().nullish(),
   productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(), shippers: amount, loose: amount });
 const order = z.object({ id: z.string().nullish(), code: text, createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), customer, products: z.array(product).nullish(), totalValue: amount, status: z.number().nullish(),
-  approved: z.boolean().nullish(), promisedDeliveryDate: z.string().nullish(), deliveredAt: z.string().nullish(), sourceCustomerQuotationId: z.string().nullish() });
+  approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), promisedDeliveryDate: z.string().nullish(), deliveredAt: z.string().nullish(), sourceCustomerQuotationId: z.string().nullish() });
 
 function read(entry: z.infer<typeof order>) {
   if (!entry.id) return null;
@@ -21,7 +21,7 @@ function read(entry: z.infer<typeof order>) {
       remaining: typeof line.remainingQuantity === "number" ? Math.max(0, line.remainingQuantity) : Math.max(0, line.totalOrderQuantity - done) }; });
   return { id: entry.id, code: entry.code ?? "No number", createdAt: entry.createdAt ?? null, createdBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null,
     customer: { id: entry.customer?.id ?? null, name: entry.customer?.name ?? "Unnamed customer", email: entry.customer?.email ?? null, phone: entry.customer?.phone ?? null, address: entry.customer?.address ?? null },
-    lines, total: entry.totalValue, status: (entry.status === 1 || entry.status === 2 ? entry.status : 0) as OrderStatus, approved: entry.approved === true, promised: entry.promisedDeliveryDate ?? null, delivered: entry.deliveredAt ?? null,
+    lines, total: entry.totalValue, status: (entry.status === 1 || entry.status === 2 ? entry.status : 0) as OrderStatus, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, promised: entry.promisedDeliveryDate ?? null, delivered: entry.deliveredAt ?? null,
     quotationId: entry.sourceCustomerQuotationId ?? null };
 }
 /** What a customer has ordered, product by product, and how far it has been packed. */

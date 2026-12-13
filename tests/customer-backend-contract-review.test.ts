@@ -1937,8 +1937,25 @@ test("White Placebo preparation adds optional actor display names to the reviewe
 
 const adjustmentOptionsPage = "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[SHARED.CollectionItemDto, SHARED, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]";
 
-function beforeCostingRevisionActions() {
+/** Rejected approvals add two operations and the missing approval document read, their schemas, one optional date on the records, and the later notification types. */
+function beforeApprovalRejections() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  delete paths["/api/v1/approval/rejection/{modelType}/{modelId}"];
+  delete paths["/api/v1/approval/resubmit/{modelType}/{modelId}"];
+  delete paths["/api/v1/approval/required-documents"];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  delete schemas["DOMAIN.Entities.Approvals.ApprovalRejectionDto"];
+  delete schemas["DOMAIN.Entities.Approvals.ResubmitForApprovalRequest"];
+  delete schemas["DOMAIN.Entities.Approvals.RequiredApprovalDto"];
+  for (const schema of Object.values(schemas)) delete object(object(schema ?? null).properties ?? {}).approvalRejectedAt;
+  delete object(object(schemas["DOMAIN.Entities.Approvals.ApprovalEntity"] ?? null).properties ?? null).parentId;
+  object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null).enum = Array.from({ length: 22 }, (_value, index) => index);
+  return contract;
+}
+
+function beforeCostingRevisionActions() {
+  const contract = beforeApprovalRejections();
   const paths = object(contract.paths ?? null);
   delete object(paths["/api/v1/costing/price-lists/{id}"] ?? null).delete;
   delete paths["/api/v1/costing/price-lists/{id}/correction"];
@@ -2002,7 +2019,7 @@ test("department-scoped adjustment choices and vendor corrections extend the typ
 });
 
 test("costing revision deletion and correction extend the typed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeApprovalRejections();
   const paths = object(contract.paths ?? null);
   const resource = "/api/v1/costing/price-lists/{id}";
   const deletion = object(object(paths[resource] ?? null).delete ?? null);
@@ -2010,5 +2027,16 @@ test("costing revision deletion and correction extend the typed contract", () =>
   assert.ok(object(deletion.responses ?? null)["204"]);
   assert.ok(object(object(correction.responses ?? null)["201"] ?? null).content);
   assert.equal(contractDigest(beforeCostingRevisionActions()), "e287f5480144e8a8113898947679424ac50f513ecf137071e5fa8980bf33690c");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("rejected approvals can be read and sent for approval again", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const read = object(object(paths["/api/v1/approval/rejection/{modelType}/{modelId}"] ?? null).get ?? null);
+  assert.ok(object(object(read.responses ?? null)["200"] ?? null).content);
+  const send = object(object(paths["/api/v1/approval/resubmit/{modelType}/{modelId}"] ?? null).post ?? null);
+  assert.ok(object(send.responses ?? null)["204"]);
+  assert.equal(contractDigest(beforeApprovalRejections()), "fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

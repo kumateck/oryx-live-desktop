@@ -3309,6 +3309,7 @@ export type DomainEntitiesRequisitionsRequisitionDto = {
   signatories?: DomainEntitiesRequisitionsStockIssueSignatoriesDto;
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   id?: string;
@@ -3326,6 +3327,7 @@ export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   signatories?: DomainEntitiesRequisitionsStockIssueSignatoriesDto;
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesRequisitionsRequisitionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -4301,6 +4303,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesWarehousesDistributedFinishedProductStatus = 0 | 1;
 export type DomainEntitiesWarehousesDistributedFinishedProductDto = {

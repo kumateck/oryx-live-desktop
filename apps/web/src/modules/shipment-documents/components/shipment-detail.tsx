@@ -8,6 +8,8 @@ import { useInvoiceBillingSheet } from "@/modules/billing-sheets/hooks/use-billi
 import { billingPermissions, createBillingSheetPath } from "@/modules/billing-sheets/lib/billing-access";
 import { InvoiceLinesTable } from "@/modules/shipment-invoices/components/invoice-lines-table";
 import { invoicePath } from "@/modules/shipment-invoices/lib/invoice-access";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { useAccess } from "@/shared/auth/use-access";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
@@ -44,7 +46,8 @@ export function ShipmentDetail({ kind, shipment }: { kind: ShipmentKind; shipmen
     </>} />
     <ShipmentStatusBadge status={shipment.status} />
     {next !== null && block ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">{block}</p> : null}
-    {shipment.status === shipmentStatus.arrived ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">{shipment.distributedAt ? `The materials were distributed on ${formatDateTime(shipment.distributedAt) ?? "an unrecorded date"}.`
+    {shipment.rejected ? <RejectionNotice modelType="ShipmentDocument" modelId={shipment.id} label="arrival" require="CanEditShipmentDocument" /> : null}
+    {shipment.status === shipmentStatus.arrived && !shipment.rejected ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">{shipment.distributedAt ? `The materials were distributed on ${formatDateTime(shipment.distributedAt) ?? "an unrecorded date"}.`
       : shipment.approved ? "The arrival is approved; the materials can be distributed." : "The arrival is waiting for approval before the materials can be distributed."}</p> : null}
     <div className="grid gap-3 lg:grid-cols-2">
       <DetailGroup title="Document">
@@ -54,7 +57,7 @@ export function ShipmentDetail({ kind, shipment }: { kind: ShipmentKind; shipmen
         <DetailItem label="Total cost" value={invoice ? invoice.total === null ? "Not available" : <span className="font-semibold">{formatMoney(invoice.total, invoice.currency)}</span> : null} />
         <DetailItem label="Purchase orders" value={invoice?.orders.join(", ")} />
         <DetailItem label="Invoice payment" value={invoice ? invoice.paidAt ? <Badge>Paid</Badge> : <Badge variant="outline">Not yet paid</Badge> : null} />
-        <DetailItem label="Arrival approval" value={shipment.approved ? <Badge variant="secondary">Approved</Badge> : <Badge variant="outline">Awaiting approval</Badge>} />
+        <DetailItem label="Arrival approval" value={<ApprovalBadge approved={shipment.approved} rejected={shipment.rejected} />} />
         {kind === "shipment" ? <DetailItem label="Billing sheet" value={!shipment.hasBillingSheet ? "None yet" : shipment.billingSheetApproved ? <Badge variant="secondary">Approved</Badge> : <Badge variant="outline">Awaiting approval</Badge>} /> : null}
       </DetailGroup>
       {invoice ? <SupplierDetails supplier={invoice.supplier} /> : <p role="alert" className="text-sm">The invoice this delivery carries could not be read.</p>}

@@ -4254,6 +4254,7 @@ export type DomainEntitiesProductionOrdersProductionOrderDto = {
   promisedDeliveryDate?: string | null;
   deliveredAt?: string | null;
   sourceCustomerQuotationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesProductionOrdersProductionOrderDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -4293,6 +4294,7 @@ export type DomainEntitiesProductionOrdersProductionOrderDetailDto = {
   deliveredAt?: string | null;
   sourceCustomerQuotationId?: string | null;
   invoice?: DomainEntitiesProductionOrdersProductionOrderInvoiceDto;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProformaInvoicesCreateProformaInvoiceProduct = {
   productId?: string;
@@ -4323,6 +4325,7 @@ export type DomainEntitiesProductionOrdersProductionOrderListDto = {
   promisedDeliveryDate?: string | null;
   deliveredAt?: string | null;
   sourceCustomerQuotationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesWarehousesWarehouseType = 0 | 1 | 2 | 3;
 export type DomainEntitiesWarehousesWarehouseDto = {
@@ -4640,6 +4643,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProductsProductionBatchPackagingRecordDto = {
   id?: string;
@@ -4697,6 +4701,7 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
   createdAt?: string;
   hasInvoice?: boolean;
   hasWayBill?: boolean;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProformaInvoicesProformaInvoiceStatus = 0 | 1 | 2;
 export type DomainEntitiesProformaInvoicesProformaInvoiceProductDto = {
@@ -4727,6 +4732,7 @@ export type DomainEntitiesProformaInvoicesProformaInvoiceDto = {
   allocateProductionOrder?: DomainEntitiesProductionOrdersAllocateProductionOrderDto;
   status?: DomainEntitiesProformaInvoicesProformaInvoiceStatus;
   products?: DomainEntitiesProformaInvoicesProformaInvoiceProductDto[] | null;
+  approvalRejectedAt?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesProformaInvoicesProformaInvoiceDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -5251,6 +5257,7 @@ export type DomainEntitiesRequisitionsRequisitionDto = {
   signatories?: DomainEntitiesRequisitionsStockIssueSignatoriesDto;
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   id?: string;
@@ -5268,6 +5275,7 @@ export type DomainEntitiesRequisitionsRequisitionDtoRead = {
   signatories?: DomainEntitiesRequisitionsStockIssueSignatoriesDto;
   contentRevision?: number;
   whitePlaceboPreparationId?: string | null;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProductsProductionProductionStepExtraMaterialDto = {
   id?: string;
@@ -5280,6 +5288,7 @@ export type DomainEntitiesProductsProductionProductionStepExtraMaterialDto = {
   createdBy?: SharedCollectionItemDto;
   issuedAt?: string | null;
   issuedBy?: SharedCollectionItemDto;
+  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProductionSchedulesPackingFinalPackingMaterialDto = {
   id?: string;
@@ -6001,6 +6010,7 @@ export type DomainEntitiesProductionSchedulesProductionExtraPackingWithBatchesDt
     quantity?: number;
     approved?: boolean;
     batches?: DomainEntitiesMaterialsBatchBatchToSupply[] | null;
+    approvalRejectedAt?: string | null;
   };
 export type DomainEntitiesProductionSchedulesProductionExtraPackingWithBatchesDtoRead =
   {
@@ -6014,6 +6024,7 @@ export type DomainEntitiesProductionSchedulesProductionExtraPackingWithBatchesDt
     quantity?: number;
     approved?: boolean;
     batches?: DomainEntitiesMaterialsBatchBatchToSupplyRead[] | null;
+    approvalRejectedAt?: string | null;
   };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesProductionSchedulesProductionExtraPackingWithBatchesDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {

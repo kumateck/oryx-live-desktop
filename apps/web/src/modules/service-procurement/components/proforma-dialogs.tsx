@@ -18,7 +18,7 @@ import { amount, proformaSchema, quotationSchema, serviceAudit, serviceKeys, typ
 export const proformaRules = {
   request: { kind: "all" as const, permissions: [serviceKeys.proformaRequestsView, serviceKeys.proformaRequestSend] },
   respond: { kind: "all" as const, permissions: [serviceKeys.proformaResponsesView, serviceKeys.proformaResponseSend] },
-  approve: { kind: "all" as const, permissions: [serviceKeys.ordersView, serviceKeys.orderCreate] },
+  approve: { kind: "all" as const, permissions: [serviceKeys.ordersView, serviceKeys.proformaApprove] },
 };
 const SELECTED = 3;
 const requestFields = [{ type: InputTypes.TEXTAREA, name: "notes", label: "Notes to the provider", rows: 3 }] as const satisfies readonly WizardField<{ notes: string }>[];
@@ -119,7 +119,7 @@ export function ApproveProformaDialog({ proforma, onClose }: { proforma: Proform
     const writeDenied = permission.check(); if (writeDenied) { setMessage(writeDenied); return; }
     const result = await approve({ ...serviceAudit, domainEntitiesJobRequestsApproveServiceProformaInvoiceRequest: { serviceProformaInvoiceId: proforma.id, approvedById: user.id, approvalComments: comments.trim() || null } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success("Proforma approved", { description: "A service memo can now be raised." }); onClose();
+    toast.success("Approval recorded", { description: "A service memo can be raised once every approver has signed." }); onClose();
   });
   return <Shell title={`Approve ${proforma.invoice ?? "the proforma"}`} description={`${proforma.provider} · ${amount(proforma.total, proforma.currency)} for job order ${proforma.jobOrder}.`} busy={approving.isLoading || form.formState.isSubmitting} submit={(event) => void submit(event)} label="Approve" onClose={onClose} message={message}>
     <fieldset disabled={form.formState.isSubmitting}><FormWizard form={form} fields={approveFields} /></fieldset>

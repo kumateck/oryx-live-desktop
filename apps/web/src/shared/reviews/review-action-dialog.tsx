@@ -11,12 +11,13 @@ import { permissionDeniedMessage, usePermissionAction } from "../auth/use-permis
  * Confirm, return or send back a record's review, with a comment. `onAct` returns the reason it failed,
  * or null when it worked; a failure keeps the dialog open with the reason.
  */
-export function ReviewActionDialog({ title, description, actLabel, busyLabel, commentRequired, require, onAct, onClose }: {
+export function ReviewActionDialog({ title, description, actLabel, busyLabel, commentRequired, maxLength = 1000, require, onAct, onClose }: {
   title: string;
   description: string;
   actLabel: string;
   busyLabel: string;
   commentRequired: boolean;
+  maxLength?: number;
   require: PermissionRequirement;
   onAct: (comments: string | null) => Promise<string | null>;
   onClose: () => void;
@@ -43,7 +44,7 @@ export function ReviewActionDialog({ title, description, actLabel, busyLabel, co
       <DialogDescription className="break-words">{description}</DialogDescription>
       <div className="space-y-1.5">
         <Label htmlFor={id}>{commentRequired ? "What needs correcting" : "Comment (optional)"}</Label>
-        <Textarea id={id} value={comments} maxLength={1000} rows={4} onChange={(event) => setComments(event.target.value)} />
+        <Textarea id={id} value={comments} maxLength={maxLength} rows={4} onChange={(event) => setComments(event.target.value)} />
       </div>
       {error || !permission.allowed ? <p role="alert" className="break-words text-sm text-destructive">{error || permissionDeniedMessage}</p> : null}
     </DialogBody>

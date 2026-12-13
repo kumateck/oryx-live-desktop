@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { invoicePath } from "@/modules/shipment-invoices/lib/invoice-access";
 import { InvoiceLinesTable } from "@/modules/shipment-invoices/components/invoice-lines-table";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { ConfirmActionDialog } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
@@ -59,7 +60,8 @@ export function BillingSheetDetail({ sheet }: { sheet: BillingSheet }) {
     </>} />
     <BillingSheetStatus sheet={sheet} />
     <ReviewPanel record={review.record} keys={review.keys} label="billing sheet" />
-    {!sheet.approved && !inReview ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">This billing sheet is waiting for approval. Until it is approved it cannot be changed, its charges cannot be paid, and its shipment cannot be cleared.</p> : null}
+    {sheet.rejected ? <RejectionNotice modelType={review.record.modelType} modelId={sheet.id} label="billing sheet" require={billingPermissions.edit} hint="Use Edit to change its details and Add charges to add a missing charge." /> : null}
+    {!sheet.approved && !sheet.rejected && !inReview ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">This billing sheet is waiting for approval. Until it is approved it cannot be changed, its charges cannot be paid, and its shipment cannot be cleared.</p> : null}
     <KeyFacts>
       <KeyFact label="Total amount" value={grand ? formatMoney(grand.total, grand.currency) : "–"} note={grand ? "Invoice and charges" : "Invoice and charges are in different currencies"} />
       <KeyFact label="Invoice amount" value={sheet.invoice?.total === null || !sheet.invoice ? "Not available" : formatMoney(sheet.invoice.total, sheet.invoice.currency)} note={sheet.invoice ? `${sheet.invoice.items.length} ${sheet.invoice.items.length === 1 ? "item" : "items"}` : undefined} />

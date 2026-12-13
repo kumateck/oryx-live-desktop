@@ -106,3 +106,10 @@ it("shows a job order's providers and the quotations they sent", async () => {
   expect(within(quotes).getByText("GHS 250.00")).toBeTruthy();
   expect(within(quotes).getByText("Submitted")).toBeTruthy();
 });
+
+it("marks a rejected job request in the list", async () => {
+  const app = open(<JobRequestsPage />, ["CanViewJobRequests"]);
+  app.state.job = raw(JobStatus.Pending, { approved: false, approvalRejectedAt: "2026-12-01T09:00:00Z" });
+  expect(await screen.findByText("Rejected")).toBeTruthy();
+  expect(screen.queryByText("Awaiting approval")).toBeNull();
+});

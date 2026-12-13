@@ -119,7 +119,7 @@ describe("review contracts", () => {
 
   it("chooses a requisition's review type and keys from its stored type and line kinds", () => {
     const line = (kind: 0 | 1) => ({ id: `l${kind}`, materialId: `m${kind}`, materialName: "M", materialCode: null, materialKind: kind, quantity: 1, unit: "kg", unitId: "kg", status: 0 as const });
-    const base = { id: "r1", code: "R", status: 0 as const, approved: false, comments: null, requestedBy: null, department: null, createdAt: null, expectedDelivery: null, product: null, whitePlaceboPreparationId: null };
+    const base = { id: "r1", code: "R", status: 0 as const, approved: false, comments: null, requestedBy: null, department: null, createdAt: null, expectedDelivery: null, product: null, rejected: false, whitePlaceboPreparationId: null };
     const mixed = requisitionReview({ ...base, type: 1, items: [line(0), line(1)] });
     expect(mixed?.record.modelType).toBe("PurchaseRequisition");
     expect(mixed?.keys.confirm).toEqual({ kind: "all", permissions: ["CanReviewRawMaterialPurchaseRequisition", "CanReviewPackageMaterialPurchaseRequisition"] });
