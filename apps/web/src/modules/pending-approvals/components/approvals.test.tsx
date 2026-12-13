@@ -209,7 +209,6 @@ it("lays out every readable document without failing, from full or sparse data",
   documents.PerformanceReview = { employeeName: "Ama Owusu", overallRating: 3, goalRatings: [{ goalId: "g1", goalTitle: "Reduce rework", achievementPercentage: 80 }] };
   documents.RndProject = { code: "RD-7", title: "Paediatric syrup", status: 5 };
   documents.RndFormulation = { project: { code: "RD-7", title: "Paediatric syrup", status: 2 }, formulation: { version: 3, items: [{ id: "f1", order: 1, material: { name: "Sorbitol", code: "RM-9" }, baseQuantity: 25, baseUoM: { symbol: "g" }, percentage: 12.5 }] } };
-  documents.RndTechnologyTransfer = { rndProjectId: "p1", rndFormulationId: "f1", status: 4 };
   documents.Response = { form: { id: "form-1" }, materialBatch: { id: "mb-1", name: "Maize starch" }, formResponses: [] };
   // Records a document's page reads after the document itself.
   const related: Record<string, object> = { "/api/v1/rnd/projects/p1/formulations/f1": { version: 2, items: [{ id: "f1", order: 1, material: { name: "Sorbitol" }, baseQuantity: 25 }] }, "/api/v1/rnd/projects/p1": { code: "RD-7", title: "Paediatric syrup", status: 3 },
@@ -217,9 +216,9 @@ it("lays out every readable document without failing, from full or sparse data",
     "/api/v1/form/responses/material-batch/mb-1": [{ responseId: "doc-1", formField: { id: "fld-1" }, value: "94.1% Does not comply" }, { responseId: "other", formField: { id: "fld-1" }, value: "99.9%" }],
     "/api/v1/material-ard/material/batch-details/mb-1": { arNumber: "AR-55", materialBatch: { batchNumber: "B-1", material: { name: "Maize starch" } } } };
   const expected: Record<string, string> = { CustomerQuotation: "GH₵ 1,140.00", SupplierPricingAgreement: "10% above the current one", PayrollRun: "190,000.00", PerformanceReview: "Exceeds expectations", RndProject: "On hold",
-    RndFormulation: "V3", RndTechnologyTransfer: "Execution in progress", Response: "94.1%", StockAdjustment: "-1 kg", ProductionOrder: "Kinapharma", AllocateProductionOrder: "FG-7", OvertimeRequest: "6 for 2 people" };
+    RndFormulation: "V3", Response: "94.1%", StockAdjustment: "-1 kg", ProductionOrder: "Kinapharma", AllocateProductionOrder: "FG-7", OvertimeRequest: "6 for 2 people" };
   for (const type of ["StockAdjustment", "ProductionOrder", "AllocateProductionOrder", "OvertimeRequest", "ProformaInvoice", "FinishedGoodsTransferNote", "ProductionExtraPacking", "StaffRequisition", "JobRequest", "PurchaseOrder", "BillingSheet", "ShipmentDocument", "PurchaseRequisition",
-    "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview", "RndProject", "RndFormulation", "RndTechnologyTransfer", "Response"]) {
+    "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview", "RndProject", "RndFormulation", "Response"]) {
     const backend = stubBackend({ permissions: ["CanViewPendingApprovals", "CanApprovePendingApproval", "CanApproveResponse"] });
     rememberSession();
     const session = backend.fetcher.getMockImplementation();

@@ -22,6 +22,8 @@ const line = z.object({ id: z.string().nullish(), quantity: amount, approvedQuan
   issuedQuantity: z.number().finite().nullish(), issueAdjustmentReason: text, issueAdjustedBy: z.object({ name: text }).nullish(), issueAdjustedAt: z.string().nullish() });
 const requisition = z.object({ id: z.string().nullish(), contentRevision: z.number().int().nonnegative().nullish(), code: text, status: z.number().nullish(), approved: z.boolean().nullish(), comments: text, createdAt: z.string().nullish(), requestedBy: person, department: z.object({ name: text }).nullish(),
   productionScheduleProduct: z.object({ batchNumber: text, product: z.object({ name: text, code: text }).nullish(), productionSchedule: z.object({ code: text }).nullish() }).nullish(), items: z.array(line).nullish(),
+  // An R&D trial asks the same store in the same way, without a production batch.
+  trial: z.object({ batchCode: text, projectTitle: text, productName: text }).nullish(),
   signatories, whitePlaceboPreparationId: z.string().uuid().nullish() });
 
 function read(entry: z.infer<typeof requisition>) {
@@ -36,10 +38,11 @@ function read(entry: z.infer<typeof requisition>) {
       rack: batch.warehouseLocationShelf?.warehouseLocationRack?.name ?? null, shelf: batch.warehouseLocationShelf?.name ?? batch.warehouseLocationShelf?.code ?? null,
       // Migrated stock records the whole quantity as one container: its pack size is not known.
       containerSize: (batch.batch?.numberOfContainers ?? 0) > 1 && (batch.batch?.quantityPerContainer ?? 0) > 0 ? batch.batch?.quantityPerContainer ?? null : null })) }));
-  const schedule = entry.productionScheduleProduct;
+  const schedule = entry.productionScheduleProduct, trial = entry.trial ?? null;
   return { id: entry.id, code: entry.code ?? "No number", status: entry.status ?? 0, approved: entry.approved === true, comments: entry.comments, createdAt: entry.createdAt ?? null, requestedBy: entry.requestedBy, department: entry.department?.name ?? null,
     signatories: entry.signatories, contentRevision: entry.contentRevision ?? 0, whitePlaceboPreparationId: entry.whitePlaceboPreparationId ?? null,
-    product: schedule?.product?.name ?? null, productCode: schedule?.product?.code ?? null, schedule: schedule?.productionSchedule?.code ?? null, batch: schedule?.batchNumber ?? null, items,
+    trial: trial ? { project: trial.projectTitle } : null,
+    product: schedule?.product?.name ?? trial?.productName ?? trial?.projectTitle ?? null, productCode: schedule?.product?.code ?? null, schedule: schedule?.productionSchedule?.code ?? null, batch: schedule?.batchNumber ?? trial?.batchCode ?? null, items,
     // A requisition is for one kind of material; the first line says which.
     kind: items[0]?.kind ?? null };
 }
