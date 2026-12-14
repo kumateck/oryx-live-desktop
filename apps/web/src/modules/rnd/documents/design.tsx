@@ -5,7 +5,7 @@ import { choiceSchema, chosen } from "@/shared/hr/hr-records";
 import type * as Rnd from "@/shared/api/generated/rnd";
 import { Rows, type RowKind } from "../components/rows";
 import { choiceOf, choices, chosenNumber, controlTypes, profileElements, riskSources, word } from "../lib/labels";
-import { needed, nextKey, optional, textOrNull } from "../lib/values";
+import { needed, optional, textOrNull, withKeys } from "../lib/values";
 import type { EditorProps } from "./editor-types";
 
 type Content = Rnd.DomainEntitiesRndDocumentsRndProductDesignContent;
@@ -22,6 +22,7 @@ const picked = (keys: readonly string[] | null | undefined, context: AttributeCo
 const profileSchema = z.object({ element: chosen("Choose the part of the profile"), target: needed("Write the target"), justification: optional() });
 const profileKind: RowKind<Profile, z.infer<typeof profileSchema>, null> = {
   title: "Quality target product profile", one: "profile entry", empty: "Write what the product must be: its use, route, form, strength, pack, release, quality and shelf life.",
+  headings: { justification: ["Why", "Justification", "Rationale", "Reason"], element: ["Element", "QTPP element", "Attribute", "Profile element"] },
   columns: () => [{ id: "element", header: "Element", size: 210, text: (row) => word(profileElements, row.element) }, { id: "target", header: "Target", text: (row) => row.target }, { id: "why", header: "Why", text: (row) => row.justification }],
   schema: () => profileSchema,
   values: (row, rows) => ({ element: choiceOf(profileElements, row?.element ?? Math.min(rows.length, profileElements.length - 1)), target: row?.target ?? "", justification: row?.justification ?? "" }),
@@ -30,9 +31,10 @@ const profileKind: RowKind<Profile, z.infer<typeof profileSchema>, null> = {
   row: (values) => ({ element: chosenNumber(profileElements, values.element), target: values.target, justification: textOrNull(values.justification) }),
 };
 
-const attributeSchema = z.object({ name: needed("Name the attribute", 500), target: needed("Write the target", 1000), isCritical: z.boolean(), justification: needed("Say why it is or is not critical") });
+const attributeSchema = z.object({ name: needed("Name the attribute", 255), target: needed("Write the target", 1000), isCritical: z.boolean(), justification: needed("Say why it is or is not critical") });
 const attributeKind: RowKind<Attribute, z.infer<typeof attributeSchema>, null> = {
   title: "Quality attributes", one: "attribute", empty: "List the attributes that show the product is right, and mark those that are critical.",
+  headings: { name: ["Attribute", "Quality attribute", "CQA", "Name"], target: ["Target", "Acceptance criteria", "Limit", "Specification"], isCritical: ["Critical", "Is critical", "Criticality"], justification: ["Why", "Justification", "Rationale", "Reason"] },
   columns: () => [{ id: "name", header: "Attribute", text: (row) => row.name }, { id: "target", header: "Target", text: (row) => row.target },
     { id: "critical", header: "Critical", size: 120, text: (row) => row.isCritical ? "Critical" : "Not critical", cell: (row) => <Badge variant={row.isCritical ? "default" : "outline"}>{row.isCritical ? "Critical" : "Not critical"}</Badge> }, { id: "why", header: "Why", text: (row) => row.justification }],
   schema: () => attributeSchema,
@@ -44,7 +46,7 @@ const attributeKind: RowKind<Attribute, z.infer<typeof attributeSchema>, null> =
 
 const score = z.number("Enter 1 to 5").int("Enter a whole number").min(1, "Enter 1 to 5").max(5, "Enter 1 to 5");
 const maybeScore = score.or(z.nan());
-const riskSchema = z.object({ source: chosen("Choose where the risk comes from"), cause: needed("Say what could go wrong", 1000), processStep: optional(255), effect: needed("Say what it would do to the product", 1000), attributes: z.array(choiceSchema).min(1, "Choose the attributes it can harm"),
+const riskSchema = z.object({ source: chosen("Choose where the risk comes from"), cause: needed("Say what could go wrong", 500), processStep: optional(255), effect: needed("Say what it would do to the product", 1000), attributes: z.array(choiceSchema).min(1, "Choose the attributes it can harm"),
   severity: score, probability: score, detectability: score, mitigation: optional(), residualProbability: maybeScore, residualDetectability: maybeScore })
   .refine((values) => values.severity * values.probability * values.detectability < highRisk || values.mitigation.trim() !== "", { path: ["mitigation"], message: "This risk is high. Say how it is reduced" });
 /** Out of 125. The server asks for a mitigation from the same score. */
@@ -53,6 +55,8 @@ const priority = (row: Risk) => (row.severity ?? 0) * (row.probability ?? 0) * (
 const residual = (row: Risk) => row.residualProbability || row.residualDetectability ? (row.severity ?? 0) * (row.residualProbability ?? row.probability ?? 0) * (row.residualDetectability ?? row.detectability ?? 0) : null;
 const riskKind: RowKind<Risk, z.infer<typeof riskSchema>, AttributeContext> = {
   title: "Risk assessment", one: "risk", empty: "Score what could harm each attribute: severity, probability and how hard it is to detect, from 1 to 5.", wide: true,
+  headings: { cause: ["Risk", "Cause", "Hazard", "Failure mode"], source: ["From", "Source", "Category"], effect: ["Effect"], attributes: ["Can harm", "Attributes", "Affected attributes", "Attribute", "CQA"], probability: ["Probability", "Occurrence", "Likelihood"], detectability: ["Detection", "Detectability"],
+    mitigation: ["Reduced by", "Mitigation", "Control measure"], residualProbability: ["Probability after", "Residual probability"], residualDetectability: ["Detection after", "Residual detection", "Residual detectability"] },
   columns: (context) => [{ id: "cause", header: "Risk", text: (row) => row.cause }, { id: "source", header: "From", size: 150, text: (row) => [word(riskSources, row.source), row.processStep].filter(Boolean).join(", ") },
     { id: "attributes", header: "Can harm", text: (row) => namesOf(row.attributeKeys, context) },
     { id: "score", header: "Score", size: 90, text: priority, cell: (row) => <Badge variant={priority(row) >= highRisk ? "destructive" : "outline"}>{priority(row)}</Badge> },
@@ -77,6 +81,7 @@ const riskKind: RowKind<Risk, z.infer<typeof riskSchema>, AttributeContext> = {
 const controlSchema = z.object({ type: chosen("Choose the kind of control"), name: needed("Name the control", 500), limit: needed("Write the limit", 1000), method: optional(1000), attributes: z.array(choiceSchema).min(1, "Choose the attributes it controls"), justification: optional() });
 const controlKind: RowKind<Control, z.infer<typeof controlSchema>, AttributeContext> = {
   title: "Control strategy", one: "control", empty: "Say how every critical attribute is kept within its target.", wide: true,
+  headings: { name: ["Control", "Name"], type: ["Kind", "Type", "Control type"], limit: ["Limit", "Acceptance criteria", "Target"], attributes: ["Controls", "Attributes", "Attributes controlled", "Attribute", "CQA"], justification: ["Why", "Justification", "Rationale", "Reason"] },
   columns: (context) => [{ id: "name", header: "Control", text: (row) => row.name }, { id: "type", header: "Kind", size: 190, text: (row) => word(controlTypes, row.type) }, { id: "limit", header: "Limit", text: (row) => row.limit }, { id: "method", header: "Method", text: (row) => row.method }, { id: "attributes", header: "Controls", text: (row) => namesOf(row.attributeKeys, context) }],
   schema: () => controlSchema,
   values: (row, _rows, context) => ({ type: choiceOf(controlTypes, row?.type ?? 1), name: row?.name ?? "", limit: row?.limit ?? "", method: row?.method ?? "", attributes: picked(row?.attributeKeys, context), justification: row?.justification ?? "" }),
@@ -86,17 +91,14 @@ const controlKind: RowKind<Control, z.infer<typeof controlSchema>, AttributeCont
   row: (values) => ({ type: chosenNumber(controlTypes, values.type), name: values.name, limit: values.limit, method: textOrNull(values.method), attributeKeys: values.attributes.map((item) => item.value), justification: textOrNull(values.justification) }),
 };
 
-/** New lines get their name here, where every other line is known. */
-const keyed = <T extends { key?: string | null }>(prefix: string, rows: readonly T[]): T[] => rows.map((row) => row.key ? row : { ...row, key: nextKey(prefix, rows.map((item) => item.key)) });
-
 export default function DesignEditor({ content, onChange }: EditorProps) {
   const design: Content = content.productDesign ?? {};
   const context = { attributes: design.attributes ?? [] };
   const change = onChange ? (part: Partial<Content>) => onChange({ ...content, productDesign: { ...design, ...part } }) : null;
   return <div className="min-w-0 space-y-6">
     <Rows kind={profileKind} context={null} rows={design.profile ?? []} onChange={change ? (profile) => change({ profile }) : undefined} />
-    <Rows kind={attributeKind} context={null} rows={design.attributes ?? []} onChange={change ? (attributes) => change({ attributes: keyed("A", attributes) }) : undefined} />
-    <Rows kind={riskKind} context={context} rows={design.risks ?? []} onChange={change ? (risks) => change({ risks: keyed("R", risks) }) : undefined} />
+    <Rows kind={attributeKind} context={null} rows={design.attributes ?? []} onChange={change ? (attributes) => change({ attributes: withKeys("A", attributes) }) : undefined} />
+    <Rows kind={riskKind} context={context} rows={design.risks ?? []} onChange={change ? (risks) => change({ risks: withKeys("R", risks) }) : undefined} />
     <Rows kind={controlKind} context={context} rows={design.controls ?? []} onChange={change ? (controls) => change({ controls }) : undefined} />
   </div>;
 }

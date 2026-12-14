@@ -6,7 +6,7 @@ import { Details } from "../components/details";
 import { Rows, type RowKind } from "../components/rows";
 import { requirementText, testKind, type TestContext } from "../components/test-rows";
 import { choiceOf, choices, chosenNumber, conditionTypes, stabilityPurposes, word } from "../lib/labels";
-import { amount, asNumber, maybeNumber, nextKey, optional, orNull, textOrNull } from "../lib/values";
+import { amount, asNumber, maybeNumber, withKeys, optional, orNull, textOrNull } from "../lib/values";
 import type { EditorProps } from "./editor-types";
 import { useMethodChoices } from "./procedure";
 
@@ -71,7 +71,7 @@ export default function StabilityProtocolEditor({ content, projectId, onChange }
         { type: InputTypes.NUMBER, name: "proposedShelfLifeMonths", label: "Proposed shelf life, months", min: 1, step: 1 }, { type: InputTypes.TEXT, name: "storageStatement", label: "Storage statement", placeholder: "Store below 30 °C" },
         { type: InputTypes.TEXTAREA, name: "objective", label: "Objective", rows: 3, className: "md:col-span-2" }, { type: InputTypes.TEXTAREA, name: "containerClosure", label: "Container and closure", rows: 2, className: "md:col-span-2" },
         { type: InputTypes.TEXTAREA, name: "justification", label: "Justification", rows: 3, className: "md:col-span-2", description: "Say why any usual month is left out." }]} />
-    <Rows kind={conditionKind} context={null} rows={protocol.conditions ?? []} onChange={change ? (rows) => change({ conditions: rows.map((row) => row.key ? row : { ...row, key: nextKey("C", rows.map((item) => item.key)) }) }) : undefined} />
-    <Rows kind={planKind} context={{ methods }} rows={protocol.tests ?? []} onChange={change ? (rows) => change({ tests: rows.map((row) => row.key ? row : { ...row, key: nextKey("T", rows.map((item) => item.key)) }) }) : undefined} />
+    <Rows kind={conditionKind} context={null} rows={protocol.conditions ?? []} onChange={change ? (rows) => change({ conditions: withKeys("C", rows) }) : undefined} />
+    <Rows kind={planKind} context={{ methods }} rows={protocol.tests ?? []} onChange={change ? (rows) => change({ tests: withKeys("T", rows) }) : undefined} />
   </div>;
 }
