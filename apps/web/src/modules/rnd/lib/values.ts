@@ -20,6 +20,12 @@ export function nextKey(prefix: string, used: readonly (string | null | undefine
   return `${prefix}${number}`;
 }
 
+/** Names the new lines of a list, each with its own name. Lines that have one keep it, because others point to it. */
+export function withKeys<T extends { key?: string | null }>(prefix: string, rows: readonly T[]): T[] {
+  const used = rows.flatMap((row) => row.key ? [row.key] : []);
+  return rows.map((row) => { if (row.key) return row; const key = nextKey(prefix, used); used.push(key); return { ...row, key }; });
+}
+
 /** A number exactly as it was entered, with its unit. */
 export const amount = (value: number | null | undefined, unit?: string | null): string | null => value === null || value === undefined ? null : [formatQuantityNumber(value, "entered"), unit].filter(Boolean).join(" ");
 /** The words for a limit: "at least 95 %", "2 to 8 °C". */

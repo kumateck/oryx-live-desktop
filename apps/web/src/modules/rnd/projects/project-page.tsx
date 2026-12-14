@@ -52,10 +52,12 @@ function ProjectView({ project }: { project: Project }) {
   const [tab, selectTab] = useTabParam<Tab>(tabs, "overview"), [remove] = rndApi.useDeleteApiV1RndProjectsByIdMutation(), [gone, setGone] = useState(false);
   const { status } = project, id = project.id ?? "", title = project.title ?? "Project", early = status === ProjectStatus.intake || status === ProjectStatus.feasibility;
   const developing = status === ProjectStatus.development || status === ProjectStatus.transfer, open_ = status !== ProjectStatus.completed && status !== ProjectStatus.cancelled && status !== ProjectStatus.hold;
+  // A redevelopment names its product from the start. A new one is linked once its results prove it.
+  const linkable = developing && project.purpose === 0;
   if (gone) return null;
   return <section className="page-fill">
     <PageHeader title={title} crumbs={[{ label: "Projects", to: paths.projects }, { label: project.code ?? title }]} actions={<DropdownButton label="Project actions" icon={Settings2} items={[
-      { id: "dossier", label: "Open dossier", icon: BookOpen, to: paths.dossier(id), require: keys.viewDossier }, early && { id: "edit", label: "Edit details", icon: Pencil, require: keys.editProject, onSelect: () => show("edit") }, open_ && { id: "link", label: project.product ? "Change product" : "Link to a product", icon: Link2, require: keys.linkProduct, onSelect: () => show("link") },
+      { id: "dossier", label: "Open dossier", icon: BookOpen, to: paths.dossier(id), require: keys.viewDossier }, early && { id: "edit", label: "Edit details", icon: Pencil, require: keys.editProject, onSelect: () => show("edit") }, linkable && { id: "link", label: project.product ? "Change product" : "Link to a product", icon: Link2, require: keys.linkProduct, onSelect: () => show("link") },
       nextSteps(project).length > 0 && { id: "move", label: "Change status", icon: GitBranch, require: keys.moveProject, onSelect: () => show("move") }, status === ProjectStatus.intake && { id: "delete", label: "Delete project", icon: Trash2, destructive: true, separated: true, require: keys.deleteProject, onSelect: () => show("delete") }]} />} />
     <div className="flex flex-wrap items-center gap-2 text-sm"><Status words={projectStatuses} value={status} tone={developing ? "default" : "secondary"} /><span className="text-muted-foreground">{project.code}{early ? ". Development begins once the project is approved." : ""}</span></div>
     {project.approvalRejectedAt ? <RejectionNotice modelType="RndProject" modelId={id} label="project" require={keys.editProject} hint="Edit the details first if something was wrong, then submit it again." /> : null}

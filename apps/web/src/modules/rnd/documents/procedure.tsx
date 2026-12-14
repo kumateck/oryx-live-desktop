@@ -12,7 +12,7 @@ import { Rows } from "../components/rows";
 import { testKind } from "../components/test-rows";
 import { keys } from "../lib/access";
 import { audit, type ProcedureStage } from "../lib/api";
-import { amount, asNumber, limitText, maybeNumber, nextKey, optional, orNull, textOrNull } from "../lib/values";
+import { amount, asNumber, limitText, maybeNumber, withKeys, optional, orNull, textOrNull } from "../lib/values";
 import type { EditorProps } from "./editor-types";
 import { calculationKind, equipmentKind, parameterKind, stageKind } from "./stage-rows";
 
@@ -34,7 +34,7 @@ export function StageView({ stage, projectId, onChange }: { stage: ProcedureStag
   return <div className="min-w-0 space-y-5">
     <Facts facts={[["Instructions", stage.instructions], ["Sampling", stage.samplingInstructions], ["Longest wait before it", stage.maxWaitHours ? `${amount(stage.maxWaitHours)} hours` : "No limit"],
       ["Yield", stage.yield ? `${limitText(stage.yield.lowerPercent, stage.yield.upperPercent, "%") ?? ""} of ${amount(stage.yield.theoretical, stage.yield.unit) ?? ""}` : "Not recorded"]]} />
-    <Rows kind={equipmentKind} context={null} rows={equipment ?? []} onChange={change ? (rows) => change({ equipment: rows.map((row) => row.key ? row : { ...row, key: nextKey("e", rows.map((item) => item.key)) }) }) : undefined} />
+    <Rows kind={equipmentKind} context={null} rows={equipment ?? []} onChange={change ? (rows) => change({ equipment: withKeys("e", rows) }) : undefined} />
     <Rows kind={parameterKind} context={{ taken: named(calculations), hasYield }} rows={parameters ?? []} onChange={change ? (rows) => change({ parameters: rows }) : undefined} />
     <Rows kind={calculationKind} context={{ taken: named(parameters), hasYield, parameters: parameters ?? [] }} rows={calculations ?? []} onChange={change ? (rows) => change({ calculations: rows }) : undefined} />
     <Rows kind={testKind} context={{ methods }} rows={tests ?? []} onChange={change ? (rows) => change({ tests: rows }) : undefined} />
