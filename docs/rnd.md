@@ -23,9 +23,14 @@ Module `apps/web/src/modules/rnd`. The rules are the server's: see `oryx-backend
 Menu entries are set in `scripts/import-navigation.ts`: R&D has its own group, QC finds test requests under Testing, and Production has
 drafts from R&D. A page opens with one key and never needs `CanViewRndProjects` as well.
 
+## New product or redevelopment
+
+The New project form asks for a product only when the purpose is redevelopment. A new product has none yet: **Link to a product** appears in the project's
+actions once it is in development, and the server accepts it only after a reviewed trial met its objective. Department lists show production departments only.
+
 ## Department and materials
 
-R&D has no store, so a new trial asks for the department that supplies it (`trials/department.tsx`). The department that makes the product is chosen
+R&D has no store, so a new trial asks for the production department that supplies it (`trials/department.tsx`). The department that makes the product is chosen
 first. It can change from the trial's actions while no requisition waits.
 
 On the Materials tab R&D asks by material and quantity (`materials/request-dialog.tsx`), starting from what the formula still needs. The server sets
@@ -33,6 +38,19 @@ batches aside and raises ordinary `RM/` and `PM/` stock requisitions. They follo
 them on **Issue stock requisitions** (`/warehouse/stock-requisition`) with its usual keys. That page marks them as an R&D trial and hides
 material choices, alternative batches and issue quantities: R&D cancels a wrong requisition and asks again.
 Raw material is weighed. Packaging is counted, so it has no balance or tare.
+
+## Importing lines
+
+A list in an editable record has **Import** beside Add: an Excel workbook (the sheet named after the list, or the first one) or a pasted table with its headings, also one
+written with bars. `lib/row-import.ts` takes the columns, choices and checks from the list's own `RowKind`, so an import passes exactly what the form
+passes. Nothing is added while any row has a problem, each problem names its row and column, and a line already in the list is left out. Lines join the
+draft; saving stores them. Attributes come before the risks and controls that name them. `headings` on a `RowKind` adds other names for a column; the first is the
+template's. A list whose form must search for a record, such as a formula's materials, has no import.
+
+## Saving a document
+
+After a save the document is read back with `readAfterSave` (`lib/read-after-save.ts`). A plain `refetch()` is not enough: while another read is under way it can answer
+with the record from before the save, and the editor would show the old lines. New lines are named with `withKeys`, which gives each of several its own name.
 
 ## How it is put together
 
