@@ -26,8 +26,9 @@ export function useProductChoices(): SelectLoader {
   }, [load]);
 }
 
-export function useDepartmentChoices(): readonly SelectOption[] {
-  const query = identityApi.useGetApiV1DepartmentQuery({ ...audit, page: 1, pageSize: 200 });
+/** Only the departments that make products. */
+export function useProductionDepartmentChoices(): readonly SelectOption[] {
+  const query = identityApi.useGetApiV1DepartmentQuery({ ...audit, page: 1, pageSize: 200, type: 0 });
   return useMemo(() => (query.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed" }] : []), [query.data]);
 }
 

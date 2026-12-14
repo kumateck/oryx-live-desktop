@@ -23,6 +23,7 @@ import { DocumentKind, documentKeys, documentLabel } from "../lib/access";
 import { audit, type DocumentContent, type DocumentSummary, type RndDocument } from "../lib/api";
 import { DocumentStatus, documentStatuses, word } from "../lib/labels";
 import { paths } from "../lib/paths";
+import { readAfterSave } from "../lib/read-after-save";
 import { DocumentPrint } from "./document-print";
 import { documentTone } from "./documents-panel";
 import { DocumentEditor } from "./editors";
@@ -68,7 +69,8 @@ function DocumentSteps({ document, kind, open, close }: { document: RndDocument;
   }
 }
 
-function DocumentView({ document, refetch }: { document: RndDocument; refetch: () => Promise<{ data?: RndDocument | undefined }> }) {
+type ReadDocument = Parameters<typeof readAfterSave<RndDocument>>[0];
+function DocumentView({ document, refetch }: { document: RndDocument; refetch: ReadDocument }) {
   const kind = document.kind ?? DocumentKind.design, own = documentKeys(kind);
   const [tab, selectTab] = useTabParam(tabs, "content");
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -84,7 +86,12 @@ function DocumentView({ document, refetch }: { document: RndDocument; refetch: (
     setSaving(true);
     const failure = await send(permission.check, () => save({ ...audit, id: document.id ?? "", domainEntitiesRndDocumentsSaveRndDocumentRequest: { title: draft.title, rndFormulationId: document.rndFormulationId ?? null, content: draft.content, loadedHash: draft.loadedHash } }), "Document saved");
     setMessage(failure ?? "");
-    if (!failure) { const fresh = await refetch(); if (then === "close" || !fresh.data) setDraft(null); else start(fresh.data); }
+    if (!failure) {
+      const stored = await readAfterSave(refetch, (record) => record.contentHash !== draft.loadedHash);
+      if (stored && then === "keep") start(stored);
+      else if (stored) setDraft(null);
+      else { setDraft({ ...draft, changed: false }); setMessage("Your work was saved, but the saved copy could not be read back. Reload this page before you change anything else."); }
+    }
     setSaving(false);
   };
   const title = document.title ?? documentLabel(kind);
