@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
@@ -8,10 +9,14 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { ModelApprovalHistory } from "@/shared/approvals/model-history";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
-import { payrollRoot, payrollAudit, statuses, payrollPermissions as p } from "../schemas/contracts";
+import { payrollRoot, payrollAudit, PayrollStatus, statuses, payrollPermissions as p } from "../schemas/contracts";
 import { PayrollActions } from "./payroll-actions";
 import { PayrollPayslips } from "./payroll-payslips";
+import { PayrollPayChanges } from "./payroll-pay-changes";
+import { PayrollChecks } from "./payroll-checks";
+import { bankAdviceReady } from "../lib/integrity";
 import { PayrollExports } from "./payroll-exports";
+import { money } from "../lib/money";
 function Detail({ id }: { id: string }) {
   const { has } = useAccess();
   const query = payrollApi.usePayrollRunQuery(id, { refetchOnMountOrArgChange: true });
@@ -34,21 +39,22 @@ function Detail({ id }: { id: string }) {
         crumbs={[{ label: "Payroll runs", to: payrollRoot }, { label: "Run details" }]}
         actions={<PayrollActions row={row} onChanged={() => void query.refetch()} />}
       />
+      {row.status === PayrollStatus.Draft ? <MissingApprovalNotice type="PayrollRun" /> : null}
       <KeyFacts>
         <KeyFact label="Status" value={statuses[row.status]} />
         <KeyFact label="Generated employees" value={row.employeeCount} />
-        <KeyFact label="Gross pay (GHS)" value={row.totalGrossPay.toLocaleString(undefined, { maximumFractionDigits: 20 })} />
-        <KeyFact label="Net pay (GHS)" value={row.totalNetPay.toLocaleString(undefined, { maximumFractionDigits: 20 })} />
-        <KeyFact label="PAYE (GHS)" value={row.totalPayeTax.toLocaleString(undefined, { maximumFractionDigits: 20 })} />
+        <KeyFact label="Gross pay (GHS)" value={money(row.totalGrossPay)} />
+        <KeyFact label="Net pay (GHS)" value={money(row.totalNetPay)} />
+        <KeyFact label="PAYE (GHS)" value={money(row.totalPayeTax)} />
       </KeyFacts>
       <dl className="grid gap-3 rounded-md border p-3 sm:grid-cols-3">
         <div>
           <dt className="text-sm text-muted-foreground">SSNIT employee (GHS)</dt>
-          <dd>{row.totalSsnitEmployeeContribution.toLocaleString(undefined, { maximumFractionDigits: 20 })}</dd>
+          <dd>{money(row.totalSsnitEmployeeContribution)}</dd>
         </div>
         <div>
           <dt className="text-sm text-muted-foreground">SSNIT employer (GHS)</dt>
-          <dd>{row.totalSsnitEmployerContribution.toLocaleString(undefined, { maximumFractionDigits: 20 })}</dd>
+          <dd>{money(row.totalSsnitEmployerContribution)}</dd>
         </div>
         <div>
           <dt className="text-sm text-muted-foreground">Created</dt>
@@ -56,15 +62,17 @@ function Detail({ id }: { id: string }) {
         </div>
       </dl>
       <p className="text-sm text-muted-foreground">
-        The server can omit employees whose payslip calculation fails. Approval requires full active-employee/payslip reconciliation and the corresponding read
-        permissions. A rejected draft retaining payslips must be cancelled and replaced before generation.
+        Everyone employed during the period must have a payslip before this run can be approved, and nobody's dates or unpaid leave may have changed since it was
+        submitted. The person who prepared it, or who changed pay it uses, cannot approve it.
       </p>
+      {has(p.payslip) && row.status < PayrollStatus.Approved ? <PayrollChecks id={id} /> : null}
       {has(p.payslip) ? (
         <PayrollPayslips id={id} />
       ) : (
         <p className="text-sm text-muted-foreground">Payslip access is required to inspect the generated employee breakdown.</p>
       )}
-      <PayrollExports id={id} />
+      {has(p.compensation) && row.employeeCount > 0 ? <PayrollPayChanges id={id} /> : null}
+      <PayrollExports id={id} approved={bankAdviceReady(row)} />
       <ModelApprovalHistory id={id} model="PayrollRun" audit={payrollAudit} />
     </article>
   );

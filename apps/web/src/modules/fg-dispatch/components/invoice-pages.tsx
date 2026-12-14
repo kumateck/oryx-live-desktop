@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { attachmentFromLink } from "@/shared/attachments/file-type";
@@ -149,7 +150,8 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
       {invoice.customerPoVerifiedAt && invoice.approved && !invoice.issuedInvoiceId && has("CanCreateInvoice") ? <Button size="sm" onClick={() => setOpen("issue")}>Issue invoice</Button> : null}
       {invoice.issuedInvoiceId && has("CanVoidFinishedGoodsInvoice") ? <Button size="sm" variant="outline" onClick={() => setOpen("void")}>Void invoice</Button> : null}
     </div>
-    {invoice.customerPoVerifiedAt && !invoice.approved ? <p role="status" className="text-sm text-muted-foreground">Customer PO verified. Complete the configured invoice approval before issuing the invoice.</p> : null}
+    {invoice.rejected ? <RejectionNotice modelType="ProformaInvoice" modelId={invoice.id} label="proforma invoice" require={dispatchPermissions.generateProforma} /> : null}
+    {invoice.customerPoVerifiedAt && !invoice.approved && !invoice.rejected ? <p role="status" className="text-sm text-muted-foreground">Customer PO verified. Complete the configured invoice approval before issuing the invoice.</p> : null}
     {invoice.customerPoVerifiedAt && invoice.status === 2 && !invoice.issuedInvoiceId ? <p role="status" className="text-sm text-muted-foreground">The previous invoice is voided. Its history is retained; Finance can issue a replacement against this verified PO.</p> : null}
     <DetailGroup title="Customer PO and issued invoice"><DetailItem label="Customer PO" value={poStatus} /><DetailItem label="PO number" value={invoice.customerPoNumber} /><DetailItem label="PO verified" value={formatDateTime(invoice.customerPoVerifiedAt)} />
       <DetailItem label="Issued invoice" value={invoice.issuedInvoiceCode} /><DetailItem label="Issued" value={formatDateTime(invoice.invoiceIssuedAt)} /></DetailGroup>

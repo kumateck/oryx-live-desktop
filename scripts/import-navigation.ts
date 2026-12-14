@@ -16,7 +16,7 @@ interface SourceItem {
   children?: SourceItem[];
 }
 interface SourceGroup { title: string; menu: SourceItem[] }
-interface CatalogItem { id: string; label: string; path?: string; permissions?: string[]; accounts?: string[]; children?: CatalogItem[] }
+interface CatalogItem { id: string; label: string; path?: string; covers?: string[]; permissions?: string[]; accounts?: string[]; children?: CatalogItem[] }
 
 const root = resolve(import.meta.dirname, "..");
 const source = resolve(root, "../oryx-next/src/shared/sidebar/permission/navigation.tsx");
@@ -247,6 +247,48 @@ const setPageKeys = (items: CatalogItem[]): void => {
 };
 for (const group of catalog) setPageKeys(group.items);
 
+// Shift crews and the rotation patterns they follow sit with the other shift settings.
+const shiftScheduling = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.shift-scheduling");
+const shiftCategoriesIndex = shiftScheduling?.children?.findIndex((item) => item.path === "/settings/shift-categories") ?? -1;
+if (!shiftScheduling?.children || !shiftScheduling.permissions || shiftCategoriesIndex < 0) throw new Error("Shift Scheduling navigation entry is missing.");
+shiftScheduling.permissions.push("CanViewShiftCrews", "CanViewShiftPatterns", "CanViewShiftSwapRequests", "CanViewShiftRosterRules", "CanViewStaffingNeeds");
+shiftScheduling.children.splice(shiftCategoriesIndex + 1, 0,
+  { id: "human-resource.shift-scheduling.shift-crews", label: "Shift Crews", path: "/settings/shift-crews", permissions: ["CanViewShiftCrews"] },
+  { id: "human-resource.shift-scheduling.shift-patterns", label: "Shift Patterns", path: "/settings/shift-patterns", permissions: ["CanViewShiftPatterns"] },
+  { id: "human-resource.shift-scheduling.shift-swaps", label: "Shift Swaps", path: "/shift-swaps", permissions: ["CanViewShiftSwapRequests"] },
+  { id: "human-resource.shift-scheduling.roster-rules", label: "Roster Rules", path: "/settings/shift-roster-rules", permissions: ["CanViewShiftRosterRules"] },
+  { id: "human-resource.shift-scheduling.staffing-needs", label: "Staffing Needs", path: "/settings/staffing-needs", permissions: ["CanViewStaffingNeeds"] });
+
+// What people are trained in, and what production does with it when they sign a batch.
+const humanResource = catalog.find((group) => group.id === "human-resource");
+if (!humanResource) throw new Error("Human resource navigation group is missing.");
+humanResource.items.push({ id: "human-resource.training", label: "Training", permissions: ["CanViewTrainingRecords", "CanViewSkills"], children: [
+  { id: "human-resource.training.training-records", label: "Training Records", path: "/hr/training-records", permissions: ["CanViewTrainingRecords"] },
+  { id: "human-resource.training.skills", label: "Skills", path: "/settings/skills", permissions: ["CanViewSkills"] }] });
+// From filling a position to the day someone leaves.
+humanResource.items.push({ id: "human-resource.recruitment", label: "Recruitment", path: "/hr/recruitment", permissions: ["CanViewVacancies"] },
+  { id: "human-resource.employment", label: "Contracts and Leavers", permissions: ["CanViewEmploymentContracts", "CanViewLeavers", "CanViewEmploymentRules", "CanViewLeaverChecklist"], children: [
+    { id: "human-resource.employment.contracts", label: "Employment Contracts", path: "/hr/employment-contracts", permissions: ["CanViewEmploymentContracts"] },
+    { id: "human-resource.employment.leavers", label: "Leavers", path: "/hr/leavers", permissions: ["CanViewLeavers"] },
+    { id: "human-resource.employment.rules", label: "Employment Rules", path: "/settings/employment-rules", permissions: ["CanViewEmploymentRules"] },
+    { id: "human-resource.employment.leaver-checklist", label: "Leaver Checklist", path: "/settings/leaver-checklist", permissions: ["CanViewLeaverChecklist"] }] },
+  { id: "human-resource.staff-cases", label: "Discipline and Grievances", path: "/hr/staff-cases", permissions: ["CanViewStaffCases"] });
+productionPlanning.items.push({ id: "production-planning.shift-handovers", label: "Shift Handovers", path: "/production/shift-handovers", permissions: ["CanViewShiftHandovers"] },
+  { id: "production-planning.step-exceptions", label: "Step Exceptions", path: "/production/step-exceptions", permissions: ["CanViewStepExceptions"] },
+  { id: "production-planning.step-signing", label: "Batch Step Signing", path: "/settings/step-signing", permissions: ["CanViewStepSigningRules"] });
+
+// Balances and the rules behind them sit with the leave requests that use them.
+const leaveMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.leave-management");
+if (!leaveMenu?.children || !leaveMenu.permissions) throw new Error("Leave Management navigation entry is missing.");
+leaveMenu.permissions.push("CanViewLeaveBalances", "CanViewLeaveRules");
+leaveMenu.children.push(
+  { id: "human-resource.leave-management.leave-balances", label: "Leave Balances", path: "/hr/leave-balances", permissions: ["CanViewLeaveBalances"] },
+  { id: "human-resource.leave-management.leave-rules", label: "Leave Rules", path: "/settings/leave-rules", permissions: ["CanViewLeaveRules"] });
+
+// Everyone sees their own shifts and leave, so these pages are not under a department's group.
+main.items.push({ id: "main.my-shifts", label: "My Shifts", path: "/my-shifts", permissions: ["CanViewOwnShifts"] },
+  { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] });
+
 // IT hands over the approvals of anyone on an approval document, such as a person who left.
 const itSupport = catalog.find((group) => group.id === "it-support");
 if (!itSupport) throw new Error("IT Support navigation group is missing.");
@@ -264,6 +306,21 @@ const useProductionRequisitionKeys = (items: CatalogItem[]): void => {
   }
 };
 for (const group of catalog) if (group.id.startsWith("production")) useProductionRequisitionKeys(group.items);
+
+// R&D runs from the idea to the drafts Production releases. Each entry opens with the one key of its page.
+const research = catalog.find((group) => group.id === "r-and-d");
+if (!research) throw new Error("R&D navigation group is missing.");
+const rndEntry = (group: string, name: string, label: string, path: string, permission: string): CatalogItem => ({ id: `${group}.${name}`, label, path, permissions: [permission] });
+research.items = [...research.items.filter((item) => !item.path?.startsWith("/rnd/")),
+  { ...rndEntry("r-and-d", "projects", "Projects", "/rnd/projects", "CanViewRndProjects"), covers: ["/rnd/trials", "/rnd/documents"] }, rndEntry("r-and-d", "formula-reviews", "Formula Reviews", "/rnd/formulation-reviews", "CanViewRndFormulations"),
+  rndEntry("r-and-d", "stability-studies", "Stability Studies", "/rnd/stability-studies", "CanViewRndStabilityStudies"), rndEntry("r-and-d", "stability-pulls", "Stability Pulls", "/rnd/stability-pulls", "CanViewRndStabilityStudies"),
+  rndEntry("r-and-d", "stability-chambers", "Stability Chambers", "/rnd/stability-chambers", "CanViewRndStabilityStudies"), rndEntry("r-and-d", "transfers", "Technology Transfers", "/rnd/transfers", "CanViewRndTechnologyTransfers"),
+  rndEntry("r-and-d", "deviations", "Deviations", "/rnd/deviations", "CanViewRndDeviations")];
+// QC and Production meet R&D work in their own groups. The store issues a trial's requisitions on its ordinary page.
+if (!testing.permissions || !qualityControl) throw new Error("QC Testing navigation entry is missing.");
+testing.permissions.push("CanViewRndTestRequests");
+testing.children.push(rndEntry("quality-control.testing", "rnd-test-requests", "R&D Test Requests", "/rnd/test-requests", "CanViewRndTestRequests"));
+productionPlanning.items.push(rndEntry("production-planning", "rnd-drafts", "Drafts from R&D", "/rnd/production-drafts", "CanViewRndProductionDrafts"));
 
 await writeFile(output, `// Generated by scripts/import-navigation.ts from the Oryx Next sidebar. Do not edit.
 import type { NavigationGroup } from "./navigation-model.ts";

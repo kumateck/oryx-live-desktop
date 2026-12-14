@@ -35,6 +35,17 @@ export const activityApi = productionApi.enhanceEndpoints({
   },
 });
 
+/** The generated status call has no body, so the reason for signing off shift or untrained goes through this one. */
+export const signingApi = activityApi.injectEndpoints({
+  endpoints: (build) => ({
+    signProductionStep: build.mutation<void, { productionStepId: string; status: 0 | 1 | 2; reason: string }>({
+      query: ({ productionStepId, status, reason }) => ({ url: `/api/v1/production-schedule/activity-step/${encodeURIComponent(productionStepId)}/status`, method: "PUT", params: { status }, body: { reason },
+        headers: { Module: "Production", SubModule: "Steps" } }),
+      invalidatesTags: (_result, error) => error ? [] : ["Activity", board, "BatchRecords", "ScheduleBatch", "StockOnShelves", { type: "StepExceptions", id: "all" }],
+    }),
+  }),
+});
+
 export const {
   usePostApiV1ProductionScheduleActivityByProductionActivityIdRepairProcedureMutation,
   useGetProductionStepRecordsQuery,

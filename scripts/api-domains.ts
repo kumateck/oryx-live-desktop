@@ -46,8 +46,8 @@ export const apiDomains: readonly ApiDomain[] = [
     "TemplateSection", "TemplateSharing", "TemplateWorkflow",
   ] },
   { id: "rnd", exportName: "rndApi", tags: [
-    "RndAnalyticalMethod", "RndDevelopmentReport", "RndFormulation", "RndFormulationReview", "RndProject",
-    "RndStabilityChamber", "RndStabilityStudy", "RndTechnologyTransfer", "RndTechnologyTransferReview", "RndTrialBatch",
+    "RndAnalyticalMethod", "RndDeviation", "RndDocument", "RndFormulation", "RndFormulationReview", "RndMaterial", "RndProductionDraft",
+    "RndProject", "RndStability", "RndTestRequest", "RndTransfer", "RndTrial", "RndTrialBatch",
   ] },
   { id: "services", exportName: "servicesApi", tags: [
     "IT Support Tickets", "Job Orders", "Job Requests", "JobExecution", "Service Memos", "Service Proforma Invoices",

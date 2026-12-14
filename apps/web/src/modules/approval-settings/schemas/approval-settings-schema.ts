@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { DomainEntitiesApprovalsCreateApprovalRequest, DomainEntitiesApprovalsCreateApprovalStageRequest } from "@/shared/api/generated/approvals";
 import { delaySchema, optionSchema, referenceSchema, settingsPageSchema, timeSpanSchema } from "@/modules/settings-support/forms";
 import { readDelay, writeDelay } from "@/modules/settings-support/forms";
-import { allowsAlternativeRoles, approvalDocumentLabel } from "../lib/documents";
+import { allowsAlternativeRoles, approvalDocumentLabel, approvalDocuments } from "../lib/documents";
 
 const stageRecord = z.object({ role: referenceSchema.nullish(), user: referenceSchema.nullish(), required: z.boolean(), order: z.number().int().positive() })
   .refine((value) => Boolean(value.role) !== Boolean(value.user), "Each stage must have one role or one user");
@@ -70,14 +70,14 @@ export const approvalFormSchema = z.object({ document: optionSchema.nullable(), 
   });
 export type ApprovalValues = z.infer<typeof approvalFormSchema>;
 export const newApprovalStage = (): ApprovalValues["stages"][number] => ({ type: "Role", role: null, user: null, alternativeRoles: [], required: true });
-export function approvalDefaults(record?: ApprovalConfiguration): ApprovalValues {
+export function approvalDefaults(record?: ApprovalConfiguration, document?: string | null): ApprovalValues {
   const stages = record?.approvalStages ?? [];
   const levels = record && allowsAlternativeRoles(record.itemType) && approvalRecordSchema.safeParse(record).success
     ? approvalLevels(stages) : [...stages].sort((a, b) => a.order - b.order).map((stage) => [stage]);
   const roleOption = (role: NonNullable<ApprovalStageRecord["role"]>) =>
     ({ value: role.id, label: role.name || "Unnamed role" });
   return {
-    document: record ? { value: record.itemType, label: approvalDocumentLabel(record.itemType) } : null,
+    document: record ? { value: record.itemType, label: approvalDocumentLabel(record.itemType) } : approvalDocuments.find((option) => option.value === document) ?? null,
     delay: (record && readDelay(record.escalationDuration)) || { days: 0, hours: 0, minutes: 0, seconds: "0" },
     stages: record ? levels.flatMap(([stage, ...alternatives]) => stage ? [{
       type: stage.role || !stage.user ? "Role" : "User",

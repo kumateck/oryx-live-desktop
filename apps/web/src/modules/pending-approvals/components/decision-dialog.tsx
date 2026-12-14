@@ -26,9 +26,9 @@ export function DecisionDialog({ approval, decision, evidence, onClose, onDone }
   const disposition = rejecting && approval.type === "Response";
   const withdrawingStock = rejecting && isProductionStockDocument(approval.type);
   const schema = useMemo(() => z.object({
-    comments: z.string().trim().max(withdrawingStock ? 1000 : 2000).refine((value) => !rejecting || value.length >= 3, "Say why the request is rejected"),
+    comments: z.string().trim().max(1000, "Keep the comment to 1,000 characters or fewer").refine((value) => !rejecting || value.length >= 3, "Say why the request is rejected"),
     outcome: z.enum(["", "0", "1"]).refine((value) => !disposition || value !== "", "Choose rework testing or disposal"),
-  }), [rejecting, disposition, withdrawingStock]);
+  }), [rejecting, disposition]);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { comments: "", outcome: "" } });
   const command = useApprovalDecision(approval, decision, evidence);
   const [message, setMessage] = useState("");

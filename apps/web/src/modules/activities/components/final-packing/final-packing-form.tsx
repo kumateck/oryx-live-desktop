@@ -11,12 +11,14 @@ import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { useTabParam } from "@/shared/detail/tabs";
 import { formatQuantityNumber, fromSmallestUnit, isVolumeUnit, relatedUnits } from "@/shared/units/quantity";
 import type { FinalPackingState } from "../../hooks/use-final-packing";
-import { batchBoardPath } from "../../lib/activity-access";
+import { batchBoardPath, batchTask, batchTaskPermissions } from "../../lib/activity-access";
 import { pluralUnit } from "@/shared/packing/packs";
 import { unitsMismatch } from "../../lib/pack-messages";
 import { emptyEntry, materialFigures, packCategory, varianceLimitPercent, yieldFigures, yieldTerms, type MaterialEntry } from "../../lib/final-packing";
 import type { Activity } from "../../schemas/activity-schema";
 import { packingFormSchema, type FinalPackingFormValues } from "../../schemas/final-packing-schema";
+import { SigningAction } from "@/shared/step-signing/step-signing-api";
+import { SigningNotice } from "../step/signing-notice";
 import { MaterialsReconciliation } from "./materials-reconciliation";
 import { YieldFiguresView } from "./yield-figures";
 import { YieldRows } from "./yield-rows";
@@ -58,17 +60,19 @@ export function FinalPackingForm({ activity, stepId, state }: { activity: Activi
         ? "Configure the syrup product's full batch size, composition volume, and packing-style expected yield before recording packing." : null;
   const touched = form.formState.isDirty || Object.keys(entries).length > 0;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (state.saving || form.formState.isSubmitting) return;
+  const send = async (signingReason?: string): Promise<boolean> => {
+    if (state.saving || form.formState.isSubmitting) return false;
+    let saved = false;
     setAttempted(true);
     await form.handleSubmit(async (values) => {
       if (figures.afterSamples <= 0) { setTab("yield"); form.setError("actualPacked", { message: "The samples take everything that was packed" }); return; }
       if (figures.needsReason && !values.reason?.trim()) { setTab("yield"); form.setError("reason", { message: "Say why the yield is off by this much" }); return; }
       if (materialProblems > 0) { setTab("reconciliation"); return; }
-      await state.save({ stepId, batchSize, inputs, figures, reason: values.reason ?? "", entries });
+      saved = await state.save({ stepId, batchSize, inputs, figures, reason: values.reason ?? "", entries, ...(signingReason ? { signingReason } : {}) });
     }, () => setTab("yield"))();
+    return saved;
   };
+  const submit = (event: FormEvent) => { event.preventDefault(); void send(); };
 
   if (state.uncertain) return <>
     <UnsavedChangesGuard when />
@@ -85,7 +89,7 @@ export function FinalPackingForm({ activity, stepId, state }: { activity: Activi
       {state.saving ? <><Spinner />Returning…</> : "Return the leftovers again"}</Button>
   </div></>;
 
-  return <form noValidate onSubmit={(event) => void submit(event)} className="min-w-0 space-y-4">
+  return <form noValidate onSubmit={submit} className="min-w-0 space-y-4">
     <UnsavedChangesGuard when={(touched || state.saving) && !state.completed} />
     <fieldset disabled={state.saving || form.formState.isSubmitting} className="min-w-0 space-y-4">
     <section aria-label="Final packing summary" className="min-w-0 rounded-lg border bg-card p-4">
@@ -129,5 +133,7 @@ export function FinalPackingForm({ activity, stepId, state }: { activity: Activi
       <Button type="submit" disabled={state.saving}>{state.saving ? <><Spinner />Saving…</> : "Record final packing"}</Button>
     </div>
     </fieldset>
+    {state.signing ? <SigningNotice refusal={state.signing} stepId={stepId} action={SigningAction.FinalPacking} require={batchTask(batchTaskPermissions.finalPacking)}
+      onSign={async (reason) => await send(reason) ? null : "Final packing was not recorded. The reason is shown on the page."} /> : null}
   </form>;
 }

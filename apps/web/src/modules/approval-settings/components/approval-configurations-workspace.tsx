@@ -9,8 +9,9 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { SettingsHeader } from "@/modules/settings-support/ui";
 import { useApprovalConfigurations } from "../hooks/use-approval-configurations";
 import { approvalSettingsApi, approvalSettingsAudit } from "../api/approval-settings-api";
-import { approvalDocumentLabel } from "../lib/documents";
+import { approvalDocumentLabel, withoutWorkflow } from "../lib/documents";
 import type { ApprovalConfiguration } from "../schemas/approval-settings-schema";
+import { MissingApprovalDocuments } from "./missing-approval-documents";
 import { ApprovalConfigurationsTable } from "./approval-configurations-table";
 
 export function ApprovalConfigurationsWorkspace() {
@@ -29,6 +30,7 @@ export function ApprovalConfigurationsWorkspace() {
     <SettingsHeader title="Approval workflows" description="Maintain document routing, approver order, required stages, and escalation delays.">
       <PermissionGuard require="CanCreateNewApproval"><Button asChild size="sm"><Link to="/settings/approvals/create">Create workflow</Link></Button></PermissionGuard>
     </SettingsHeader>
+    <MissingApprovalDocuments />
     <Input className="w-full sm:w-72" aria-label="Search approval workflows" placeholder="Search workflows…" value={state.search} onChange={(event) => state.setSearch(event.target.value)} />
     <p className="text-xs text-muted-foreground">Timed delegation is unavailable: the current server does not persist delegation requests.</p>
     {state.unreadable.length ? <div role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
@@ -39,6 +41,6 @@ export function ApprovalConfigurationsWorkspace() {
       </div></PermissionGuard>
     </div> : null}
     <ApprovalConfigurationsTable label="Approval workflows" rows={state.rows} {...state.paging} loading={state.loading} refreshing={state.refreshing} error={state.error} onRetry={state.retry} onEdit={edit} onRemove={setDeleting} />
-    {deleting ? <ConfirmActionDialog require={"CanDeleteApprovals"} title="Remove approval workflow" description={`Remove the ${approvalDocumentLabel(deleting.itemType)} workflow? This changes routing for documents that use this policy.`} confirmLabel="Remove workflow" busyLabel="Removing…" onConfirm={confirm} onClose={() => setDeleting(null)} /> : null}
+    {deleting ? <ConfirmActionDialog require={"CanDeleteApprovals"} title="Remove approval workflow" description={`Remove the ${approvalDocumentLabel(deleting.itemType)} workflow? ${withoutWorkflow(deleting.itemType)}`} confirmLabel="Remove workflow" busyLabel="Removing…" onConfirm={confirm} onClose={() => setDeleting(null)} /> : null}
   </section>;
 }

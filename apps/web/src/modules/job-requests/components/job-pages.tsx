@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { ConfirmActionDialog, TableMenu, TableMenuHeader, type ActionItem } from "@/shared/actions";
 import { servicesApi } from "@/shared/api/generated/services";
 import { useAccess } from "@/shared/auth/use-access";
@@ -102,7 +104,7 @@ export function JobRequestsPage() {
     column.accessor((r) => r.wantedBy ?? "", { id: "wanted", header: "Wanted by", size: 120, cell: ({ row }) => formatDate(row.original.wantedBy) ?? "–" }),
     column.accessor((r) => r.issuedBy?.name ?? "", { id: "by", header: "Requested by", cell: ({ row }) => row.original.issuedBy?.name ?? "–" }),
     column.accessor("status", { header: "Status", size: 170, cell: ({ row }) => <div className="flex flex-wrap gap-1"><Badge variant={statusVariant(row.original.status)}>{jobStatusLabel(row.original.status)}</Badge>
-      {row.original.approved ? null : <Badge variant="secondary">Awaiting approval</Badge>}</div> }),
+      {row.original.approved ? null : <ApprovalBadge approved={false} rejected={row.original.rejected} />}</div> }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.code}`} items={menu(row.original, true)} /> }),
   ]), [menu]);
   return <section className="page-fill">
@@ -146,7 +148,7 @@ export function JobRequestDetailPage() {
     <PageHeader title={job.code} crumbs={[...crumbs, { label: job.code }]} actions={actions.length ? <TableMenu label={`Actions for ${job.code}`} items={actions} /> : undefined} />
     <section aria-label="Job request" className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2"><Badge variant={statusVariant(job.status)}>{jobStatusLabel(job.status)}</Badge>
-        {job.approved ? <Badge variant="secondary">Approved</Badge> : <Badge variant="secondary">Awaiting approval</Badge>}
+        <ApprovalBadge approved={job.approved} rejected={job.rejected} />
         <span className="text-sm text-muted-foreground">{handlingLabel(job.handling)}</span></div>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="Date of issue">{formatDate(job.issued) ?? "–"}</Fact><Fact label="Preferred completion">{formatDate(job.wantedBy) ?? "–"}</Fact>
@@ -160,6 +162,7 @@ export function JobRequestDetailPage() {
     </section>
     {/* Its review (the "Checked by" step before approval); the Edit action corrects it while it is in review. */}
     <ReviewPanel record={{ modelType: "JobRequest", modelId: job.id }} label="job request" keys={{ confirm: "CanReviewJobRequest", return: "CanReturnJobRequest", resubmit: jobKeys.edit }} />
+    {job.rejected ? <RejectionNotice modelType="JobRequest" modelId={job.id} label="job request" require={jobKeys.edit} onChanged={() => void query.refetch()} /> : null}
     {orderList.length ? <section aria-label="Job orders" className="space-y-2 rounded-lg border bg-card p-4"><h2 className="font-semibold">Job orders</h2>
       <ul className="text-sm">{orderList.map((o) => <li key={o.id}><Link className="underline-offset-4 hover:underline" to={`${jobOrderRoot}/${o.id}/details`}>{o.code}</Link></li>)}</ul></section> : null}
     <JobDialogs dialog={dialog} close={() => setDialog(null)} onChanged={() => void query.refetch()} />

@@ -21,6 +21,8 @@ interface Options {
   repairRevision?: number; repairBlockers?: string[];
   current?: { order: number; status: number; critical: boolean; mine: boolean; actions?: number[] }; nextIsFinalPacking?: boolean;
   cancelled?: boolean; permissions?: string[]; boardLags?: boolean; packagingAvailable?: boolean; requisition?: boolean | "raw"; packagingIssued?: boolean; packagingFrom?: string; finalPacked?: boolean; extraStatuses?: number[]; extraReadStatus?: number; malformedExtra?: boolean;
+  /** The code the server refuses a signature with until a reason is sent. */
+  signing?: "ReasonNeeded" | "ExceptionNeeded" | "ExceptionWaiting";
 }
 function run(options: Options) {
   const current = options.current ?? { order: 3, status: 0, critical: true, mine: true };
@@ -58,11 +60,14 @@ function open(address: string, options: Options = {}) {
       lines: [{ materialId: "m1", name: "Sugar", unit: "mg", before: 1000, after: 2000, reservedBefore: 1000, reservedAfter: 2000, shortage: 0 }] });
     if (/\/repair-(bom|packaging)$/.test(path)) return Response.json({ repairId: "repair-1", changed: true, approvalRequired: true, revision: 1 });
     if (path.startsWith("/api/v1/production-schedule/activity-step/") && input.method === "PUT") {
+      const reason = calls.at(-1)?.body;
+      if (options.signing && !reason) return Response.json({ errors: [{ code: `ProductionStep.${options.signing}`, description: "You are not on a published shift now." }] }, { status: 409 });
       const status = Number(url.searchParams.get("status"));
       // A board that lags keeps showing the step as it was, as the server's read model can for a moment.
       if (options.current && !options.boardLags) options.current.status = status;
       return new Response(null, { status: 204 });
     }
+    if (path === "/api/v1/step-signing/exceptions" && input.method === "POST") return Response.json("ex-1");
     if (path === "/api/v1/production-schedule/extra-packing/by-product/b1") {
       if (options.extraReadStatus) return new Response(null, { status: options.extraReadStatus });
       return Response.json(options.malformedExtra ? { unexpected: true } : (options.extraStatuses ?? []).map((status) => ({ status })));
@@ -383,4 +388,41 @@ it("shows issued-stock blockers and prevents applying a material repair", async 
   await screen.findByText("Issued or consumed stock cannot be repaired.");
   expect(screen.getByRole("button", { name: "Apply Packaging repair" }).hasAttribute("disabled")).toBe(true);
   expect(calls).toEqual([]);
+});
+
+/** The step can only be started once its records have been read. */
+async function startStep() {
+  const button = await screen.findByRole("button", { name: "Start step" });
+  await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(button);
+}
+
+it("signs a step off shift only once a reason is given", async () => {
+  const { calls } = open("/production/activities/a1/board", { signing: "ReasonNeeded" });
+  await startStep();
+  fireEvent.click(await screen.findByRole("button", { name: "Give a reason and sign" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Covering for a colleague" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Sign with this reason" }));
+  await waitFor(() => expect(calls.map((call) => [call.path, call.search, call.body])).toEqual([
+    ["/api/v1/production-schedule/activity-step/current/status", "?status=1", ""],
+    ["/api/v1/production-schedule/activity-step/current/status", "?status=1", JSON.stringify({ reason: "Covering for a colleague" })]]));
+});
+
+it("asks for an exception when the step cannot be signed", async () => {
+  const { calls } = open("/production/activities/a1/board", { signing: "ExceptionNeeded" });
+  await startStep();
+  fireEvent.click(await screen.findByRole("button", { name: "Ask for an exception" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Nobody else can run it" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Send request" }));
+  expect(await screen.findByText("Your request was sent. Sign again once it is approved, or now if no approval is set up for it.")).toBeTruthy();
+  expect(calls.at(-1)).toMatchObject({ method: "POST", path: "/api/v1/step-signing/exceptions", body: JSON.stringify({ productionActivityStepId: "current", action: 0, reason: "Nobody else can run it" }) });
+});
+
+it("shows that a request for an exception is still waiting", async () => {
+  open("/production/activities/a1/board", { signing: "ExceptionWaiting" });
+  await startStep();
+  expect(await screen.findByText("You are not on a published shift now.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Ask for an exception" })).toBeNull();
 });

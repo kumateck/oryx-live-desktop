@@ -14,9 +14,9 @@ test("available navigation never advertises an absent page, including catch-all-
   const available = navigationPages(availableNavigation(navigationCatalog, pages));
   assert.ok(available.length > 100);
   for (const item of available) assert.ok(hasConcretePage(item.path, pages), item.path);
-  for (const path of ["/qc/worksheets/templates", "/settings/full-procedures/areas", "/audit/quality-audits", "/rnd/projects"])
+  for (const path of ["/qc/worksheets/templates", "/settings/full-procedures/areas", "/audit/quality-audits"])
     assert.ok(!available.some((item) => item.path === path), path);
-  for (const path of ["/qc/material-retests", "/qc/rework-tasks", "/warehouse/stock-discrepancies", "/logistics/shipment-discrepancies", "/qa/oos-investigations"])
+  for (const path of ["/qc/material-retests", "/qc/rework-tasks", "/warehouse/stock-discrepancies", "/logistics/shipment-discrepancies", "/qa/oos-investigations", "/rnd/projects", "/rnd/test-requests", "/rnd/stability-pulls", "/rnd/production-drafts"])
     assert.ok(available.some((item) => item.path === path), path);
 });
 test("dynamic page patterns match only their exact length; unavailable parents retain available children without a dead link", () => {

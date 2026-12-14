@@ -218,3 +218,12 @@ it("lets a sheet in review be corrected before approval, and shows its review", 
   expect(screen.queryByText(/waiting for approval. Until it is approved/)).toBeNull();
   expect(screen.getByRole("link", { name: "Edit" })).toBeTruthy();
 });
+
+it("lets a rejected sheet be corrected, and does not say it is waiting for approval", async () => {
+  expect(changeBlock({ approved: false, rejected: true, status: 0, charges: [] })).toBeNull();
+  open("/logistics/billing-sheets/bs-1", ["CanViewBillingSheet", "CanEditBillingSheet"], sheet({ approved: false, approvalRejectedAt: "2026-12-01T09:00:00Z" }));
+  expect(await screen.findByText("This billing sheet was rejected")).toBeTruthy();
+  expect(screen.getByText("Rejected")).toBeTruthy();
+  expect(screen.queryByText(/waiting for approval. Until it is approved/)).toBeNull();
+  expect(screen.getByRole("link", { name: "Edit" })).toBeTruthy();
+});

@@ -1937,8 +1937,55 @@ test("White Placebo preparation adds optional actor display names to the reviewe
 
 const adjustmentOptionsPage = "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[SHARED.CollectionItemDto, SHARED, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]";
 
+/**
+ * The R&D rebuild replaces every R&D operation and schema, so the parts it replaced are kept beside the contract.
+ * The only change outside R&D is the removed issue of trial requisitions, which trials now ask for themselves.
+ */
+// Read afresh each time: the reviews of earlier contracts take parts out of what they are given.
+const beforeRnd = () => object(parse(gunzipSync(readFileSync("contracts/openapi/reviewed/before-rnd-rebuild.json.gz")).toString("utf8")));
+function beforeRndRebuild() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))), before = beforeRnd();
+  const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const name of Object.keys(paths)) if (name.startsWith("/api/v1/rnd/")) delete paths[name];
+  for (const name of Object.keys(schemas)) if (name.includes("Entities.Rnd")) delete schemas[name];
+  Object.assign(paths, before.paths); Object.assign(schemas, before.schemas);
+  object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null).enum = Array.from({ length: 33 }, (_value, index) => index);
+  delete object(object(schemas["DOMAIN.Entities.Requisitions.RequisitionDto"] ?? null).properties ?? null).trial;
+  delete schemas["DOMAIN.Entities.Requisitions.RequisitionTrialDto"];
+  return contract;
+}
+
+/** Rejected approvals add two operations and the missing approval document read, their schemas, one optional date on the records, and the later notification types. */
+function beforeApprovalRejections() {
+  const contract = beforeRndRebuild();
+  const paths = object(contract.paths ?? null);
+  delete paths["/api/v1/approval/rejection/{modelType}/{modelId}"];
+  delete paths["/api/v1/approval/resubmit/{modelType}/{modelId}"];
+  delete paths["/api/v1/approval/required-documents"];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  delete schemas["DOMAIN.Entities.Approvals.ApprovalRejectionDto"];
+  delete schemas["DOMAIN.Entities.Approvals.ResubmitForApprovalRequest"];
+  delete schemas["DOMAIN.Entities.Approvals.RequiredApprovalDto"];
+  for (const schema of Object.values(schemas)) delete object(object(schema ?? null).properties ?? {}).approvalRejectedAt;
+  delete object(object(schemas["DOMAIN.Entities.Approvals.ApprovalEntity"] ?? null).properties ?? null).parentId;
+  object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null).enum = Array.from({ length: 22 }, (_value, index) => index);
+  return contract;
+}
+
+function beforeCostingRevisionActions() {
+  const contract = beforeApprovalRejections();
+  const paths = object(contract.paths ?? null);
+  delete object(paths["/api/v1/costing/price-lists/{id}"] ?? null).delete;
+  delete paths["/api/v1/costing/price-lists/{id}/correction"];
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const properties = object(object(schemas["DOMAIN.Entities.Costing.CostingPriceListDetailDto"] ?? null).properties ?? null);
+  delete properties.correctionOfId;
+  delete properties.openCorrectionId;
+  return contract;
+}
+
 function beforeWarehouseWorkflowChanges() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCostingRevisionActions();
   const paths = object(contract.paths ?? null);
   delete paths["/api/v1/stock-adjustment/material-options"];
   const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
@@ -1979,12 +2026,44 @@ test("product test formula selection adds two optional worksheet fields", () => 
 });
 
 test("department-scoped adjustment choices and vendor corrections extend the typed contract", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCostingRevisionActions();
   const paths = object(contract.paths ?? null);
   const options = object(object(paths["/api/v1/stock-adjustment/material-options"] ?? null).get ?? null);
   assert.ok(object(object(options.responses ?? null)["200"] ?? null).content);
   const update = object(object(paths["/api/v1/approved-vendor-list/{id}"] ?? null).put ?? null);
   assert.deepEqual(Object.keys(object(update.responses ?? null)).sort(), ["201", "204", "400", "403", "409"]);
   assert.equal(contractDigest(beforeWarehouseWorkflowChanges()), "9e35c3c31fa9ac0728d4e93cff4552045ee14c3baebbd04194ebaf6adb63c39c");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("costing revision deletion and correction extend the typed contract", () => {
+  const contract = beforeApprovalRejections();
+  const paths = object(contract.paths ?? null);
+  const resource = "/api/v1/costing/price-lists/{id}";
+  const deletion = object(object(paths[resource] ?? null).delete ?? null);
+  const correction = object(object(paths[resource + "/correction"] ?? null).post ?? null);
+  assert.ok(object(deletion.responses ?? null)["204"]);
+  assert.ok(object(object(correction.responses ?? null)["201"] ?? null).content);
+  assert.equal(contractDigest(beforeCostingRevisionActions()), "e287f5480144e8a8113898947679424ac50f513ecf137071e5fa8980bf33690c");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("rejected approvals can be read and sent for approval again", () => {
+  const contract = beforeRndRebuild();
+  const paths = object(contract.paths ?? null);
+  const read = object(object(paths["/api/v1/approval/rejection/{modelType}/{modelId}"] ?? null).get ?? null);
+  assert.ok(object(object(read.responses ?? null)["200"] ?? null).content);
+  const send = object(object(paths["/api/v1/approval/resubmit/{modelType}/{modelId}"] ?? null).post ?? null);
+  assert.ok(object(send.responses ?? null)["204"]);
+  assert.equal(contractDigest(beforeApprovalRejections()), "fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+test("the R&D rebuild changes R&D, its alerts and the trial requisition only", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  assert.equal(contractDigest(beforeRndRebuild()), "f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea");
+  const outside = Object.keys(object(beforeRnd().paths ?? null)).filter((name) => !name.startsWith("/api/v1/rnd/"));
+  assert.deepEqual(outside, ["/api/v1/requisition/issue-trial-requisition/{requisitionId}"]);
+  assert.equal(object(contract.paths ?? null)[outside[0] ?? ""], undefined);
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

@@ -18,11 +18,13 @@ const fields: readonly WizardField<PriceListHeaderValues>[] = [
     description: "Approved prices apply from this date. Approval after this date takes effect when approved." },
   { type: InputTypes.TEXTAREA, name: "revisionReason", label: "Revision reason", required: true, className: "md:col-span-2" },
 ];
+const correctionFields = fields.filter((field) => "name" in field && (field.name === "documentNumber" || field.name === "revisionReason"));
 
 export function PriceListHeaderDialog({ division, source, editing = false, nextRevisionNumber, onClose, onSaved }: {
   division: 0 | 1; source: PriceListSummary | PriceListDetail | null; editing?: boolean; nextRevisionNumber?: number; onClose: () => void; onSaved?: () => void;
 }) {
   const navigate = useNavigate();
+  const correction = editing && source && "correctionOfId" in source && Boolean(source.correctionOfId);
   const key = editing ? priceListKeys.edit : source ? priceListKeys.revise : priceListKeys.create;
   const permission = usePermissionAction(key);
   const [prepare, preparing] = usePreparePriceListMutation();
@@ -53,7 +55,7 @@ export function PriceListHeaderDialog({ division, source, editing = false, nextR
   });
   return <FormDialog allowed={permission.allowed} title={editing ? "Correct revision header" : source ? "New price-list revision" : "Prepare price list"}
     description={`${divisionLabel(division)}. Each product packing style has its own price per complete pack. Saving prepares a draft for review.`}
-    form={form} fields={fields} submitLabel={editing ? "Save correction" : "Prepare revision"}
+    form={form} fields={correction ? correctionFields : fields} submitLabel={editing ? "Save correction" : "Prepare revision"}
     busy={preparing.isLoading || revising.isLoading || updating.isLoading} message={message}
     onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }

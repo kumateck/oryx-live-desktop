@@ -1,5 +1,5 @@
-import { gradesSchema, bandsSchema, pensionsSchema } from "../schemas/contracts";
-import { newGradeProblem, newBandProblem, newPensionProblem } from "../lib/config-rules";
+import { gradesSchema, taxSchedulesSchema, pensionsSchema, overtimeRatesSchema } from "../schemas/contracts";
+import { newGradeProblem, newBandProblem, newPensionProblem, newOvertimeProblem } from "../lib/config-rules";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
@@ -13,8 +13,9 @@ export function useConfigCommand(kind: ConfigKind, original: ConfigRecord | null
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [grades] = payrollConfigApi.useLazyPayrollGradesQuery();
-  const [bands] = payrollConfigApi.useLazyPayrollTaxBandsQuery();
+  const [bands] = payrollConfigApi.useLazyPayrollTaxSchedulesQuery();
   const [rates] = payrollConfigApi.useLazyPayrollPensionRatesQuery();
+  const [overtime] = payrollConfigApi.useLazyPayrollOvertimeRatesQuery();
   const [save] = payrollConfigApi.useSavePayrollConfigMutation();
   const [remove] = payrollConfigApi.useDeletePayrollConfigMutation();
   const run = async (command: ConfigCommand | "delete"): Promise<string | null> => {
@@ -30,7 +31,8 @@ export function useConfigCommand(kind: ConfigKind, original: ConfigRecord | null
     setBusy(true);
     setError("");
     try {
-      const result = kind === "grade" ? await grades(undefined, false) : kind === "band" ? await bands(undefined, false) : await rates(undefined, false);
+      const read = { grade: grades, band: bands, pension: rates, overtime }[kind];
+      const result = await read(undefined, false);
       if ("error" in result) return fail(apiErrorMessage(result.error));
       if (!result.data) return fail("Current configuration could not be verified.");
       if (original) {
@@ -45,8 +47,10 @@ export function useConfigCommand(kind: ConfigKind, original: ConfigRecord | null
           command.kind === "grade"
             ? newGradeProblem(command, gradesSchema.parse(result.data))
             : command.kind === "band"
-              ? newBandProblem(command, bandsSchema.parse(result.data))
-              : newPensionProblem(command, pensionsSchema.parse(result.data));
+              ? newBandProblem(command, taxSchedulesSchema.parse(result.data))
+              : command.kind === "pension"
+                ? newPensionProblem(command, pensionsSchema.parse(result.data))
+                : newOvertimeProblem(command, overtimeRatesSchema.parse(result.data));
         if (duplicate) return fail(duplicate);
       }
       const revoked = gate.check();

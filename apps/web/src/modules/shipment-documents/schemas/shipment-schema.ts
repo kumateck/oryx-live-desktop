@@ -7,7 +7,7 @@ const status = z.number().nullish().transform((value): ShipmentStatus => value =
 
 const shipment = z.object({
   id: z.string().nullish(), code: text, status, type: z.number().nullish(), createdAt: z.string().nullish(), atPortAt: z.string().nullish(), clearedAt: z.string().nullish(), transitStartedAt: z.string().nullish(), arrivedAt: z.string().nullish(),
-  completedDistributionAt: z.string().nullish(), hasBillingSheet: z.boolean().nullish(), hasApprovedBillingSheet: z.boolean().nullish(), approved: z.boolean().nullish(),
+  completedDistributionAt: z.string().nullish(), hasBillingSheet: z.boolean().nullish(), hasApprovedBillingSheet: z.boolean().nullish(), approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(),
   attachments: z.array(z.object({ id: z.string().nullish(), name: text, link: text })).nullish(), shipmentInvoice: z.unknown(),
   createdBy: z.object({ firstName: text, lastName: text, department: z.object({ name: text }).nullish() }).nullish(),
 });
@@ -21,7 +21,7 @@ function read(entry: z.infer<typeof shipment>) {
     createdAt: entry.createdAt ?? null, preparedBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null, preparedByDepartment: entry.createdBy?.department?.name ?? null,
     // When each stage was reached, by the server's status number.
     reached: { 0: entry.createdAt ?? null, 1: entry.atPortAt ?? null, 2: entry.clearedAt ?? null, 3: entry.transitStartedAt ?? null, 4: entry.arrivedAt ?? null } satisfies Record<ShipmentStatus, string | null>,
-    distributedAt: entry.completedDistributionAt ?? null, hasBillingSheet: entry.hasBillingSheet === true, billingSheetApproved: entry.hasApprovedBillingSheet === true, approved: entry.approved === true,
+    distributedAt: entry.completedDistributionAt ?? null, hasBillingSheet: entry.hasBillingSheet === true, billingSheetApproved: entry.hasApprovedBillingSheet === true, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null,
     attachments: (entry.attachments ?? []).map((file, index) => ({ id: file.id ?? `file-${index}`, name: file.name ?? "Unnamed file", link: file.link })) };
 }
 

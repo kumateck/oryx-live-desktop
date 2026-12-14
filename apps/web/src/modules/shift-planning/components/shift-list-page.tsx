@@ -4,7 +4,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { formatDate } from "@/shared/format/dates";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { hrApi } from "../api/shift-api";
-import { audit, statuses, frequencies } from "../schemas/contracts";
+import { audit, statuses, frequencies, rosterStatuses, rosterStatusSchema } from "../schemas/contracts";
 import type { DomainEntitiesShiftSchedulesShiftScheduleDto as Row } from "@/shared/api/generated/hr";
 const c = dataTableColumns<Row>();
 const columns = c.columns([
@@ -25,6 +25,7 @@ const columns = c.columns([
   c.accessor((r) => formatDate(r.startDate), { id: "start", header: "Starts" }),
   c.accessor((r) => formatDate(r.endDate), { id: "end", header: "Ends" }),
   c.accessor((r) => (r.scheduleStatus === undefined ? "Not recorded" : statuses[r.scheduleStatus]), { id: "status", header: "Status" }),
+  c.accessor((r) => rosterStatuses[rosterStatusSchema.parse(r)] ?? "Not recorded", { id: "roster", header: "Roster" }),
 ]);
 export function ShiftListPage() {
   const table = useServerTable();

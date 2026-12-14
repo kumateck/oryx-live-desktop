@@ -9,7 +9,7 @@ import { readAllPages } from "@/shared/api/read-all-pages";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollAudit, payrollPermissions as p, type PayrollRun } from "../schemas/contracts";
-import { payrollActionProblem, payrollReconciliation, runEvidence, type PayrollAction } from "../lib/integrity";
+import { employedInPeriod, payrollActionProblem, payrollReconciliation, runEvidence, type PayrollAction } from "../lib/integrity";
 export function usePayrollCommand(original: PayrollRun, action: PayrollAction, onDone: () => void) {
   const dispatch = useApiDispatch();
   const require = action === "submit" ? p.create : action === "cancel" ? p.cancel : p.approve;
@@ -60,7 +60,7 @@ export function usePayrollCommand(original: PayrollRun, action: PayrollAction, o
           ),
         ]);
         if (active.some((row) => row.status !== 0)) return fail("The active employee register returned an employee whose status is not active. Reconcile the source before approving.");
-        const ids = active.flatMap((row) => (row.id ? [row.id] : []));
+        const ids = active.flatMap((row) => (row.id && employedInPeriod(original, row.dateEmployed) ? [row.id] : []));
         const reconciliation = payrollReconciliation(result.data, allSlips, ids);
         if (reconciliation) return fail(reconciliation);
       }

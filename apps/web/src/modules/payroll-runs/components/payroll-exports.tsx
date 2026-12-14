@@ -1,28 +1,35 @@
 import { useAccess } from "@/shared/auth/use-access";
 import { AttachmentOpener } from "@/shared/attachments/attachment-opener";
 import { payrollPermissions as p } from "../schemas/contracts";
-import { readPayrollExport } from "../lib/read-export";
-export function PayrollExports({ id }: { id: string }) {
+import { readPayrollExport, type PayrollExport } from "../lib/read-export";
+const files: { kind: PayrollExport; name: string; afterApproval: boolean }[] = [
+  { kind: "register", name: "Payroll register.xlsx", afterApproval: false },
+  { kind: "advice", name: "Bank advice.xlsx", afterApproval: true },
+  { kind: "paye", name: "PAYE return.xlsx", afterApproval: true },
+  { kind: "ssnit", name: "SSNIT return.xlsx", afterApproval: true },
+  { kind: "tier2", name: "Tier 2 and 3 return.xlsx", afterApproval: true },
+];
+export function PayrollExports({ id, approved }: { id: string; approved: boolean }) {
   const { has, allowsNow } = useAccess();
-  if (!has(p.advice) && !has(p.register)) return null;
+  const permitted = files.filter((file) => has(p[file.kind]));
+  if (!permitted.length) return null;
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">Payroll exports</h2>
-      <p className="text-sm text-muted-foreground">
-        Open the original server-generated workbook in the read-only attachment viewer. Bank advice uses the employee's current compensation bank details, which
-        may differ from those in force during this payroll period. Verify the accounts before using it for payment.
-      </p>
+      {has(p.advice) ? (
+        <p className="text-sm text-muted-foreground">
+          Bank advice uses the employee's current bank details, which may differ from those in force during this period. Check the accounts before paying.
+        </p>
+      ) : null}
+      {!approved && permitted.some((file) => file.afterApproval) ? (
+        <p className="text-sm">Bank advice and the tax and pension returns are available once this payroll is approved.</p>
+      ) : null}
       <div className="flex flex-wrap gap-3">
-        {has(p.advice) ? (
-          <AttachmentOpener
-            file={{ id: `${id}:advice`, name: "Bank advice.xlsx", link: null, read: (signal) => readPayrollExport(id, "advice", signal, allowsNow) }}
-          />
-        ) : null}
-        {has(p.register) ? (
-          <AttachmentOpener
-            file={{ id: `${id}:register`, name: "Payroll register.xlsx", link: null, read: (signal) => readPayrollExport(id, "register", signal, allowsNow) }}
-          />
-        ) : null}
+        {permitted
+          .filter((file) => approved || !file.afterApproval)
+          .map(({ kind, name }) => (
+            <AttachmentOpener key={kind} file={{ id: `${id}:${kind}`, name, link: null, read: (signal) => readPayrollExport(id, kind, signal, allowsNow) }} />
+          ))}
       </div>
     </section>
   );

@@ -22,10 +22,15 @@ export function minutes(value: string | null | undefined): number | null {
   const match = /^(0?[1-9]|1[0-2]):([0-5]\d) (AM|PM)$/i.exec(value ?? "");
   return match ? ((Number(match[1]) % 12) + (match[3]?.toUpperCase() === "PM" ? 12 : 0)) * 60 + Number(match[2]) : null;
 }
+/** The longest single request, as on the server: 12 hours including any part after midnight. */
+export const longestOvertime = 12;
+/** Hours between the two times. An end before the start is on the next day. */
 export function overtimeDuration(start: string | null | undefined, end: string | null | undefined): number | null {
   const from = minutes(start);
   const to = minutes(end);
-  return from !== null && to !== null && to > from ? (to - from) / 60 : null;
+  if (from === null || to === null || from === to) return null;
+  const hours = (to > from ? to - from : to + 1440 - from) / 60;
+  return hours > longestOvertime ? null : hours;
 }
 export function overtimeEvidence(row: Overtime): string | null {
   if (

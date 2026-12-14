@@ -40,7 +40,7 @@ export function useTransferDecision() {
         void read({ ...transferAudit, stockTransferId: transfer.id }, false);
         return apiErrorMessage(result.error);
       }
-      toast.success(decision === "approve" ? "Transfer approved" : "Transfer rejected");
+      toast.success(decision === "approve" ? "Approval recorded" : "Transfer rejected");
       return null;
     } finally { running.current = false; }
   };

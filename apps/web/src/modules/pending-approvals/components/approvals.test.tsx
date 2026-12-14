@@ -8,6 +8,9 @@ import PendingApprovalsPage from "../../../pages/(workspace)/qa/pending-approval
 import { ApiProvider } from "../../../shared/api/api-provider";
 import { SessionProvider } from "../../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../../test/backend";
+import { workflowDocumentOptions } from "../../approval-settings/lib/workflows";
+import { directDocument, stagedDirectDocuments } from "../lib/direct-documents";
+import { ActivityTimeline } from "./activity-timeline";
 import { decidedElsewhere, decisionPermission, decisionProblem, documentLabel, isReadable, waitingDocuments } from "../lib/approval-documents";
 
 afterEach(() => { cleanup(); forgetSession(); queries.length = 0; });
@@ -25,7 +28,7 @@ it("names documents, says where each is decided, and asks for a reason only when
   expect(decisionProblem("approve", "")).toBeNull();
   expect(decisionProblem("reject", "  ")).toBe("Say why the request is rejected");
   expect(decisionProblem("reject", "Wrong supplier")).toBeNull();
-  expect(decisionProblem("approve", "x".repeat(2001))).toContain("2000");
+  expect(decisionProblem("approve", "x".repeat(1001))).toContain("1,000");
   expect(decisionPermission("Response", "approve")).toBe("CanApproveResponse");
   expect(decisionPermission("Response", "reject")).toBe("CanRejectResponse");
   expect(decisionPermission("LeaveRequest", "approve")).toBe("CanApprovePendingApproval");
@@ -35,7 +38,7 @@ import { entity, leave } from "./__fixtures__/approval-records";
 interface Call { method: string; path: string; body: unknown }
 const queries: URL[] = [];
 
-function open(address: string, options: { countsFail?: boolean; permissions?: string[]; counts?: Record<string, number> } = {}) {
+function open(address: string, options: { countsFail?: boolean; permissions?: string[]; counts?: Record<string, number>; rows?: readonly object[] } = {}) {
   const backend = stubBackend({ permissions: options.permissions ?? ["CanViewPendingApprovals", "CanApprovePendingApproval", "CanRejectPendingApproval"] });
   rememberSession();
   const calls: Call[] = [];
@@ -49,7 +52,7 @@ function open(address: string, options: { countsFail?: boolean; permissions?: st
     calls.push({ method: input.method, path, body: text ? JSON.parse(text) as unknown : null });
     if (path === "/api/v1/approval/my-pending/document-counts") return options.countsFail ? new Response(null, { status: 404 }) : Response.json(options.counts ?? { LeaveRequest: 2, PurchaseOrder: 1, QcCoa: 3, PayrollRun: 1, BillingSheet: 0 });
     if (path === "/api/v1/approval/my-pending/stats") return Response.json({ LeaveRequest: 2 });
-    if (path === "/api/v1/approval/my-pending") return Response.json([entity("LeaveRequest", "lr-1"), entity("LeaveRequest", "lr-2", { approvalLogs: [{ user: { name: "K. Mensah" }, status: 1, approvedAt: "2026-10-01T08:00:00Z" }], onBehalfOf: { name: "Ama Owusu" } }), entity("PurchaseOrder", "po-9")]);
+    if (path === "/api/v1/approval/my-pending") return Response.json(options.rows ?? [entity("LeaveRequest", "lr-1"), entity("LeaveRequest", "lr-2", { approvalLogs: [{ user: { name: "K. Mensah" }, status: 1, approvedAt: "2026-10-01T08:00:00Z" }], onBehalfOf: { name: "Ama Owusu" } }), entity("PurchaseOrder", "po-9")]);
     if (path === "/api/v1/approval/delegations/mine") return Response.json({ given: [{ id: "dg-1", delegator: { name: "Ada Mensah" }, delegate: { name: "Kofi Boateng" }, startsAt: "2026-10-14T08:00:00Z", endsAt: "2026-10-20T00:00:00Z", reason: "Annual leave", status: 1 }],
       received: [{ id: "dg-2", delegator: { name: "Ama Owusu" }, delegate: { name: "Ada Mensah" }, startsAt: "2026-10-01T08:00:00Z", endsAt: "2026-10-03T00:00:00Z", status: 2 }] });
     if (path === "/api/v1/approval/delegations/dg-1" && input.method === "DELETE") return new Response(null, { status: 204 });
@@ -62,7 +65,7 @@ function open(address: string, options: { countsFail?: boolean; permissions?: st
     if (path.startsWith("/api/v1/approval/approve/") || path.startsWith("/api/v1/approval/reject/")) return new Response(null, { status: 204 });
     return new Response(null, { status: 404 });
   });
-  const router = createMemoryRouter([{ path: "/qa/pending-approvals", element: <PendingApprovalsPage /> }, { path: "/qa/pending-approvals/:type/:id", element: <PendingApprovalPage /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/qa/pending-approvals", element: <PendingApprovalsPage /> }, { path: "/qa/pending-approvals/:type/:id", element: <PendingApprovalPage /> }, { path: "*", element: null }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { calls, router };
 }
@@ -206,7 +209,6 @@ it("lays out every readable document without failing, from full or sparse data",
   documents.PerformanceReview = { employeeName: "Ama Owusu", overallRating: 3, goalRatings: [{ goalId: "g1", goalTitle: "Reduce rework", achievementPercentage: 80 }] };
   documents.RndProject = { code: "RD-7", title: "Paediatric syrup", status: 5 };
   documents.RndFormulation = { project: { code: "RD-7", title: "Paediatric syrup", status: 2 }, formulation: { version: 3, items: [{ id: "f1", order: 1, material: { name: "Sorbitol", code: "RM-9" }, baseQuantity: 25, baseUoM: { symbol: "g" }, percentage: 12.5 }] } };
-  documents.RndTechnologyTransfer = { rndProjectId: "p1", rndFormulationId: "f1", status: 4 };
   documents.Response = { form: { id: "form-1" }, materialBatch: { id: "mb-1", name: "Maize starch" }, formResponses: [] };
   // Records a document's page reads after the document itself.
   const related: Record<string, object> = { "/api/v1/rnd/projects/p1/formulations/f1": { version: 2, items: [{ id: "f1", order: 1, material: { name: "Sorbitol" }, baseQuantity: 25 }] }, "/api/v1/rnd/projects/p1": { code: "RD-7", title: "Paediatric syrup", status: 3 },
@@ -214,9 +216,9 @@ it("lays out every readable document without failing, from full or sparse data",
     "/api/v1/form/responses/material-batch/mb-1": [{ responseId: "doc-1", formField: { id: "fld-1" }, value: "94.1% Does not comply" }, { responseId: "other", formField: { id: "fld-1" }, value: "99.9%" }],
     "/api/v1/material-ard/material/batch-details/mb-1": { arNumber: "AR-55", materialBatch: { batchNumber: "B-1", material: { name: "Maize starch" } } } };
   const expected: Record<string, string> = { CustomerQuotation: "GH₵ 1,140.00", SupplierPricingAgreement: "10% above the current one", PayrollRun: "190,000.00", PerformanceReview: "Exceeds expectations", RndProject: "On hold",
-    RndFormulation: "V3", RndTechnologyTransfer: "Execution in progress", Response: "94.1%", StockAdjustment: "-1 kg", ProductionOrder: "Kinapharma", AllocateProductionOrder: "FG-7", OvertimeRequest: "6 for 2 people" };
+    RndFormulation: "V3", Response: "94.1%", StockAdjustment: "-1 kg", ProductionOrder: "Kinapharma", AllocateProductionOrder: "FG-7", OvertimeRequest: "6 for 2 people" };
   for (const type of ["StockAdjustment", "ProductionOrder", "AllocateProductionOrder", "OvertimeRequest", "ProformaInvoice", "FinishedGoodsTransferNote", "ProductionExtraPacking", "StaffRequisition", "JobRequest", "PurchaseOrder", "BillingSheet", "ShipmentDocument", "PurchaseRequisition",
-    "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview", "RndProject", "RndFormulation", "RndTechnologyTransfer", "Response"]) {
+    "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview", "RndProject", "RndFormulation", "Response"]) {
     const backend = stubBackend({ permissions: ["CanViewPendingApprovals", "CanApprovePendingApproval", "CanApproveResponse"] });
     rememberSession();
     const session = backend.fetcher.getMockImplementation();
@@ -255,10 +257,33 @@ it("reads the production batch a stock requisition was raised for", async () => 
   expect(old).toMatchObject({ batchNumber: null, productName: null });
 });
 
-it("links raw and packaging disposal approvals to their own register tabs", async () => {
-  open("/qa/pending-approvals", { counts: { RawMaterialDisposal: 2, PackagingMaterialDisposal: 1 } });
-  expect((await screen.findByRole("link", { name: "Raw material disposal, 2 waiting" })).getAttribute("href"))
-    .toBe("/warehouse/expired-materials/disposals?kind=raw");
-  expect(screen.getByRole("link", { name: "Packaging material disposal, 1 waiting" }).getAttribute("href"))
-    .toBe("/warehouse/expired-materials/disposals?kind=packaging");
+it("lists records decided on their own page and opens them there", async () => {
+  const user = userEvent.setup();
+  const rows = [entity("JobExecution", "je-1", { code: "JR-7", parentId: "jr-7" }), entity("StockMigration", "sm-4", { code: "Opening.xlsx" })];
+  for (const [type, code, page] of [["JobExecution", "JR-7", "/extrals/job-requests/jr-7/details"], ["StockMigration", "Opening.xlsx", "/settings/upload-center/stock-migrations/sm-4"]] as const) {
+    const { router } = open("/qa/pending-approvals", { counts: { [type]: 1 }, rows });
+    await user.click(await screen.findByRole("link", { name: `${documentLabel(type)}, 1 waiting` }));
+    await user.click(await screen.findByText(code));
+    await waitFor(() => expect(router.state.location.pathname).toBe(page));
+    cleanup(); forgetSession();
+  }
+}, 20_000);
+
+it("knows every document decided on its own page, and offers the staged ones in Settings", () => {
+  expect(directDocument("RawMaterialDisposal")?.page("d1", null)).toBe("/warehouse/expired-materials/disposals?kind=raw");
+  expect(directDocument("PackagingMaterialDisposal")?.page("d1", null)).toBe("/warehouse/expired-materials/disposals?kind=packaging");
+  expect(directDocument("LeaveRequest")).toBeNull();
+  const offered = new Set(workflowDocumentOptions.map((item) => item.value));
+  for (const { value, label } of stagedDirectDocuments) { expect(offered.has(value)).toBe(true); expect(documentLabel(value)).toBe(label); expect(decidedElsewhere(value)).toBeTruthy(); }
+  expect([offered.has("StaffCase"), offered.has("JobExecution"), offered.has("ApprovedVendorList"), offered.has("StpRevision")]).toEqual([false, false, true, true]);
+});
+
+it("says the system approved what Settings has no document for", () => {
+  render(<ActivityTimeline logs={[
+    { key: "1", by: null, status: 1, at: "2026-12-13T08:00:00Z", comments: "SystemAutoApproved: No StockEntry workflow configured; TriggeredBy=u-1." },
+    { key: "2", by: null, status: 1, at: "2026-12-13T09:00:00Z", comments: "Fine" }]} />);
+  expect(screen.getByText(/by the system/)).toBeTruthy();
+  expect(screen.getByText("No approval document was set up for this in Settings.")).toBeTruthy();
+  expect(screen.queryByText(/SystemAutoApproved/)).toBeNull();
+  expect(screen.getByText(/by an unnamed user/)).toBeTruthy();
 });

@@ -500,6 +500,23 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    deleteApiV1CostingPriceListsById: build.mutation<
+      DeleteApiV1CostingPriceListsByIdApiResponse,
+      DeleteApiV1CostingPriceListsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/price-list", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/price-list", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/price-lists/${queryArg.id}`,
+        method: "DELETE",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          version: queryArg.version,
+        },
+      }),
+    }),
     getApiV1CostingPriceListsByIdLines: build.query<
       GetApiV1CostingPriceListsByIdLinesApiResponse,
       GetApiV1CostingPriceListsByIdLinesApiArg
@@ -573,6 +590,23 @@ const injectedRtkApi = api.injectEndpoints({
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingPriceListsByIdCorrection: build.mutation<
+      PostApiV1CostingPriceListsByIdCorrectionApiResponse,
+      PostApiV1CostingPriceListsByIdCorrectionApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/price-list", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/price-list", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/price-lists/${queryArg.id}/correction`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          version: queryArg.version,
         },
       }),
     }),
@@ -893,6 +927,15 @@ export type PutApiV1CostingPriceListsByIdApiArg = {
   subModule?: string;
   domainEntitiesCostingUpdateCostingPriceListRequest: DomainEntitiesCostingUpdateCostingPriceListRequest;
 };
+export type DeleteApiV1CostingPriceListsByIdApiResponse = void;
+export type DeleteApiV1CostingPriceListsByIdApiArg = {
+  id: string;
+  version?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1CostingPriceListsByIdLinesApiResponse =
   /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingCostingPriceListLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
 export type GetApiV1CostingPriceListsByIdLinesApiArg = {
@@ -940,6 +983,16 @@ export type PostApiV1CostingPriceListsByIdSubmitApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesCostingSubmitCostingPriceListRequest: DomainEntitiesCostingSubmitCostingPriceListRequest;
+};
+export type PostApiV1CostingPriceListsByIdCorrectionApiResponse =
+  /** status 201 Created */ string;
+export type PostApiV1CostingPriceListsByIdCorrectionApiArg = {
+  id: string;
+  version?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -1324,6 +1377,8 @@ export type DomainEntitiesCostingCostingPriceListDetailDto = {
   preparedBySignatory?: DomainEntitiesCostingCostingPriceListSignatoryDto;
   checkedBy?: DomainEntitiesCostingCostingPriceListSignatoryDto;
   approvedBy?: DomainEntitiesCostingCostingPriceListSignatoryDto;
+  correctionOfId?: string | null;
+  openCorrectionId?: string | null;
 };
 export type DomainEntitiesCostingUpdateCostingPriceListRequest = {
   division?: DomainEntitiesProductsDivision;
@@ -1428,6 +1483,7 @@ export const {
   useGetApiV1CostingPriceListsByIdQuery,
   useLazyGetApiV1CostingPriceListsByIdQuery,
   usePutApiV1CostingPriceListsByIdMutation,
+  useDeleteApiV1CostingPriceListsByIdMutation,
   useGetApiV1CostingPriceListsByIdLinesQuery,
   useLazyGetApiV1CostingPriceListsByIdLinesQuery,
   usePutApiV1CostingPriceListsByIdLinesMutation,
@@ -1435,4 +1491,5 @@ export const {
   useLazyGetApiV1CostingPriceListsByIdPrintQuery,
   usePostApiV1CostingPriceListsReviseMutation,
   usePostApiV1CostingPriceListsByIdSubmitMutation,
+  usePostApiV1CostingPriceListsByIdCorrectionMutation,
 } = injectedRtkApi;

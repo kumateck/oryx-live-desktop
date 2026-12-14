@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { whitePlaceboPreparationPath } from "@/shared/production/white-placebo-path";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { PageHeader } from "@/shared/navigation/page-header";
@@ -31,10 +33,12 @@ export function RequisitionDetail({ requisition }: { requisition: Requisition })
     <PageHeader title={requisition.code} crumbs={[{ label: "Material requisitions", to: requisitionsPath }, { label: requisition.code }]}
       actions={<><PrintButton preview={(close) => <RequisitionPrint requisition={requisition} onClose={close} />} />
         {requisition.whitePlaceboPreparationId ? <Button asChild><Link to={whitePlaceboPreparationPath(requisition.whitePlaceboPreparationId)}>White Placebo preparation</Link></Button> : null}</>} />
-    <RequisitionStatusBadge status={requisition.status} type={requisition.type} />
+    <div className="flex flex-wrap gap-2"><RequisitionStatusBadge status={requisition.status} type={requisition.type} />{requisition.rejected && requisition.status !== 4 ? <ApprovalBadge approved={false} rejected /> : null}</div>
     <RequisitionFacts requisition={requisition} />
     {review ? <ReviewPanel record={review.record} keys={review.keys} label="requisition"
       correction={review.edit ? { label: "Correct requisition", require: review.edit, dialog: (close) => <CorrectRequisitionDialog requisition={requisition} onClose={close} /> } : undefined} /> : null}
+    {requisition.rejected && review?.edit ? <RejectionNotice modelType={review.record.modelType} modelId={requisition.id} label="requisition" require={review.edit}
+      correction={{ label: "Correct requisition", require: review.edit, dialog: (close) => <CorrectRequisitionDialog requisition={requisition} onClose={close} /> }} /> : null}
     {requisition.comments ? <section className="space-y-1 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">Remarks</h2><RichTextView html={requisition.comments} className="text-sm" /></section> : null}
     <ClientDataTable label="Requested materials" columns={columns} rows={requisition.items} getRowId={(row) => row.id} fill={false} emptyTitle="No materials on this requisition" />
   </article>;

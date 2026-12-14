@@ -1,3 +1,4 @@
+import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { CertificateChangeRequestNotice, PendingCertificateEditButton } from "@/shared/ard-view/pending-certificate-actions";
 import { TestCorrectionPanel } from "@/shared/qc/test-correction-panel";
@@ -27,7 +28,7 @@ import { TestEntry, TestEntryEmpty } from "@/shared/qc/test-entry";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { atrFormsApi } from "../api/atr-api";
 import { useAtrWorksheet } from "../hooks/use-atr-worksheet";
-import { atrAudit, atrListPath, atrPermissions, atrPrintsFilled, atrStepPath, stageLabels } from "../lib/atr";
+import { atrApprovalDocument, atrAudit, atrListPath, atrPermissions, atrPrintsFilled, atrStepPath, stageLabels } from "../lib/atr";
 import { AtrWorksheet, AtrWorksheetPreview } from "./atr-worksheet";
 import { TestFormulaActions } from "@/modules/questions/formula-repair";
 import { formFields } from "@/shared/form-response/form-model";
@@ -143,6 +144,7 @@ export function AtrResultsPage() {
   };
   const worksheet = <AtrWorksheet atr={sheet.rawAtr} specNumber={sheet.ard?.specNumber ?? null} stpNumber={sheet.ard?.productStandardTestProcedure?.stpNumber ?? null} form={sheet.rawForm} responses={sheet.responses} blank={false} />;
   return <Frame sheet={sheet} title="Analytical raw data">
+    {atr && sheet.certificate.canGenerate ? <MissingApprovalNotice type={atrApprovalDocument(atr)} /> : null}
     <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
       <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} onSaved={sheet.reload} />
       <PermissionGuard require={atrPermissions.check}><Button type="button" disabled={!sheet.rawForm} onClick={() => { sheet.reload(); setPreviewing(true); }}>

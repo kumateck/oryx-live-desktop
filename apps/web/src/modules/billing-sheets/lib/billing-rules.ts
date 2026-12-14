@@ -15,13 +15,13 @@ interface ChargeLike { paid: boolean; paymentStatus: number | null; amount: numb
 /** A charge can be paid when nothing is recorded against it, or what was recorded was rejected, and it has a currency and an amount. */
 export const isPayable = (charge: ChargeLike) => (chargeState(charge) === "unpaid" || chargeState(charge) === "rejected") && charge.amount > 0 && charge.currencyId !== null;
 
-interface SheetLike { approved: boolean; status: number; charges: readonly ChargeLike[] }
+interface SheetLike { approved: boolean; rejected?: boolean; status: number; charges: readonly ChargeLike[] }
 const paidStatus = 2;
 
 /** Why a sheet cannot be changed or added to, or null when it can. The server holds a sheet until it is approved. */
 export function changeBlock(sheet: SheetLike, inReview = false): string | null {
-  // While its review is open the sheet may be corrected; once it waits for approval it may not.
-  return sheet.approved || sheet.status === paidStatus || inReview ? null : "The billing sheet is waiting for approval; it can be changed once it is approved.";
+  // While its review is open, or after it is rejected, the sheet may be corrected; while it waits for approval it may not.
+  return sheet.approved || sheet.status === paidStatus || inReview || sheet.rejected ? null : "The billing sheet is waiting for approval; it can be changed once it is approved.";
 }
 /** Why no payment can be recorded, or null when one can. */
 export function paymentBlock(sheet: SheetLike): string | null {

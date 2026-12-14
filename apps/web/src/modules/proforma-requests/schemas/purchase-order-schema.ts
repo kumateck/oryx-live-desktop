@@ -12,7 +12,7 @@ const revisionLine = z.object({ type: z.number().nullish(), material: named, mat
   priceUoM: text, priceUoMBefore: text, uoM: z.object({ symbol: text }).nullish(), uomBefore: z.object({ symbol: text }).nullish(), revisionDate: z.string().nullish() });
 
 const purchaseOrder = z.object({
-  id: z.string().nullish(), code: text, createdAt: z.string().nullish(), status: z.number().nullish(), supplier: supplierContactSchema, proFormaInvoiceNumber: text,
+  id: z.string().nullish(), code: text, createdAt: z.string().nullish(), status: z.number().nullish(), approvalRejectedAt: z.string().nullish(), supplier: supplierContactSchema, proFormaInvoiceNumber: text,
   estimatedDeliveryDate: z.string().nullish(), expectedDeliveryDate: z.string().nullish(), deliveryMode: named, termsOfPayment: named,
   totalFobValue: money, totalCifValue: money, seaFreight: money, insurance: money, amountInFigures: text, isRevised: z.boolean().nullish(), revisionNumber: z.number().nullish(),
   attachments: z.array(z.object({ id: z.string().nullish(), name: text, link: text })).nullish(),
@@ -37,7 +37,7 @@ function read(entry: z.infer<typeof purchaseOrder>) {
       manufacturers: [...new Map((item.manufacturers ?? []).flatMap((entry) => entry.manufacturer?.id ? [[entry.manufacturer.id, { id: entry.manufacturer.id, name: entry.manufacturer.name ?? "Unnamed manufacturer", preferred: entry.default === true }] as const] : [])).values()]
         .sort((left, right) => Number(right.preferred) - Number(left.preferred)), quantity: item.quantity, unit, unitId: item.uom?.id ?? null, currencyId: item.currency?.id ?? null, price, priceUnit: item.priceUoM, cost };
   });
-  return { id: entry.id, code: entry.code ?? "No number", createdAt: entry.createdAt ?? null, status: entry.status ?? 0, supplier: entry.supplier, proformaNumber: entry.proFormaInvoiceNumber, items,
+  return { id: entry.id, code: entry.code ?? "No number", createdAt: entry.createdAt ?? null, status: entry.status ?? 0, rejected: entry.approvalRejectedAt != null, supplier: entry.supplier, proformaNumber: entry.proFormaInvoiceNumber, items,
     estimatedDelivery: entry.estimatedDeliveryDate ?? null, expectedDelivery: entry.expectedDeliveryDate ?? null, deliveryMode: entry.deliveryMode?.name ?? null, termsOfPayment: entry.termsOfPayment?.name ?? null,
     // As recorded when the order was finalised. Sea freight holds the tax of a local order: the server has one field for both.
     recorded: { value: entry.totalFobValue, grandTotal: entry.totalCifValue, freightOrTax: entry.seaFreight, insurance: entry.insurance, inWords: entry.amountInFigures },

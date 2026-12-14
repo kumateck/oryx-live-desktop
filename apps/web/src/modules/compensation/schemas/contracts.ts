@@ -23,6 +23,9 @@ export const compensationSchema = z.object({
   bankAccountNumber: text,
   tinNumber: text,
   tier3VoluntaryEnrolled: z.boolean(),
+  tier3Rate: amount.max(100),
+  taxStatus: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  ssnitExempt: z.boolean(),
   effectiveFrom: date,
   effectiveTo: date.nullish().transform((value) => value ?? null),
   totalAllowances: amount,
@@ -77,6 +80,7 @@ export interface AdjustmentBody {
   effectiveFrom: string;
   effectiveTo: string | null;
 }
+export const taxStatuses = ["Resident", "Non-resident", "Casual worker"] as const;
 export const adjustmentLabels = {
   addition: ["Bonus", "Commission", "Overtime", "Arrears", "Other"],
   deduction: ["Loan repayment", "Salary advance", "Union dues", "Other"],

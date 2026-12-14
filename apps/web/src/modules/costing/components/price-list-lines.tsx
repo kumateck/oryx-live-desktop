@@ -1,26 +1,29 @@
 import { useMemo, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { usePageSearch } from "@/shared/search/page-search";
+import { usePageSearch, usePageSearchInput } from "@/shared/search/page-search";
 import { usePriceListLinesQuery } from "../api/price-list-api";
 import { editablePriceList, priceListAudit, priceListKeys, priceListLineSchema, type PriceListDetail, type PriceListLine } from "../lib/price-lists";
 import { priceIn } from "../lib/costing";
 import { PriceListLineDialog } from "./price-list-line-dialog";
 
 const column = dataTableColumns<PriceListLine>();
-export function PriceListLines({ revision, onChanged }: { revision: PriceListDetail; onChanged: () => void }) {
+export function PriceListLines({ revision, readOnly, onChanged }: { revision: PriceListDetail; readOnly: boolean; onChanged: () => void }) {
   const search = usePageSearch("products and packing styles");
+  const { draft, setDraft } = usePageSearchInput();
   const table = useServerTable({ pageSize: 30, resetKey: `${revision.id}|${search}` });
-  const query = usePriceListLinesQuery({ ...priceListAudit, id: revision.id, page: table.page, pageSize: table.pageSize, searchQuery: search });
+  const query = usePriceListLinesQuery({ ...priceListAudit, id: revision.id, page: table.page, pageSize: table.pageSize, searchQuery: search },
+    { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? priceListLineSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
   const meta = pageMeta(query.currentData, table, rows.length);
   const { has } = useAccess();
-  const editable = editablePriceList(revision) && has(priceListKeys.edit);
+  const editable = !readOnly && editablePriceList(revision) && has(priceListKeys.edit);
   const [editing, setEditing] = useState<PriceListLine | "new" | null>(null);
   const columns = useMemo(() => column.columns([
     column.accessor((row) => row.productCode ?? "", { id: "code", header: "Product code", size: 120 }),
@@ -33,13 +36,22 @@ export function PriceListLines({ revision, onChanged }: { revision: PriceListDet
       items={[{ id: "edit", label: "Change price", icon: Pencil, require: priceListKeys.edit, onSelect: () => setEditing(row.original) }]} /> })] : []),
   ]), [editable]);
   return <section className="min-w-0 space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Product pack prices</h2>
-      {editable ? <Button size="sm" variant="outline" onClick={() => setEditing("new")}><Plus />Add product pack</Button> : null}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-semibold">Product pack prices</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative w-full sm:w-80">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input type="search" aria-label="Search product pack prices" placeholder="Search name, code or packing style"
+            className="pl-8" value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </div>
+        {editable ? <Button size="sm" variant="outline" onClick={() => setEditing("new")}><Plus />Add product pack</Button> : null}
+      </div>
+    </div>
     <ServerDataTable label="Product pack prices" columns={columns} rows={rows} getRowId={(row) => row.id} maxHeight="60vh"
       page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}
       error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The revision's prices could not be read." : null}
-      emptyTitle="No matching product pack prices" emptyDescription="Search by product name, code or packing style." />
+      emptyTitle={search ? "No matching product pack prices" : "No product pack prices"} />
     {editing ? <PriceListLineDialog revision={revision} line={editing === "new" ? null : editing} onClose={() => setEditing(null)}
       onSaved={() => { onChanged(); void query.refetch(); }} /> : null}
   </section>;

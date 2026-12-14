@@ -10,6 +10,8 @@ describe("employee profile integrity", () => {
     const form = employeeFormValues(employee); const payload = employeePayload(form, EmployeeType.Casual);
     expect(payload).toMatchObject({ firstName: "Ama", type: 0, gender: 0, father: { fullName: "Father", lifeStatus: 0 }, mother: { lifeStatus: 1 }, children: [{ fullName: "Child", gender: 0 }], siblings: [{ fullName: "Sibling", gender: 1 }], educationBackground: [{ schoolName: "School", qualificationEarned: "Certificate" }], employmentHistory: [{ companyName: "Employer", position: "Staff" }] });
     expect(preservedEmploymentState(employee)).toEqual({ status: 1, inactiveStatus: 3, level: 0 });
+    expect(preservedEmploymentState({ ...employee, exitDate: "2026-05-01T00:00:00Z" })).toMatchObject({ exitDate: "2026-05-01T00:00:00Z" });
+    expect(employeeEvidence(employee)).not.toBe(employeeEvidence({ ...employee, exitDate: "2026-05-01T00:00:00Z" }));
     expect(payload).not.toHaveProperty("status");
   });
   it("detects changed employment state and missing identity instead of silently reactivating", () => {

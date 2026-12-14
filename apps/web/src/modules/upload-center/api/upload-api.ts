@@ -1,6 +1,7 @@
 import { api } from "@/shared/api/base-api";
+import type { RosterResponse } from "@/shared/shifts/roster-result";
 
-// The stock, attendance and shift uploads are multipart and the templates are files, which the generated client does
+// The stock and shift uploads are multipart and the templates are files, which the generated client does
 // not describe correctly, so they are declared here.
 const settings = { Module: "Settings", SubModule: "Configurations" };
 const multipart = (field: string, file: File) => { const body = new FormData(); body.append(field, file, file.name); return body; };
@@ -13,12 +14,7 @@ export const uploadApi = api.injectEndpoints({ endpoints: (build) => ({
   uploadProductStock: build.mutation<void, { file: File }>({
     query: ({ file }) => ({ url: "/api/v1/product/upload/stock", method: "POST", body: multipart("file", file), headers: settings }),
   }),
-  /** The day's attendance; the date is in the path and the query, as the server reads both. */
-  uploadAttendance: build.mutation<void, { file: File; date: string }>({
-    query: ({ file, date }) => ({ url: `/api/v1/attendance-records/upload/${encodeURIComponent(date)}`, method: "POST", body: multipart("attendance", file), params: { date },
-      headers: { Module: "Warehouse", SubModule: "Attendance Report" } }),
-  }),
-  uploadShiftAssignments: build.mutation<void, { file: File; departmentId: string; shiftId: string }>({
+  uploadShiftAssignments: build.mutation<RosterResponse, { file: File; departmentId: string; shiftId: string }>({
     query: ({ file, departmentId, shiftId }) => ({ url: "/api/v1/shift-schedules/assign/import", method: "POST", body: multipart("file", file), params: { departmentId, shiftId },
       headers: { Module: "Management", SubModule: "Shift Upload" } }),
   }),

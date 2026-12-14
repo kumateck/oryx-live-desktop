@@ -14,6 +14,8 @@ import { Skeleton } from "@/shared/skeleton/skeleton";
 import { ResultSheet } from "@/shared/reports/report-sheet";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { scheduleSchema, audit, type Schedule } from "@/shared/shifts/contracts";
+import { useChangeReason } from "@/shared/shifts/use-change-reason";
+import { RosterOutcome } from "@/shared/shifts/roster-outcome";
 import type { ShiftPreview } from "../lib/workbook";
 import { useShiftPreview } from "../hooks/use-preview";
 import { uploadRequirement, useUploadCommand } from "../hooks/use-upload-command";
@@ -26,6 +28,7 @@ function Upload() {
   const command = useUploadCommand();
   const [error, setError] = useState("");
   const [review, setReview] = useState<{ file: File; schedule: Schedule; preview: ShiftPreview } | null>(null);
+  const change = useChangeReason(review?.schedule ?? null);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { schedule: null, file: null } });
   const file = useWatch({ control: form.control, name: "file" });
   const preview = useShiftPreview(file);
@@ -59,12 +62,12 @@ function Upload() {
     <article className="space-y-4">
       <PageHeader title="Import shift schedule" crumbs={[{ label: "Human resources" }, { label: "Shift upload" }]} />
       <p className="text-muted-foreground">
-        Use the department employee template and fill STAFF ID, CATEGORY and SHIFT TYPE in the first worksheet. One row per employee. Assignments cover every
-        calendar date in the selected schedule; its department is used for import.
+        Use the department employee template and fill STAFF ID, CATEGORY and SHIFT TYPE in the first worksheet. One row per employee. Each person is
+        rostered on the days their shift runs, except public holidays and approved leave. Rows over the working-hours or rest limits are left out and listed.
       </p>
       {command.result ? (
-        <div role="status" className="space-y-2">
-          <p>{command.result}</p>
+        <div className="space-y-3">
+          <RosterOutcome result={command.result} />
           <Button asChild>
             <Link to="/plan-shift">View shift plans</Link>
           </Button>
@@ -104,12 +107,14 @@ function Upload() {
           require={uploadRequirement}
           destructive={false}
           title="Import these shift assignments?"
-          description={`${review.preview.rows.length} employees for ${review.schedule.scheduleName}, ${review.schedule.department?.name ?? "Department name unavailable"}, ${review.schedule.startDate.slice(0, 10)} – ${review.schedule.endDate.slice(0, 10)}. The server may notify the department. Live will reconcile every imported employee/date after the request.`}
+          description={`${review.preview.rows.length} employees for ${review.schedule.scheduleName}, ${review.schedule.department?.name ?? "Department name unavailable"}, ${review.schedule.startDate.slice(0, 10)} – ${review.schedule.endDate.slice(0, 10)}. You will see any row that was left out and why.`}
           confirmLabel="Import and verify"
           busyLabel="Importing and verifying…"
-          onConfirm={() => command.run(review.file, review.schedule, review.preview)}
+          onConfirm={async () => change.problem() ?? command.run(review.file, review.schedule, review.preview, change.body)}
           onClose={() => setReview(null)}
-        />
+        >
+          {change.field}
+        </ConfirmActionDialog>
       ) : null}
     </article>
   );
@@ -117,8 +122,8 @@ function Upload() {
 export function ShiftUploadPage() {
   return (
     <PermissionGuard
-      require={{ kind: "all", permissions: ["CanViewShiftSchedule", "CanViewDepartmentEmployee", "CanViewShiftCategories", "CanViewWorkingHoursPolicy"] }}
-      fallback={<p role="alert">Schedule, department employee, category and working-hours policy read access is required to validate a shift import.</p>}
+      require={{ kind: "all", permissions: ["CanViewShiftSchedule", "CanViewDepartmentEmployee", "CanViewShiftCategories"] }}
+      fallback={<p role="alert">Schedule, department employee and category read access is required to validate a shift import.</p>}
     >
       <Upload />
     </PermissionGuard>

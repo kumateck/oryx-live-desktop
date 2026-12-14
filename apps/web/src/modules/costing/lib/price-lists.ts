@@ -3,7 +3,8 @@ import { z } from "zod";
 export const priceListRoot = "/finance/costing";
 export const priceListModel = "CostingPriceList";
 export const priceListKeys = {
-  view: "CanViewCostingPriceList", create: "CanCreateCostingPriceList", edit: "CanEditCostingPriceList",
+  view: "CanViewCostingPriceList", create: "CanCreateCostingPriceList", edit: "CanEditCostingPriceList", delete: "CanDeleteCostingPriceList",
+  correct: "CanCorrectCostingPriceList",
   revise: "CanReviseCostingPriceList", submit: "CanSubmitCostingPriceList", review: "CanReviewCostingPriceList",
   return: "CanReturnCostingPriceList", approve: "CanApproveCostingPriceList", reject: "CanRejectCostingPriceList", print: "CanPrintCostingPriceList",
 } as const;
@@ -22,7 +23,9 @@ export const priceListSummarySchema = z.object({
   preparedBy: text, createdAt: text, approvedAt: text,
 });
 const signatory = z.object({ name: text, designation: text, signature: text, signedAt: text }).nullish().transform((value) => value ?? null);
-export const priceListDetailSchema = priceListSummarySchema.extend({ preparedBySignatory: signatory, checkedBy: signatory, approvedBy: signatory });
+export const priceListDetailSchema = priceListSummarySchema.extend({
+  correctionOfId: text, openCorrectionId: text, preparedBySignatory: signatory, checkedBy: signatory, approvedBy: signatory,
+});
 export const priceListLineSchema = z.object({
   id: z.string(), productId: z.string(), productPackingId: z.string(), packingStyle: z.string(), productCode: text, productName: z.string(),
   price: number, previousPrice: number, previousCurrencySymbol: text, previousPriceUoM: text, previousCurrencyId: text,

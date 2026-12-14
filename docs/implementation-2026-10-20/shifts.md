@@ -1,5 +1,7 @@
 # Shift planning and import — 2026-10-21
 
+> Updated December 2026: the server now applies working days, holidays, leave, hours and rest, and reports who was left out. The desktop no longer keeps its own copy of the limits, and people can be removed through `update-schedule`. See the backend `docs/shift-rostering.md`. Skills, training records, staffing needs, batch step signing, step exceptions and shift handovers are described in the backend `docs/production-staffing.md`. The text below describes the first version.
+
 ## Implemented in Live
 
 `/plan-shift`, `/plan-shift/:id/calendar` and `/hr/shift-schedule-upload` now have protected routes. Planning retains paged schedules, department, dates, frequency and all five actual server statuses: New, Assigned, InProgress, Cancelled and Expired. The reference calendar incorrectly labels the first three statuses Draft/Active/Inactive; Live uses the actual enum.

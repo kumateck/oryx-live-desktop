@@ -28,7 +28,7 @@ export function useOvertimeSave(original: Overtime | null, onSaved: (id: string)
     }
     const body = overtimePayload(values);
     if (!body) {
-      setError("Review the required fields and same-day times.");
+      setError("Review the required fields and the times.");
       return;
     }
     running.current = true;

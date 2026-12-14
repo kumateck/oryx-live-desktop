@@ -148,3 +148,10 @@ it("shows each specification kind only to holders of that kind's print key", asy
   await screen.findByText("Session ready");
   expect(await screen.findByText("You don't have access to this page")).toBeTruthy();
 });
+
+it("opens each attendance analysis only with its own key", async () => {
+  renderAt("/reports", ["CanViewAttendanceHoursReport", "CanViewDailyAttendanceReport"]);
+  expect((await screen.findByRole("link", { name: "Attendance hours" })).getAttribute("href")).toBe("/reports/attendance-hours");
+  expect(screen.queryByRole("link", { name: "Attendance exceptions" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Attendance trend" })).toBeNull();
+});

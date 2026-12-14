@@ -36,7 +36,7 @@ The server defines all of these. `oryx-next` never checked the approve, reject o
 - **Production and stock:** production extra material, finished goods transfer note, stock adjustment, analytical raw data (material or product test results).
 - **Sales:** customer quotation, production order, production order allocation, proforma invoice.
 - **People and services:** leave request, overtime request, staff requisition, job request, payroll run, performance review.
-- **R&D:** project, formulation, technology transfer.
+- **R&D:** project, formulation.
 
 Where the app already has the document's page, the same components are used (order lines and totals, billing sheet charges, requisition facts).
 
@@ -136,3 +136,49 @@ The compact COA reader preserves a genuine zero but does not convert missing, bl
 Issued commercial/routine certificates render their frozen observations as sanitized rich text and show explicitly stored result values as readable results. A historical snapshot containing only input JSON shows those recorded inputs and states that its final result was not included. It does not fetch today's template or compute a new result for an already issued certificate.
 
 The endpoints, approval/rejection/OOS permissions, transitions, stored formula arithmetic/bindings, and audit responsibilities are unchanged. Rendering and opening a COA/print preview perform no writes. Tests cover actual approval/commercial certificate routes, material/product COA previews, wrapped QC shorthand responses, authoritative values, missing readings, and legacy input-only snapshots.
+
+## Rejected documents
+
+The backend's `docs/approvals.md` holds the rules: nobody decides what they raised, optional stages never hold a document up,
+and a rejected document can be corrected and submitted again.
+
+- `shared/approvals/rejection-notice.tsx` shows who rejected a record, when and why. **Submit again** appears only when the
+  server allows it (`canResubmit`) and the person holds the record's key, which is checked again before sending.
+  Show it only while the record is marked rejected (`approvalRejectedAt`).
+- `shared/approvals/approval-badge.tsx` shows Approved, Rejected or Awaiting approval.
+
+| Record | Key to submit again |
+| --- | --- |
+| Purchase order | `CanCreateForeignPurchaseOrder`, `CanCreateLocalPurchaseOrder` |
+| Purchase requisition | `CanEditRawMaterialPurchaseRequisition`, `CanEditPackageMaterialPurchaseRequisition` |
+| Billing sheet | `CanEditBillingSheet` |
+| Shipment document | `CanEditShipmentDocument` |
+| Job request | `CanEditJobRequest` |
+| Extra material request, on its batch step | `CanRequestExtraPacking` |
+| Finished goods transfer note | `CanCreateFgtn` |
+| Packing list | `CanGeneratePackingList` |
+| Proforma invoice | `CanGenerateProformaInvoice` |
+| Production order | `CanEditOrder` |
+
+Trial requisitions can be submitted again through the API; the desktop has no page for them.
+A decision's comment is at most 1,000 characters.
+
+## Records decided on their own page (2026-12-13)
+
+`modules/pending-approvals/lib/direct-documents.ts` lists the documents whose own page checks them before they change, such as
+rosters, disposals, transfers and store receipts. It mirrors the backend's `DirectApprovalTypes`. My Pending Approvals lists them and
+a row opens the record's page, because the shared approve and reject endpoints refuse them. The staged ones are offered in Settings,
+Approvals. Success messages on those pages say "Approval recorded", since a signature may be one of several.
+
+With no workflow in Settings the server approves the record when it is submitted. The history then says "by the system".
+Approving a service proforma invoice needs `CanApproveServiceProformaInvoice`.
+
+## Documents that need an approval document first (2026-12-13)
+
+The system never approves payroll, price lists, shipment and stock discrepancies or test results. Until Settings names a required
+approver for one, the server refuses to submit it. `MissingApprovalNotice` (`shared/approvals`) says so on the payroll list and draft
+run, an unapproved price list, the new stock and shipment discrepancy forms, and the pages where test results are sent for approval.
+Holders of `CanCreateNewApproval` get a link that opens the new workflow with the document chosen; `CanEditApprovalWorkflow` is used
+when the document exists without a required approver. Everyone else is told whom to ask. Settings, Approvals lists all the missing
+ones. The notice reads `GET approval/required-documents` and shows nothing if that fails; the server's refusal still explains it.
+A rework test of an intermediate or bulk product shows no notice, because its record does not say whether it is Beta.

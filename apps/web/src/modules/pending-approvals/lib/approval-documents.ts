@@ -1,3 +1,4 @@
+import { directDocument } from "./direct-documents";
 import { stockRejectionPermissions } from "./stock-rejection-access";
 export const approvalsPath = "/qa/pending-approvals";
 export const approvalListPath = (type: string) => `${approvalsPath}?type=${encodeURIComponent(type)}`;
@@ -21,27 +22,29 @@ export const audit = { module: "Quality Assurance", subModule: "Pending Approval
 /** Documents whose content this app can show, so they can be read before they are decided. The names are the server's. */
 const readable = ["PurchaseOrder", "BillingSheet", "ShipmentDocument", "PurchaseRequisition", "TrialRequisition", "StockRequisition", "StockRequisitionIssue", "RawStockRequisition", "PackageStockRequisition", "ProductionExtraPacking",
   "FinishedGoodsTransferNote", "LeaveRequest", "OvertimeRequest", "StaffRequisition", "JobRequest", "ProductionOrder", "ProformaInvoice", "AllocateProductionOrder", "StockAdjustment", "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview",
-  "RndProject", "RndFormulation", "RndTechnologyTransfer", "Response", "StockDiscrepancy", "ShipmentDiscrepancy", "ApprovedVendorList", "CostingPriceList", "StpRevision"] as const;
+  "RndProject", "RndFormulation", "Response", "StockDiscrepancy", "ShipmentDiscrepancy", "ApprovedVendorList", "CostingPriceList", "StpRevision"] as const;
 export type ReadableDocument = (typeof readable)[number];
 export const isReadable = (type: string): type is ReadableDocument => (readable as readonly string[]).includes(type);
 
 /** Documents that are signed on a page of their own, with their own checks, rather than from this queue. */
-const elsewhere: Record<string, string> = { RawMaterialDisposal: "Warehouse, under material disposals", PackagingMaterialDisposal: "Warehouse, under material disposals", PerformanceReview: "Human resources, under performance reviews, where the complete assessment is checked", PayrollRun: "Human resources, under payroll runs, where the complete employee and payslip totals are reconciled", Payment: "Finance, under payment approvals", FormulaRevision: "the formula's own review page", ProcedureRevision: "the procedure's own review page" };
+const elsewhere: Record<string, string> = { PerformanceReview: "Human resources, under performance reviews, where the complete assessment is checked", PayrollRun: "Human resources, under payroll runs, where the complete employee and payslip totals are reconciled", Payment: "Finance, under payment approvals", FormulaRevision: "the formula's own review page", ProcedureRevision: "the procedure's own review page" };
 /** Where a document is decided when it is not decided here, or null when it is decided here. */
 export function decidedElsewhere(type: string): string | null {
   if (type in elsewhere) return elsewhere[type] ?? null;
+  const own = directDocument(type);
+  if (own) return own.place;
   // Quality control documents need the approver to sign in again, which the general approval request cannot do.
   if (/^Qc[A-Z]/.test(type)) return "Quality Control, where signing asks for your password again";
   if (/^Template[A-Za-z]+Revision$/.test(type)) return "the template's own review page";
   return null;
 }
 
-const names: Record<string, string> = { RawMaterialDisposal: "Raw material disposal", PackagingMaterialDisposal: "Packaging material disposal", ProductionExtraPacking: "Production extra material", RawStockRequisition: "Raw material stock requisition", PackageStockRequisition: "Packaging material stock requisition", StockRequisitionIssue: "Stock requisition issue check",
-  AllocateProductionOrder: "Production order allocation", Response: "Certificate of analysis", RndProject: "R&D project", RndFormulation: "R&D formulation", RndTechnologyTransfer: "R&D technology transfer", ApprovedVendorList: "Approved vendor list", StpRevision: "STP revision" };
+const names: Record<string, string> = { ProductionExtraPacking: "Production extra material", RawStockRequisition: "Raw material stock requisition", PackageStockRequisition: "Packaging material stock requisition", StockRequisitionIssue: "Stock requisition issue check",
+  AllocateProductionOrder: "Production order allocation", Response: "Certificate of analysis", RndProject: "R&D project", RndFormulation: "R&D formulation", ApprovedVendorList: "Approved vendor list", StpRevision: "STP revision" };
 /** A document type as people say it: "PurchaseOrder" is "Purchase order", "QcCoa" is "QC COA". */
 export function documentLabel(type: string | null | undefined): string {
   if (!type) return "Document";
-  const known = names[type];
+  const known = names[type] ?? directDocument(type)?.label;
   if (known) return known;
   const words = type.replace(/^Qc(?=[A-Z])/, "QC ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/\b(Coa|Oos|Stp)\b/g, (word) => word.toUpperCase()).split(" ");
   return words.map((word, index) => index === 0 || word === word.toUpperCase() ? word : word.toLowerCase()).join(" ");
@@ -54,6 +57,9 @@ export function waitingDocuments(counts: Record<string, number> | undefined, ope
   return rows.sort((a, b) => b.count - a.count || documentLabel(a.type).localeCompare(documentLabel(b.type)));
 }
 
+/** The system approves what Settings has no workflow for, and its log row names nobody. */
+export const systemApproved = (comments: string | null) => comments?.startsWith("SystemAutoApproved") ?? false;
+
 /** The server's log status: 0 pending, 1 approved, 2 rejected. */
 export const logStatusLabels: Record<number, string> = { 0: "Pending", 1: "Approved", 2: "Rejected" };
 
@@ -61,7 +67,7 @@ export type Decision = "approve" | "reject";
 /** Why a decision cannot be sent, or null when it can. A rejection has to say why, so the requester knows what to change. */
 export function decisionProblem(decision: Decision, comments: string): string | null {
   const text = comments.trim();
-  if (text.length > 2000) return "Keep the comment under 2000 characters";
+  if (text.length > 1000) return "Keep the comment to 1,000 characters or fewer";
   if (decision === "reject" && text.length < 3) return "Say why the request is rejected";
   return null;
 }

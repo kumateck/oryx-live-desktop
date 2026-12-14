@@ -1,3 +1,10 @@
+Costing adds typed operations to delete a price-list revision and prepare a
+correction under its existing revision number. The detail response includes
+optional links to the parent revision and any open correction. The typed
+contract fingerprint is `fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d`.
+Apply the backend's `AddCostingPriceListCorrections` migration before activating
+this feature.
+
 Product test formula selection adds the optional `chemicalArdId` and
 `worksheetFormulaDefinitions` properties to `AnalyticalTestRequestDto`.
 Regenerate with `bun run api:generate` and verify with `bun run api:check`.
@@ -550,3 +557,24 @@ The additive contract fingerprint is
 `f9a363fe820a348ea313b435ae82d41007d3999de9a241339a31152ca4f8660d`.
 Removing the disposal paths and schemas recovers the stock AR contract.
 Deploy the companion backend and the disposal migration before enabling the page.
+
+## Rejected approvals
+
+`bun scripts/import-approval-rejections.ts EXPORT.json` imports the missing approval document read at `/api/v1/approval/required-documents`, and the rejection and resubmit operations at
+`/api/v1/approval/rejection/{modelType}/{modelId}` and `/api/v1/approval/resubmit/{modelType}/{modelId}`, their schemas,
+the optional `approvalRejectedAt` on the records already in the contract, the optional `parentId` of a waiting approval,
+and notification types 22 to 32.
+The additive contract fingerprint is
+`f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea`.
+Removing them restores the costing revision contract, `fb0ce784ad19821d25c1a5eea1ee13c18c64f95f28bc5b4513548cac7e30af3d`.
+Deploy the backend and its `MarkRejectedApprovals` and `CentralizeRemainingApprovals` migrations first.
+
+## R&D rebuild
+
+`bun scripts/import-rnd.ts EXPORT.json` replaces every `/api/v1/rnd/` operation and every R&D schema with the backend's and
+removes `/api/v1/requisition/issue-trial-requisition/{requisitionId}`: trials now ask the store for lots themselves.
+This is not additive. The replaced parts are kept in `contracts/openapi/reviewed/before-rnd-rebuild.json.gz`, so a test can
+rebuild the approval rejection contract, `f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea`, and show that
+nothing else changed. The contract fingerprint is
+`372e4adbef852d909bd54d1c543c89966b8c1d14f14f258164db07ff20309367`.
+Deploy the backend and its `RebuildRnd` migration before activating the desktop changes: the pages do not work with an older backend.

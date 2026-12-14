@@ -73,6 +73,8 @@ export const reviewSchema = z.object({
   status: z.enum(ReviewStatus),
   selfAssessmentComments: text,
   selfAssessmentSubmittedAt: date.nullish(),
+  /** Who entered it for the employee; empty when the employee sent it. */
+  selfAssessmentRecordedByName: text,
   managerComments: text,
   managerSubmittedAt: date.nullish(),
   overallRating: z.enum(PerformanceRating).nullish(),

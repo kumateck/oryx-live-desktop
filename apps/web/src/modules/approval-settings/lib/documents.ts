@@ -1,5 +1,8 @@
+import { documentLabel } from "@/modules/pending-approvals/lib/approval-documents";
+import { stagedDirectDocuments } from "@/modules/pending-approvals/lib/direct-documents";
+import { isTestResult, requiredApprovalLabels } from "@/shared/approvals/required-approvals";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
-const standard = ["CostingPriceList", "CustomerQuotation", "SupplierPricingAgreement", "Payment", "StaffRequisition", "PayrollRun", "PerformanceReview", "JobRequest", "ProductionOrder", "TrialRequisition", "PurchaseRequisition", "StockRequisition", "PurchaseOrder", "BillingSheet", "LeaveRequest", "OvertimeRequest", "AllocateProductionOrder", "ShipmentDocument", "ProformaInvoice", "FinishedGoodsTransferNote", "StockAdjustment", "StockDiscrepancy", "ShipmentDiscrepancy", "RndProject", "RndFormulation", "RndTechnologyTransfer", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase", "QcMaterialRetest"];
+const standard = ["CostingPriceList", "CustomerQuotation", "SupplierPricingAgreement", "Payment", "StaffRequisition", "PayrollRun", "PerformanceReview", "JobRequest", "ProductionOrder", "TrialRequisition", "PurchaseRequisition", "StockRequisition", "PurchaseOrder", "BillingSheet", "LeaveRequest", "OvertimeRequest", "AllocateProductionOrder", "ShipmentDocument", "ProformaInvoice", "FinishedGoodsTransferNote", "StockAdjustment", "StockDiscrepancy", "ShipmentDiscrepancy", "RndProject", "RndFormulation", "QcStandardTestProcedure", "QcWorksheetTemplate", "QcSpecification", "QcWorksheetInstance", "QcOosCase", "QcMaterialRetest"];
 // Test results go through the workflow for what was tested; one without a configured stage uses Test results (Response).
 const testResultRoutes: readonly SelectOption[] = [
   { value: "ResponseMaterial", label: "Test results · Material (raw or packaging)" },
@@ -28,10 +31,16 @@ export const approvalDocuments: readonly SelectOption[] = [
   ...stockRoutes,
   ...stockAdjustmentRoutes,
   { value: "ProductionExtraPacking", label: "Production extra material" },
+  ...["ApprovedVendorList", "StpRevision"].map((value) => ({ value, label: documentLabel(value) })),
+  ...stagedDirectDocuments,
   // The stock issue check is its document review now (Settings → Document reviews), not an approval workflow.
   { value: "Response", label: "Test results (Response)" },
   ...testResultRoutes,
 ];
+/** What removing a document's workflow means for new ones. */
+export const withoutWorkflow = (type: string) => isTestResult(type) ? "Test results need an approver: these will use the shared Test results workflow, and cannot be submitted without one."
+  : Object.hasOwn(requiredApprovalLabels, type) || /^Qc[A-Z]/.test(type) ? "New ones cannot be submitted or approved until another workflow is set up."
+  : "With no other workflow for them, the system approves new ones automatically.";
 export const isLegacyApprovalDocument = (value: string) => legacyOptions.some((option) => option.value === value);
 export const approvalDocumentLabel = (value: string) => {
   const legacy = legacyOptions.find((option) => option.value === value);

@@ -305,6 +305,47 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ApprovalRejectionByModelTypeAndModelId: build.query<
+      GetApiV1ApprovalRejectionByModelTypeAndModelIdApiResponse,
+      GetApiV1ApprovalRejectionByModelTypeAndModelIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "approval/rejection", id: queryArg.modelType }],
+      query: (queryArg) => ({
+        url: `/api/v1/approval/rejection/${queryArg.modelType}/${queryArg.modelId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1ApprovalResubmitByModelTypeAndModelId: build.mutation<
+      PostApiV1ApprovalResubmitByModelTypeAndModelIdApiResponse,
+      PostApiV1ApprovalResubmitByModelTypeAndModelIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "approval/resubmit", id: "LIST" }, { type: "approval", id: "LIST" }, { type: "approval/resubmit", id: queryArg.modelType }]),
+      query: (queryArg) => ({
+        url: `/api/v1/approval/resubmit/${queryArg.modelType}/${queryArg.modelId}`,
+        method: "POST",
+        body: queryArg.domainEntitiesApprovalsResubmitForApprovalRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ApprovalRequiredDocuments: build.query<
+      GetApiV1ApprovalRequiredDocumentsApiResponse,
+      GetApiV1ApprovalRequiredDocumentsApiArg
+    >({
+      providesTags: [{ type: "approval/required-document", id: "LIST" }, { type: "approval", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/approval/required-documents`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -500,6 +541,34 @@ export type RejectProductionPackagingStockRequisitionApiArg = {
   subModule?: string;
   appServicesApprovalsRejectProductionStockRequisitionRequest: AppServicesApprovalsRejectProductionStockRequisitionRequest;
 };
+export type GetApiV1ApprovalRejectionByModelTypeAndModelIdApiResponse =
+  /** status 200 OK */ DomainEntitiesApprovalsApprovalRejectionDto;
+export type GetApiV1ApprovalRejectionByModelTypeAndModelIdApiArg = {
+  modelType: string;
+  modelId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1ApprovalResubmitByModelTypeAndModelIdApiResponse = void;
+export type PostApiV1ApprovalResubmitByModelTypeAndModelIdApiArg = {
+  modelType: string;
+  modelId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesApprovalsResubmitForApprovalRequest: DomainEntitiesApprovalsResubmitForApprovalRequest;
+};
+export type GetApiV1ApprovalRequiredDocumentsApiResponse =
+  /** status 200 OK */ DomainEntitiesApprovalsRequiredApprovalDto[];
+export type GetApiV1ApprovalRequiredDocumentsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type SharedDepartmentType = 0 | 1 | 2;
 export type DomainEntitiesProductsDivision = 0 | 1;
 export type SharedCollectionItemDto = {
@@ -650,6 +719,7 @@ export type DomainEntitiesApprovalsApprovalEntity = {
   productStage?: number | null;
   materialName?: string | null;
   materialCode?: string | null;
+  parentId?: string | null;
 };
 export type DomainEntitiesFormsResponseRejectionOutcome = 0 | 1;
 export type DomainEntitiesApprovalsApprovalRequestBody = {
@@ -670,6 +740,20 @@ export type AppServicesApprovalsPendingRevisionApprovalDto = {
 export type AppServicesApprovalsRejectProductionStockRequisitionRequest = {
   reason: string;
   contentRevision?: number;
+};
+export type DomainEntitiesApprovalsApprovalRejectionDto = {
+  rejectedAt?: string | null;
+  rejectedBy?: string | null;
+  reason?: string | null;
+  canResubmit?: boolean;
+};
+export type DomainEntitiesApprovalsResubmitForApprovalRequest = {
+  comments?: string | null;
+};
+export type DomainEntitiesApprovalsRequiredApprovalDto = {
+  itemType?: string | null;
+  configured?: boolean;
+  approvalId?: string | null;
 };
 export const {
   useGetApiV1ApprovalUsersWithPendingQuery,
@@ -704,4 +788,9 @@ export const {
   useLazyGetApiV1ApprovalMyPendingRevisionsQuery,
   useRejectProductionRawStockRequisitionMutation,
   useRejectProductionPackagingStockRequisitionMutation,
+  useGetApiV1ApprovalRejectionByModelTypeAndModelIdQuery,
+  useLazyGetApiV1ApprovalRejectionByModelTypeAndModelIdQuery,
+  usePostApiV1ApprovalResubmitByModelTypeAndModelIdMutation,
+  useGetApiV1ApprovalRequiredDocumentsQuery,
+  useLazyGetApiV1ApprovalRequiredDocumentsQuery,
 } = injectedRtkApi;
