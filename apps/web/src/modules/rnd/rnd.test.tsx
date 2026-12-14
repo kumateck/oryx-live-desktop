@@ -13,6 +13,8 @@ import { DocumentPage } from "./documents/document-page";
 import { DocumentKind, documentKeys, keys } from "./lib/access";
 import type { TestLine, TestRequest } from "./lib/api";
 import { manifest } from "./manifest";
+import { ProjectPage } from "./projects/project-page";
+import { ProjectsPage } from "./projects/projects-page";
 import { ChambersPage } from "./stability/chambers";
 import { openDecisions } from "./tests/test-dialogs";
 import { TestRequestPage } from "./tests/test-page";
@@ -27,7 +29,8 @@ afterEach(() => { cleanup(); forgetSession(); });
 
 interface Sent { path: string; body: object | null }
 const pages = [{ path: "/rnd/trials/:id", element: <TrialPage /> }, { path: "/rnd/test-requests/:id", element: <TestRequestPage /> }, { path: "/rnd/production-drafts/:id", element: <DraftPage /> },
-  { path: "/rnd/documents/:id", element: <DocumentPage /> }, { path: "/rnd/stability-chambers", element: <ChambersPage /> }];
+  { path: "/rnd/documents/:id", element: <DocumentPage /> }, { path: "/rnd/stability-chambers", element: <ChambersPage /> },
+  { path: "/rnd/projects", element: <ProjectsPage /> }, { path: "/rnd/projects/:id", element: <ProjectPage /> }];
 
 /** Opens an R&D page for someone who holds only these keys, and keeps everything the page sends. */
 function open(address: string, permissions: string[], record: object, refusal?: string, others: Readonly<Record<string, object>> = {}) {
@@ -238,4 +241,96 @@ it("keeps Production's approval and QA's release of a draft apart", async () => 
   open("/rnd/production-drafts/d", [keys.viewDrafts, keys.releaseDraft, keys.approveDraft], draft(1));
   await openMenu("Draft actions");
   expect(entries()).toEqual(["Release", "Reject"]);
+});
+
+it("asks for a product only when one is being redeveloped, and never sends one for a new product", async () => {
+  const user = userEvent.setup();
+  const sent = open("/rnd/projects", [keys.viewProjects, keys.createProject], { data: [] }, undefined, { "/api/v1/product": { data: [{ id: "x", code: "NC-005", name: "Entracin 300" }], pageCount: 1 } });
+  await user.click(await screen.findByRole("button", { name: /New project/ }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const pick = async (label: RegExp, option: RegExp) => { await user.click(await dialog.findByRole("combobox", { name: label })); await user.click(await screen.findByRole("option", { name: option })); };
+  expect(dialog.queryByRole("combobox", { name: /Product/ })).toBeNull();
+  await pick(/^Purpose/, /Redevelopment/);
+  await pick(/^Product being redeveloped/, /Entracin 300/);
+  await pick(/^Purpose/, /New product/);
+  expect(dialog.queryByRole("combobox", { name: /Product/ })).toBeNull();
+  await user.type(dialog.getByLabelText(/^Title/), "Once-daily tablet");
+  await user.type(dialog.getByLabelText(/^Objective/), "Show that one tablet a day is enough");
+  await user.click(dialog.getByRole("button", { name: "Create project" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ path: "/api/v1/rnd/projects", body: { purpose: 0, productId: null } });
+});
+
+it.each([[0, 2, true], [0, 0, false], [1, 2, false]])("links a product to a new-product project in development only (purpose %s, status %s)", async (purpose, status, offered) => {
+  open("/rnd/projects/p", [keys.viewProjects, keys.linkProduct, keys.moveProject], { id: "p", code: "RND-1", title: "Tablet", purpose, status });
+  await openMenu("Project actions");
+  expect(entries().includes("Link to a product")).toBe(offered);
+});
+
+it.each([["nothing else is happening", false], ["the page is still reading an older copy, as when its window has just come into focus", true]])("keeps every line after a save while %s", async (_case, refreshing) => {
+  const user = userEvent.setup();
+  const profile = [{ element: 0, target: "Relief of pain", justification: null }];
+  let stored = { id: "d", kind: DocumentKind.design, code: "RPD-1", title: "Tablet design", version: 1, status: 0, contentHash: "h0", content: { productDesign: { profile, attributes: [] as object[], risks: [], controls: [] } } };
+  const own = documentKeys(DocumentKind.design), { fetcher } = stubBackend({ permissions: [own.view, own.edit] });
+  rememberSession();
+  const session = fetcher.getMockImplementation(), hashes: string[] = [];
+  fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
+    if (input.method !== "PUT") { const now = stored; await new Promise((done) => { setTimeout(done, 60); }); return Response.json(now); }
+    const body = JSON.parse(await input.clone().text()) as { loadedHash: string; content: typeof stored.content };
+    hashes.push(body.loadedHash);
+    stored = { ...stored, content: body.content, contentHash: `h${hashes.length}` };
+    return new Response(null, { status: 204 });
+  });
+  render(<SessionProvider><ApiProvider><RouterProvider router={createMemoryRouter(pages, { initialEntries: ["/rnd/documents/d"] })} /></ApiProvider></SessionProvider>);
+  await user.click(await screen.findByRole("button", { name: "Edit" }));
+  for (const name of ["Dissolution", "Assay"]) {
+    await user.click(await screen.findByRole("button", { name: "Add attribute" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.type(await dialog.findByLabelText(/^Attribute/), name);
+    await user.type(dialog.getByLabelText(/^Target/), "Passes");
+    await user.type(dialog.getByLabelText(/^Why/), "It matters");
+    await user.click(dialog.getByRole("button", { name: "Add attribute" }));
+    if (refreshing) act(() => { window.dispatchEvent(new Event("focus")); });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByText("Changes are not saved yet.")).toBeNull());
+    expect(screen.getByText(name)).toBeTruthy();
+    expect(screen.getByText("Relief of pain")).toBeTruthy();
+  }
+  expect(hashes).toEqual(["h0", "h1"]);
+  expect(stored.content.productDesign.attributes).toHaveLength(2);
+});
+
+it("imports attributes and then risks that name them, and sends every line when the document is saved", async () => {
+  const user = userEvent.setup(), own = documentKeys(DocumentKind.design);
+  const sent = open("/rnd/documents/d", [own.view, own.edit], { id: "d", kind: DocumentKind.design, code: "RPD-1", title: "Tablet design", version: 1, status: 0, contentHash: "h0", content: { productDesign: { profile: [{ element: 0, target: "Relief of pain" }], attributes: [], risks: [], controls: [] } } });
+  await user.click(await screen.findByRole("button", { name: "Edit" }));
+  const paste = async (list: string, text: string) => {
+    await user.click(await screen.findByRole("button", { name: `Import ${list}` }));
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(await dialog.findByLabelText(/Or paste a table/));
+    await user.paste(text);
+    return dialog;
+  };
+  const risks = "| Risk | Source | Effect | Attributes | Severity | Probability | Detectability | Mitigation |\n|---|---|---|---|---|---|---|---|\n| Low hardness | Process parameter | Tablets break | Dissolution; Assay | 4 | 3 | 2 | |";
+  let dialog = await paste("risk assessment", risks);
+  expect((await dialog.findByRole("alert")).textContent).toContain("is not in this document yet");
+  expect(dialog.getByRole("button", { name: "Add lines" }).hasAttribute("disabled")).toBe(true);
+  await user.click(dialog.getByRole("button", { name: "Cancel" }));
+
+  dialog = await paste("quality attributes", "Quality attribute\tTarget\tCritical\tJustification\nAssay\t95 to 105 %\tYes\tDose\nDissolution\tAt least 80 %\tCritical\tRelease");
+  await user.click(await dialog.findByRole("button", { name: "Add 2 lines" }));
+  dialog = await paste("risk assessment", risks);
+  await user.click(await dialog.findByRole("button", { name: "Add 1 line" }));
+  expect(sent).toEqual([]);
+  await user.click(screen.getByRole("button", { name: "Save and close" }));
+  await waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).toMatchObject({ path: "/api/v1/rnd/documents/d", body: { loadedHash: "h0", content: { productDesign: { profile: [{ target: "Relief of pain" }],
+    attributes: [{ key: "A1", name: "Assay", isCritical: true }, { key: "A2", name: "Dissolution", isCritical: true }], risks: [{ key: "R1", cause: "Low hardness", attributeKeys: ["A1", "A2"], severity: 4 }] } } } });
+});
+
+it("offers no import to someone who may only read the document", async () => {
+  open("/rnd/documents/d", [documentKeys(DocumentKind.design).view], { id: "d", kind: DocumentKind.design, title: "Tablet design", version: 1, status: 0, content: { productDesign: {} } });
+  expect((await screen.findAllByText("Tablet design")).length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: /^Import/ })).toBeNull();
 });

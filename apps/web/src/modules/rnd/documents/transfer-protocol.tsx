@@ -6,7 +6,7 @@ import { chosen } from "@/shared/hr/hr-records";
 import { Details } from "../components/details";
 import { Rows, type RowKind } from "../components/rows";
 import { choiceOf, choices, chosenNumber, riskLevels, transferAreas, unitRoles, word } from "../lib/labels";
-import { needed, nextKey, optional, textOrNull } from "../lib/values";
+import { needed, withKeys, optional, textOrNull } from "../lib/values";
 import type { EditorProps } from "./editor-types";
 
 type Content = Rnd.DomainEntitiesRndDocumentsRndTransferProtocolContent;
@@ -73,6 +73,6 @@ export default function TransferProtocolEditor({ content, onChange }: EditorProp
     <Rows kind={gapKind} context={null} rows={protocol.gaps ?? []} onChange={change ? (gaps) => change({ gaps }) : undefined} />
     <Rows kind={comparisonKind} context={null} rows={protocol.comparisons ?? []} onChange={change ? (comparisons) => change({ comparisons }) : undefined} />
     <Rows kind={responsibilityKind} context={null} rows={protocol.responsibilities ?? []} onChange={change ? (responsibilities) => change({ responsibilities }) : undefined} />
-    <Rows kind={criterionKind} context={null} rows={protocol.criteria ?? []} onChange={change ? (rows) => change({ criteria: rows.map((row) => row.key ? row : { ...row, key: nextKey("K", rows.map((item) => item.key)) }) }) : undefined} />
+    <Rows kind={criterionKind} context={null} rows={protocol.criteria ?? []} onChange={change ? (rows) => change({ criteria: withKeys("K", rows) }) : undefined} />
   </div>;
 }

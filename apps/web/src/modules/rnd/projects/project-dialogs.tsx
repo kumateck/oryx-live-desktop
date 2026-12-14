@@ -10,7 +10,7 @@ import { ActionForm } from "../components/action-form";
 import { keys } from "../lib/access";
 import { audit, type Project } from "../lib/api";
 import { ProjectStatus, choiceOf, choices, chosenNumber, projectPurposes, projectStatuses, word } from "../lib/labels";
-import { labelled, useDepartmentChoices, useProductChoices } from "../lib/options";
+import { labelled, useProductChoices, useProductionDepartmentChoices } from "../lib/options";
 import { paths } from "../lib/paths";
 
 const redevelopment = "1";
@@ -26,7 +26,7 @@ export function ProjectDialog({ project, onClose }: { project?: Project; onClose
   const navigate = useNavigate();
   const [create] = rndApi.usePostApiV1RndProjectsMutation();
   const [save] = rndApi.usePutApiV1RndProjectsByIdMutation();
-  const loadProducts = useProductChoices(), departments = useDepartmentChoices();
+  const loadProducts = useProductChoices(), departments = useProductionDepartmentChoices();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: {
     title: project?.title ?? "", objective: project?.objective ?? "", purpose: choiceOf(projectPurposes, project?.purpose ?? 0), targetLaunchDate: writtenDay(project?.targetLaunchDate),
     product: project?.product?.id ? { value: project.product.id, label: labelled(project.product.code, project.product.name) } : null,
@@ -34,17 +34,18 @@ export function ProjectDialog({ project, onClose }: { project?: Project; onClose
   const changing = useWatch({ control: form.control, name: "purpose" })?.value === redevelopment;
   const fields: WizardField<Values>[] = [
     { type: InputTypes.TEXT, name: "title", label: "Title", required: true, className: "md:col-span-2" },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "purpose", label: "Purpose", required: true, options: choices(projectPurposes) },
-    { type: InputTypes.SELECT, mode: "single", source: "async", name: "product", label: "Product", required: changing, loadOptions: loadProducts, placeholder: "Search for a product",
-      description: changing ? "Its present formula is kept as the baseline when development begins." : "Leave empty until the product exists." },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "requestingDepartment", label: "Requested by department", options: departments },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "purpose", label: "Purpose", required: true, options: choices(projectPurposes), className: changing ? "" : "md:col-span-2",
+      ...(changing ? {} : { description: "The results decide whether it becomes a product. Link the product once a trial has met its objective." }) },
+    ...(changing ? [{ type: InputTypes.SELECT, mode: "single", source: "async", name: "product", label: "Product being redeveloped", required: true, loadOptions: loadProducts, placeholder: "Search for a product",
+      description: "Its present formula is kept as the baseline when development begins." } as const] : []),
+    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "requestingDepartment", label: "Requested by production department", options: departments },
     { type: InputTypes.DATE, name: "targetLaunchDate", label: "Target launch" },
     { type: InputTypes.TEXTAREA, name: "objective", label: "Objective", required: true, rows: 4, className: "md:col-span-2" },
   ];
   return <ActionForm require={project ? keys.editProject : keys.createProject} title={project ? "Edit project" : "New project"} description="The product design, formulas, procedures and trials are added inside the project."
     form={form} fields={fields} submitLabel={project ? "Save" : "Create project"} done={project ? "Project saved" : "Project created"} wide onClose={onClose}
     run={async (values) => {
-      const body = { title: values.title, objective: values.objective, purpose: chosenNumber(projectPurposes, values.purpose), productId: values.product?.value ?? null, requestingDepartmentId: values.requestingDepartment?.value ?? null,
+      const body = { title: values.title, objective: values.objective, purpose: chosenNumber(projectPurposes, values.purpose), productId: values.purpose?.value === redevelopment ? values.product?.value ?? null : null, requestingDepartmentId: values.requestingDepartment?.value ?? null,
         targetLaunchDate: sentDayOrNull(values.targetLaunchDate), qtppFormId: project?.qtppFormId ?? null, attachmentId: project?.attachmentId ?? null };
       if (project?.id) return save({ ...audit, id: project.id, domainEntitiesRndProjectsUpdateRndProjectRequest: body });
       const made = await create({ ...audit, domainEntitiesRndProjectsCreateRndProjectRequest: body });
