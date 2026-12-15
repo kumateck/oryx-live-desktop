@@ -2506,6 +2506,21 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1FinishedGoodsAllocationsByIdRevise: build.mutation<
+      PostApiV1FinishedGoodsAllocationsByIdReviseApiResponse,
+      PostApiV1FinishedGoodsAllocationsByIdReviseApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-good/allocation", id: "LIST" }, { type: "finished-good", id: "LIST" }, { type: "finished-good/allocation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods/allocations/${queryArg.id}/revise`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinishedGoodsRecallEvidenceRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -4197,6 +4212,15 @@ export type GetApiV1DepartmentProductionOrdersByIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type PostApiV1FinishedGoodsAllocationsByIdReviseApiResponse = void;
+export type PostApiV1FinishedGoodsAllocationsByIdReviseApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsRecallEvidenceRequest: DomainEntitiesFinishedGoodsRecallEvidenceRequest;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -4821,6 +4845,7 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderProductDto = {
 export type DomainEntitiesProductionOrdersAllocateProductionOrderStatus =
   0 | 1 | 2 | 3 | 4 | 5;
 export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
+  approvalRejectedAt?: string | null;
   fefoExceptionReason?: string | null;
   costingConfirmedAt?: string | null;
   loadedVehicle?: string | null;
@@ -4849,7 +4874,14 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
   createdAt?: string;
   hasInvoice?: boolean;
   hasWayBill?: boolean;
-  approvalRejectedAt?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
+  revisionRequiredAt?: string | null;
+  revisionRequiredByQuotationId?: string | null;
+  revisionRequiredReason?: string | null;
+  revisedAt?: string | null;
+  revisionOfId?: string | null;
+  revisionNumber?: number;
 };
 export type DomainEntitiesProformaInvoicesProformaInvoiceStatus = 0 | 1 | 2;
 export type DomainEntitiesProformaInvoicesProformaInvoiceProductDto = {
@@ -7417,4 +7449,5 @@ export const {
   useLazyGetApiV1DepartmentProductionOrdersQuery,
   useGetApiV1DepartmentProductionOrdersByIdQuery,
   useLazyGetApiV1DepartmentProductionOrdersByIdQuery,
+  usePostApiV1FinishedGoodsAllocationsByIdReviseMutation,
 } = injectedRtkApi;
