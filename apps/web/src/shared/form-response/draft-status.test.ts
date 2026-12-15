@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QuestionType } from "@/shared/questions/question-types";
-import { answerComplete, formulaAnswerComplete } from "./answer-completeness";
+import { answerComplete, formulaAnswerComplete, formulaAnswerProblem } from "./answer-completeness";
 import { draftStatus } from "./draft-status";
 import { fieldSchema } from "./form-model";
 
@@ -60,6 +60,12 @@ describe("formula draft completeness", () => {
     // Calculated table columns evaluate every cell, so those worksheets still need every reading.
     const calculated = JSON.stringify({ ...JSON.parse(gel), formulaInTable: true });
     expect(formulaAnswerComplete(JSON.stringify(entered), calculated)).toBe(false);
+    // The submit message names what is missing instead of asking for every field.
+    expect(formulaAnswerProblem(JSON.stringify({ ...entered, tableData: oneReading }), gel)).toBe("Sample 2 needs at least 2 readings.");
+    expect(formulaAnswerProblem(JSON.stringify({ ...entered, sampleInputs: [{ weight: "5.1669" }, { weight: "" }] }), gel)).toBe("Enter Sample 2 weight.");
+    expect(formulaAnswerProblem(JSON.stringify({ ...entered, manualVars: { ...entered.manualVars, Claim: { raw: "", evaluated: null } } }), gel)).toBe("Enter a number for Claim.");
+    expect(formulaAnswerProblem(JSON.stringify({ ...entered, standardInputs: { weight: "0.0514", wt: "" } }), gel)).toBe("Standard has an empty or non-numeric value for \u201cwt\u201d.");
+    expect(formulaAnswerProblem(JSON.stringify(entered), gel)).toBeNull();
   });
 
   it("accepts zero as an entered number and ignores optional label metadata", () => {

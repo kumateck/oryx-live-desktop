@@ -63,3 +63,15 @@ it("does not emit an answer when the uniformity configuration is incomplete", ()
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("shows a saved Uniformity answer without rewriting it, and writes only when an analyst edits", async () => {
+  const onChange = vi.fn();
+  const saved = JSON.stringify({ settings: "older settings", inputs: { bulkTotal: "4", indWts: Array(20).fill("0.2") }, results: {} });
+  render(<TheAduseiEvaluation option={uniformity} value={saved} onChange={onChange} showMetaPanels={false} />);
+  const bulk = await screen.findByDisplayValue("4");
+  expect(onChange).not.toHaveBeenCalled();
+  const { fireEvent } = await import("@testing-library/react");
+  fireEvent.change(bulk, { target: { value: "4.5" } });
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(String(onChange.mock.calls[0]?.[0])).inputs.bulkTotal).toBe("4.5");
+});

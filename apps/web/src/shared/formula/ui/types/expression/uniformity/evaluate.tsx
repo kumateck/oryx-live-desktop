@@ -370,25 +370,8 @@ function UniformityReadings({
     [mode, sampleCount, nominal, inputs],
   );
 
-  // Build the canonical JSON string (only when not in test mode)
-  const canonicalValueString = useMemo(() => {
-    if (testMode) return "";
-    const payload: UniformityOfWeightValue = {
-      settings,
-      inputs,
-      results,
-    };
-    return JSON.stringify(payload);
-  }, [testMode, settings, inputs, results]);
-
-  // Keep external value in sync with the canonical string ONLY when not in test mode
-  useEffect(() => {
-    if (testMode) return;
-    if (value !== canonicalValueString && onChange) {
-      onChange(canonicalValueString);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [testMode, canonicalValueString]); // intentionally not depending on `value` to avoid redundant calls
+  // Only an edit writes the value. Writing a rebuilt copy on load would mark the answer as changed before the saved
+  // answer arrives, so the saved readings would never be shown and the field would always look unsaved.
 
   // Helpers for updating inputs in a controlled fashion
   const updateInputs = (nextInputs: Inputs) => {
