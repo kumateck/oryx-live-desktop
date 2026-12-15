@@ -20,6 +20,7 @@ interface ForCustomer<T> { customerId: string; body: T }
 interface ForChild<T> extends ForCustomer<T> { id: string }
 export interface ProfileBody { name: string; email: string; phone: string; address: string; creditLimit: number | null; termsOfPaymentId: string | null; type: number | null; currencyId: string | null; billingAddress: string | null; shippingAddress: string | null }
 export interface ContactBody { name: string; role?: string; email?: string; phone?: string; isPrimary: boolean }
+export interface AmendmentBody { reason: string; validUntil: string; items: { productId: string; productPackingId: string; quantity: number; unitPrice?: number; discountPercent: number }[] }
 export interface QuotationBody { code: string; validUntil: string; items: { productId: string; productPackingId: string; quantity: number; unitPrice?: number; discountPercent: number }[] }
 
 /** The customer relationship endpoints are not in the server's published contract, so they are declared here. */
@@ -39,8 +40,9 @@ const crmApi = api.injectEndpoints({ endpoints: (build) => ({
   createCustomerQuotation: build.mutation<string, ForCustomer<QuotationBody>>({ query: ({ customerId, body }) => write(`/api/v1/customers/${customerId}/quotations`, "POST", body, "Quotations"), invalidatesTags: changed }),
   sendCustomerQuotation: build.mutation<void, string>({ query: (id) => write(`/api/v1/customers/quotations/${id}/send`, "POST", undefined, "Quotation approval"), invalidatesTags: (_r, error) => error ? [] : [list, { type: "PendingApprovals", id: "all" }] }),
   convertCustomerQuotation: build.mutation<string, string>({ query: (id) => write(`/api/v1/customers/quotations/${id}/convert`, "POST", undefined, "Quotation conversion"), invalidatesTags: (_r, error) => error ? [] : [list, { type: "ProductionOrders", id: "all" }] }),
+  amendCustomerQuotation: build.mutation<string, { id: string; body: AmendmentBody }>({ query: ({ id, body }) => write(`/api/v1/customers/quotations/${id}/amendments`, "POST", body, "Quotation amendment"), invalidatesTags: (_r, error) => error ? [] : [list, { type: "PendingApprovals", id: "all" }] }),
   getCustomerOrders: build.query<{ data?: unknown }, { customerId: string; page?: number; pageSize?: number }>({ query: ({ customerId, page, pageSize }) => read(`/api/v1/customers/${customerId}/order-history`, "Order history", { page, pageSize }), providesTags: (_r, _e, arg) => [one(arg.customerId), { type: "ProductionOrders", id: "all" }] }),
 }) });
 export const { useGetCustomerProfileQuery, useUpdateCustomerProfileMutation, useGetCustomerCreditQuery, useGetCustomerSummaryQuery, useGetCustomerContactsQuery, useCreateCustomerContactMutation, useUpdateCustomerContactMutation,
   useDeleteCustomerContactMutation, useGetCustomerQuotationsQuery, useGetCustomerQuotationQuery,
-  useGetConvertibleQuotationsQuery, useLazyResolveQuotationPriceQuery, useCreateCustomerQuotationMutation, useSendCustomerQuotationMutation, useConvertCustomerQuotationMutation, useGetCustomerOrdersQuery } = crmApi;
+  useGetConvertibleQuotationsQuery, useLazyResolveQuotationPriceQuery, useCreateCustomerQuotationMutation, useSendCustomerQuotationMutation, useConvertCustomerQuotationMutation, useAmendCustomerQuotationMutation, useGetCustomerOrdersQuery } = crmApi;

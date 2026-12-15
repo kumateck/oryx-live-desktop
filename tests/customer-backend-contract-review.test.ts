@@ -2070,7 +2070,7 @@ test("the R&D rebuild changes R&D, its alerts and the trial requisition only", (
 
 /** Customer-held finished goods add the schedule batch plan, packing lists from a transfer note, and the customer on the FGTN. */
 function beforeFgCustomerOrders() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforePackingListRevisions();
   const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
   delete paths["/api/v1/production-schedule/batch-plan"];
   for (const name of ["ScheduleBatchPlanRequest", "ScheduleBatchPlanLineRequest", "ScheduleBatchPlanLineDto"]) delete schemas[`DOMAIN.Entities.ProductionSchedules.${name}`];
@@ -2085,5 +2085,27 @@ test("department production orders add the batch plan and the department order p
   const paths = object(contract.paths ?? null);
   assert.ok(object(paths["/api/v1/production-schedule/batch-plan"] ?? null).post);
   assert.ok(object(paths["/api/v1/department-production-orders"] ?? null).post);
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+const revisionFields = ["cancelledAt", "cancellationReason", "revisionRequiredAt", "revisionRequiredByQuotationId", "revisionRequiredReason", "revisedAt", "revisionOfId", "revisionNumber"];
+/** Packing list revisions add the revise operation and optional cancellation and revision fields on the packing list. */
+function beforePackingListRevisions() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
+  delete paths["/api/v1/finished-goods/allocations/{id}/revise"];
+  const properties = object(object(schemas["DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto"] ?? null).properties ?? null);
+  for (const name of revisionFields) delete properties[name];
+  return contract;
+}
+
+test("packing list revisions add the revise operation and optional packing list fields only", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  assert.equal(contractDigest(beforePackingListRevisions()), "6d453c49aa75a733027affd614d0568beab2cc7f5e008030d47038489d6b37c7");
+  const revise = object(object(object(contract.paths ?? null)["/api/v1/finished-goods/allocations/{id}/revise"] ?? null).post ?? null);
+  assert.deepEqual(revise.tags, ["FinishedGoods"]);
+  const dto = object(object(object(contract.components ?? null).schemas ?? null)["DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto"] ?? null);
+  // Every addition is optional, so older readers are unaffected.
+  assert.equal((dto.required as Json[] | undefined)?.some((name) => typeof name === "string" && revisionFields.includes(name)) ?? false, false);
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

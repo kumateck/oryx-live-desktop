@@ -73,6 +73,24 @@ PrintHeader, PrintFacts, PrintTable and PrintSignatures. Task-specific checks ru
 again immediately before every mutation. A 403 is never automatically retried as a
 write. Sensitive new powers need administrator assignment after migration.
 
+## Revised packing lists (15 December 2026)
+
+- A quotation made into a customer order shows **Amend order** to holders of `CanAmendCustomerQuotation`
+  (`/crm/quotations/:id/amend`). The form starts from the order's current lines and asks why the customer changed it.
+  An unchanged price is not sent, so the order keeps its price on record. It is sent for approval at once; the
+  server refuses a line below what has left and an increase that free stock cannot cover once packing has started.
+- The quotation page lists the original and every amendment, with which is current and which are superseded.
+- An approved amendment flags the order's packing lists still on site. The list page shows "Revise: order changed",
+  the detail page shows the reason and hides every onward step (proforma, loading, waybill, costing, clearance,
+  departure, cancel and edit). Holders of `CanReviseFinishedGoodsPackingList` revise it with count-back evidence;
+  the dialog says the unpaid invoice and waybills are voided and the packs released.
+- A retired list says so. The next packing list shows "Revision n" with a link to the list it replaced.
+
+Import the contract with `bun scripts/import-packing-list-revisions.ts EXPORT.json` (the revise operation and
+`AllocateProductionOrderDto`'s cancellation and revision fields), then regenerate and check. Digest
+`b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3`. The amendment call is declared in the
+customer API alongside the other quotation calls.
+
 ## Ownership and regeneration
 
 `fg-dispatch` owns the commercial/physical consignment controls and exports an

@@ -11,6 +11,7 @@ const productRef = z.object({ id: z.string().nullish(), name: text, code: text, 
 const allocation = z.object({ deliveryReceiver: text, deliveryEvidence: text, deliveryCondition: text,
   deliveryLines: z.array(z.object({ finishedGoodsTransferNoteId: z.string(), acceptedYield: amount, damagedYield: amount, shortYield: amount })).nullish(), fefoExceptionReason: text, costingConfirmedAt: date, dispatchedAt: date, commercialClearedAt: date, commercialClearanceReason: text, exitReference: text,
   loadedVehicle: text, loadedDriver: text, loadedDriverPhone: text, loadingLocation: text, loadingInspectionReference: text, id: z.string().nullish(), invoiceCode: text, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), loadedAt: date, deliveredAt: date, createdAt: z.string().nullish(), hasInvoice: z.boolean().nullish(), hasWayBill: z.boolean().nullish(), status: z.number().nullish(),
+  cancelledAt: date, cancellationReason: text, revisionRequiredAt: date, revisionRequiredReason: text, revisedAt: date, revisionOfId: z.string().nullish(), revisionNumber: z.number().nullish(),
   productionOrder: z.object({ id: z.string().nullish(), code: text, customer }).nullish(),
   products: z.array(z.object({ unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(),
     fulfilledQuantities: z.array(z.object({ yieldQuantity: amount, unitsPerPack: amount, quantity: amount, finishedGoodsTransferNote: z.object({ id: z.string().nullish(), packingStyleSnapshot: text, packsPerShipperSnapshot: z.number().nullish(), quantityPerPack: amount,
@@ -30,6 +31,8 @@ function readAllocation(entry: z.infer<typeof allocation>) {
   return { id: entry.id, deliveryReceiver: entry.deliveryReceiver, deliveryEvidence: entry.deliveryEvidence, deliveryCondition: entry.deliveryCondition, deliveryLines: entry.deliveryLines ?? [], fefoExceptionReason: entry.fefoExceptionReason, costingConfirmedAt: entry.costingConfirmedAt, dispatchedAt: entry.dispatchedAt, commercialClearedAt: entry.commercialClearedAt,
     commercialClearanceReason: entry.commercialClearanceReason, exitReference: entry.exitReference, loadedVehicle: entry.loadedVehicle,
     loadedDriver: entry.loadedDriver, loadedDriverPhone: entry.loadedDriverPhone, loadingLocation: entry.loadingLocation, invoiceCode: entry.invoiceCode, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, loadedAt: entry.loadedAt, deliveredAt: entry.deliveredAt, createdAt: entry.createdAt ?? null, hasInvoice: entry.hasInvoice === true, hasWaybill: entry.hasWayBill === true,
+    cancelledAt: entry.cancelledAt, cancellationReason: entry.cancellationReason, revisionRequiredAt: entry.revisionRequiredAt, revisionRequiredReason: entry.revisionRequiredReason,
+    revisedAt: entry.revisedAt, revisionOfId: entry.revisionOfId ?? null, revisionNumber: entry.revisionNumber ?? 0,
     // 0 pending, 1 loaded, 2 waybill sent, 3 delivered.
     status: entry.status ?? 0,
     orderId: entry.productionOrder?.id ?? null, orderCode: entry.productionOrder?.code ?? null, customer: readCustomer(entry.productionOrder?.customer), products };
