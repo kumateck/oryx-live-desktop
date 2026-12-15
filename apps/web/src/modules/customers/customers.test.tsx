@@ -62,10 +62,12 @@ function open(address: string, permissions: string[], record: object = quotation
     if (path === "/api/v1/customers/c-1/summary") return Response.json({ lifetimeOrderCount: 4, totalOrderValue: 3600, averageOrderValue: 900, onTimeDeliveryRate: 75 });
     if (path === "/api/v1/customers/quotations/q-1") return Response.json(record);
     if (path === "/api/v1/customers/quotations/q-1/convert") return Response.json("po-1");
+    if (path === "/api/v1/customers/c-1/quotations/convertible") return Response.json([record]);
+    if (path === "/api/v1/production-orders") return Response.json({ data: [], pageIndex: 1, pageCount: 1, totalRecordCount: 0 });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/crm/customers", element: <CustomersRoute /> }, { path: "/crm/customers/:id", element: <CustomerRoute /> }, { path: "/crm/quotations/:id", element: <QuotationRoute /> },
-    { path: "/crm/production-order/:id", element: <p>Production order</p> }, { path: "/finance/costing/agreements", element: <p>Costing agreements</p> }], { initialEntries: [address] });
+    { path: "/crm/department-orders/new", element: <p>Generate production orders</p> }, { path: "/finance/costing/agreements", element: <p>Costing agreements</p> }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { calls, router };
 }
@@ -110,17 +112,22 @@ it("sends pricing to Finance → Costing, including saved links to the old prici
   await waitFor(() => expect(`${moved.router.state.location.pathname}${moved.router.state.location.search}`).toBe("/finance/costing/agreements?customer=c-1"));
 });
 
-it("converts an approved quotation only after confirming, and offers nothing while approval is pending", async () => {
+it("sends an approved quotation to CRM → Production Orders to generate its production orders, not from the customer's records", async () => {
   const user = userEvent.setup();
-  open("/crm/quotations/q-1", ["ViewCustomerQuotations", "ConvertCustomerQuotation"], quotation(1, false));
+  open("/crm/quotations/q-1", ["ViewCustomerQuotations", "ConvertCustomerQuotation", "CanViewOrder"], quotation(1, false));
   expect(await screen.findByText(/Waiting for approval/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Convert to production order" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Generate production order" })).toBeNull();
   cleanup();
-  const { calls, router } = open("/crm/quotations/q-1", ["ViewCustomerQuotations", "ConvertCustomerQuotation"]);
+  // Without the order list key there is nowhere to generate it.
+  open("/crm/quotations/q-1", ["ViewCustomerQuotations", "ConvertCustomerQuotation"]);
   expect(await screen.findByText("2 shippers · 50 loose")).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Convert to production order" }));
+  expect(screen.queryByRole("link", { name: "Generate production order" })).toBeNull();
+  cleanup();
+  const { calls, router } = open("/crm/quotations/q-1", ["ViewCustomerQuotations", "ConvertCustomerQuotation", "CanViewOrder"]);
+  expect(await screen.findByText(/Generate its production orders in CRM/)).toBeTruthy();
+  await user.click(screen.getByRole("link", { name: "Generate production order" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/crm/department-orders/new"));
+  // The generate page starts with this quotation chosen; nothing is written until it is confirmed there.
+  expect(router.state.location.state).toEqual({ quotationId: "q-1" });
   expect(writes(calls)).toEqual([]);
-  await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Convert" }));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/crm/production-order/po-1"));
-  expect(writes(calls)).toEqual([{ method: "POST", path: "/api/v1/customers/quotations/q-1/convert" }]);
 }, 20_000);

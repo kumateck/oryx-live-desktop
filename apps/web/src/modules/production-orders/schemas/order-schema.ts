@@ -5,7 +5,7 @@ import type { OrderStatus } from "../lib/orders";
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 const customer = z.object({ id: z.string().nullish(), name: text, email: text, phone: z.union([z.string(), z.number()]).nullish().transform((value) => value === null || value === undefined ? null : String(value)), address: text }).nullish();
-const product = z.object({ product: z.object({ id: z.string().nullish(), code: text, name: text }).nullish(), totalOrderQuantity: amount, unitPrice: z.number().nullish(), discountPercent: amount, totalValue: amount,
+const product = z.object({ product: z.object({ id: z.string().nullish(), code: text, name: text, department: z.object({ id: z.string().nullish(), name: text }).nullish() }).nullish(), totalOrderQuantity: amount, unitPrice: z.number().nullish(), discountPercent: amount, totalValue: amount,
   fulfilledQuantities: z.array(z.object({ quantity: amount })).nullish(), fulfilled: z.boolean().nullish(), remainingQuantity: z.number().nullish(),
   productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(), shippers: amount, loose: amount });
 const order = z.object({ id: z.string().nullish(), code: text, createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), customer, products: z.array(product).nullish(), totalValue: amount, status: z.number().nullish(),
@@ -15,6 +15,7 @@ function read(entry: z.infer<typeof order>) {
   if (!entry.id) return null;
   const lines = (entry.products ?? []).map((line, index) => { const done = (line.fulfilledQuantities ?? []).reduce((sum, item) => sum + item.quantity, 0);
     return { key: `${line.product?.id ?? "product"}|${line.productPacking?.id ?? index}`, productId: line.product?.id ?? null, productCode: line.product?.code ?? null, productName: line.product?.name ?? "Unnamed product",
+      department: line.product?.department?.name ?? "No department",
       packingId: line.productPacking?.id ?? null, packing: line.productPacking?.name ?? null, perShipper: line.productPacking?.packPerShipper ?? 0, ordered: line.totalOrderQuantity, shippers: line.shippers, loose: line.loose,
       unitPrice: typeof line.unitPrice === "number" ? line.unitPrice : null, discount: line.discountPercent, value: line.totalValue, fulfilled: done, complete: line.fulfilled === true,
       // What is still to pack: the server's own figure when it gives one.

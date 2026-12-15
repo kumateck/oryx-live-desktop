@@ -10,13 +10,14 @@ import { useGetApiV1ProductByProductIdPackingQuery } from "../api/schedule-api";
 import type { ScheduleOptions } from "../hooks/use-schedule-options";
 import { audit } from "../lib/schedule-access";
 import { batchQuantity, batchSizes } from "../lib/schedule-products";
-import type { ScheduleLinesFormValues } from "../schemas/schedule-schema";
+import type { ScheduleLinesFormValues, ScheduleLineValues } from "../schemas/schedule-schema";
+import { BatchPlanControl } from "./batch-plan-control";
 import { ForecastDialog, type ForecastRequest } from "./forecast-dialog";
 
 const none: readonly SelectOption[] = [];
 
 /** One product being scheduled: which product, how many batches, and how each batch is sized and packed. */
-export function ScheduleLine({ form, index, options, onRemove }: { form: UseFormReturn<ScheduleLinesFormValues>; index: number; options: ScheduleOptions; onRemove: (() => void) | null }) {
+export function ScheduleLine({ form, index, options, onRemove, planning = false, onAddLines }: { form: UseFormReturn<ScheduleLinesFormValues>; index: number; options: ScheduleOptions; onRemove: (() => void) | null; planning?: boolean; onAddLines?: (lines: ScheduleLineValues[]) => void }) {
   const [product, sizeType, count, chosenPacking, market] = useWatch({ control: form.control,
     name: [`products.${index}.product`, `products.${index}.sizeType`, `products.${index}.count`, `products.${index}.packing`, `products.${index}.market`] });
   const [forecast, setForecast] = useState<ForecastRequest | null>(null);
@@ -62,6 +63,7 @@ export function ScheduleLine({ form, index, options, onRemove }: { form: UseForm
       </span>
     </div>
     <FormWizard form={form} fields={fields} className="md:grid-cols-2 xl:grid-cols-6" />
+    {planning && onAddLines ? <BatchPlanControl form={form} index={index} onAddLines={onAddLines} /> : null}
     {productId ? <p className="text-xs text-muted-foreground">{quantity === null
       ? <span className="text-destructive">This product has no full batch size, so it cannot be scheduled. Set it on the product first.</span>
       : <>Each batch: {toLargestUnit(quantity, facts?.unit, "calculated")?.text ?? quantity}{batches && batches > 1 ? ` · ${batches} batches: ${toLargestUnit(quantity * batches, facts?.unit, "calculated")?.text ?? quantity * batches}` : ""}</>}</p> : null}
