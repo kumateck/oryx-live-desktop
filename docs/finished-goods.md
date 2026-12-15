@@ -28,11 +28,68 @@ permissions, migrations and validation log are in the backend's
   resolution links and closure/reopening. The printable report includes the traced
   consignments, held stock, recovered goods/disposition and decision history.
 
+## Customer orders and department production orders (15 December 2026)
+
+- CRM is its own sidebar module, right after Main: Customer Management (customers and
+  their quotations), Customer Orders and Production Orders. CRM works for the whole company:
+  the general manager usually prepares these for every product, and the server does not limit
+  them to the user's department. Proforma invoices sit under Finance.
+- CRM → Production Orders → "Generate from quotations" (`/crm/department-orders/new`,
+  `ConvertCustomerQuotation`) lists approved, accepted, unexpired quotations not yet ordered,
+  and customer orders not yet on a production order. Choose several (an approved quotation's
+  "Generate production order" opens the page with it chosen), preview what each department will
+  be asked for, then generate. Each quotation becomes its own customer order at its prices and
+  discounts, and each department gets one production order (`PRD-yyMMdd-nnn-DEPT`) holding every
+  chosen customer's demand for its products. A quotation or customer order line is never put on
+  two production orders.
+- A production order reads product first: each product with what is ordered, still to make and
+  the batches to make (with `CanCreateProductSchedule`), and every customer underneath with their
+  customer order, quotation, quantity and due date. It prints, with signatures for the view.
+- CRM → Customer Orders (`/crm/production-order`) is the per-customer order as before: prices,
+  approvals, packing lists, invoices, waybills, dispatch and recalls hang off it unchanged.
+- Production Planning → Production Orders (`/production/orders`, `CanViewOrder`, production
+  departments) lists only the user's own department's production orders; the server enforces it.
+  Active and Fulfilled tabs. Nothing is changed from here.
+- FG Warehouse → Production Orders (`/warehouse/production-orders`, `CanViewOrder`) chooses a
+  department (or all), with Active and Fulfilled tabs. On an order, the warehouse picks a customer,
+  sees only that customer's orders and products of this department, and "Generate packing list"
+  (`CanGeneratePackingList`) opens the existing manual packing list for that customer order,
+  limited to this department's products.
+- Creating a schedule can start from the department's production orders ("Add from production
+  orders", needs `CanViewOrder` and `CanCreateProductSchedule`) or from "Packs needed" on a line.
+  Each approved, unrejected customer part still to make becomes a line with the customer as market. The server
+  works out the batches from the packing style's expected yield: full batches, and a half
+  batch when what is left needs half a batch or less. Part-packed orders are planned for what
+  is still outstanding. Full batches of one product, packing style and market share one line;
+  the form says so instead of repeating it. Lines can still be entered by hand.
+- Finished goods transfers are unchanged: everything goes to general stock, and packing
+  lists are still built by hand from the customer order. Holding transferred goods for a
+  customer, generating packing lists from a transfer and a consolidated customer packing list
+  are kept on the `feature/fg-customer-allocation` branch for later.
+
 Forms reuse FormWizard/FormDialog, existing date/select/upload fields and Zod.
 Lists reuse the existing datatables and actions; documents reuse PrintPreviewDialog,
 PrintHeader, PrintFacts, PrintTable and PrintSignatures. Task-specific checks run
 again immediately before every mutation. A 403 is never automatically retried as a
 write. Sensitive new powers need administrator assignment after migration.
+
+## Revised packing lists (15 December 2026)
+
+- A quotation made into a customer order shows **Amend order** to holders of `CanAmendCustomerQuotation`
+  (`/crm/quotations/:id/amend`). The form starts from the order's current lines and asks why the customer changed it.
+  An unchanged price is not sent, so the order keeps its price on record. It is sent for approval at once; the
+  server refuses a line below what has left and an increase that free stock cannot cover once packing has started.
+- The quotation page lists the original and every amendment, with which is current and which are superseded.
+- An approved amendment flags the order's packing lists still on site. The list page shows "Revise: order changed",
+  the detail page shows the reason and hides every onward step (proforma, loading, waybill, costing, clearance,
+  departure, cancel and edit). Holders of `CanReviseFinishedGoodsPackingList` revise it with count-back evidence;
+  the dialog says the unpaid invoice and waybills are voided and the packs released.
+- A retired list says so. The next packing list shows "Revision n" with a link to the list it replaced.
+
+Import the contract with `bun scripts/import-packing-list-revisions.ts EXPORT.json` (the revise operation and
+`AllocateProductionOrderDto`'s cancellation and revision fields), then regenerate and check. Digest
+`b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3`. The amendment call is declared in the
+customer API alongside the other quotation calls.
 
 ## Ownership and regeneration
 

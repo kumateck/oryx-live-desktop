@@ -6,11 +6,12 @@ const date = z.string().nullish().transform((value) => value && new Date(value).
 const currency = z.object({ id: z.string().nullish(), name: text, symbol: text }).nullish();
 const customer = z.object({ id: z.string().nullish(), name: text, email: text, phone: z.union([z.string(), z.number()]).nullish().transform((value) => value === null || value === undefined ? null : String(value)), address: text, currency,
   termsOfPayment: z.object({ dueDays: z.number().nullish() }).nullish() }).nullish();
-const productRef = z.object({ id: z.string().nullish(), name: text, code: text, genericName: text, price: z.number().nullish(), priceCurrencyId: z.string().nullish(), fullBatchSize: z.number().nullish(), department: z.object({ name: text }).nullish(),
+const productRef = z.object({ id: z.string().nullish(), name: text, code: text, genericName: text, price: z.number().nullish(), priceCurrencyId: z.string().nullish(), fullBatchSize: z.number().nullish(), storageCondition: text, department: z.object({ name: text }).nullish(),
   equipment: z.object({ name: text, location: text }).nullish() }).nullish();
 const allocation = z.object({ deliveryReceiver: text, deliveryEvidence: text, deliveryCondition: text,
   deliveryLines: z.array(z.object({ finishedGoodsTransferNoteId: z.string(), acceptedYield: amount, damagedYield: amount, shortYield: amount })).nullish(), fefoExceptionReason: text, costingConfirmedAt: date, dispatchedAt: date, commercialClearedAt: date, commercialClearanceReason: text, exitReference: text,
   loadedVehicle: text, loadedDriver: text, loadedDriverPhone: text, loadingLocation: text, loadingInspectionReference: text, id: z.string().nullish(), invoiceCode: text, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), loadedAt: date, deliveredAt: date, createdAt: z.string().nullish(), hasInvoice: z.boolean().nullish(), hasWayBill: z.boolean().nullish(), status: z.number().nullish(),
+  cancelledAt: date, cancellationReason: text, revisionRequiredAt: date, revisionRequiredReason: text, revisedAt: date, revisionOfId: z.string().nullish(), revisionNumber: z.number().nullish(),
   productionOrder: z.object({ id: z.string().nullish(), code: text, customer }).nullish(),
   products: z.array(z.object({ unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(),
     fulfilledQuantities: z.array(z.object({ yieldQuantity: amount, unitsPerPack: amount, quantity: amount, finishedGoodsTransferNote: z.object({ id: z.string().nullish(), packingStyleSnapshot: text, packsPerShipperSnapshot: z.number().nullish(), quantityPerPack: amount,
@@ -26,10 +27,12 @@ function readAllocation(entry: z.infer<typeof allocation>) {
       expires: source.finishedGoodsTransferNote?.batchManufacturingRecord?.expiryDate ?? source.batchPackagingRecord?.expiryDate ?? null, packing: source.finishedGoodsTransferNote?.packingStyleSnapshot ?? source.batchPackagingRecord?.productPacking?.name ?? item.productPacking?.name ?? null, perShipper: source.finishedGoodsTransferNote?.packsPerShipperSnapshot ?? (source.batchPackagingRecord?.productPacking?.packPerShipper || item.productPacking?.packPerShipper || 0) }));
     return { key: `${item.product?.id ?? "product"}-${index}`, productId: item.product?.id ?? null, name: item.product?.name ?? "Unnamed product", code: item.product?.code ?? null, genericName: item.product?.genericName ?? null,
       savedUnitPrice: item.unitPrice ?? null, savedCurrencyId: item.priceCurrencyId ?? null, priceListRevisionId: item.priceListRevisionId ?? null, listPrice: typeof item.product?.price === "number" ? item.product.price : null, listCurrencyId: item.product?.priceCurrencyId ?? null, packingId: item.productPacking?.id ?? null, department: item.product?.department?.name ?? null, equipment: item.product?.equipment?.name ?? null,
-      storage: item.product?.equipment?.location ?? null, batchSize: item.product?.fullBatchSize ?? null, sources, quantity: sources.reduce((sum, source) => sum + source.quantity, 0) }; });
+      storage: item.product?.equipment?.location ?? null, storageCondition: item.product?.storageCondition?.trim() || null, batchSize: item.product?.fullBatchSize ?? null, sources, quantity: sources.reduce((sum, source) => sum + source.quantity, 0) }; });
   return { id: entry.id, deliveryReceiver: entry.deliveryReceiver, deliveryEvidence: entry.deliveryEvidence, deliveryCondition: entry.deliveryCondition, deliveryLines: entry.deliveryLines ?? [], fefoExceptionReason: entry.fefoExceptionReason, costingConfirmedAt: entry.costingConfirmedAt, dispatchedAt: entry.dispatchedAt, commercialClearedAt: entry.commercialClearedAt,
     commercialClearanceReason: entry.commercialClearanceReason, exitReference: entry.exitReference, loadedVehicle: entry.loadedVehicle,
     loadedDriver: entry.loadedDriver, loadedDriverPhone: entry.loadedDriverPhone, loadingLocation: entry.loadingLocation, invoiceCode: entry.invoiceCode, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, loadedAt: entry.loadedAt, deliveredAt: entry.deliveredAt, createdAt: entry.createdAt ?? null, hasInvoice: entry.hasInvoice === true, hasWaybill: entry.hasWayBill === true,
+    cancelledAt: entry.cancelledAt, cancellationReason: entry.cancellationReason, revisionRequiredAt: entry.revisionRequiredAt, revisionRequiredReason: entry.revisionRequiredReason,
+    revisedAt: entry.revisedAt, revisionOfId: entry.revisionOfId ?? null, revisionNumber: entry.revisionNumber ?? 0,
     // 0 pending, 1 loaded, 2 waybill sent, 3 delivered.
     status: entry.status ?? 0,
     orderId: entry.productionOrder?.id ?? null, orderCode: entry.productionOrder?.code ?? null, customer: readCustomer(entry.productionOrder?.customer), products };
@@ -62,9 +65,9 @@ export const waybillSchema = z.object({
   vehicleRegistration: z.string().trim().min(1, "Enter the vehicle registration"),
   driverName: z.string().trim().min(1, "Enter the driver's name"),
   driverPhone: z.string().trim().min(1, "Enter the driver's contact number"),
-  transporter: z.string().trim().min(1, "Enter the transporter"),
+  transporter: z.string(),
   deliveryAddress: z.string().trim().min(1, "Enter the actual delivery address"),
-  storageConditions: z.string().trim().min(1, "Enter the storage and transport conditions"),
+  storageConditions: z.string(),
   sealNumber: z.string(), comment: z.string(),
 });
 export type WaybillValues = z.infer<typeof waybillSchema>;

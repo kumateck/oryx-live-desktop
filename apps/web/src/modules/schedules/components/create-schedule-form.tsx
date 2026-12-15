@@ -83,7 +83,7 @@ export function CreateScheduleForm() {
       </p>
       <FormWizard form={form} fields={headerFields} className="md:grid-cols-2" />
     </section>
-    <ScheduleLinesEditor lines={lines} />
+    <ScheduleLinesEditor lines={lines} planning />
     {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <div className="flex justify-end gap-2">
       <Button type="button" variant="outline" disabled={saving} onClick={() => void navigate(schedulesPath)}>Cancel</Button>
