@@ -20,8 +20,9 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { formatMoney } from "@/shared/procurement/price";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
-import { useConvertCustomerQuotationMutation, useCreateCustomerQuotationMutation, useGetCustomerProfileQuery, useGetCustomerQuotationQuery, useLazyResolveQuotationPriceQuery, useSendCustomerQuotationMutation } from "../api/customer-api";
+import { useCreateCustomerQuotationMutation, useGetCustomerProfileQuery, useGetCustomerQuotationQuery, useLazyResolveQuotationPriceQuery, useSendCustomerQuotationMutation } from "../api/customer-api";
 import { useProductChoices } from "../hooks/use-product-choices";
+import { generateDepartmentOrdersPath } from "@/modules/department-orders/public";
 import { approvalStatusLabels, customerPath, customerPermissions, customersPath, lineTotal, quotationNextStep, quotationPath, quotationStatusLabels } from "../lib/customers";
 import { profileSchema, quotationFormSchema, quotationSchema, orderedPacks, type CustomerQuotation, type QuotationFormValues, type QuotationLineValues } from "../schemas/customer-schema";
 
@@ -129,10 +130,8 @@ const column = dataTableColumns<QuotationLine>();
 
 function Detail({ quotation }: { quotation: CustomerQuotation }) {
   const { has } = useAccess();
-  const navigate = useNavigate();
   const [send] = useSendCustomerQuotationMutation();
-  const [convert] = useConvertCustomerQuotationMutation();
-  const [confirming, setConfirming] = useState<"send" | "convert" | null>(null);
+  const [confirming, setConfirming] = useState<"send" | null>(null);
   const step = quotationNextStep(quotation);
   const currency = quotation.currency;
   const columns = useMemo(() => column.columns([
@@ -146,7 +145,9 @@ function Detail({ quotation }: { quotation: CustomerQuotation }) {
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`Quotation ${quotation.code}`} crumbs={[{ label: "Customers", to: customersPath }, { label: quotation.customerName, to: back }, { label: quotation.code }]} actions={<>
       {step.action === "send" && has(customerPermissions.createQuotation) ? <Button type="button" size="sm" onClick={() => setConfirming("send")}>Submit for approval</Button> : null}
-      {step.action === "convert" && has(customerPermissions.convertQuotation) ? <Button type="button" size="sm" onClick={() => setConfirming("convert")}>Convert to production order</Button> : null}
+      {/* Production orders are generated in CRM → Production Orders, not from the customer's records; this opens that page with the quotation chosen. */}
+      {step.action === "convert" && has(customerPermissions.convertQuotation) && has(customerPermissions.viewOrders) ? <Button asChild size="sm">
+        <Link to={generateDepartmentOrdersPath} state={{ quotationId: quotation.id }}>Generate production order</Link></Button> : null}
     </>} />
     <div className="flex flex-wrap items-center gap-2"><Badge variant={quotation.status === 3 ? "destructive" : quotation.status === 2 ? "default" : "outline"}>{quotationStatusLabels[quotation.status] ?? "Unknown"}</Badge>
       <span className="text-sm text-muted-foreground">{quotation.customerName} · valid until {formatDate(quotation.validUntil) ?? "a date not recorded"}</span>
@@ -159,9 +160,6 @@ function Detail({ quotation }: { quotation: CustomerQuotation }) {
           <p className="break-words text-xs text-muted-foreground">{stage.comments ?? "No comments"}</p></div><Badge variant={stage.status === 2 ? "destructive" : stage.status === 1 ? "default" : "outline"}>{approvalStatusLabels[stage.status] ?? "Unknown"}</Badge></li>)}</ol>}</section>
     {confirming === "send" ? <ConfirmActionDialog require={customerPermissions.createQuotation} destructive={false} title={`Submit ${quotation.code} for approval?`} description="It goes to its approval stages and can no longer be changed." confirmLabel="Submit for approval" busyLabel="Submitting…" onClose={() => setConfirming(null)}
       onConfirm={async () => { const result = await send(quotation.id); if ("error" in result) return apiErrorMessage(result.error); toast.success(`${quotation.code} submitted for approval`); return null; }} /> : null}
-    {confirming === "convert" ? <ConfirmActionDialog require={customerPermissions.convertQuotation} destructive={false} title={`Convert ${quotation.code} to a production order?`} description="A production order is created for this customer at the approved prices and discounts. This cannot be undone." confirmLabel="Convert" busyLabel="Converting…" onClose={() => setConfirming(null)}
-      onConfirm={async () => { const result = await convert(quotation.id); if ("error" in result) return apiErrorMessage(result.error); toast.success(`${quotation.code} converted to a production order`);
-        if (typeof result.data === "string" && result.data) void navigate(`/crm/production-order/${result.data}`); return null; }} /> : null}
   </article>;
 }
 

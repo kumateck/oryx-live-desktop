@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { spawnSync } from "node:child_process";
-import { contractDigest, object, parse, type ObjectValue } from "../deploy/customer-server/data.ts";
+import { contractDigest, object, parse, type Json, type ObjectValue } from "../deploy/customer-server/data.ts";
 import { compatibility, checkCompatibility } from "../deploy/customer-server/release.ts";
 import { readConfig } from "../deploy/customer-server/config.ts";
 const hostConfig = readConfig({ ORYX_SITE_URL: "http://customer.test", ORYX_API_ORIGIN: "http://backend.test" });
@@ -1944,7 +1944,7 @@ const adjustmentOptionsPage = "APP.Utils.Paginateable`1[[System.Collections.Gene
 // Read afresh each time: the reviews of earlier contracts take parts out of what they are given.
 const beforeRnd = () => object(parse(gunzipSync(readFileSync("contracts/openapi/reviewed/before-rnd-rebuild.json.gz")).toString("utf8")));
 function beforeRndRebuild() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))), before = beforeRnd();
+  const contract = beforeFgCustomerOrders(), before = beforeRnd();
   const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
   for (const name of Object.keys(paths)) if (name.startsWith("/api/v1/rnd/")) delete paths[name];
   for (const name of Object.keys(schemas)) if (name.includes("Entities.Rnd")) delete schemas[name];
@@ -2065,5 +2065,25 @@ test("the R&D rebuild changes R&D, its alerts and the trial requisition only", (
   const outside = Object.keys(object(beforeRnd().paths ?? null)).filter((name) => !name.startsWith("/api/v1/rnd/"));
   assert.deepEqual(outside, ["/api/v1/requisition/issue-trial-requisition/{requisitionId}"]);
   assert.equal(object(contract.paths ?? null)[outside[0] ?? ""], undefined);
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+/** Customer-held finished goods add the schedule batch plan, packing lists from a transfer note, and the customer on the FGTN. */
+function beforeFgCustomerOrders() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
+  delete paths["/api/v1/production-schedule/batch-plan"];
+  for (const name of ["ScheduleBatchPlanRequest", "ScheduleBatchPlanLineRequest", "ScheduleBatchPlanLineDto"]) delete schemas[`DOMAIN.Entities.ProductionSchedules.${name}`];
+  for (const name of Object.keys(paths)) if (name.startsWith("/api/v1/department-production-orders")) delete paths[name];
+  for (const name of Object.keys(schemas)) if (/DepartmentOrder|DepartmentProductionOrder/.test(name)) delete schemas[name];
+  return contract;
+}
+
+test("department production orders add the batch plan and the department order paths only", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  assert.equal(contractDigest(beforeFgCustomerOrders()), "372e4adbef852d909bd54d1c543c89966b8c1d14f14f258164db07ff20309367");
+  const paths = object(contract.paths ?? null);
+  assert.ok(object(paths["/api/v1/production-schedule/batch-plan"] ?? null).post);
+  assert.ok(object(paths["/api/v1/department-production-orders"] ?? null).post);
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });

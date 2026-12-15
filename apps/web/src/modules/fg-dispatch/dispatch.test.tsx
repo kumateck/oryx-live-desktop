@@ -165,13 +165,12 @@ it("retries the invoice lookup, shows validation beside Save, and creates one wa
   await user.click(submit);
   expect(await dialog.findByText("Correct the highlighted fields before creating the waybill.")).toBeTruthy();
   expect(writes(calls)).toEqual([]);
-  for (const [name, value] of [["Waybill number", "WB-9"], ["Transporter", "Sample transport"], ["Storage and transport conditions", "Keep dry"]] as const) {
-    await user.type(await dialog.findByRole("textbox", { name: new RegExp(`^${name}`) }), value);
-  }
+  // Transporter, storage conditions and seal are optional; only the waybill number is still missing.
+  await user.type(await dialog.findByRole("textbox", { name: /^Waybill number/ }), "WB-9");
   await user.click(submit);
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(writes(calls)).toEqual(["POST /api/v1/production-orders/a-1/waybill"]);
-  expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ invoiceId, code: "WB-9", vehicleRegistration: "GN-123-25", deliveryAddress: "Accra" });
+  expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ invoiceId, code: "WB-9", vehicleRegistration: "GN-123-25", deliveryAddress: "Accra", transporter: null, storageConditions: null, sealNumber: null });
 }, 20_000);
 
 it("lists packing lists and allocations behind their own permissions and loads an allocation only after confirming", async () => {
@@ -187,7 +186,7 @@ it("lists packing lists and allocations behind their own permissions and loads a
   await user.click(await screen.findByRole("menuitem", { name: "Record loading" }));
   expect(writes(calls)).toEqual([]);
   const loading = within(await screen.findByRole("dialog"));
-  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Loading bay / location", "Bay 1"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
+  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
   await user.click(loading.getByRole("checkbox"));
   await user.click(loading.getByRole("button", { name: "Record loading" }));
   await waitFor(() => expect(writes(calls)).toEqual(["POST /api/v1/finished-goods/allocations/a-1/load"]));
@@ -252,7 +251,7 @@ it("marks the goods as loaded from the proforma invoice, before the purchase ord
   await user.click(await screen.findByRole("button", { name: "Record loading" }));
   expect(writes(calls)).toEqual([]);
   const loading = within(await screen.findByRole("dialog"));
-  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Loading bay / location", "Bay 1"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
+  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
   await user.click(loading.getByRole("checkbox"));
   await user.click(loading.getByRole("button", { name: "Record loading" }));
   await waitFor(() => expect(writes(calls)).toEqual(["POST /api/v1/finished-goods/allocations/a-1/load"]));
