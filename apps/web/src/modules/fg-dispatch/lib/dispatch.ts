@@ -17,12 +17,13 @@ export const invoiceStatus = { pending: 0, sent: 1, invoice: 2 } as const;
 export const invoiceStatusLabels: Record<number, { label: string; note: string }> = { 0: { label: "Pending", note: "Created and ready to send to the customer." }, 1: { label: "Sent to customer", note: "Recorded as sent. Attach and verify the customer PO, then issue its invoice." },
   2: { label: "Invoiced", note: "A separate invoice is linked to the verified customer PO." } };
 
-export interface AllocationLike { costingConfirmedAt?: string | null; dispatchedAt?: string | null; commercialClearedAt?: string | null; status?: number; approved: boolean; loadedAt: string | null; deliveredAt: string | null; hasWaybill: boolean }
+export interface AllocationLike { costingConfirmedAt?: string | null; dispatchedAt?: string | null; commercialClearedAt?: string | null; status?: number; approved: boolean; loadedAt: string | null; deliveredAt: string | null; hasWaybill: boolean; revisionRequiredAt?: string | null }
 export type DispatchStep = "load" | "waybill" | "costing" | "clear" | "dispatch" | "deliver";
 export const stepLabels: Record<DispatchStep, string> = { load: "Record loading", waybill: "Create waybill", costing: "Confirm costing", clear: "Clear for departure", dispatch: "Record departure", deliver: "Record delivery" };
 /** What comes next for an allocation: it is loaded once approved, given a waybill once loaded, and delivered once it has a waybill. */
 export function nextStep(allocation: AllocationLike): DispatchStep | null {
-  if (!allocation.approved || allocation.deliveredAt || allocation.status === 5) return null;
+  // A list flagged by a change to the customer's order goes no further until it is revised.
+  if (!allocation.approved || allocation.deliveredAt || allocation.status === 5 || allocation.revisionRequiredAt) return null;
   if (allocation.dispatchedAt) return "deliver";
   if (!allocation.loadedAt) return "load";
   if (!allocation.hasWaybill) return "waybill";
@@ -84,3 +85,7 @@ export function totalsByCurrency(lines: readonly PricedLine[]): { currency: stri
 /** "PFIN/FGP/26/008": the next proforma number for the year, after `count` already issued. */
 export const proformaPrefix = (year: number = new Date().getFullYear()) => `PFIN/FGP/${String(year).slice(-2)}`;
 export const proformaNumber = (count: number, year?: number) => `${proformaPrefix(year)}/${String(count + 1).padStart(3, "0")}`;
+
+/** A packing list flagged by an approved amendment of the customer's quotation, still on site and not yet revised. */
+export const needsRevision = (allocation: { revisionRequiredAt: string | null; cancelledAt: string | null; dispatchedAt: string | null; deliveredAt: string | null }) =>
+  Boolean(allocation.revisionRequiredAt && !allocation.cancelledAt && !allocation.dispatchedAt && !allocation.deliveredAt);

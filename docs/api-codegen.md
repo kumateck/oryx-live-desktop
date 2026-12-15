@@ -1,3 +1,9 @@
+Packing list revisions (2026-12-15) add `POST /api/v1/finished-goods/allocations/{id}/revise`
+(`CanReviseFinishedGoodsPackingList`) and optional cancellation and revision fields on `AllocateProductionOrderDto`.
+Import with `bun scripts/import-packing-list-revisions.ts EXPORT.json`, then regenerate and check. Digest
+`b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3`; removing only these additions restores
+`6d453c49…37c7`. The backend migration `AddPackingListRevisions` adds columns only. See [finished goods](finished-goods.md).
+
 Department production orders (2026-12-15) add the five `/api/v1/department-production-orders` operations (sources,
 preview and generate under `ConvertCustomerQuotation`; list and detail under `CanViewOrder`) with their
 `DepartmentProductionOrder*` and `DepartmentOrder*` schemas, and `POST /api/v1/production-schedule/batch-plan`

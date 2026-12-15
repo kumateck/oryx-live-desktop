@@ -11,11 +11,16 @@ import type { Allocation } from "../schemas/dispatch-schema";
 import { audit } from "../lib/dispatch";
 import { usePostApiV1FinishedGoodsAllocationsByIdLoadMutation, usePostApiV1FinishedGoodsAllocationsByIdClearanceMutation,
   usePostApiV1FinishedGoodsAllocationsByIdDispatchMutation, usePostApiV1FinishedGoodsAllocationsByIdDeliveryMutation,
-  usePostApiV1FinishedGoodsAllocationsByIdCancelMutation } from "../api/goods-api";
+  usePostApiV1FinishedGoodsAllocationsByIdCancelMutation, usePostApiV1FinishedGoodsAllocationsByIdReviseMutation } from "../api/goods-api";
 
-export type GoodsAction = "load" | "clear" | "dispatch" | "deliver" | "cancel";
-export const goodsKeys = { costing: "CanConfirmFinishedGoodsCosting", load: "CanLoadFinishedGoods", clear: "CanClearFinishedGoodsDispatch", dispatch: "CanDispatchFinishedGoods", deliver: "CanDeliverFinishedGoods", cancel: "CanCancelFinishedGoodsAllocation" } as const;
-const labels = { load: "Record loading", clear: "Clear for departure", dispatch: "Record departure", deliver: "Record delivery", cancel: "Cancel packing list" };
+export type GoodsAction = "load" | "clear" | "dispatch" | "deliver" | "cancel" | "revise";
+export const goodsKeys = { costing: "CanConfirmFinishedGoodsCosting", load: "CanLoadFinishedGoods", clear: "CanClearFinishedGoodsDispatch", dispatch: "CanDispatchFinishedGoods", deliver: "CanDeliverFinishedGoods", cancel: "CanCancelFinishedGoodsAllocation", revise: "CanReviseFinishedGoodsPackingList" } as const;
+const labels = { load: "Record loading", clear: "Clear for departure", dispatch: "Record departure", deliver: "Record delivery", cancel: "Cancel packing list", revise: "Revise packing list" };
+const descriptions: Partial<Record<GoodsAction, string>> = {
+  load: "Goods remain on site and reserved while the waybill is prepared.",
+  // What revising does, so nobody is surprised by the voided documents.
+  revise: "The customer's order changed. This voids the list's unpaid invoice and its waybills, returns its packs to their batches and retires it. Fulfilment then starts again from a new packing list. Any increase must still be in stock, or the list is kept.",
+};
 const schema = z.object({ vehicle: z.string(), driver: z.string(), phone: z.string(), inspection: z.string(), confirmed: z.boolean(),
   reason: z.string(), authorisation: z.string(), shelfLife: z.number().int().min(0).max(3650), exit: z.string(), receiver: z.string(), evidence: z.string(), condition: z.string(),
   lines: z.array(z.object({ noteId: z.string(), unitsPerPack: z.number(), accepted: z.number().min(0), damaged: z.number().min(0), short: z.number().min(0) })) });
@@ -29,6 +34,7 @@ export function GoodsActionDialog({ action, allocation, onClose }: { action: Goo
   const [dispatch, dispatching] = usePostApiV1FinishedGoodsAllocationsByIdDispatchMutation();
   const [deliver, delivering] = usePostApiV1FinishedGoodsAllocationsByIdDeliveryMutation();
   const [cancel, cancelling] = usePostApiV1FinishedGoodsAllocationsByIdCancelMutation();
+  const [revise, revising] = usePostApiV1FinishedGoodsAllocationsByIdReviseMutation();
   const sources = allocation.products.flatMap((p) => p.sources.map((s) => ({ ...s, name: `${p.name} · ${s.batch ?? "batch"}` })));
   const unique = sources.filter((s, index) => sources.findIndex((other) => other.noteId === s.noteId) === index);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { vehicle: allocation.loadedVehicle ?? "", driver: allocation.loadedDriver ?? "", phone: allocation.loadedDriverPhone ?? "",
@@ -47,6 +53,7 @@ export function GoodsActionDialog({ action, allocation, onClose }: { action: Goo
   if (action === "dispatch") fields.push({ type: InputTypes.TEXT, name: "exit", label: "Gate / departure reference", required: true },
     { type: InputTypes.CHECKBOX, name: "confirmed", label: "Vehicle suitability and required transport conditions checked at departure" });
   if (action === "cancel") fields.push({ type: InputTypes.TEXTAREA, name: "evidence", label: "Reason and unloading/count-back evidence", required: true });
+  if (action === "revise") fields.push({ type: InputTypes.TEXTAREA, name: "evidence", label: "Unloading and count-back evidence", required: true });
   if (action === "deliver") {
     fields.push({ type: InputTypes.TEXT, name: "receiver", label: "Customer receiver", required: true }, { type: InputTypes.TEXT, name: "evidence", label: "Signed proof of delivery reference", required: true },
       { type: InputTypes.TEXTAREA, name: "condition", label: "Product and transport condition, shortages or damage", required: true });
@@ -64,12 +71,13 @@ export function GoodsActionDialog({ action, allocation, onClose }: { action: Goo
       : action === "clear" ? await clear({ ...base, domainEntitiesProductionOrdersClearFinishedGoodsDispatchRequest: { reason: values.reason, customerAuthorisationReference: values.authorisation, minimumRemainingShelfLifeDays: values.shelfLife, paymentOrCreditConfirmed: values.confirmed } })
       : action === "dispatch" ? await dispatch({ ...base, domainEntitiesProductionOrdersDispatchFinishedGoodsRequest: { exitReference: values.exit, vehicleInspected: values.confirmed, conditionsConfirmed: values.confirmed } })
       : action === "cancel" ? await cancel({ ...base, domainEntitiesFinishedGoodsRecallEvidenceRequest: { evidence: values.evidence } })
+      : action === "revise" ? await revise({ ...base, domainEntitiesFinishedGoodsRecallEvidenceRequest: { evidence: values.evidence } })
       : await deliver({ ...base, domainEntitiesProductionOrdersDeliverFinishedGoodsRequest: { receiverName: values.receiver, evidenceReference: values.evidence, conditionNotes: values.condition,
         lines: values.lines.map((l) => ({ finishedGoodsTransferNoteId: l.noteId, acceptedYield: l.accepted * l.unitsPerPack, damagedYield: l.damaged * l.unitsPerPack, shortYield: l.short * l.unitsPerPack })) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     onClose();
   });
-  return <FormDialog allowed={permission.allowed} title={`${labels[action]} · ${allocation.orderCode ?? "order"}`} description={action === "load" ? "Goods remain on site and reserved while the waybill is prepared." : "The server verifies the document, stock and quality requirements before saving."}
-    form={form} fields={fields} submitLabel={labels[action]} busy={loading.isLoading || clearing.isLoading || dispatching.isLoading || delivering.isLoading || cancelling.isLoading}
+  return <FormDialog allowed={permission.allowed} title={`${labels[action]} · ${allocation.orderCode ?? "order"}`} description={descriptions[action] ?? "The server verifies the document, stock and quality requirements before saving."}
+    form={form} fields={fields} submitLabel={labels[action]} busy={loading.isLoading || clearing.isLoading || dispatching.isLoading || delivering.isLoading || cancelling.isLoading || revising.isLoading}
     message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }

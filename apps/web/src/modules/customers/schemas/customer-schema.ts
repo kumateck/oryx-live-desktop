@@ -24,12 +24,16 @@ export type CustomerContact = z.infer<typeof contactsSchema>[number];
 
 
 const quotation = z.object({ id: z.string(), customerId: z.string().nullish(), customerName: text, currency, code: text, status: z.number().nullish(), validUntil: z.string().nullish(), approved: z.boolean().nullish(), totalValue: amount,
-  items: z.array(z.object({ id: z.string().nullish(), productName: text, quantity: amount, shippers: amount, loose: amount, productPackingName: text, unitPrice: amount, discountPercent: amount, totalValue: amount })).nullish(),
+  amendsQuotationId: z.string().nullish(), revision: z.number().nullish(), amendmentReason: text, amendmentAppliedAt: z.string().nullish(), supersededAt: z.string().nullish(),
+  revisions: z.array(z.object({ id: z.string(), code: text, revision: z.number().nullish(), status: z.number().nullish(), approved: z.boolean().nullish(), amendmentReason: text, createdAt: z.string().nullish(), amendmentAppliedAt: z.string().nullish(), supersededAt: z.string().nullish() })).nullish(),
+  items: z.array(z.object({ id: z.string().nullish(), productId: z.string().nullish(), productPackingId: z.string().nullish(), packPerShipper: amount, productName: text, quantity: amount, shippers: amount, loose: amount, productPackingName: text, unitPrice: amount, discountPercent: amount, totalValue: amount })).nullish(),
   approvals: z.array(z.object({ id: z.string().nullish(), order: z.number().nullish(), required: z.boolean().nullish(), status: z.number().nullish(), comments: text })).nullish() });
 function readQuotation(entry: z.infer<typeof quotation>) {
   return { id: entry.id, customerId: entry.customerId ?? null, customerName: entry.customerName ?? "Unnamed customer", currency: entry.currency?.symbol ?? null, code: entry.code ?? "No number", status: entry.status ?? 0, validUntil: entry.validUntil ?? null,
     approved: entry.approved === true, total: entry.totalValue,
-    items: (entry.items ?? []).map((line, index) => ({ id: line.id ?? `line-${index}`, product: line.productName ?? "Unnamed product", packing: line.productPackingName, quantity: line.quantity, shippers: line.shippers, loose: line.loose, unitPrice: line.unitPrice, discount: line.discountPercent, total: line.totalValue })),
+    amendsQuotationId: entry.amendsQuotationId ?? null, revision: entry.revision ?? 0, amendmentReason: entry.amendmentReason, amendmentAppliedAt: entry.amendmentAppliedAt ?? null, supersededAt: entry.supersededAt ?? null,
+    revisions: (entry.revisions ?? []).map((item) => ({ id: item.id, code: item.code ?? "No number", revision: item.revision ?? 0, status: item.status ?? 0, approved: item.approved === true, reason: item.amendmentReason, createdAt: item.createdAt ?? null, appliedAt: item.amendmentAppliedAt ?? null, supersededAt: item.supersededAt ?? null })),
+    items: (entry.items ?? []).map((line, index) => ({ id: line.id ?? `line-${index}`, productId: line.productId ?? null, packingId: line.productPackingId ?? null, perShipper: line.packPerShipper, product: line.productName ?? "Unnamed product", packing: line.productPackingName, quantity: line.quantity, shippers: line.shippers, loose: line.loose, unitPrice: line.unitPrice, discount: line.discountPercent, total: line.totalValue })),
     approvals: (entry.approvals ?? []).map((stage, index) => ({ id: stage.id ?? `stage-${index}`, order: stage.order ?? index + 1, required: stage.required === true, status: stage.status ?? 0, comments: stage.comments })).sort((a, b) => a.order - b.order) };
 }
 export const quotationSchema = quotation.transform(readQuotation);
@@ -64,10 +68,17 @@ const quotationLine = z.object({ product: chosen("Choose the product"), packing:
   });
 /** Total packs on a quotation line: full shippers times packs per shipper, plus loose packs. */
 export const orderedPacks = (line: { shippers: number; loose: number; perShipper: number }) => packsFrom(line.shippers, line.loose, line.perShipper);
+const quotationItems = z.array(quotationLine).min(1, "Add at least one item").superRefine((lines, context) => { const seen = new Set<string>();
+  lines.forEach((line, index) => { if (!line.product || !line.packing) return; const key = `${line.product.value}|${line.packing.value}`;
+    if (seen.has(key)) context.addIssue({ code: "custom", path: [index, "packing"], message: "This product and packing style is already on the quotation" }); seen.add(key); }); });
 export const quotationFormSchema = z.object({ code: z.string().trim().min(1, "Enter the quotation number").max(100, "Keep the number under 100 characters"),
   validUntil: z.date({ message: "Choose how long the quotation is valid" }).nullable().refine((value): boolean => Boolean(value), "Choose how long the quotation is valid"),
-  items: z.array(quotationLine).min(1, "Add at least one item").superRefine((lines, context) => { const seen = new Set<string>();
-    lines.forEach((line, index) => { if (!line.product || !line.packing) return; const key = `${line.product.value}|${line.packing.value}`;
-      if (seen.has(key)) context.addIssue({ code: "custom", path: [index, "packing"], message: "This product and packing style is already on the quotation" }); seen.add(key); }); }) });
+  // Only an amendment records a reason; the two forms share one shape so they share the line editor.
+  reason: z.string(), items: quotationItems });
 export type QuotationFormValues = z.infer<typeof quotationFormSchema>;
 export type QuotationLineValues = z.infer<typeof quotationLine>;
+/** The customer's change to an ordered quotation: every line the order should now have, and why. */
+export const amendmentFormSchema = z.object({ code: z.string(), reason: z.string().trim().min(5, "Record why the customer changed the order").max(450, "Keep the reason under 450 characters"),
+  validUntil: z.date({ message: "Choose how long the amendment is valid" }).nullable().refine((value): boolean => Boolean(value), "Choose how long the amendment is valid"),
+  items: quotationItems });
+

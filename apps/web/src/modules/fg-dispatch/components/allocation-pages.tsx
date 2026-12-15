@@ -21,12 +21,13 @@ import { PrintButton } from "@/shared/print/print-button";
 import { usePageSearch } from "@/shared/search/page-search";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery, useGetApiV1ProductionOrdersAllocateQuery } from "../api/dispatch-api";
-import { allocationKinds, allocationPath, allocationsPath, audit, dispatchPermissions, nextStep, packingRows, packingTotals, stepLabels, type AllocationKind, type DispatchStep } from "../lib/dispatch";
+import { allocationKinds, allocationPath, allocationsPath, audit, dispatchPermissions, needsRevision, nextStep, packingRows, packingTotals, stepLabels, type AllocationKind, type DispatchStep } from "../lib/dispatch";
 import { allocationRowsSchema, allocationSchema, type Allocation } from "../schemas/dispatch-schema";
 import { PackingListPrint, PackingListTable } from "./packing-list-view";
 import { CostingConfirmationDialog } from "./costing-confirmation-dialog";
 import { GoodsActionDialog, goodsKeys } from "./goods-action-dialog";
 import { DeliveryEvidence } from "./delivery-evidence";
+import { RevisionNotice } from "./revision-notice";
 import { AllocationDocuments } from "./allocation-documents";
 import { ProformaDialog } from "./proforma-dialog";
 import { WaybillDialog } from "./waybill-dialog";
@@ -67,7 +68,7 @@ export function AllocationListPage() {
     column.accessor((row) => row.customer.name, { id: "customer", header: "Customer", cell: ({ row }) => <span className="break-words">{row.original.customer.name}</span> }),
     column.accessor((row) => row.createdAt ?? "", { id: "created", header: "Created", size: 170, cell: ({ row }) => <div><div>{formatDate(row.original.createdAt) ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.products.length} {row.original.products.length === 1 ? "product" : "products"}</div></div> }),
     column.display({ id: "movement", header: "Loaded and delivered", size: 210, cell: ({ row }) => <div><div>Loaded {formatDate(row.original.loadedAt) ?? "not yet"}</div><div className="text-xs text-muted-foreground">Delivered {formatDate(row.original.deliveredAt) ?? "not yet"}</div></div> }),
-    column.display({ id: "documents", header: "Documents", size: 190, cell: ({ row }) => <div className="flex flex-wrap gap-1">{row.original.rejected ? <ApprovalBadge approved={false} rejected /> : null}<Badge variant={row.original.hasInvoice ? "default" : "outline"}>Proforma {row.original.hasInvoice ? "raised" : "missing"}</Badge>
+    column.display({ id: "documents", header: "Documents", size: 190, cell: ({ row }) => <div className="flex flex-wrap gap-1">{needsRevision(row.original) ? <Badge variant="destructive">Revise: order changed</Badge> : null}{row.original.rejected ? <ApprovalBadge approved={false} rejected /> : null}<Badge variant={row.original.hasInvoice ? "default" : "outline"}>Proforma {row.original.hasInvoice ? "raised" : "missing"}</Badge>
       <Badge variant={row.original.hasWaybill ? "default" : "outline"}>Waybill {row.original.hasWaybill ? "raised" : "missing"}</Badge></div> }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => { const step = nextStep(row.original);
       return <TableMenu label={`Actions for order ${row.original.orderCode ?? "without a reference number"}`} items={[{ id: "view", label: "View", icon: Eye, to: allocationPath(row.original.id) },
@@ -90,7 +91,7 @@ export function AllocationListPage() {
  * The server enforces the same rule. Returns what the edit dialog needs, or null.
  */
 function editablePackingList(allocation: Allocation) {
-  if (allocation.approved || allocation.status !== 0 || allocation.hasInvoice || allocation.hasWaybill || !allocation.orderId) return null;
+  if (allocation.approved || allocation.status !== 0 || allocation.revisionRequiredAt || allocation.hasInvoice || allocation.hasWaybill || !allocation.orderId) return null;
   const lines = allocation.products.flatMap((product) => product.sources.flatMap((source) => product.productId && source.noteId ? [{ productId: product.productId, packingId: product.packingId, noteId: source.noteId, packs: source.quantity }] : []));
   return lines.length > 0 ? { orderId: allocation.orderId, list: { id: allocation.id, lines, ...(allocation.fefoExceptionReason ? { fefoExceptionReason: allocation.fefoExceptionReason } : {}) } } : null;
 }
@@ -104,6 +105,8 @@ function Detail({ allocation }: { allocation: Allocation }) {
   const kind: AllocationKind = allocation.approved ? 1 : 0;
   const editable = useMemo(() => editablePackingList(allocation), [allocation]);
   const step = nextStep(allocation);
+  // Flagged by a change to the customer's order: only revising it moves it on.
+  const held = needsRevision(allocation);
   const totals = packingTotals(packingRows(allocation.products.map((product) => ({ name: product.name, sources: product.sources }))));
   const back = `${allocationsPath}?type=${kind}`;
   // Its review (the "Checked by" step before approval); "Edit packing list" corrects it while it is in review.
@@ -113,11 +116,13 @@ function Detail({ allocation }: { allocation: Allocation }) {
     <PageHeader title={`Packing list · ${allocation.orderCode ?? "order"}`} crumbs={[{ label: allocationKinds[kind].title, to: back }, { label: allocation.orderCode ?? "Packing list" }]} actions={<>
       <PrintButton preview={(close) => <PackingListPrint allocation={allocation} onClose={close} />} />
       {editable && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil />Edit packing list</Button> : null}
-      {!allocation.hasInvoice && allocation.status !== 5 && has(dispatchPermissions.generateProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setInvoicing(true)}><FileText />Generate proforma invoice</Button> : null}
+      {!allocation.hasInvoice && allocation.status !== 5 && !held && has(dispatchPermissions.generateProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setInvoicing(true)}><FileText />Generate proforma invoice</Button> : null}
       {step && has(stepPermission(step)) ? <Button type="button" size="sm" onClick={() => setActing(step)}>{stepLabels[step]}</Button> : null}
     </>} />
     <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={allocation.approved} rejected={allocation.rejected} />
-      <Badge variant={allocation.hasInvoice ? "secondary" : "outline"}>Proforma {allocation.hasInvoice ? allocation.invoiceCode ?? "raised" : "missing"}</Badge><Badge variant={allocation.hasWaybill ? "secondary" : "outline"}>Waybill {allocation.hasWaybill ? "raised" : "missing"}</Badge></div>
+      <Badge variant={allocation.hasInvoice ? "secondary" : "outline"}>Proforma {allocation.hasInvoice ? allocation.invoiceCode ?? "raised" : "missing"}</Badge><Badge variant={allocation.hasWaybill ? "secondary" : "outline"}>Waybill {allocation.hasWaybill ? "raised" : "missing"}</Badge>
+      {allocation.revisionNumber > 0 ? <Badge variant="outline">Revision {allocation.revisionNumber}</Badge> : null}{allocation.revisedAt ? <Badge variant="destructive">Retired</Badge> : null}</div>
+    <RevisionNotice allocation={allocation} />
     <ReviewPanel record={review} label="packing list" keys={{ confirm: "CanReviewPackingList", return: "CanReturnPackingList", resubmit: orderPermissions.generatePackingList }} />
     {allocation.rejected ? <RejectionNotice modelType="AllocateProductionOrder" modelId={allocation.id} label="packing list" require={orderPermissions.generatePackingList} hint={editable ? "Use Edit packing list to correct it." : undefined} /> : null}
     {!allocation.approved && !allocation.rejected && !inReview ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">This packing list is waiting for approval. It can be invoiced, loaded and shipped once it is approved.</p> : null}
@@ -131,11 +136,11 @@ function Detail({ allocation }: { allocation: Allocation }) {
       <DetailItem label="Production order" value={allocation.orderId ? <Link className="text-primary underline-offset-2 hover:underline" to={`/crm/production-order/${allocation.orderId}`}>{allocation.orderCode ?? "Open order"}</Link> : allocation.orderCode} /></DetailGroup>
     <AllocationDocuments allocation={allocation} />
     <div className="flex flex-wrap gap-2">
-      {allocation.approved && !allocation.dispatchedAt && allocation.status !== 5 ? (["load", "waybill", "costing"] as const).filter((action) => action !== step && has(stepPermission(action)) &&
+      {allocation.approved && !allocation.dispatchedAt && allocation.status !== 5 && !held ? (["load", "waybill", "costing"] as const).filter((action) => action !== step && has(stepPermission(action)) &&
         (action === "load" ? !allocation.loadedAt : action === "waybill" ? !allocation.hasWaybill : !allocation.costingConfirmedAt)).map((action) => <Button key={action} size="sm" variant="outline" onClick={() => setActing(action)}>{stepLabels[action]}</Button>) : null}
-      {!allocation.dispatchedAt && allocation.status !== 5 && has(goodsKeys.clear) && !allocation.commercialClearedAt ? <Button size="sm" variant="outline" onClick={() => setActing("clear")}>Commercial clearance</Button> : null}
+      {!allocation.dispatchedAt && allocation.status !== 5 && !held && has(goodsKeys.clear) && !allocation.commercialClearedAt ? <Button size="sm" variant="outline" onClick={() => setActing("clear")}>Commercial clearance</Button> : null}
     </div>
-    {!allocation.dispatchedAt && !allocation.deliveredAt && allocation.status !== 5 && has(goodsKeys.cancel) ? <Button size="sm" variant="outline" onClick={() => setCancelling(true)}>Cancel / count goods back</Button> : null}
+    {!allocation.dispatchedAt && !allocation.deliveredAt && allocation.status !== 5 && !held && has(goodsKeys.cancel) ? <Button size="sm" variant="outline" onClick={() => setCancelling(true)}>Cancel / count goods back</Button> : null}
     {cancelling ? <GoodsActionDialog action="cancel" allocation={allocation} onClose={() => setCancelling(false)} /> : null}
     <KeyFacts><KeyFact label="Vehicle / bay" value={allocation.loadedVehicle ?? "Not loaded"} note={allocation.loadingLocation ?? undefined} />
       <KeyFact label="Departed" value={formatDateTime(allocation.dispatchedAt) ?? "On site"} note={allocation.exitReference ?? undefined} />

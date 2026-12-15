@@ -68,6 +68,7 @@ function open(address: string, permissions: string[], record: object = allocatio
     if (url.pathname === "/api/v1/production-orders/allocate" && input.method === "GET") return Response.json({ data: [record], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname === "/api/v1/production-orders/allocate/a-1" && input.method === "GET") return Response.json(record);
     if (url.pathname === "/api/v1/finished-goods/allocations/a-1/load") return new Response(null, { status: 204 });
+    if (url.pathname === "/api/v1/finished-goods/allocations/a-1/revise") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/allocate/a-1" && input.method === "PUT") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/o-1") return Response.json(productionOrder);
     if (url.pathname === "/api/v1/production-schedule/approved-products/product/p1") return Response.json(batches);
@@ -274,4 +275,30 @@ it("shows a rejected packing list as rejected, not as waiting for approval", asy
   expect(await screen.findByText("This packing list was rejected")).toBeTruthy();
   expect(screen.queryByText(/waiting for approval. It can be invoiced/)).toBeNull();
   expect(screen.getByRole("button", { name: "Edit packing list" })).toBeTruthy();
+});
+
+it("holds a packing list flagged by a change to the customer's order until a holder of the revise key revises it", async () => {
+  const user = userEvent.setup();
+  const flagged = allocation({ status: 0, revisionRequiredAt: "2026-12-15T09:00:00Z", revisionRequiredReason: "Quotation QT-7-R1 changed the customer order: customer PO revision 2" });
+  // Without the key: the reason is shown, the list goes no further and nothing can revise it.
+  open("/crm/allocations/a-1", ["CanViewAllocatedProductionOrders", "CanLoadFinishedGoods", "CanCancelFinishedGoodsAllocation"], flagged);
+  expect(await screen.findByText(/customer PO revision 2/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Record loading" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Cancel / count goods back" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Revise packing list" })).toBeNull();
+  cleanup();
+  const { calls } = open("/crm/allocations/a-1", ["CanViewAllocatedProductionOrders", "CanReviseFinishedGoodsPackingList"], flagged);
+  await user.click(await screen.findByRole("button", { name: "Revise packing list" }));
+  const dialog = await screen.findByRole("dialog");
+  expect(within(dialog).getByText(/voids the list's unpaid invoice/)).toBeTruthy();
+  await user.type(within(dialog).getByLabelText(/Unloading and count-back evidence/), "Truck unloaded, 370 packs counted back.");
+  await user.click(within(dialog).getByRole("button", { name: "Revise packing list" }));
+  await waitFor(() => expect(calls.filter((call) => call.method === "POST")).toEqual([{ method: "POST", path: "/api/v1/finished-goods/allocations/a-1/revise", search: "", body: { evidence: "Truck unloaded, 370 packs counted back." } }]));
+}, 20_000);
+
+it("marks a retired list and links a revision to the list it replaced", async () => {
+  open("/crm/allocations/a-1", ["CanViewAllocatedProductionOrders"], allocation({ status: 5, cancelledAt: "2026-12-15T10:00:00Z", revisedAt: "2026-12-15T10:00:00Z", revisionNumber: 1, revisionOfId: "a-0" }));
+  expect(await screen.findByText(/Retired for revision/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Open the retired list" }).getAttribute("href")).toBe("/crm/allocations/a-0");
+  expect(screen.getByText("Revision 1")).toBeTruthy();
 });
