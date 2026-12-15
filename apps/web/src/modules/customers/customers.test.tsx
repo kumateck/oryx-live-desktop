@@ -26,12 +26,12 @@ it("splits quantities into shippers, totals a discounted line and says what a qu
     .toEqual(["send", null, null, "convert", null]);
   expect(customerFormSchema.safeParse({ name: "Ac", address: "", email: "x", phone: "12" }).error?.issues.map((issue) => issue.path[0])).toEqual(["name", "address", "email", "phone"]);
   const line = { product: { value: "p1", label: "P" }, packing: { value: "k1", label: "K" }, perShipper: 10, shippers: 0, loose: 5, unitPrice: Number.NaN, discount: 0, fromAgreement: null };
-  expect(quotationFormSchema.safeParse({ code: "Q-1", validUntil: new Date(), items: [line, line] }).error?.issues[0]?.message).toBe("This product and packing style is already on the quotation");
+  expect(quotationFormSchema.safeParse({ code: "Q-1", reason: "", validUntil: new Date(), items: [line, line] }).error?.issues[0]?.message).toBe("This product and packing style is already on the quotation");
 });
 
 it("takes orders as shippers and loose packs and totals them in packs", () => {
   const line = { product: { value: "p1", label: "P" }, packing: { value: "k1", label: "K" }, perShipper: 80, shippers: 25, loose: 10, unitPrice: Number.NaN, discount: 0, fromAgreement: null };
-  const parse = (patch: object) => quotationFormSchema.safeParse({ code: "Q-1", validUntil: new Date(), items: [{ ...line, ...patch }] });
+  const parse = (patch: object) => quotationFormSchema.safeParse({ code: "Q-1", reason: "", validUntil: new Date(), items: [{ ...line, ...patch }] });
   expect(orderedPacks(line)).toBe(2010);
   expect(orderedPacks({ ...line, shippers: Number.NaN })).toBe(10);
   expect(parse({}).success).toBe(true);

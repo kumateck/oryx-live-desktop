@@ -139114,6 +139114,67 @@
           }
         }
       }
+    },
+    "/api/v1/finished-goods/allocations/{id}/revise": {
+      "post": {
+        "tags": [
+          "FinishedGoods"
+        ],
+        "summary": "Retires a packing list flagged by a customer order change; fulfilment starts again from a new packing list.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.RecallEvidenceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.RecallEvidenceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.RecallEvidenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -169542,6 +169603,11 @@
       "DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto": {
         "type": "object",
         "properties": {
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "fefoExceptionReason": {
             "type": "string",
             "nullable": true
@@ -169652,10 +169718,42 @@
           "hasWayBill": {
             "type": "boolean"
           },
-          "approvalRejectedAt": {
+          "cancelledAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "cancellationReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "revisionRequiredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revisionRequiredByQuotationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "revisionRequiredReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "revisedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revisionOfId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "revisionNumber": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false

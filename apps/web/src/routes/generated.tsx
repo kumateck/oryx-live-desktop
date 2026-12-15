@@ -118,7 +118,10 @@ export const routes: RouteObject[] = [
         ] },
         { path: "quotations", Component: Outlet, children: [
           { path: ":id", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/page")).default }) }
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/page")).default }) },
+            { path: "amend", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/amend/page")).default }) }
+            ] }
           ] }
         ] }
       ] },
