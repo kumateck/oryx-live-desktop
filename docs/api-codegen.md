@@ -1,3 +1,12 @@
+Customer-held finished goods (2026-12-15) add `POST /api/v1/production-schedule/batch-plan`
+(`CanCreateProductSchedule`) with its three `ScheduleBatchPlan` schemas, `POST
+/api/v1/production-orders/allocate/from-transfer-note/{transferNoteId}` (`CanGeneratePackingList`) with its request
+schema, the optional `customerId` on the FGTN create request, `customerId` / `customerName` on the FGTN DTO, and the optional
+`ownDepartment` query on the production order list and detail reads.
+Import with `bun scripts/import-fg-customer-orders.ts EXPORT.json`, then regenerate and check. Digest
+`41fcb3821114b44b945770352160b0b8376750ae00a809ddeb6f636efdc3bef2`; removing only these additions restores
+`372e4adb…9367`. Deploy the backend with its `AddFinishedGoodsTransferNoteCustomer` migration first.
+
 Costing adds typed operations to delete a price-list revision and prepare a
 correction under its existing revision number. The detail response includes
 optional links to the parent revision and any open correction. The typed

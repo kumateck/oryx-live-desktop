@@ -4290,6 +4290,9 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   isPartial?: boolean;
   isFulfilled?: boolean;
   approvalRejectedAt?: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
+  customerHoldReleasedAt?: string | null;
 };
 export type DomainEntitiesWarehousesDistributedFinishedProductStatus = 0 | 1;
 export type DomainEntitiesWarehousesDistributedFinishedProductDto = {

@@ -1,5 +1,6 @@
 import { analyticalApi } from "@/shared/api/generated/analytical";
 import { productionApi } from "@/shared/api/generated/production";
+import { salesApi } from "@/shared/api/generated/sales";
 import { settingsApi } from "@/shared/api/generated/settings";
 import { warehouseApi } from "@/shared/api/generated/warehouse";
 import { addTags } from "@/shared/api/add-tags";
@@ -74,3 +75,5 @@ export const testRequestApi = analyticalApi.enhanceEndpoints({
 });
 export const { useGetApiV1QaAnalyticalTestsActivityStepByActivityStepIdQuery, usePostApiV1QaAnalyticalTestsMutation } = testRequestApi;
 export const { usePostApiV1CollectionMutation } = settingsApi;
+/** The customers a finished goods transfer can be made for. */
+export const { useGetApiV1CustomersQuery } = salesApi;

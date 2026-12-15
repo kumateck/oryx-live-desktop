@@ -1,7 +1,7 @@
 import { StockQualityActions } from "@/modules/fg-dispatch/public";
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Check, Eye } from "lucide-react";
+import { ArrowRight, Check, Eye, PackagePlus } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -28,6 +28,12 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { canCount, countText, emptyCount, fgCount, fgText, yieldOf } from "@/shared/packing/fg-quantity";
 import { approveSchema, audit, notePath, notePermissions, noteRowsSchema, noteSchema, notesPath, useApproveTransferNoteMutation, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteByIdQuery,
   useGetApiV1ProductionScheduleFinishedGoodsTransferNoteQuery, type ApproveValues, type TransferNote } from "./notes";
+import { GeneratePackingDialog } from "./generate-packing-dialog";
+
+/** A received transfer for a customer, with whole packs still free, can be turned into packing lists. */
+const canGenerate = (note: TransferNote) => note.approved && note.heldForCustomer && note.available > 0;
+/** Who the goods are for: a customer, general stock, or a customer's leftover released to general stock. */
+const destination = (note: TransferNote) => !note.customer ? "General stock" : note.heldForCustomer ? note.customer.name : `General stock (left over from ${note.customer.name})`;
 
 const fields = (baseName: string | null, perPack: number | null): WizardField<ApproveValues>[] => [
   { type: InputTypes.NUMBER, name: "shippers", label: "Shippers received", min: 0, step: 1 },
@@ -87,6 +93,7 @@ export function NoteListPage() {
   const [params, setParams] = useSearchParams();
   const approved = params.get("status") === "1";
   const [approving, setApproving] = useState<TransferNote | null>(null);
+  const [generating, setGenerating] = useState<TransferNote | null>(null);
   const [busy, setBusy] = useState(false);
   const search = usePageSearch("transfer notes", busy);
   const table = useServerTable({ pageSize: 50, resetKey: `${search}|${approved}` });
@@ -96,7 +103,7 @@ export function NoteListPage() {
   const meta = pageMeta(query.data, table, rows.length);
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
   const columns = useMemo(() => column.columns([
-    column.accessor("productName", { header: "Product", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName}</div><div className="text-xs text-muted-foreground">Batch {row.original.batchNumber ?? "–"}</div></div> }),
+    column.accessor("productName", { header: "Product", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName}</div><div className="text-xs text-muted-foreground">Batch {row.original.batchNumber ?? "–"} · for {destination(row.original)}</div></div> }),
     column.accessor((row) => row.made ?? "", { id: "made", header: "Manufactured", size: 140, cell: ({ row }) => formatMonthYear(row.original.made) ?? "–" }),
     column.accessor((row) => row.expires ?? "", { id: "expires", header: "Expires", size: 130, cell: ({ row }) => formatMonthYear(row.original.expires) ?? "–" }),
     column.accessor((row) => row.packing ?? "", { id: "packing", header: "Packing", size: 190, cell: ({ row }) => <div><div>{row.original.packing ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.perShipper ? `${row.original.perShipper} per shipper` : "No shipper size"}</div></div> }),
@@ -105,6 +112,7 @@ export function NoteListPage() {
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for batch ${row.original.batchNumber ?? "without a batch number"}`} items={[
       { id: "view", label: "View", icon: Eye, to: notePath(row.original.id) },
       !row.original.approved && !row.original.rejected && { id: "approve", label: "Receive", icon: Check, require: notePermissions.approve, onSelect: () => setApproving(row.original) },
+      canGenerate(row.original) && { id: "generate", label: "Generate packing list", icon: PackagePlus, require: notePermissions.generatePackingList, onSelect: () => setGenerating(row.original) },
     ]} /> }),
   ]), []);
   return <section className="page-fill">
@@ -118,16 +126,19 @@ export function NoteListPage() {
       error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned transfer notes the app could not read." : null}
       emptyTitle={search.trim() ? "No transfer notes match this search" : approved ? "No approved transfers" : "No transfers waiting"} emptyDescription={search.trim() ? "Search by product or batch." : "A transfer note is raised when production sends packed product to the store."} />
     {approving ? <ApproveNoteDialog key={approving.id} note={approving} onClose={() => setApproving(null)} /> : null}
+    {generating ? <GeneratePackingDialog key={generating.id} note={generating} onClose={() => setGenerating(null)} /> : null}
   </section>;
 }
 
 function Detail({ note }: { note: TransferNote }) {
   const { has } = useAccess();
   const [approving, setApproving] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const show = (value: number) => fgText(value, note.layout);
   return <article className="min-w-0 space-y-4">
     <PageHeader title={note.productName} crumbs={[{ label: "Finished goods transfer notes", to: notesPath }, { label: note.number ?? note.batchNumber ?? "Transfer note" }]}
-      actions={!note.approved && !note.rejected && has(notePermissions.approve) ? <Button type="button" size="sm" onClick={() => setApproving(true)}><Check />Receive transfer</Button> : null} />
+      actions={!note.approved && !note.rejected && has(notePermissions.approve) ? <Button type="button" size="sm" onClick={() => setApproving(true)}><Check />Receive transfer</Button>
+        : canGenerate(note) && has(notePermissions.generatePackingList) ? <Button type="button" size="sm" onClick={() => setGenerating(true)}><PackagePlus />Generate packing list</Button> : null} />
     <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={note.approved} rejected={note.rejected} waitingLabel="Awaiting warehouse receipt" />
       <span className="text-sm text-muted-foreground">{[note.number, `Created ${formatDate(note.createdAt) ?? "on an unrecorded date"}`, note.createdBy ? `by ${note.createdBy}` : null, note.qar ? `QAR ${note.qar}` : null].filter(Boolean).join(" · ")}</span></div>
     {note.rejected ? <RejectionNotice modelType="FinishedGoodsTransferNote" modelId={note.id} label="transfer note" require={notePermissions.create} /> : null}
@@ -147,6 +158,7 @@ function Detail({ note }: { note: TransferNote }) {
     <div className="grid gap-3 lg:grid-cols-2">
       <DetailGroup title="Product and batch">
         <DetailItem label="Product" value={note.productName} /><DetailItem label="Generic name" value={note.genericName} /><DetailItem label="Product code" value={note.productCode} /><DetailItem label="Category" value={note.category} />
+        <DetailItem label="For" value={destination(note)} />
         <DetailItem label="Batch number" value={note.batchNumber} /><DetailItem label="Manufactured" value={formatMonthYear(note.made)} /><DetailItem label="Expires" value={formatMonthYear(note.expires)} /><DetailItem label="QAR number" value={note.qar} />
       </DetailGroup>
       <DetailGroup title="Transfer quantities">
@@ -159,6 +171,7 @@ function Detail({ note }: { note: TransferNote }) {
       unitsPerPack={note.layout.baseUnitsPerPack ?? 0} packsPerShipper={note.perShipper} packingName={note.packing ?? ""} />
     {note.notes ? <section className="space-y-1 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">Notes</h2><RichTextView html={note.notes} className="text-sm" /></section> : null}
     {approving ? <ApproveNoteDialog note={note} onClose={() => setApproving(false)} /> : null}
+    {generating ? <GeneratePackingDialog note={note} onClose={() => setGenerating(false)} /> : null}
   </article>;
 }
 export function NoteDetailPage() {

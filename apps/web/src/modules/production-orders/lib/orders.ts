@@ -2,6 +2,31 @@ import { splitPacking } from "@/modules/customers/lib/customers";
 
 export const ordersPath = "/crm/production-order";
 export const orderPath = (id: string) => `${ordersPath}/${id}`;
+/** Production planning's read-only view: only orders, and lines, for products of the user's own department. */
+export const departmentOrdersPath = "/production/orders";
+export const departmentOrderPath = (id: string) => `${departmentOrdersPath}/${id}`;
+
+/**
+ * Where an order is seen from. CRM works for the whole company: every product, creating orders and packing lists.
+ * Production planning reads the orders for its own department's products and changes nothing.
+ */
+export type OrderView = "crm" | "department";
+export const orderViews = {
+  crm: { eyebrow: "CRM", list: ordersPath, item: orderPath, ownDepartment: false },
+  department: { eyebrow: "PRODUCTION PLANNING", list: departmentOrdersPath, item: departmentOrderPath, ownDepartment: true },
+} as const satisfies Record<OrderView, { eyebrow: string; list: string; item: (id: string) => string; ownDepartment: boolean }>;
+
+/** A quotation chosen elsewhere, to start creating its order on the production order page. Passed as router state. */
+export interface OrderStart { customer: { value: string; label: string }; quotation: { value: string; label: string } }
+export function readOrderStart(state: object | null | undefined): OrderStart | null {
+  if (!state || !("orderStart" in state)) return null;
+  const start = state.orderStart;
+  if (!start || typeof start !== "object" || !("customer" in start) || !("quotation" in start)) return null;
+  const option = (value: object | null): { value: string; label: string } | null => value && "value" in value && "label" in value && typeof value.value === "string" && typeof value.label === "string" ? { value: value.value, label: value.label } : null;
+  const customer = typeof start.customer === "object" ? option(start.customer) : null;
+  const quotation = typeof start.quotation === "object" ? option(start.quotation) : null;
+  return customer && quotation ? { customer, quotation } : null;
+}
 export const audit = { module: "Finished Goods Warehouse", subModule: "Production Orders" } as const;
 export const orderPermissions = { view: "CanViewOrder", convert: "ConvertCustomerQuotation", generatePackingList: "CanGeneratePackingList", edit: "CanEditOrder" } as const;
 /** The numbers are the server's. */

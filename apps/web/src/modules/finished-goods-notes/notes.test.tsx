@@ -44,7 +44,7 @@ it("adds up a product's stock per transfer, each with its own packing style", ()
 const note = { id: "n1", isApproved: false, totalQuantity: 250, quantityPerPack: 1, remainingQuantity: 0, productPacking: { id: "k1", name: "10 x 10", packPerShipper: 100 },
   batchManufacturingRecord: { batchNumber: "B-1", manufacturingDate: "2026-01-15T00:00:00Z", expiryDate: "2028-01-31T00:00:00Z", productionScheduleProduct: { product: { id: "p1", name: "Dicnac 100", code: "FP-1" } } } };
 interface Call { method: string; path: string; search: string; body?: unknown }
-function open(address: string, permissions: string[], shown = note) {
+function open(address: string, permissions: string[], shown: object = note) {
   const backend = stubBackend({ permissions });
   rememberSession();
   const calls: Call[] = [];
@@ -56,12 +56,16 @@ function open(address: string, permissions: string[], shown = note) {
     if (url.pathname === "/api/v1/production-schedule/finished-goods-transfer-note") return Response.json({ data: [shown], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname === "/api/v1/production-schedule/finished-goods-transfer-note/n1") return Response.json(shown);
     if (url.pathname === "/api/v1/production-schedule/finished-goods-transfer-note/n1/approve") return new Response(null, { status: 204 });
+    if (url.pathname === "/api/v1/production-orders/allocate/from-transfer-note/n1") return calls.filter((call) => call.method === "POST").length === 1
+      ? Response.json({ title: "FinishedGoods.Fefo", detail: "Use available earlier-expiring stock first, or record the authorised FEFO exception reason.", status: 400, errors: [{ code: "FinishedGoods.Fefo", description: "Use available earlier-expiring stock first, or record the authorised FEFO exception reason." }] }, { status: 400 })
+      : Response.json(["a1"]);
+    if (url.pathname === "/crm/allocations/a1") return Response.json({});
     if (url.pathname === "/api/v1/production-schedule/approved-products") return Response.json([{ product: { id: "p1", code: "FP-1", name: "Dicnac 100" }, totalQuantity: 250, totalRemainingQuantity: 90, stocks: [{ transferNoteId: "n1", productPackingId: "k1", packingStyle: "10 x 10", quantityPerPack: 1, packsPerShipper: 100, sent: 250, received: 240, physical: 240, reserved: 150, available: 90 }] }]);
     if (url.pathname === "/api/v1/production-schedule/approved-products/p1") return Response.json([{ ...note, isApproved: true, quantityReceived: 240 }]);
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/warehouse/finished-goods-transfer-notes", element: <TransferNotesRoute /> },
-    { path: "/warehouse/finished-goods-transfer-notes/:id", element: <NoteDetailPage /> }, { path: "/warehouse/approved-products", element: <ApprovedProductsRoute /> }], { initialEntries: [address] });
+    { path: "/warehouse/finished-goods-transfer-notes/:id", element: <NoteDetailPage /> }, { path: "/crm/allocations/:id", element: <p>Packing list opened</p> }, { path: "/warehouse/approved-products", element: <ApprovedProductsRoute /> }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return calls;
 }
@@ -127,4 +131,40 @@ it("lists approved products with transferred, received and remaining in shippers
   expect(screen.getAllByText("2 shippers · 40 loose")[0]).toBeTruthy();
   expect(screen.getByText("0 shippers · 90 loose")).toBeTruthy();
   expect(screen.queryByRole("columnheader", { name: /Shippers and loose/ })).toBeNull();
+});
+
+const received = { ...note, isApproved: true, approved: true, quantityReceived: 250, availableQuantity: 250, customerId: "c1", customerName: "Hospital" };
+
+it("generates the packing list from a received transfer for its customer, asking for a FEFO reason when needed", async () => {
+  const calls = open("/warehouse/finished-goods-transfer-notes/n1", ["CanViewFgtn", "CanGeneratePackingList"], received);
+  expect(await screen.findByText("Hospital")).toBeTruthy();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Generate packing list" }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: "Generate packing list" }));
+  const reason = await within(dialog).findByRole("textbox", { name: "Authorised FEFO exception reason" });
+  await user.type(reason, "Customer asked for this batch, QA memo Q-9");
+  await user.click(within(dialog).getByRole("button", { name: "Generate packing list" }));
+  expect(await screen.findByText("Packing list opened")).toBeTruthy();
+  expect(calls.filter((call) => call.method === "POST").map((call) => call.body)).toEqual([{ fefoExceptionReason: null }, { fefoExceptionReason: "Customer asked for this batch, QA memo Q-9" }]);
+}, 20_000);
+
+it("offers no packing list without the key, for general stock, or before receipt", async () => {
+  const calls = open("/warehouse/finished-goods-transfer-notes/n1", ["CanViewFgtn"], received);
+  expect(await screen.findByText("Hospital")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Generate packing list" })).toBeNull();
+  cleanup();
+  open("/warehouse/finished-goods-transfer-notes/n1", ["CanViewFgtn", "CanGeneratePackingList"], { ...received, customerId: undefined, customerName: undefined });
+  expect(await screen.findByText("General stock")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Generate packing list" })).toBeNull();
+  cleanup();
+  // What was left after the customer's orders were filled is general stock now.
+  open("/warehouse/finished-goods-transfer-notes/n1", ["CanViewFgtn", "CanGeneratePackingList"], { ...received, customerHoldReleasedAt: "2026-12-15T10:00:00Z" });
+  expect(await screen.findByText("General stock (left over from Hospital)")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Generate packing list" })).toBeNull();
+  cleanup();
+  open("/warehouse/finished-goods-transfer-notes/n1", ["CanViewFgtn", "CanGeneratePackingList"], { ...note, customerId: "c1", customerName: "Hospital" });
+  expect(await screen.findByText("Hospital")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Generate packing list" })).toBeNull();
+  expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
 });

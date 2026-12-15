@@ -165,6 +165,30 @@ export const navigationCatalog = [
     ]
   },
   {
+    "id": "crm",
+    "label": "CRM",
+    "items": [
+      {
+        "id": "crm.customer-management",
+        "label": "Customer Management",
+        "path": "/crm/customers",
+        "permissions": [
+          "CanViewCustomers",
+          "ViewCustomerCreditStatus",
+          "ViewCustomerQuotations"
+        ]
+      },
+      {
+        "id": "crm.production-order",
+        "label": "Production Order",
+        "path": "/crm/production-order",
+        "permissions": [
+          "CanViewOrder"
+        ]
+      }
+    ]
+  },
+  {
     "id": "finance-and-cashflow",
     "label": "Finance & Cashflow",
     "items": [
@@ -199,6 +223,14 @@ export const navigationCatalog = [
         "path": "/finance/costing",
         "permissions": [
           "CanViewCostingPriceList"
+        ]
+      },
+      {
+        "id": "finance-and-cashflow.proforma-invoice",
+        "label": "Proforma Invoice",
+        "path": "/crm/proforma-invoice",
+        "permissions": [
+          "CanViewProformaInvoice"
         ]
       }
     ]
@@ -805,6 +837,14 @@ export const navigationCatalog = [
         "path": "/production/products",
         "permissions": [
           "CanViewProductionProducts"
+        ]
+      },
+      {
+        "id": "production-planning.production-orders",
+        "label": "Production Orders",
+        "path": "/production/orders",
+        "permissions": [
+          "CanViewOrder"
         ]
       },
       {
@@ -1432,24 +1472,6 @@ export const navigationCatalog = [
     "label": "FG Warehouse",
     "items": [
       {
-        "id": "fg-warehouse.customer-management",
-        "label": "Customer Management",
-        "path": "/crm/customers",
-        "permissions": [
-          "CanViewCustomers",
-          "ViewCustomerCreditStatus",
-          "ViewCustomerQuotations"
-        ]
-      },
-      {
-        "id": "fg-warehouse.production-order",
-        "label": "Production Order",
-        "path": "/crm/production-order",
-        "permissions": [
-          "CanViewOrder"
-        ]
-      },
-      {
         "id": "fg-warehouse.fgtn",
         "label": "FGTN",
         "path": "/warehouse/finished-goods-transfer-notes",
@@ -1479,14 +1501,6 @@ export const navigationCatalog = [
         "path": "/crm/allocations?type=0",
         "permissions": [
           "CanViewPackingList"
-        ]
-      },
-      {
-        "id": "fg-warehouse.proforma-invoice",
-        "label": "Proforma Invoice",
-        "path": "/crm/proforma-invoice",
-        "permissions": [
-          "CanViewProformaInvoice"
         ]
       },
       {

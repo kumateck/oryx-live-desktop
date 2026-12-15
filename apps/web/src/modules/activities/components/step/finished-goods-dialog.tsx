@@ -10,22 +10,24 @@ import { SigningAction, signingRefusal, type SigningRefusal } from "@/shared/ste
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDateTime, formatMonthYear } from "@/shared/format/dates";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
+import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { countText, emptyCount, fgCount, fgText } from "@/shared/packing/fg-quantity";
 import {
   useGetApiV1ProductionScheduleFinalPackingProductByProductionScheduleProductIdQuery, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteBmrByBatchManufacturingRecordIdQuery,
-  useGetApiV1ProductionScheduleManufacturingProductByProductionScheduleProductIdQuery, usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation,
+  useGetApiV1ProductionScheduleManufacturingProductByProductionScheduleProductIdQuery, usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation, useGetApiV1CustomersQuery,
 } from "../../api/activity-api";
 import { batchTask, batchTaskPermissions } from "../../lib/activity-access";
-import { transferProblem, transferRequest, transferTotals, transferYield } from "../../lib/finished-goods";
+import { generalStockOption, transferProblem, transferRequest, transferTotals, transferYield } from "../../lib/finished-goods";
 import { finalPackingTotalsSchema, transferBatchRecordSchema, transferFormSchema, transferNotesSchema, type TransferFormValues, type TransferNote } from "../../schemas/finished-goods-schema";
 import { SigningNotice } from "./signing-notice";
 
 const audit = { module: "Production", subModule: "Goods Received Notes" } as const;
 const column = dataTableColumns<TransferNote>();
 const missing = (error: object | undefined) => Boolean(error && "status" in error && error.status === 404);
-const fields = [{ type: InputTypes.NUMBER, name: "shippers", label: "Shippers to transfer", min: 0, step: 1 }, { type: InputTypes.NUMBER, name: "loose", label: "Loose packs to transfer", min: 0, step: 1 }] as const satisfies readonly WizardField<TransferFormValues>[];
+const counts = [{ type: InputTypes.NUMBER, name: "shippers", label: "Shippers to transfer", min: 0, step: 1 }, { type: InputTypes.NUMBER, name: "loose", label: "Loose packs to transfer", min: 0, step: 1 }] as const satisfies readonly WizardField<TransferFormValues>[];
+const noCustomers: readonly SelectOption[] = [];
 
 function Figure({ label, value }: { label: string; value: string }) {
   return <div className="min-w-0 rounded-md border p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="text-lg font-semibold">{value}</dd></div>;
@@ -39,6 +41,11 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
   const record = useMemo(() => { const parsed = transferBatchRecordSchema.safeParse(recordQuery.data ?? null); return parsed.success ? parsed.data : null; }, [recordQuery.data]);
   const notesQuery = useGetApiV1ProductionScheduleFinishedGoodsTransferNoteBmrByBatchManufacturingRecordIdQuery({ ...audit, batchManufacturingRecordId: record?.id ?? "" }, { skip: !record });
   const [create, mutation] = usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation();
+  const customersQuery = useGetApiV1CustomersQuery({ ...audit, pageSize: 1000 });
+  const customerRows = customersQuery.data?.data;
+  const customers = useMemo(() => [generalStockOption, ...(customerRows ? customerRows.flatMap((customer) => customer.id ? [{ value: customer.id, label: customer.name?.trim() || "Unnamed" }] : []) : noCustomers)], [customerRows]);
+  const fields = useMemo(() => [...counts, { type: InputTypes.SELECT, name: "customer", label: "For customer", mode: "single", source: "sync", options: customers, required: true,
+    placeholder: customersQuery.error ? "Customers could not be loaded" : "Choose a customer or general stock" }] as const satisfies readonly WizardField<TransferFormValues>[], [customers, customersQuery.error]);
   const [message, setMessage] = useState("");
   const [signing, setSigning] = useState<SigningRefusal | null>(null);
 
@@ -53,7 +60,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
   const layout = record?.packing?.layout ?? null;
   const show = (value: number) => layout ? fgText(value, layout) : "–";
   const left = layout ? fgCount(totals.remaining, layout) ?? emptyCount() : emptyCount();
-  const form = useForm<TransferFormValues>({ resolver: zodResolver(transferFormSchema), values: { shippers: left.shippers, loose: left.loose } });
+  const form = useForm<TransferFormValues>({ resolver: zodResolver(transferFormSchema), values: { shippers: left.shippers, loose: left.loose, customer: record?.market ?? null } });
   const [shippers, loose] = useWatch({ control: form.control, name: ["shippers", "loose"] });
   const entered = layout ? transferYield(shippers, loose, totals.remaining, layout) : null;
   const columns = useMemo(() => column.columns([
@@ -69,7 +76,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
     const quantity = transferYield(values.shippers, values.loose, totals.remaining, layout);
     if (quantity === null || quantity <= 0) { form.setError("shippers", { message: "Enter what to transfer" }); return; }
     if (quantity > totals.remaining) { form.setError("shippers", { message: `Only ${countText(left, layout.baseName)} is left to transfer` }); return; }
-    const body = transferRequest({ quantity, record, stepId, totals });
+    const body = transferRequest({ quantity, record, stepId, totals, customerId: values.customer?.value ?? null });
     if (!body) return;
     const signed = signingReason ? { ...body, signingReason } : body;
     const result = await create({ ...audit, domainEntitiesMaterialsBatchCreateFinishedGoodsTransferNoteRequest: signed });
@@ -96,6 +103,7 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
                 {totals.transferred === 0 ? "Everything packed is filled in. Lower it to send part now and the rest later. " : "This adds to what was sent before. "}
                 {record?.packing?.packsPerShipper ? `${record.packing.packsPerShipper.toLocaleString()} packs per shipper.` : ""}
                 {entered !== null && entered > 0 && entered < totals.remaining && layout ? ` ${show(totals.remaining - entered)} will be left.` : ""}</p>
+              <p className="text-xs text-muted-foreground">{record?.market ? `The schedule made this batch for ${record.market.label}. ` : ""}A batch can be sent in parts, one customer at a time. Goods for a customer fill that customer's orders; what they did not order becomes general stock.</p>
             </>}
             <dl className="grid gap-x-8 gap-y-2 rounded-md bg-muted/50 p-3 text-sm sm:grid-cols-3">
               <div><dt className="text-xs text-muted-foreground">Packing style</dt><dd className="font-medium">{record?.packing?.name ?? "–"}</dd></div>

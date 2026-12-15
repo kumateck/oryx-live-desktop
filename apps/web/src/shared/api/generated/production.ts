@@ -32,6 +32,7 @@ const injectedRtkApi = api.injectEndpoints({
           pageSize: queryArg.pageSize,
           searchQuery: queryArg.searchQuery,
           status: queryArg.status,
+          ownDepartment: queryArg.ownDepartment,
         },
       }),
     }),
@@ -45,6 +46,9 @@ const injectedRtkApi = api.injectEndpoints({
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
+        },
+        params: {
+          ownDepartment: queryArg.ownDepartment,
         },
       }),
     }),
@@ -2415,6 +2419,36 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1ProductionScheduleBatchPlan: build.mutation<
+      PostApiV1ProductionScheduleBatchPlanApiResponse,
+      PostApiV1ProductionScheduleBatchPlanApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "production-schedule/batch-plan", id: "LIST" }, { type: "production-schedule", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/batch-plan`,
+        method: "POST",
+        body: queryArg.domainEntitiesProductionSchedulesScheduleBatchPlanRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteId:
+      build.mutation<
+        PostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdApiResponse,
+        PostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/production-orders/allocate/from-transfer-note/${queryArg.transferNoteId}`,
+          method: "POST",
+          body: queryArg.domainEntitiesProductionOrdersGeneratePackingListFromTransferNoteRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -2438,6 +2472,7 @@ export type GetApiV1ProductionOrdersApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+  ownDepartment?: boolean;
 };
 export type GetApiV1ProductionOrdersByIdApiResponse =
   /** status 200 OK */ DomainEntitiesProductionOrdersProductionOrderDetailDto;
@@ -2447,6 +2482,7 @@ export type GetApiV1ProductionOrdersByIdApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+  ownDepartment?: boolean;
 };
 export type PutApiV1ProductionOrdersByIdApiResponse =
   /** status 204 No Content */ DomainEntitiesProductionOrdersProductionOrderDto;
@@ -4049,6 +4085,26 @@ export type PostApiV1FinishedGoodsRecallsByIdAuthorityDecisionApiArg = {
   subModule?: string;
   domainEntitiesFinishedGoodsUpdateFinishedGoodsRecallDecisionRequest: DomainEntitiesFinishedGoodsUpdateFinishedGoodsRecallDecisionRequest;
 };
+export type PostApiV1ProductionScheduleBatchPlanApiResponse =
+  /** status 200 OK */ DomainEntitiesProductionSchedulesScheduleBatchPlanLineDto[];
+export type PostApiV1ProductionScheduleBatchPlanApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductionSchedulesScheduleBatchPlanRequest: DomainEntitiesProductionSchedulesScheduleBatchPlanRequest;
+};
+export type PostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdApiResponse =
+  /** status 200 OK */ string[];
+export type PostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdApiArg =
+  {
+    transferNoteId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesProductionOrdersGeneratePackingListFromTransferNoteRequest: DomainEntitiesProductionOrdersGeneratePackingListFromTransferNoteRequest;
+  };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -4644,6 +4700,9 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   isPartial?: boolean;
   isFulfilled?: boolean;
   approvalRejectedAt?: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
+  customerHoldReleasedAt?: string | null;
 };
 export type DomainEntitiesProductsProductionBatchPackagingRecordDto = {
   id?: string;
@@ -5771,6 +5830,8 @@ export type DomainEntitiesMaterialsBatchCreateFinishedGoodsTransferNoteRequest =
     uoMId?: string | null;
     qarNumber?: string | null;
     isPartial?: boolean;
+    customerId?: string | null;
+    forGeneralStock?: boolean;
   };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -6884,6 +6945,30 @@ export type DomainEntitiesFinishedGoodsUpdateFinishedGoodsRecallDecisionRequest 
     authorityReference?: string | null;
     evidence?: string | null;
   };
+export type DomainEntitiesProductionSchedulesScheduleBatchPlanLineDto = {
+  productId?: string;
+  productPackingId?: string;
+  packs?: number;
+  unitsPerPack?: number | null;
+  expectedYieldPerBatch?: number | null;
+  fullBatches?: number | null;
+  halfBatch?: boolean;
+  expectedPacks?: number | null;
+  problem?: string | null;
+};
+export type DomainEntitiesProductionSchedulesScheduleBatchPlanLineRequest = {
+  productId?: string;
+  productPackingId?: string;
+  packs?: number;
+};
+export type DomainEntitiesProductionSchedulesScheduleBatchPlanRequest = {
+  lines?:
+    DomainEntitiesProductionSchedulesScheduleBatchPlanLineRequest[] | null;
+};
+export type DomainEntitiesProductionOrdersGeneratePackingListFromTransferNoteRequest =
+  {
+    fefoExceptionReason?: string | null;
+  };
 export const {
   usePostApiV1ProductionOrdersMutation,
   useGetApiV1ProductionOrdersQuery,
@@ -7128,4 +7213,6 @@ export const {
   useLazyGetApiV1FinishedGoodsRecallsByIdReplacementOrdersQuery,
   usePostApiV1FinishedGoodsRecallsByIdReopenMutation,
   usePostApiV1FinishedGoodsRecallsByIdAuthorityDecisionMutation,
+  usePostApiV1ProductionScheduleBatchPlanMutation,
+  usePostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdMutation,
 } = injectedRtkApi;

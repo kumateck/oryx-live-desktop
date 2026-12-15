@@ -5,6 +5,8 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import OrderRoute from "../../pages/(workspace)/crm/production-order/[id]/page";
 import OrdersRoute from "../../pages/(workspace)/crm/production-order/page";
+import DepartmentOrderRoute from "../../pages/(workspace)/production/orders/[id]/page";
+import DepartmentOrdersRoute from "../../pages/(workspace)/production/orders/page";
 import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
@@ -71,7 +73,8 @@ function open(address: string, permissions: string[]) {
     if (url.pathname === "/api/v1/production-orders/allocate") return new Response(null, { status: 204 });
     return new Response(null, { status: 404 });
   });
-  const router = createMemoryRouter([{ path: "/crm/production-order", element: <OrdersRoute /> }, { path: "/crm/production-order/:id", element: <OrderRoute /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/crm/production-order", element: <OrdersRoute /> }, { path: "/crm/production-order/:id", element: <OrderRoute /> },
+    { path: "/production/orders", element: <DepartmentOrdersRoute /> }, { path: "/production/orders/:id", element: <DepartmentOrderRoute /> }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { calls, router };
 }
@@ -101,3 +104,23 @@ it("shows what is packed and builds a packing list only for products still to pa
   expect((within(dialog).getByRole("button", { name: "Create packing list" }) as HTMLButtonElement).disabled).toBe(true);
   expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
 }, 20_000);
+
+it("CRM reads every product's orders; production planning reads only its department's, and changes nothing", async () => {
+  const user = userEvent.setup();
+  const crm = open("/crm/production-order", ["CanViewOrder", "ConvertCustomerQuotation"]);
+  expect(await screen.findByText("PO-9")).toBeTruthy();
+  expect(crm.calls.find((call) => call.path === "/api/v1/production-orders")?.search).toContain("ownDepartment=false");
+  expect(screen.getByRole("button", { name: "From approved quotation" })).toBeTruthy();
+  cleanup();
+  const department = open("/production/orders", ["CanViewOrder", "ConvertCustomerQuotation", "CanGeneratePackingList"]);
+  expect(await screen.findByText("PO-9")).toBeTruthy();
+  expect(screen.getByText("PRODUCTION PLANNING")).toBeTruthy();
+  expect(department.calls.find((call) => call.path === "/api/v1/production-orders")?.search).toContain("ownDepartment=true");
+  expect(screen.queryByRole("button", { name: "From approved quotation" })).toBeNull();
+  await user.click(screen.getByText("PO-9"));
+  await waitFor(() => expect(department.router.state.location.pathname).toBe("/production/orders/o-1"));
+  expect(await screen.findByText(/Only the products made by your department/)).toBeTruthy();
+  expect(department.calls.find((call) => call.path === "/api/v1/production-orders/o-1")?.search).toContain("ownDepartment=true");
+  expect(screen.queryByRole("button", { name: "Generate packing list" })).toBeNull();
+  expect(department.calls.filter((call) => call.method !== "GET")).toEqual([]);
+});

@@ -36,7 +36,11 @@ export function transferNoteNumber(now = new Date()): string {
 }
 
 /** The note as the server stores it: the quantity is yield, and quantity per pack is the base units in one pack. */
-export function transferRequest(input: { quantity: number; record: TransferBatchRecord; stepId: string; totals: ReturnType<typeof transferTotals>; now?: Date }): TransferRequest | null {
+/** The destination chosen instead of a customer: surplus for general stock. */
+export const generalStockChoice = "general-stock";
+export const generalStockOption = { value: generalStockChoice, label: "General stock (surplus)" } as const;
+
+export function transferRequest(input: { quantity: number; record: TransferBatchRecord; stepId: string; totals: ReturnType<typeof transferTotals>; customerId?: string | null; now?: Date }): TransferRequest | null {
   const packing = input.record.packing;
   if (!packing?.unit || !canCount(packing.layout)) return null;
   return {
@@ -44,5 +48,8 @@ export function transferRequest(input: { quantity: number; record: TransferBatch
     quantityPerPack: packing.layout.baseUnitsPerPack ?? 0, totalQuantity: input.quantity, uoMId: packing.unit.id,
     // The server takes a full transfer only as the first note and only for everything packed; anything else is a partial one.
     isPartial: input.totals.transferred > 0 || input.quantity < input.totals.packed,
+    // Production names where each part of a batch goes: a customer, or general stock for surplus.
+    customerId: input.customerId === generalStockChoice ? null : input.customerId ?? null,
+    forGeneralStock: input.customerId === generalStockChoice,
   };
 }

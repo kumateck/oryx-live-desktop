@@ -7,7 +7,7 @@ import { addTags } from "@/shared/api/add-tags";
 export const notesPath = "/warehouse/finished-goods-transfer-notes";
 export const notePath = (id: string) => `${notesPath}/${id}`;
 export const audit = { module: "Warehouse", subModule: "Finished Goods Transfer Notes" } as const;
-export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn", create: "CanCreateFgtn" } as const;
+export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn", create: "CanCreateFgtn", generatePackingList: "CanGeneratePackingList" } as const;
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -17,6 +17,7 @@ const note = z.object({ id: z.string().nullish(), approvalRejectedAt: z.string()
   quantityPerPack: amount, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: z.number().nullish(),
     basePackingUoM: z.object({ name: z.string().nullish(), symbol: z.string().nullish() }).nullish(),
     packingLists: z.array(z.object({ uom: z.object({ name: z.string().nullish(), symbol: z.string().nullish() }).nullish(), quantity: z.number().nullish(), order: z.number().nullish() })).nullish() }).nullish(), uoM: z.object({ symbol: text }).nullish(), totalQuantity: amount, quantityReceived: amount, notes: text, qarNumber: text,
+  customerId: z.string().nullish(), customerName: text, customerHoldReleasedAt: z.string().nullish(),
   isApproved: z.boolean().nullish(), loose: amount, allocatedQuantity: amount, remainingQuantity: amount, pendingAllocatedQuantity: amount,
   batchManufacturingRecord: z.object({ id: z.string().nullish(), batchNumber: text, manufacturingDate: date, expiryDate: date,
     productionScheduleProduct: z.object({ product: z.object({ id: z.string().nullish(), name: text, code: text, genericName: text, category: z.object({ name: text }).nullish() }).nullish() }).nullish() }).nullish() });
@@ -30,6 +31,9 @@ function read(entry: z.infer<typeof note>) {
     batchNumber: entry.batchManufacturingRecord?.batchNumber ?? null, made: entry.batchManufacturingRecord?.manufacturingDate ?? null, expires: entry.batchManufacturingRecord?.expiryDate ?? null,
     packing: entry.productPacking?.name ?? entry.packingStyleSnapshot ?? null, perShipper: layout.perShipper ?? 0, layout, unit: entry.uoM?.symbol ?? null, total: entry.totalQuantity, received: entry.quantityReceived,
     needsReconciliation: entry.requiresStockReconciliation === true, physical: entry.physicalQuantity, reserved: entry.reservedQuantity, available: entry.availableQuantity, dispatched: entry.dispatchedQuantity, held: entry.isOnHold === true, holdReason: entry.holdReason, released: entry.qualityReleased === true,
+    customer: entry.customerId ? { id: entry.customerId, name: entry.customerName ?? "Unnamed customer" } : null,
+    /** The customer's orders alone may use it; once their orders were filled, what was left became general stock. */
+    heldForCustomer: Boolean(entry.customerId) && !entry.customerHoldReleasedAt,
     loose: entry.loose, allocated: entry.allocatedQuantity, remaining: entry.remainingQuantity, pending: entry.pendingAllocatedQuantity, notes: entry.notes, qar: entry.qarNumber, approved: entry.isApproved === true, rejected: entry.approvalRejectedAt != null };
 }
 /** Packed product sent from production to the finished goods store: what was sent, what the store received, and what is left. */
@@ -54,6 +58,11 @@ export type ApproveValues = z.infer<ReturnType<typeof approveSchema>>;
 const list = { type: "FinishedGoods" as const, id: "all" };
 export const noteApi = productionApi.enhanceEndpoints({ endpoints: { getApiV1ProductionScheduleFinishedGoodsTransferNote: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); }, getApiV1ProductionScheduleFinishedGoodsTransferNoteById: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); },
   getApiV1ProductionScheduleApprovedProducts: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); }, getApiV1ProductionScheduleApprovedProductsByProductId: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); } } });
+/** Packing lists made from a received note take its stock and move the customer's orders on. */
+export const packingFromNoteApi = productionApi.enhanceEndpoints({ endpoints: {
+  postApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteId: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags,
+    (_result, error) => error ? [] : [list, { type: "ProductionOrders" as const, id: "all" }, { type: "PendingApprovals" as const, id: "all" }]); } } });
+export const { usePostApiV1ProductionOrdersAllocateFromTransferNoteByTransferNoteIdMutation } = packingFromNoteApi;
 export const { useGetApiV1ProductionScheduleFinishedGoodsTransferNoteQuery, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteByIdQuery, useGetApiV1ProductionScheduleApprovedProductsQuery, useGetApiV1ProductionScheduleApprovedProductsByProductIdQuery } = noteApi;
 /** The server's approve action has no typed response in its contract, so it is declared here. */
 export const { useApproveTransferNoteMutation } = api.injectEndpoints({ endpoints: (build) => ({ approveTransferNote: build.mutation<void, { id: string; quantityReceived: number; notes: string | null }>({

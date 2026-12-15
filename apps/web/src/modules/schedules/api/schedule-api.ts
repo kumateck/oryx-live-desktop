@@ -35,3 +35,5 @@ export const {
 // What a schedule's product lines choose from.
 export const { useLazyGetApiV1ProductQuery, useGetApiV1ProductByProductIdPackingQuery } = productsApi;
 export const { useGetApiV1CustomersQuery } = salesApi;
+// Planning a schedule from customer orders, or from the packs wanted: the server works out the full batches.
+export const { usePostApiV1ProductionScheduleBatchPlanMutation, useGetApiV1ProductionOrdersQuery } = productionApi;

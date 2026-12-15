@@ -216,6 +216,7 @@ export const generatedTagTypes = [
   "production-schedule/activity",
   "production-schedule/activity-step",
   "production-schedule/approved-product",
+  "production-schedule/batch-plan",
   "production-schedule/detailed-report",
   "production-schedule/extra-packing",
   "production-schedule/final-packing",

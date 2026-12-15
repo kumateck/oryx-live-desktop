@@ -5,7 +5,7 @@ import { atrProblem, atrRequest, configuredTestStage } from "./atr";
 import { extraMaterialLines, extraMaterialProblem, extraMaterialRequest } from "./extra-material";
 import { materialFigures, materialRequests, packCategory, packingMaterials, returnedMaterials, yieldFigures, yieldTerms } from "./final-packing";
 import { fgLayout } from "@/shared/packing/fg-quantity";
-import { transferNoteNumber, transferProblem, transferRequest, transferTotals, transferYield } from "./finished-goods";
+import { generalStockChoice, transferNoteNumber, transferProblem, transferRequest, transferTotals, transferYield } from "./finished-goods";
 import { stepPolicy } from "./step-policy";
 import { relatedUnits, toSmallestUnit } from "@/shared/units/quantity";
 import { requisitionProblem, stockRequisitionRequest } from "./stock-requisition";
@@ -134,7 +134,7 @@ it("asks for extra material in the unit typed, stored in the smallest unit, and 
 it("sends finished goods as yield, entered as shippers and loose packs", () => {
   // 150 bottles per shipper, one bottle per pack: yield and packs are the same number here.
   const bottles = fgLayout({ packPerShipper: 150, basePackingUoM: { name: "Bottle" } });
-  const record = { id: "bmr-1", batchNumber: "WM-001", manufacturingDate: null, expiryDate: null, packing: { id: "s1", name: "150 X 20ml", packsPerShipper: 150, unit: { id: "u-b", name: "Bottle" }, layout: bottles } };
+  const record = { id: "bmr-1", batchNumber: "WM-001", manufacturingDate: null, expiryDate: null, market: null, packing: { id: "s1", name: "150 X 20ml", packsPerShipper: 150, unit: { id: "u-b", name: "Bottle" }, layout: bottles } };
   const first = transferTotals(75_300, []);
   expect(first).toEqual({ packed: 75_300, transferred: 0, remaining: 75_300 });
   expect(transferYield(502, 0, first.remaining, bottles)).toBe(75_300);
@@ -142,7 +142,10 @@ it("sends finished goods as yield, entered as shippers and loose packs", () => {
   const now = new Date(Date.UTC(2026, 9, 1, 8, 5, 9, 123));
   expect(transferNoteNumber(now)).toBe("FGTN-20261001080509123");
   expect(transferRequest({ quantity: 75_300, record, stepId: "s9", totals: first, now })).toEqual({ transferNoteNumber: "FGTN-20261001080509123",
-    batchManufacturingRecordId: "bmr-1", productPackingId: "s1", productionActivityStepId: "s9", quantityPerPack: 1, totalQuantity: 75_300, uoMId: "u-b", isPartial: false });
+    batchManufacturingRecordId: "bmr-1", productPackingId: "s1", productionActivityStepId: "s9", quantityPerPack: 1, totalQuantity: 75_300, uoMId: "u-b", isPartial: false, customerId: null, forGeneralStock: false });
+  expect(transferRequest({ quantity: 300, record, stepId: "s9", totals: first, customerId: "c-1" })).toMatchObject({ customerId: "c-1", forGeneralStock: false });
+  // General stock is chosen explicitly; it names no customer.
+  expect(transferRequest({ quantity: 300, record, stepId: "s9", totals: first, customerId: generalStockChoice })).toMatchObject({ customerId: null, forGeneralStock: true });
   expect(transferRequest({ quantity: 300, record, stepId: "s9", totals: first })?.isPartial).toBe(true);
   const later = transferTotals(75_300, [{ quantity: 75_000 }]);
   expect(later.remaining).toBe(300);
@@ -156,7 +159,7 @@ it("sends finished goods as yield, entered as shippers and loose packs", () => {
 
 it("sends tablets as yield and sends the whole remainder when everything left is entered", () => {
   const tablets = fgLayout({ packPerShipper: 80, basePackingUoM: { name: "Tablet" }, packingLists: [{ uom: { name: "Shipper" }, quantity: 80, order: 1 }, { uom: { name: "Box" }, quantity: 20, order: 2 }, { uom: { name: "Strip" }, quantity: 10, order: 3 }] });
-  const record = { id: "bmr-2", batchNumber: "DC-1", manufacturingDate: null, expiryDate: null, packing: { id: "s2", name: "80 X 20 X 10", packsPerShipper: 80, unit: { id: "u-t", name: "Tablet" }, layout: tablets } };
+  const record = { id: "bmr-2", batchNumber: "DC-1", manufacturingDate: null, expiryDate: null, market: null, packing: { id: "s2", name: "80 X 20 X 10", packsPerShipper: 80, unit: { id: "u-t", name: "Tablet" }, layout: tablets } };
   // 2 shippers, 3 boxes and 7 tablets short of a box.
   const remaining = 2 * 16_000 + 3 * 200 + 7;
   expect(transferYield(1, 5, remaining, tablets)).toBe(17_000);

@@ -631,6 +631,12 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "orders", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/orders/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/orders/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "products", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/products/page")).default }) },
           { path: ":id", Component: Outlet, children: [

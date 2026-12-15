@@ -1,5 +1,5 @@
 import {
-  Boxes, ChartColumn, ClipboardCheck, Factory, FlaskConical, Headset, LayoutDashboard, Microscope, PackageCheck,
+  Boxes, ChartColumn, Handshake, ClipboardCheck, Factory, FlaskConical, Headset, LayoutDashboard, Microscope, PackageCheck,
   Settings, ShieldCheck, ShoppingCart, Truck, Users, Wallet, Warehouse, type LucideIcon,
 } from "lucide-react";
 import type { NavigationGroupId } from "./catalog.generated";
@@ -7,6 +7,7 @@ import type { NavigationGroupId } from "./catalog.generated";
 // Every imported group needs an icon: a new Oryx Next group fails the type check until one is chosen.
 export const groupIcons: Record<NavigationGroupId, LucideIcon> = {
   main: LayoutDashboard,
+  crm: Handshake,
   "finance-and-cashflow": Wallet,
   procurement: ShoppingCart,
   logistics: Truck,

@@ -154,6 +154,29 @@ const productionPlanning = catalog.find((group) => group.id === "production-plan
 if (!productionPlanning) throw new Error("Production Planning navigation group is missing.");
 productionPlanning.items.push({ id: "production-planning.white-placebo", label: "White Placebo", path: "/production/white-placebo", permissions: ["CanViewWhitePlacebo"] });
 
+// CRM is its own module: customers and their quotations, and the production orders made from them. The general
+// manager usually prepares these for every product, so they sit apart from any department's menu. Finance prepares
+// and sends proforma invoices. None of these is a finished goods warehouse task, so they all leave FG Warehouse.
+// The pages keep their addresses, permissions and records; only the menu moved.
+const takeFromFgWarehouse = (path: string): CatalogItem => {
+  const index = fgWarehouse.items.findIndex((item) => item.path === path);
+  const [entry] = index < 0 ? [] : fgWarehouse.items.splice(index, 1);
+  if (!entry) throw new Error(`FG Warehouse navigation entry ${path} is missing.`);
+  return entry;
+};
+const crm = { id: "crm", label: "CRM", items: [
+  { ...takeFromFgWarehouse("/crm/customers"), id: "crm.customer-management" },
+  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order" },
+] };
+const mainIndex = catalog.findIndex((group) => group.id === "main");
+if (mainIndex < 0) throw new Error("Main navigation group is missing.");
+catalog.splice(mainIndex + 1, 0, crm);
+finance.items.push({ ...takeFromFgWarehouse("/crm/proforma-invoice"), id: "finance-and-cashflow.proforma-invoice" });
+// Production planning reads the orders too, limited to its own department's products, next to the schedules made from them.
+const scheduleIndex = productionPlanning.items.findIndex((item) => item.path === "/production/schedules");
+if (scheduleIndex < 0) throw new Error("Product Schedule navigation entry is missing.");
+productionPlanning.items.splice(scheduleIndex, 0, { id: "production-planning.production-orders", label: "Production Orders", path: "/production/orders", permissions: ["CanViewOrder"] });
+
 const qualityAssurance = catalog.find(group => group.id === "quality-assurance");
 if (!qualityAssurance) throw new Error("Quality Assurance navigation group is missing.");
 qualityAssurance.items.unshift({ id: "quality-assurance.products", label: "Products", path: "/qa/products", permissions: ["CanViewQaProducts"] });

@@ -28,6 +28,39 @@ permissions, migrations and validation log are in the backend's
   resolution links and closure/reopening. The printable report includes the traced
   consignments, held stock, recovered goods/disposition and decision history.
 
+## Customer orders, schedules and packing lists (15 December 2026)
+
+- CRM is its own sidebar module, right after Main: Customer Management (customers and
+  their quotations) and Production Order. CRM works for the whole company: the general
+  manager usually prepares these for every product, and the server no longer limits them
+  to the user's department. Orders are created only on CRM → Production Order; an
+  approved quotation's "Create production order" opens that page with the customer and
+  quotation chosen.
+- Production Planning → Production Orders (`/production/orders`, `CanViewOrder`, production
+  departments) lists the same orders read only, limited to orders and lines for products
+  of the user's own department (`ownDepartment=true` on the list and detail reads).
+  Planning a schedule from orders uses the same department view.
+  Proforma invoices sit under Finance. FG Warehouse keeps transfers, stock, packing
+  lists, invoices and allocations.
+- Creating a schedule can start from production orders: "Add from production orders"
+  lists approved orders still waiting for their goods (needs `CanViewOrder` as well as
+  `CanCreateProductSchedule`). Each product becomes a line with the customer as market
+  type and the full batches the server works out from the packs ordered. Any line can
+  also enter "Packs needed" and "Work out batches". Lines the server cannot plan
+  (no expected yield on the packing style, or no unit breakdown) are kept at one batch
+  and listed for checking. Lines can still be entered entirely by hand; market type
+  stays optional.
+- Transferring finished goods asks which customer they are for, starting from the
+  market chosen for the batch on the schedule. "None" makes them general stock.
+  The transfer note list and detail show the customer.
+- After receipt, "Generate packing list" on a transfer note with a customer builds the
+  packing lists for that customer's open production orders, earliest delivery first,
+  and opens the list (or the packing lists page when several were made). The store does
+  not pick batches. When earlier-expiring stock exists the dialog asks for the
+  authorised FEFO exception reason. Leftover packs stay held for the customer; goods
+  held for one customer cannot go on another customer's packing list. The production
+  order's own "Packing list" dialog remains for general stock and older transfers.
+
 Forms reuse FormWizard/FormDialog, existing date/select/upload fields and Zod.
 Lists reuse the existing datatables and actions; documents reuse PrintPreviewDialog,
 PrintHeader, PrintFacts, PrintTable and PrintSignatures. Task-specific checks run

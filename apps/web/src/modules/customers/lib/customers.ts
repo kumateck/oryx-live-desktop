@@ -8,7 +8,9 @@ export const customerPricingPath = (customerId: string) => `/finance/costing/agr
 export const audit = { module: "Customer relationship management", subModule: "Customers" } as const;
 export const auditFor = (subModule: string) => ({ module: audit.module, subModule });
 export const customerPermissions = { view: "CanViewCustomers", create: "CanCreateCustomer", edit: "CanEditCustomer", remove: "CanDeleteCustomer",
-  credit: "ViewCustomerCreditStatus", contracts: "ManageCustomerContracts", pricing: "ManageCosting", quotations: "ViewCustomerQuotations", createQuotation: "CreateCustomerQuotation", convertQuotation: "ConvertCustomerQuotation" } as const;
+  credit: "ViewCustomerCreditStatus", contracts: "ManageCustomerContracts", pricing: "ManageCosting", quotations: "ViewCustomerQuotations", createQuotation: "CreateCustomerQuotation", convertQuotation: "ConvertCustomerQuotation", viewOrders: "CanViewOrder" } as const;
+/** CRM → Production Order, where orders are created from approved quotations. */
+export const productionOrdersPath = "/crm/production-order";
 
 /** The numbers are the server's. */
 export const customerTypeLabels: Record<number, string> = { 0: "Distributor", 1: "Pharmacy", 2: "Hospital", 3: "Retail", 4: "Other" };
@@ -35,7 +37,7 @@ export function quotationNextStep(quotation: QuotationLike): { action: "send" | 
   switch (quotation.status) {
     case quotationStatus.draft: return { action: "send", note: "This is a draft. Submit it for approval when it is ready." };
     case quotationStatus.sent: return { action: null, note: "Waiting for approval. Approvers find it under pending approvals." };
-    case quotationStatus.accepted: return quotation.approved ? { action: "convert", note: "Approved. It can be turned into a production order at these prices and discounts." } : { action: null, note: "Accepted, but its approval is not complete yet." };
+    case quotationStatus.accepted: return quotation.approved ? { action: "convert", note: "Approved. Create its production order in CRM → Production Order, at these prices and discounts." } : { action: null, note: "Accepted, but its approval is not complete yet." };
     case quotationStatus.rejected: return { action: null, note: "This quotation was rejected." };
     case quotationStatus.expired: return { action: null, note: "This quotation has expired." };
     default: return { action: null, note: "This quotation has been turned into a production order." };
