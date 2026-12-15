@@ -16,7 +16,7 @@ import { usePostApiV1FinishedGoodsAllocationsByIdLoadMutation, usePostApiV1Finis
 export type GoodsAction = "load" | "clear" | "dispatch" | "deliver" | "cancel";
 export const goodsKeys = { costing: "CanConfirmFinishedGoodsCosting", load: "CanLoadFinishedGoods", clear: "CanClearFinishedGoodsDispatch", dispatch: "CanDispatchFinishedGoods", deliver: "CanDeliverFinishedGoods", cancel: "CanCancelFinishedGoodsAllocation" } as const;
 const labels = { load: "Record loading", clear: "Clear for departure", dispatch: "Record departure", deliver: "Record delivery", cancel: "Cancel packing list" };
-const schema = z.object({ vehicle: z.string(), driver: z.string(), phone: z.string(), location: z.string(), inspection: z.string(), confirmed: z.boolean(),
+const schema = z.object({ vehicle: z.string(), driver: z.string(), phone: z.string(), inspection: z.string(), confirmed: z.boolean(),
   reason: z.string(), authorisation: z.string(), shelfLife: z.number().int().min(0).max(3650), exit: z.string(), receiver: z.string(), evidence: z.string(), condition: z.string(),
   lines: z.array(z.object({ noteId: z.string(), unitsPerPack: z.number(), accepted: z.number().min(0), damaged: z.number().min(0), short: z.number().min(0) })) });
 type Values = z.infer<typeof schema>;
@@ -32,12 +32,12 @@ export function GoodsActionDialog({ action, allocation, onClose }: { action: Goo
   const sources = allocation.products.flatMap((p) => p.sources.map((s) => ({ ...s, name: `${p.name} · ${s.batch ?? "batch"}` })));
   const unique = sources.filter((s, index) => sources.findIndex((other) => other.noteId === s.noteId) === index);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { vehicle: allocation.loadedVehicle ?? "", driver: allocation.loadedDriver ?? "", phone: allocation.loadedDriverPhone ?? "",
-    location: allocation.loadingLocation ?? "", inspection: "", confirmed: false, reason: "", authorisation: "", shelfLife: 0, exit: "", receiver: "", evidence: "", condition: "",
+    inspection: "", confirmed: false, reason: "", authorisation: "", shelfLife: 0, exit: "", receiver: "", evidence: "", condition: "",
     lines: unique.map((s) => ({ noteId: s.noteId ?? "", unitsPerPack: s.unitsPerPack, accepted: sources.filter((other) => other.noteId === s.noteId).reduce((sum, other) => sum + other.quantity, 0), damaged: 0, short: 0 })) } });
   const fields: WizardField<Values>[] = [];
   if (action === "load") fields.push(
     { type: InputTypes.TEXT, name: "vehicle", label: "Vehicle registration", required: true }, { type: InputTypes.TEXT, name: "driver", label: "Driver", required: true },
-    { type: InputTypes.TEXT, name: "phone", label: "Driver contact", required: true }, { type: InputTypes.TEXT, name: "location", label: "Loading bay / location", required: true },
+    { type: InputTypes.TEXT, name: "phone", label: "Driver contact", required: true },
     { type: InputTypes.TEXT, name: "inspection", label: "Vehicle inspection reference", required: true }, { type: InputTypes.CHECKBOX, name: "confirmed", label: "Vehicle and loading/storage conditions are suitable" });
   if (action === "clear") fields.push(
     { type: InputTypes.TEXTAREA, name: "reason", label: "Payment or approved credit basis", required: true },
@@ -60,7 +60,7 @@ export function GoodsActionDialog({ action, allocation, onClose }: { action: Goo
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     setMessage(""); const base = { ...audit, id: allocation.id };
     if (action === "deliver" && values.lines.some((l) => !l.noteId || l.unitsPerPack <= 0)) { setMessage("Reconcile the historical batch/pack conversion before recording delivery."); return; }
-    const result = action === "load" ? await load({ ...base, domainEntitiesProductionOrdersLoadFinishedGoodsRequest: { vehicleRegistration: values.vehicle, driverName: values.driver, driverPhone: values.phone, loadingLocation: values.location, inspectionReference: values.inspection, conditionsConfirmed: values.confirmed } })
+    const result = action === "load" ? await load({ ...base, domainEntitiesProductionOrdersLoadFinishedGoodsRequest: { vehicleRegistration: values.vehicle, driverName: values.driver, driverPhone: values.phone, inspectionReference: values.inspection, conditionsConfirmed: values.confirmed } })
       : action === "clear" ? await clear({ ...base, domainEntitiesProductionOrdersClearFinishedGoodsDispatchRequest: { reason: values.reason, customerAuthorisationReference: values.authorisation, minimumRemainingShelfLifeDays: values.shelfLife, paymentOrCreditConfirmed: values.confirmed } })
       : action === "dispatch" ? await dispatch({ ...base, domainEntitiesProductionOrdersDispatchFinishedGoodsRequest: { exitReference: values.exit, vehicleInspected: values.confirmed, conditionsConfirmed: values.confirmed } })
       : action === "cancel" ? await cancel({ ...base, domainEntitiesFinishedGoodsRecallEvidenceRequest: { evidence: values.evidence } })

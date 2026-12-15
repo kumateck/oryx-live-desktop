@@ -43,6 +43,8 @@ const line = z.object({
   sizeType: option,
   market: option.nullish(),
   count: z.number({ message: "Enter the number of batches" }).int("Enter a whole number of batches").min(1, "Schedule at least one batch"),
+  /** Packs wanted, when the batches are worked out from a quantity or a customer order. An empty field is none. */
+  packsNeeded: z.number().or(z.nan()).nullish().refine((value) => value == null || Number.isNaN(value) || value > 0, "Enter the packs needed, above zero"),
 });
 export type ScheduleLineValues = z.infer<typeof line>;
 

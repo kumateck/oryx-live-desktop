@@ -1,3 +1,10 @@
+Department production orders (2026-12-15) add the five `/api/v1/department-production-orders` operations (sources,
+preview and generate under `ConvertCustomerQuotation`; list and detail under `CanViewOrder`) with their
+`DepartmentProductionOrder*` and `DepartmentOrder*` schemas, and `POST /api/v1/production-schedule/batch-plan`
+(`CanCreateProductSchedule`) with its three `ScheduleBatchPlan` schemas. Import with
+`bun scripts/import-fg-customer-orders.ts EXPORT.json`, then regenerate and check. Digest `6d453c49aa75a733027affd614d0568beab2cc7f5e008030d47038489d6b37c7`; removing only these
+additions restores `372e4adb…9367`. The backend migration `AddDepartmentProductionOrders` adds two tables.
+
 Costing adds typed operations to delete a price-list revision and prepare a
 correction under its existing revision number. The detail response includes
 optional links to the parent revision and any open correction. The typed

@@ -90,14 +90,17 @@ it.each([[false, false, "CanHoldFinishedGoods", "Place batch on hold"], [true, f
 it("posts counted loading evidence to the new task without a waybill or customer PO", async () => {
   const calls = open(<GoodsActionDialog action="load" allocation={allocation} onClose={() => {}} />, [goodsKeys.load]);
   const dialog = within(await screen.findByRole("dialog"));
-  for (const [name, value] of [[/^Vehicle registration/, "GR-1"], [/^Driver(?:\s*\*)?$/, "Driver"], [/^Driver contact/, "0244"], [/^Loading bay/, "Bay 1"], [/^Vehicle inspection/, "INS-1"]] as const)
+  for (const [name, value] of [[/^Vehicle registration/, "GR-1"], [/^Driver(?:\s*\*)?$/, "Driver"], [/^Driver contact/, "0244"], [/^Vehicle inspection/, "INS-1"]] as const)
     fireEvent.change(await dialog.findByRole("textbox", { name }), { target: { value } });
   fireEvent.click(dialog.getByRole("checkbox"));
   await waitFor(() => expect(dialog.getByRole("button", { name: "Record loading" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(dialog.getByRole("button", { name: "Record loading" }));
   await waitFor(() => expect(mutations(calls)).toHaveLength(1));
   expect(mutations(calls)[0]?.path).toBe("/api/v1/finished-goods/allocations/a1/load");
-  expect(JSON.parse(mutations(calls)[0]?.body ?? "{}")).toMatchObject({ vehicleRegistration: "GR-1", loadingLocation: "Bay 1", conditionsConfirmed: true });
+  expect(JSON.parse(mutations(calls)[0]?.body ?? "{}")).toMatchObject({ vehicleRegistration: "GR-1", conditionsConfirmed: true });
+  // Loading always happens at Entrance: the form asks for no location and the server records it.
+  expect(dialog.queryByRole("textbox", { name: /Loading bay/ })).toBeNull();
+  expect(JSON.parse(mutations(calls)[0]?.body ?? "{}")).not.toHaveProperty("loadingLocation");
 });
 it("reads issued invoices instead of relabelling proformas and prints only frozen amounts", async () => {
   const calls = open(<IssuedInvoiceListPage />, ["CanViewInvoice"]);

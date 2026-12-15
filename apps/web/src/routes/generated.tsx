@@ -84,6 +84,15 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "department-orders", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/new/page")).default }) }
+          ] }
+        ] },
         { path: "invoices", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/invoices/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -629,6 +638,12 @@ export const routes: RouteObject[] = [
             { path: "final-packing", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/activities/[id]/final-packing/page")).default }) }
             ] }
+          ] }
+        ] },
+        { path: "orders", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/orders/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/production/orders/[id]/page")).default }) }
           ] }
         ] },
         { path: "products", Component: Outlet, children: [
@@ -1509,6 +1524,12 @@ export const routes: RouteObject[] = [
         ] },
         { path: "production-forecast", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/production-forecast/page")).default }) }
+        ] },
+        { path: "production-orders", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/production-orders/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/production-orders/[id]/page")).default }) }
+          ] }
         ] },
         { path: "quarantine-area", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/quarantine-area/page")).default }) },
