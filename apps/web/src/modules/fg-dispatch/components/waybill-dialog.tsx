@@ -21,12 +21,17 @@ const waybillFields: WizardField<WaybillValues>[] = [
   { type: InputTypes.TEXT, name: "vehicleRegistration", label: "Vehicle registration", required: true },
   { type: InputTypes.TEXT, name: "driverName", label: "Driver", required: true },
   { type: InputTypes.TEXT, name: "driverPhone", label: "Driver contact", required: true },
-  { type: InputTypes.TEXT, name: "transporter", label: "Transporter", required: true },
+  { type: InputTypes.TEXT, name: "transporter", label: "Transporter (if not the company's own vehicle)" },
   { type: InputTypes.TEXTAREA, name: "deliveryAddress", label: "Actual delivery address", required: true },
-  { type: InputTypes.TEXTAREA, name: "storageConditions", label: "Storage and transport conditions", required: true },
+  { type: InputTypes.TEXTAREA, name: "storageConditions", label: "Storage and transport conditions of the goods" },
   { type: InputTypes.TEXT, name: "sealNumber", label: "Seal number (where used)" },
   { type: InputTypes.RICHTEXT, name: "comment", label: "Comments" },
 ];
+
+/** The storage conditions on the products' labels, each said once, as the waybill's starting text. */
+export function goodsStorageConditions(allocation: Allocation) {
+  return [...new Set(allocation.products.flatMap((product) => (product.storageCondition ? [product.storageCondition] : [])))].join("; ");
+}
 
 export function WaybillDialog({ allocation, onClose }: { allocation: Allocation; onClose: () => void }) {
   const permission = usePermissionAction(dispatchPermissions.createWaybill);
@@ -38,7 +43,7 @@ export function WaybillDialog({ allocation, onClose }: { allocation: Allocation;
   const paperwork = documents.isSuccess && !documents.isFetching ? documents.currentData : undefined;
   const invoiceId = paperwork?.customerPoVerifiedAt && !paperwork.waybillId ? paperwork.invoiceId : undefined;
   const [message, setMessage] = useState("");
-  const form = useForm<WaybillValues>({ resolver: zodResolver(waybillSchema), defaultValues: { code: "", comment: "", vehicleRegistration: allocation.loadedVehicle ?? "", driverName: allocation.loadedDriver ?? "", driverPhone: allocation.loadedDriverPhone ?? "", transporter: "", deliveryAddress: allocation.customer.address ?? "", storageConditions: "", sealNumber: "" } });
+  const form = useForm<WaybillValues>({ resolver: zodResolver(waybillSchema), defaultValues: { code: "", comment: "", vehicleRegistration: allocation.loadedVehicle ?? "", driverName: allocation.loadedDriver ?? "", driverPhone: allocation.loadedDriverPhone ?? "", transporter: "", deliveryAddress: allocation.customer.address ?? "", storageConditions: goodsStorageConditions(allocation), sealNumber: "" } });
   // The next waybill number is suggested once; what the user types is never replaced.
   useEffect(() => { if (code.ready) void code.suggest().then((next) => { if (next && !form.getValues("code")) form.setValue("code", next, { shouldValidate: true }); }); }, [code.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const busy = form.formState.isSubmitting;
@@ -46,7 +51,8 @@ export function WaybillDialog({ allocation, onClose }: { allocation: Allocation;
     if (!invoiceId) return;
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     setMessage("");
-    const result = await create({ ...audit, allocateProductionOrderId: allocation.id, domainEntitiesProductionOrdersCreateProductionOrderWaybill: { ...values, invoiceId, comment: values.comment.trim() || null } });
+    const result = await create({ ...audit, allocateProductionOrderId: allocation.id, domainEntitiesProductionOrdersCreateProductionOrderWaybill: { ...values, invoiceId, comment: values.comment.trim() || null,
+      transporter: values.transporter.trim() || null, storageConditions: values.storageConditions.trim() || null, sealNumber: values.sealNumber.trim() || null } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success(`Waybill ${values.code} created`);
     onClose();
