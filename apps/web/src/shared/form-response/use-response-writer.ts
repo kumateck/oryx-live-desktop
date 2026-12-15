@@ -4,6 +4,7 @@ import type { DomainEntitiesFormsRequestSaveResponseDraftRequest } from "@/share
 import type { PermissionRequirement } from "@/shared/auth/access";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { answerProblem } from "./answer-completeness";
 import { answerFingerprint, answerToStored, type AnswerValue } from "./answers";
 import { draftStatus } from "./draft-status";
 import type { FormField } from "./form-model";
@@ -75,7 +76,10 @@ export function useResponseWriter({ formId, context, stored, audit, require, onC
     if (saving.size > 0) return "Wait until all drafts have finished saving.";
     for (const field of fields) {
       const status = draftStatus(field, values[field.id], editable.has(field.id), stored, acknowledged);
-      if (status === "incomplete") return `${field.question.label}: Complete this answer and save its draft before submitting.`;
+      if (status === "incomplete") {
+        const reason = answerProblem(field, editable.has(field.id) ? values[field.id] : stored.get(field.id)?.value ?? undefined);
+        return `${field.question.label}: ${reason ?? "Complete this answer and save its draft before submitting."}`;
+      }
       if (status === "unsaved" || failed.has(field.id)) return `${field.question.label}: Save this draft before submitting.`;
     }
     return null;
