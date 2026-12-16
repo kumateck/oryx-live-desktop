@@ -12,6 +12,8 @@ export const topUpLineFormSchema = z.object({
   batchNumber: z.string().trim().max(500, "At most 500 characters"),
   arNumber: z.string().trim().max(500, "At most 500 characters"),
   grn: z.string().trim().max(500, "At most 500 characters"),
+  manufacturerName: z.string().trim().max(500, "At most 500 characters"),
+  supplierName: z.string().trim().max(500, "At most 500 characters"),
   quantity: z.number({ message: "Enter the quantity in stock" }).finite("Enter the quantity in stock").positive("The quantity must be greater than 0").nullable()
     .refine((value) => value !== null, "Enter the quantity in stock"),
   manufactured: month,

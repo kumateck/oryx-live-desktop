@@ -15,7 +15,7 @@ Choose the production department, weight/liquid quantity units, and a required
 reason. Either add stock lines manually or upload an `.xlsx` workbook with the
 existing material-stock columns. Manual lines include material code, supplier
 batch number, quantity, base UOM, warehouse/shelf, manufacturing and expiry
-months, GRN and AR references. Weight/liquid amounts use the selected header
+months, optional manufacturer and supplier names, and GRN and AR references. Weight/liquid amounts use the selected header
 units; counts retain their base UOM. Entered decimal text is retained in the list
 and converted to the existing numeric API contract only on save. An absent shelf
 uses the existing first-shelf resolver and produces a review warning.
