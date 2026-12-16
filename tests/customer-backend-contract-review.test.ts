@@ -2060,7 +2060,7 @@ test("rejected approvals can be read and sent for approval again", () => {
 });
 
 test("the R&D rebuild changes R&D, its alerts and the trial requisition only", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
   assert.equal(contractDigest(beforeRndRebuild()), "f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea");
   const outside = Object.keys(object(beforeRnd().paths ?? null)).filter((name) => !name.startsWith("/api/v1/rnd/"));
   assert.deepEqual(outside, ["/api/v1/requisition/issue-trial-requisition/{requisitionId}"]);
@@ -2080,7 +2080,7 @@ function beforeFgCustomerOrders() {
 }
 
 test("department production orders add the batch plan and the department order paths only", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
   assert.equal(contractDigest(beforeFgCustomerOrders()), "372e4adbef852d909bd54d1c543c89966b8c1d14f14f258164db07ff20309367");
   const paths = object(contract.paths ?? null);
   assert.ok(object(paths["/api/v1/production-schedule/batch-plan"] ?? null).post);
@@ -2088,10 +2088,40 @@ test("department production orders add the batch plan and the department order p
   checkCompatibility(hostConfig, policy, contractDigest(contract));
 });
 
+/** Manual top-up lines accept optional manufacturer and supplier names. */
+const stockMigrationSchema = "DOMAIN.Entities.Materials.StockMigrations.";
+const stockTopUpNameFields = ["manufacturerName", "supplierName"];
+function beforeStockTopUpNames(contract: ObjectValue) {
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const create = object(object(schemas[stockMigrationSchema + "CreateStockTopUpRequest"] ?? null).properties ?? null);
+  object(object(create.lines ?? null).items ?? null).$ref = "#/components/schemas/" + stockMigrationSchema + "UpdateStockMigrationLineRequest";
+  delete schemas[stockMigrationSchema + "CreateStockTopUpLineRequest"];
+  const row = object(object(schemas[stockMigrationSchema + "StockMigrationLineDto"] ?? null).properties ?? null);
+  for (const name of stockTopUpNameFields) delete row[name];
+  return contract;
+}
+
+test("manual stock top-ups record optional manufacturer and supplier names", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const create = object(object(schemas[stockMigrationSchema + "CreateStockTopUpRequest"] ?? null).properties ?? null);
+  const request = object(schemas[stockMigrationSchema + "CreateStockTopUpLineRequest"] ?? null);
+  const requestFields = object(request.properties ?? null);
+  const row = object(object(schemas[stockMigrationSchema + "StockMigrationLineDto"] ?? null).properties ?? null);
+  assert.equal(object(object(create.lines ?? null).items ?? null).$ref, "#/components/schemas/" + stockMigrationSchema + "CreateStockTopUpLineRequest");
+  for (const name of stockTopUpNameFields) {
+    assert.deepEqual(requestFields[name], { type: "string", maxLength: 500, minLength: 0, nullable: true });
+    assert.ok(!Array.isArray(request.required) || !request.required.includes(name));
+    assert.deepEqual(row[name], { type: "string", nullable: true });
+  }
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+  assert.equal(contractDigest(beforeStockTopUpNames(contract)), "b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3");
+});
+
 const revisionFields = ["cancelledAt", "cancellationReason", "revisionRequiredAt", "revisionRequiredByQuotationId", "revisionRequiredReason", "revisedAt", "revisionOfId", "revisionNumber"];
 /** Packing list revisions add the revise operation and optional cancellation and revision fields on the packing list. */
 function beforePackingListRevisions() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
   const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
   delete paths["/api/v1/finished-goods/allocations/{id}/revise"];
   const properties = object(object(schemas["DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto"] ?? null).properties ?? null);
@@ -2100,7 +2130,7 @@ function beforePackingListRevisions() {
 }
 
 test("packing list revisions add the revise operation and optional packing list fields only", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
   assert.equal(contractDigest(beforePackingListRevisions()), "6d453c49aa75a733027affd614d0568beab2cc7f5e008030d47038489d6b37c7");
   const revise = object(object(object(contract.paths ?? null)["/api/v1/finished-goods/allocations/{id}/revise"] ?? null).post ?? null);
   assert.deepEqual(revise.tags, ["FinishedGoods"]);

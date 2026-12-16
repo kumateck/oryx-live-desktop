@@ -51,6 +51,8 @@ async function addLine() {
   await user.type(within(dialog).getByLabelText(/^Quantity/), "1.23456789");
   await user.type(within(dialog).getByLabelText(/^GRN reference/), "GRN-02");
   await user.type(within(dialog).getByLabelText(/^AR number/), "AR-02");
+  await user.type(within(dialog).getByRole("textbox", { name: "Manufacturer" }), " Historic Manufacturing ");
+  await user.type(within(dialog).getByRole("textbox", { name: "Supplier" }), "Accra Supply");
   await user.click(within(dialog).getByRole("button", { name: "Keep line" }));
   await screen.findByText("B-2026-02");
 }
@@ -71,7 +73,8 @@ it.each([false, true])("saves manual top-up lines with batch evidence (HTTP fall
   expect(calls).toHaveLength(1);
   expect(calls[0]?.path).toBe("/api/v1/stock-migrations/top-ups");
   expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({ reason: "Additional stock after migration", massUnit: "mg", volumeUnit: "ml",
-    lines: [{ materialCode: "RM001", batchNumber: "B-2026-02", quantityInSheet: 1.23456789, grn: "GRN-02", arNumber: "AR-02" }] });
+    lines: [{ materialCode: "RM001", batchNumber: "B-2026-02", quantityInSheet: 1.23456789, grn: "GRN-02", arNumber: "AR-02",
+      manufacturerName: "Historic Manufacturing", supplierName: "Accra Supply" }] });
 }, 30_000);
 
 it("keeps entered lines and reason when saving fails", async () => {
@@ -84,6 +87,8 @@ it("keeps entered lines and reason when saving fails", async () => {
   await waitFor(() => expect(calls).toHaveLength(1));
   expect(await screen.findByText("Stock draft was refused")).toBeTruthy();
   expect(screen.getByText("B-2026-02")).toBeTruthy();
+  expect(screen.getByText("Manufacturer: Historic Manufacturing")).toBeTruthy();
+  expect(screen.getByText("Supplier: Accra Supply")).toBeTruthy();
   expect(screen.getByLabelText(/^Reason for migration top-up/)).toHaveProperty("value", "Missed stock");
 }, 30_000);
 

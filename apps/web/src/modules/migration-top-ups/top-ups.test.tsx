@@ -50,7 +50,7 @@ function open(path: string, { upload = true, refuse = false } = {}) {
   return calls;
 }
 
-async function addLine(batch: string, quantity = "2.5") {
+async function addLine(batch: string, parties?: { manufacturer: string; supplier: string }) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Add stock line" }));
   const dialog = await screen.findByRole("dialog");
@@ -62,7 +62,11 @@ async function addLine(batch: string, quantity = "2.5") {
   await user.click(await screen.findByRole("option", { name: "B2 — Rack B · Raw store" }));
   await user.click(within(dialog).getByRole("combobox", { name: "Enter quantities in" }));
   await user.click(await screen.findByRole("option", { name: "kg" }));
-  await user.type(within(dialog).getByRole("spinbutton", { name: /Quantity in stock \(kg\)/ }), quantity);
+  await user.type(within(dialog).getByRole("spinbutton", { name: /Quantity in stock \(kg\)/ }), "2.5");
+  if (parties) {
+    await user.type(within(dialog).getByRole("textbox", { name: "Manufacturer" }), parties.manufacturer);
+    await user.type(within(dialog).getByRole("textbox", { name: "Supplier" }), parties.supplier);
+  }
   await user.click(within(dialog).getByRole("button", { name: "Add to list" }));
   return dialog;
 }
@@ -85,9 +89,11 @@ describe("warehouse migration stock top-up", () => {
     const user = userEvent.setup();
     const calls = open("/warehouse/migration-top-ups/new");
     await user.type(await screen.findByLabelText(/^Reason for this top-up/), "Order received in August, missed by the opening count");
-    await addLine("LOT-0825");
+    await addLine("LOT-0825", { manufacturer: " Historic Manufacturing ", supplier: "Accra Supply" });
     expect(await screen.findByText("LOT-0825")).toBeTruthy();
     expect(screen.getByText("2.5 kg")).toBeTruthy();
+    expect(screen.getByText("Manufacturer: Historic Manufacturing")).toBeTruthy();
+    expect(screen.getByText("Supplier: Accra Supply")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Submit for approval" }));
     const confirm = await screen.findByRole("dialog");
@@ -102,6 +108,7 @@ describe("warehouse migration stock top-up", () => {
     expect(calls[0]?.body).toMatchObject({ departmentId: "558da105-a506-44a9-8ff5-8d005a54f294", exactDates: false, massUnit: "mg", volumeUnit: "ml",
       reason: "Order received in August, missed by the opening count",
       lines: [{ materialId: "m-amaranth", materialCode: "RMA016", shelfId: "s-b2", batchNumber: "LOT-0825", arNumber: "AR/RM/0912",
+        manufacturerName: "Historic Manufacturing", supplierName: "Accra Supply",
         unitSymbol: "mg", quantityInSheet: 2_500_000, expiryDate: null, retestDate: null }] });
   }, 40_000);
 
@@ -194,7 +201,7 @@ describe("warehouse migration stock top-up", () => {
 
 describe("top-up line rules", () => {
   const line: TopUpLine = { key: "a", kind: 0, material: { id: "m", code: "RM", name: "Raw" }, unit: "mg", quantity: 1500, shelf: { id: "s", label: "S" },
-    batchNumber: "B1", arNumber: "", grn: "GRN-5", manufactured: "2026-08", expiry: "2029-07", retest: "2027-08" };
+    batchNumber: "B1", arNumber: "", grn: "GRN-5", manufacturerName: "", supplierName: "", manufactured: "2026-08", expiry: "2029-07", retest: "2027-08" };
 
   it("sends month boundaries, the retest month and counted units unchanged", () => {
     expect(topUpLineRequest(line)).toMatchObject({ quantityInSheet: 1500, arNumber: null, grn: "GRN-5",
@@ -210,7 +217,7 @@ describe("top-up line rules", () => {
   });
 
   it("keeps the retest date within the lot's life", () => {
-    const base = { kind: "0", material: { value: "m", label: "RM" }, shelf: { value: "s", label: "S" }, batchNumber: "B1", arNumber: "", grn: "", quantity: 1 } as const;
+    const base = { kind: "0", material: { value: "m", label: "RM" }, shelf: { value: "s", label: "S" }, batchNumber: "B1", arNumber: "", grn: "", manufacturerName: "", supplierName: "", quantity: 1 } as const;
     const issues = (values: object) => topUpLineFormSchema.safeParse({ ...base, manufactured: null, expiry: null, retest: null, ...values }).error?.issues.map((issue) => issue.message) ?? [];
     expect(issues({ expiry: "2028-01", retest: "2028-02" })).toContain("The retest date cannot be after the expiry date");
     expect(issues({ manufactured: "2026-05", retest: "2026-04" })).toContain("The retest date cannot be before the manufacturing date");
