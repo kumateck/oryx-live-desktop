@@ -11,7 +11,9 @@ export function StockTopUpRows({ rows, disabled, edit, remove }: {
   rows: TopUpRow[]; disabled: boolean; edit: (row: TopUpRow) => void; remove: (id: string) => void;
 }) {
   const columns = useMemo(() => column.columns([
-    column.accessor("materialCode", { header: "Material / batch", cell: ({ row }) => <div className="break-words"><div className="font-medium">{row.original.materialCode}</div><div>{row.original.batchNumber}</div></div> }),
+    column.accessor("materialCode", { header: "Material / batch", cell: ({ row }) => <div className="break-words"><div className="font-medium">{row.original.materialCode}</div><div>{row.original.batchNumber}</div>
+      {row.original.manufacturerName ? <div className="text-xs">Manufacturer: {row.original.manufacturerName}</div> : null}
+      {row.original.supplierName ? <div className="text-xs">Supplier: {row.original.supplierName}</div> : null}</div> }),
     column.accessor("quantity", { header: "Quantity / base UOM", cell: ({ row }) => <div>{row.original.quantity}<div className="text-xs text-muted-foreground">{row.original.unitSymbol}</div></div> }),
     column.accessor("shelfName", { header: "Location", cell: ({ row }) => <div className="break-words">{row.original.warehouseName || "Resolve from department"}<div className="text-xs">{row.original.shelfName || "First shelf (review in draft)"}</div></div> }),
     column.accessor("expiry", { header: "Manufactured / expiry", cell: ({ row }) => <div>{row.original.manufactured || "–"}<div>{row.original.expiry || "–"}</div></div> }),

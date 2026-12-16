@@ -23,8 +23,10 @@ function startValues(line: TopUpLine | null): TopUpLineFormValues {
   return line ? {
     kind: String(line.kind) as "0" | "1", material: { value: line.material.id, label: line.material.code ? `${line.material.code} · ${line.material.name}` : line.material.name },
     shelf: { value: line.shelf.id, label: line.shelf.label }, batchNumber: line.batchNumber, arNumber: line.arNumber, grn: line.grn,
+    manufacturerName: line.manufacturerName, supplierName: line.supplierName,
     quantity: line.quantity, manufactured: line.manufactured, expiry: line.expiry, retest: line.retest,
-  } : { kind: "0", material: null, shelf: null, batchNumber: "", arNumber: "", grn: "", quantity: null, manufactured: null, expiry: null, retest: null };
+  } : { kind: "0", material: null, shelf: null, batchNumber: "", arNumber: "", grn: "",
+    manufacturerName: "", supplierName: "", quantity: null, manufactured: null, expiry: null, retest: null };
 }
 
 /** Adds or edits one lot. Nothing is saved until the whole list is submitted. */
@@ -54,6 +56,8 @@ export function TopUpLineDialog({ editing, lines, onSave, onClose }: {
     { type: InputTypes.TEXT, name: "arNumber", label: "AR number", description: "The QC analytical report number, if there is one." },
     { type: InputTypes.SELECT, name: "shelf", label: "Shelf", mode: "single", source: "sync", options: shelves.options, required: true,
       placeholder: shelves.loading ? "Loading shelves…" : "Select the shelf", searchPlaceholder: "Search shelves", className: "md:col-span-2" },
+    { type: InputTypes.TEXT, name: "manufacturerName", label: "Manufacturer" },
+    { type: InputTypes.TEXT, name: "supplierName", label: "Supplier" },
     { type: InputTypes.MONTH, name: "manufactured", label: "Manufacturing month" },
     { type: InputTypes.MONTH, name: "expiry", label: "Expiry month", description: "Leave empty when the material does not expire." },
     { type: InputTypes.MONTH, name: "retest", label: "Retest month", description: "Only if the label or certificate gives one." },
@@ -66,6 +70,7 @@ export function TopUpLineDialog({ editing, lines, onSave, onClose }: {
     const line: TopUpLine = {
       key: editing?.key ?? randomId(), kind, material: { id: picked.id, code: picked.code, name: picked.name }, unit: picked.unit,
       quantity: values.quantity, shelf: { id: values.shelf.value, label: values.shelf.label }, batchNumber: values.batchNumber.trim(),
+      manufacturerName: values.manufacturerName, supplierName: values.supplierName,
       arNumber: values.arNumber.trim(), grn: values.grn.trim(), manufactured: values.manufactured, expiry: values.expiry, retest: values.retest,
     };
     if (lines.some((other) => other.key !== line.key && sameLot(other, line))) {

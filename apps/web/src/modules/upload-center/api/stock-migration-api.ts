@@ -2,6 +2,7 @@ import { api } from "@/shared/api/base-api";
 import { materialsApi } from "@/shared/api/generated/materials";
 import { addTags } from "@/shared/api/add-tags";
 import type {
+  DomainEntitiesMaterialsStockMigrationsCreateStockTopUpLineRequest as TopUpLineRequest,
   DomainEntitiesMaterialsStockMigrationsStockMigrationComparisonDto as ComparisonDto,
   DomainEntitiesMaterialsStockMigrationsStockMigrationDto as MigrationDto,
   DomainEntitiesMaterialsStockMigrationsStockMigrationLineDto as LineDto,
@@ -11,7 +12,7 @@ import type {
   DomainEntitiesMaterialsStockMigrationsStockMigrationMaterialLinkDto as MaterialLinkDto,
 } from "@/shared/api/generated/materials";
 
-export type { ComparisonDto, LineDto, LineStatus, LineUpdate, MigrationDto, WarehouseDto, MaterialLinkDto };
+export type { ComparisonDto, LineDto, LineStatus, LineUpdate, MigrationDto, WarehouseDto, MaterialLinkDto, TopUpLineRequest };
 
 const reviewedApi = materialsApi.enhanceEndpoints({ endpoints: {
   createStockMigrationMaterialLinks: (definition) => {

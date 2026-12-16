@@ -9,6 +9,7 @@ It is the hand-entry counterpart of the Excel top-up in Settings › Upload Cent
 1. **New top-up**: enter the reason, then add one line per material batch in a dialog. The list stays on the page, and lines can be edited or removed, like the product BOM, packaging and procedure editors. Each line has:
    - material kind (raw or packaging), then the material, picked from the department's linked materials;
    - batch number and AR number, both optional. A line without a batch number is kept as its own lot;
+   - optional manufacturer and supplier names from the historical stock documents, visible when reviewing the saved top-up;
    - shelf, picked from the department's raw or packaging store;
    - quantity, in the unit set on the material's department link. For an mg or ml material a dropdown offers mg, g or kg (ml or L); any other unit (pcs and similar) is shown as a fixed label;
    - optional manufacturing, expiry and retest months (month and year only), and an optional GRN or waybill reference.
@@ -56,3 +57,9 @@ These optional fields are added to the backend contract (backend kumateck/oryx-b
 The reviewed contract digest is
 `634929a7cfb2eb8ccdcca0bd24fc2c02b7b1ce63d502efdabfe82474469bcf99`. Its predecessor without these fields is
 `fa46de385e587bca0821ff164522fedda3dca60d5e0b044336bd7093fe87d238`.
+
+Manual top-up requests now accept optional manufacturer and supplier names on
+each line, and the review reads back both names. Apply the backend's
+AddStockTopUpVendorNames migration before releasing the updated form. The
+reviewed contract digest is
+`2b527c3bf1f89b3b63847274386b2fbf246a0499b8fce5d0d64daed6db8a2149`.

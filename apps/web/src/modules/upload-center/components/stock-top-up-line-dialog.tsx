@@ -13,6 +13,8 @@ const fields = [
   { type: InputTypes.TEXT, name: "quantity", label: "Quantity in selected weight / liquid units", inputMode: "decimal", required: true },
   { type: InputTypes.TEXT, name: "warehouseName", label: "Warehouse name", description: "Leave blank to resolve from the material and department." },
   { type: InputTypes.TEXT, name: "shelfName", label: "Shelf name or code", description: "Leave blank to use the first shelf; review it in the draft." },
+  { type: InputTypes.TEXT, name: "manufacturerName", label: "Manufacturer" },
+  { type: InputTypes.TEXT, name: "supplierName", label: "Supplier" },
   { type: InputTypes.MONTH, name: "manufactured", label: "Manufactured" },
   { type: InputTypes.MONTH, name: "expiry", label: "Expiry" },
   { type: InputTypes.MONTH, name: "retest", label: "Retest month" },

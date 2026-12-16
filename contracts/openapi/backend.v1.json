@@ -200953,6 +200953,14 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.Materials.StockMigrations.StockMigrationMaterialChoiceDto"
             },
             "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplierName": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -201661,7 +201669,7 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.StockMigrations.UpdateStockMigrationLineRequest"
+              "$ref": "#/components/schemas/DOMAIN.Entities.Materials.StockMigrations.CreateStockTopUpLineRequest"
             }
           }
         },
@@ -216376,6 +216384,104 @@
           "stopPageIndex": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Materials.StockMigrations.CreateStockTopUpLineRequest": {
+        "type": "object",
+        "properties": {
+          "grn": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "arNumber": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "materialCode": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "warehouseName": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "shelfName": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "shelfId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "batchNumber": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "unitSymbol": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "quantityInSheet": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "manufacturingDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "retestDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The lot's retest date. On a correction, empty keeps the saved date; see DOMAIN.Entities.Materials.StockMigrations.UpdateStockMigrationLineRequest.ClearRetestDate."
+          },
+          "clearRetestDate": {
+            "type": "boolean",
+            "description": "On a correction, removes the saved retest date."
+          },
+          "excluded": {
+            "type": "boolean"
+          },
+          "manufacturerName": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "supplierName": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
