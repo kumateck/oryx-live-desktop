@@ -3742,6 +3742,8 @@ export type DomainEntitiesMaterialsStockMigrationsStockMigrationLineDto = {
   materialChoices?:
     | DomainEntitiesMaterialsStockMigrationsStockMigrationMaterialChoiceDto[]
     | null;
+  manufacturerName?: string | null;
+  supplierName?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesMaterialsStockMigrationsStockMigrationLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -3807,6 +3809,28 @@ export type DomainEntitiesMaterialsBatchUpdateMigrationRetestDate = {
   expectedBatchNumber?: string | null;
   reason: string;
 };
+export type DomainEntitiesMaterialsStockMigrationsCreateStockTopUpLineRequest =
+  {
+    grn?: string | null;
+    arNumber?: string | null;
+    materialCode?: string | null;
+    materialId?: string | null;
+    warehouseName?: string | null;
+    shelfName?: string | null;
+    shelfId?: string | null;
+    batchNumber?: string | null;
+    unitSymbol?: string | null;
+    quantityInSheet?: number | null;
+    manufacturingDate?: string | null;
+    expiryDate?: string | null;
+    /** The lot's retest date. On a correction, empty keeps the saved date; see DOMAIN.Entities.Materials.StockMigrations.UpdateStockMigrationLineRequest.ClearRetestDate. */
+    retestDate?: string | null;
+    /** On a correction, removes the saved retest date. */
+    clearRetestDate?: boolean;
+    excluded?: boolean;
+    manufacturerName?: string | null;
+    supplierName?: string | null;
+  };
 export type DomainEntitiesMaterialsStockMigrationsCreateStockTopUpRequest = {
   departmentId: string;
   reason: string;
@@ -3814,7 +3838,7 @@ export type DomainEntitiesMaterialsStockMigrationsCreateStockTopUpRequest = {
   volumeUnit: string;
   /** The rows carry full manufacturing, expiry and retest dates rather than months. */
   exactDates?: boolean;
-  lines: DomainEntitiesMaterialsStockMigrationsUpdateStockMigrationLineRequest[];
+  lines: DomainEntitiesMaterialsStockMigrationsCreateStockTopUpLineRequest[];
 };
 export type DomainEntitiesMaterialsBatchMaterialStockReportRow = {
   batchId?: string;

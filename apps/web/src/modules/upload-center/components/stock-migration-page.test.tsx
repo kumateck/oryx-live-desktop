@@ -37,7 +37,10 @@ function open(permissions: string[], arNumber: string | null = blocked.arNumber,
     if (input.method !== "GET") { calls.push({ method: input.method, path: url.pathname, body: await input.text() }); return new Response(null, { status: 204 }); }
     const json = (value: object) => new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json" } });
     if (url.pathname === "/api/v1/stock-migrations/m1") return json(topUp ? { ...migration, mode: 1, reason: "Missed during migration", blocked: 0, ok: 1, warehouses: migration.warehouses.map((store) => ({ ...store, willBeWiped: false })) } : migration);
-    if (url.pathname === "/api/v1/stock-migrations/m1/lines") return json({ data: [{ ...blocked, arNumber }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
+    if (url.pathname === "/api/v1/stock-migrations/m1/lines") {
+      const line = topUp ? { ...blocked, manufacturerName: "Historic Manufacturing", supplierName: "Accra Supply" } : blocked;
+      return json({ data: [{ ...line, arNumber }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
+    }
     if (url.pathname === "/api/v1/stock-migrations/m1/comparison") return json([{ materialId: "x", code: "RMA010", name: "Ascorbic Acid", kind: 0, unit: "mg", current: 14_000_000, new: topUp ? 15_000_000 : 0, added: topUp ? 1_000_000 : 0, currentBatches: 1, newBatches: 0 }]);
     return new Response(null, { status: 404 });
   });
@@ -114,6 +117,8 @@ it("approves an additive top-up with its reason and without a replacement warnin
   const user = userEvent.setup();
   const calls = open(["CanViewOpeningBalances", "CanApproveOpeningBalances"], blocked.arNumber, true);
   expect(await screen.findByText(/Missed during migration/)).toBeTruthy();
+  expect(await screen.findByText("Manufacturer: Historic Manufacturing")).toBeTruthy();
+  expect(screen.getByText("Supplier: Accra Supply")).toBeTruthy();
   await user.click(await screen.findByRole("button", { name: "Approve stock top-up" }));
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByText(/Existing balances are preserved/)).toBeTruthy();

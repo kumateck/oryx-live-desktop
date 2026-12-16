@@ -15,6 +15,8 @@ export const topUpLineSchema = z.object({
   retest: month.optional(),
   grn: z.string().trim().max(500),
   arNumber: z.string().trim().max(500),
+  manufacturerName: z.string().trim().max(500, "At most 500 characters"),
+  supplierName: z.string().trim().max(500, "At most 500 characters"),
 }).refine((line) => !line.manufactured || !line.expiry || line.manufactured <= line.expiry,
   { path: ["expiry"], message: "Expiry cannot precede manufacturing" });
 
@@ -30,5 +32,5 @@ export type TopUpLineValues = z.infer<typeof topUpLineSchema>;
 export type TopUpHeaderValues = z.infer<typeof topUpHeaderSchema>;
 export const emptyTopUpLine: TopUpLineValues = {
   materialCode: "", warehouseName: "", shelfName: "", batchNumber: "", unitSymbol: "",
-  quantity: "", manufactured: null, expiry: null, retest: null, grn: "", arNumber: "",
+  quantity: "", manufactured: null, expiry: null, retest: null, grn: "", arNumber: "", manufacturerName: "", supplierName: "",
 };
