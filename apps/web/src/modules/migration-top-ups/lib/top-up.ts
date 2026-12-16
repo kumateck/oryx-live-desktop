@@ -1,4 +1,4 @@
-import type { LineUpdate } from "@/modules/upload-center/api/stock-migration-api";
+import type { TopUpLineRequest } from "@/modules/upload-center/api/stock-migration-api";
 import { openingBalancePermissions } from "@/modules/upload-center/lib/stock-migration";
 import { monthStartIso, monthEndIso } from "@/shared/batch-dates/batch-dates";
 import { formatMonthYear } from "@/shared/format/dates";
@@ -23,6 +23,8 @@ export interface TopUpLine {
   batchNumber: string;
   arNumber: string;
   grn: string;
+  manufacturerName: string;
+  supplierName: string;
   manufactured: string | null;
   expiry: string | null;
   retest: string | null;
@@ -37,13 +39,14 @@ const end = (month: string | null) => month ? monthEndIso(month) : null;
  */
 export const topUpUnits = { massUnit: "mg", volumeUnit: "ml" } as const;
 
-export function topUpLineRequest(line: TopUpLine): LineUpdate {
+export function topUpLineRequest(line: TopUpLine): TopUpLineRequest {
   const sent = isCountedUnit(line.unit) ? line.quantity
     : convertUnit(line.quantity, line.unit, isVolumeUnit(line.unit) ? topUpUnits.volumeUnit : topUpUnits.massUnit) ?? line.quantity;
   return {
     materialId: line.material.id, materialCode: line.material.code, shelfId: line.shelf.id,
     batchNumber: line.batchNumber, unitSymbol: line.unit, quantityInSheet: sent,
     arNumber: line.arNumber || null, grn: line.grn || null,
+    manufacturerName: line.manufacturerName || null, supplierName: line.supplierName || null,
     manufacturingDate: start(line.manufactured), expiryDate: end(line.expiry), retestDate: end(line.retest),
     excluded: false,
   };
