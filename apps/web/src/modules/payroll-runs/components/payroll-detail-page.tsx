@@ -7,6 +7,7 @@ import { formatDate, formatDateTime } from "@/shared/format/dates";
 import { useAccess } from "@/shared/auth/use-access";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { ModelApprovalHistory } from "@/shared/approvals/model-history";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollRoot, payrollAudit, PayrollStatus, statuses, payrollPermissions as p } from "../schemas/contracts";
@@ -41,7 +42,8 @@ function Detail({ id }: { id: string }) {
       />
       {row.status === PayrollStatus.Draft ? <MissingApprovalNotice type="PayrollRun" /> : null}
       <KeyFacts>
-        <KeyFact label="Status" value={statuses[row.status]} />
+        <KeyFact label="Status" value={<span className="inline-flex flex-wrap items-center gap-2">{statuses[row.status]}
+          {row.status === PayrollStatus.PendingApproval ? <ApprovalAssignee modelType="PayrollRun" modelId={id} /> : null}</span>} />
         <KeyFact label="Generated employees" value={row.employeeCount} />
         <KeyFact label="Gross pay (GHS)" value={money(row.totalGrossPay)} />
         <KeyFact label="Net pay (GHS)" value={money(row.totalNetPay)} />

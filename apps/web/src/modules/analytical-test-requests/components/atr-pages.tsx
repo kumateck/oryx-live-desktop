@@ -1,4 +1,5 @@
 import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { CertificateChangeRequestNotice, PendingCertificateEditButton } from "@/shared/ard-view/pending-certificate-actions";
 import { TestCorrectionPanel } from "@/shared/qc/test-correction-panel";
@@ -126,6 +127,7 @@ export function AtrResultsPage() {
   // The certificate shows only the tests reported on it; the worksheet below keeps them all.
   const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), [sheet.rawForm, sheet.responseDetail]);
   const submitted = Boolean(sheet.responseDetail?.checkedAt);
+  const pendingResponseId = sheet.certificate.label === "Pending approval" ? sheet.responseId : null;
   const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
     : buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses, submitted]);
   const [compliance, setCompliance] = useState<CoaComplianceItem[]>([]);
@@ -145,16 +147,19 @@ export function AtrResultsPage() {
   const worksheet = <AtrWorksheet atr={sheet.rawAtr} specNumber={sheet.ard?.specNumber ?? null} stpNumber={sheet.ard?.productStandardTestProcedure?.stpNumber ?? null} form={sheet.rawForm} responses={sheet.responses} blank={false} />;
   return <Frame sheet={sheet} title="Analytical raw data">
     {atr && sheet.certificate.canGenerate ? <MissingApprovalNotice type={atrApprovalDocument(atr)} /> : null}
-    <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
+    <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
       <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} onSaved={sheet.reload} />
       <PermissionGuard require={atrPermissions.check}><Button type="button" disabled={!sheet.rawForm} onClick={() => { sheet.reload(); setPreviewing(true); }}>
-        {sheet.certificate.canGenerate ? "Preview certificate" : `View certificate · ${sheet.certificate.label}`}</Button></PermissionGuard></div>
+        {sheet.certificate.canGenerate ? "Preview certificate" : `View certificate · ${sheet.certificate.label}`}</Button></PermissionGuard>
+      {pendingResponseId ? <ApprovalAssignee modelType="Response" modelId={pendingResponseId} /> : null}</div>
     {sheet.responseId ? <TestCorrectionPanel responseId={sheet.responseId} kind="product" canReturn={atr?.status === 4 && sheet.certificate.canGenerate}
       onReturned={() => { toast.success("Test returned to the analyst for correction"); void navigate(atrListPath(3)); }} /> : null}
     {sheet.formMissing ? <p className="text-sm text-muted-foreground">This product has no test form for this stage.</p> : worksheet}
     {printing ? <PrintPreviewDialog title="Product analytical raw data" onClose={() => setPrinting(false)}>{worksheet}</PrintPreviewDialog> : null}
     {previewing && atr ? <Dialog open onOpenChange={(open) => { if (!open && !generating.isLoading) setPreviewing(false); }}><DialogContent className="sm:max-w-5xl">
-      <DialogHeader><DialogTitle>Certificate of analysis</DialogTitle><DialogDescription>{sheet.certificate.canGenerate ? "Check each test's compliance, then submit the certificate for approval." : sheet.certificate.label}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Certificate of analysis</DialogTitle><DialogDescription className="flex flex-wrap items-center gap-2">
+        <span>{sheet.certificate.canGenerate ? "Check each test's compliance, then submit the certificate for approval." : sheet.certificate.label}</span>
+        {pendingResponseId ? <ApprovalAssignee modelType="Response" modelId={pendingResponseId} /> : null}</DialogDescription></DialogHeader>
       <DialogBody><CertificateChangeRequestNotice response={sheet.responseDetail} />
         <CertificatePreview kind="Product" sections={sections} responses={sheet.responses} compliance={compliance}
           editable={sheet.certificate.canGenerate} notes={sheet.responseDetail?.certificateNotes}

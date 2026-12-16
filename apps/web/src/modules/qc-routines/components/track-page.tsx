@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmActionDialog } from "@/shared/actions";
@@ -94,7 +95,8 @@ export function RoutineTrackPage() {
     <DetailItem label="Routine" value={<Link className="text-primary underline-offset-2 hover:underline" to={routinePath(context0.routineExecutionId)}>{context0.routineCode ?? "Routine"}</Link>} />
     <DetailItem label="Sample or area" value={context0.sampleIdentity} />
     <DetailItem label="Worksheet" value={form.name} />
-    <DetailItem label="State" value={<Badge variant="outline">{state}</Badge>} />
+    <DetailItem label="State" value={<span className="inline-flex flex-wrap items-center gap-2"><Badge variant="outline">{state}</Badge>
+      {state === "Awaiting approval" && known ? <ApprovalAssignee modelType="Response" modelId={known} /> : null}</span>} />
     {detail?.checkedAt ? <DetailItem label="Checked" value={formatDateTime(detail.checkedAt)} /> : null}
   </DetailGroup>;
   const title = `${analysisLabel(context0.analysisType)} analysis · ${context0.sampleIdentity ?? "Sample"}`;

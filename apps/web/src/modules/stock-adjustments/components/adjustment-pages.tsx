@@ -179,6 +179,6 @@ export function AdjustmentDetailPage() {
   if (!id) return null;
   return <article className="min-w-0 space-y-4">
     <PageHeader title="Stock adjustment" crumbs={[{ label: "Stock adjustments", to: adjustmentsPathFor(materialTarget) }, { label: "Adjustment" }]} />
-    <StockAdjustmentDetails id={id} />
+    <StockAdjustmentDetails id={id} showApprover />
   </article>;
 }

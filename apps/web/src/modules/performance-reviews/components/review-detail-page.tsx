@@ -5,6 +5,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { formatDateTime } from "@/shared/format/dates";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { ModelApprovalHistory } from "@/shared/approvals/model-history";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { performanceApi } from "@/shared/performance/api";
@@ -40,7 +41,8 @@ function Detail({ id }: { id: string }) {
       />
       <KeyFacts>
         <KeyFact label="Cycle" value={row.cycleName ?? "Cycle name unavailable"} />
-        <KeyFact label="Status" value={reviewStatuses[row.status]} />
+        <KeyFact label="Status" value={<span className="inline-flex flex-wrap items-center gap-2">{reviewStatuses[row.status]}
+          {row.status === ReviewStatus.PendingApproval ? <ApprovalAssignee modelType="PerformanceReview" modelId={id} /> : null}</span>} />
         <KeyFact label="Reviewer" value={row.reviewerName ?? "Not assigned"} />
         <KeyFact label="Overall rating" value={row.overallRating === null || row.overallRating === undefined ? "Not rated" : ratingLabels[row.overallRating]} />
         <KeyFact label="Approved" value={row.approved ? "Yes" : "No"} />

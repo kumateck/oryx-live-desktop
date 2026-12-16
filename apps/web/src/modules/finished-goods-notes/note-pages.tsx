@@ -128,7 +128,8 @@ function Detail({ note }: { note: TransferNote }) {
   return <article className="min-w-0 space-y-4">
     <PageHeader title={note.productName} crumbs={[{ label: "Finished goods transfer notes", to: notesPath }, { label: note.number ?? note.batchNumber ?? "Transfer note" }]}
       actions={!note.approved && !note.rejected && has(notePermissions.approve) ? <Button type="button" size="sm" onClick={() => setApproving(true)}><Check />Receive transfer</Button> : null} />
-    <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={note.approved} rejected={note.rejected} waitingLabel="Awaiting warehouse receipt" />
+    <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={note.approved} rejected={note.rejected} waitingLabel="Awaiting warehouse receipt"
+      request={{ modelType: "FinishedGoodsTransferNote", modelId: note.id }} />
       <span className="text-sm text-muted-foreground">{[note.number, `Created ${formatDate(note.createdAt) ?? "on an unrecorded date"}`, note.createdBy ? `by ${note.createdBy}` : null, note.qar ? `QAR ${note.qar}` : null].filter(Boolean).join(" · ")}</span></div>
     {note.rejected ? <RejectionNotice modelType="FinishedGoodsTransferNote" modelId={note.id} label="transfer note" require={notePermissions.create} /> : null}
     {!note.approved ? <KeyFacts>

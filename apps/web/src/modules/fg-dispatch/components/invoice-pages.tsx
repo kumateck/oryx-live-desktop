@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { RejectionNotice } from "@/shared/approvals/rejection-notice";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/actions";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { attachmentFromLink } from "@/shared/attachments/file-type";
@@ -156,7 +157,9 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
     <DetailGroup title="Customer PO and issued invoice"><DetailItem label="Customer PO" value={poStatus} /><DetailItem label="PO number" value={invoice.customerPoNumber} /><DetailItem label="PO verified" value={formatDateTime(invoice.customerPoVerifiedAt)} />
       <DetailItem label="Issued invoice" value={invoice.issuedInvoiceCode} /><DetailItem label="Issued" value={formatDateTime(invoice.invoiceIssuedAt)} /></DetailGroup>
     {open === "verify" || open === "issue" || open === "void" ? <CustomerPoDialog invoice={invoice} action={open} onClose={() => setOpen(null)} /> : null}
-    <div className="flex flex-wrap items-center gap-2"><Standing status={invoice.status} /><span className="text-sm text-muted-foreground">{invoice.status === invoiceStatus.sent ? sentNote : invoiceStatusLabels[invoice.status]?.note ?? ""}</span></div>
+    <div className="flex flex-wrap items-center gap-2"><Standing status={invoice.status} />
+      {!invoice.approved && !invoice.rejected ? <ApprovalAssignee modelType="ProformaInvoice" modelId={invoice.id} showPending /> : null}
+      <span className="text-sm text-muted-foreground">{invoice.status === invoiceStatus.sent ? sentNote : invoiceStatusLabels[invoice.status]?.note ?? ""}</span></div>
     <KeyFacts>
       <KeyFact label="Invoice date" value={formatDateTime(invoice.createdAt) ?? "–"} />
       <KeyFact label="Production order" value={allocation?.orderId ? <Link className="text-primary underline-offset-2 hover:underline" to={`/crm/production-order/${allocation.orderId}`}>{allocation.orderCode ?? "Open"}</Link> : allocation?.orderCode ?? "–"} />
