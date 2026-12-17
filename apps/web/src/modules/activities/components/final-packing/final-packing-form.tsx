@@ -50,7 +50,7 @@ export function FinalPackingForm({ activity, stepId, state }: { activity: Activi
   const batchUnit = category === "syrup" ? "L" : relatedUnits(productUnit).at(-1) ?? productUnit ?? "";
   const batchSize = category === "syrup" ? fromSmallestUnit(product?.fullBatchSize ?? 0, "L") : packing?.expectedYield ?? 0;
   const reasonField = useMemo(() => [{ type: InputTypes.TEXTAREA, name: "reason", label: "Reason for the yield variance", required: true, rows: 3,
-    description: `Needed because the gain or loss is at or above ${varianceLimitPercent}%.` }] as const satisfies readonly WizardField<FinalPackingFormValues>[], []);
+    description: `Describe what you observed at packing. If the cause is unclear, QA can investigate.` }] as const satisfies readonly WizardField<FinalPackingFormValues>[], []);
 
   const materialProblems = state.materials.filter((material) => materialFigures(material, entries[material.materialId] ?? emptyEntry).problem).length;
   const blocked = !packing ? "The batch has no packing style." : !category ? "The product's packing category could not be identified. Correct its product or packing-style category before recording yield."
@@ -92,6 +92,10 @@ export function FinalPackingForm({ activity, stepId, state }: { activity: Activi
   return <form noValidate onSubmit={submit} className="min-w-0 space-y-4">
     <UnsavedChangesGuard when={(touched || state.saving) && !state.completed} />
     <fieldset disabled={state.saving || form.formState.isSubmitting} className="min-w-0 space-y-4">
+    {figures.needsQa ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">
+      The unrounded gain or loss exceeds ±2%. Recording final packing sends the deviation to QA for investigation.
+      Production and the usual warehouse transfer process can continue.
+    </p> : null}
     <section aria-label="Final packing summary" className="min-w-0 rounded-lg border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-base font-semibold">Final packing summary</h2>

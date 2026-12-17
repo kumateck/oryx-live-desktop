@@ -1,3 +1,4 @@
+import { packingDeviationSchema } from "@/shared/packing/yield-deviation";
 import { z } from "zod";
 import { api } from "@/shared/api/base-api";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -7,6 +8,7 @@ import { audit, type ReadableDocument } from "../lib/approval-documents";
 export interface EvidenceSubject { type: ReadableDocument; id: string; supplierId: string | null }
 export interface DecisionEvidence { entries: { url: string; data: JsonValue }[] }
 const paths: Record<ReadableDocument, string> = {
+  PackingDeviation: "production-schedule/packing-deviations",
   CostingPriceList: "costing/price-lists",
   StockDiscrepancy: "stock-discrepancy", ShipmentDiscrepancy: "procurement/shipment-discrepancy",
   PurchaseOrder: "procurement/purchase-order", BillingSheet: "procurement/billing-sheet", ShipmentDocument: "procurement/shipment-document",
@@ -37,6 +39,10 @@ export const decisionEvidenceApi = api.enhanceEndpoints({ addTagTypes: ["Product
           ? `suppliers/${encodeURIComponent(subject.supplierId ?? "")}/pricing-agreements/proposals/${encodeURIComponent(subject.id)}`
           : `${paths[subject.type]}/${encodeURIComponent(subject.id)}`;
         const main = await read(path);
+        if (subject.type === "PackingDeviation") {
+          const review = packingDeviationSchema.parse(main.data);
+          if (review.id !== subject.id || review.status !== "Pending") throw new Error("This deviation is no longer pending.");
+        }
         const entries = [main];
         if (subject.type === "Response") {
           const record = responseSubject.parse(main.data);

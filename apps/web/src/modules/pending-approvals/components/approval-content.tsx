@@ -1,3 +1,4 @@
+import { PackingDeviationDetails } from "./details/packing-deviation-details";
 import { VendorListApprovalEvidence } from "@/modules/approved-vendor-list/public";
 import { StpRevisionApprovalEvidence } from "@/shared/stp-content";
 import { CostingPriceListEvidence } from "@/modules/costing/public";
@@ -13,6 +14,7 @@ import { AllocationDetails, ExtraMaterialDetails, ProductionOrderDetails, Profor
 
 interface Context { supplierId: string | null; rejection: ArdRejection | null }
 const views: Record<ReadableDocument, (id: string, context: Context) => ReactNode> = {
+  PackingDeviation: (id) => <PackingDeviationDetails id={id} />,
   CostingPriceList: (id) => <CostingPriceListEvidence recordId={id} evidence />, StockDiscrepancy: (id) => <StockDiscrepancyApprovalEvidence id={id} />, ShipmentDiscrepancy: (id) => <ShipmentDiscrepancyApprovalEvidence id={id} />,
   PurchaseOrder: (id) => <PurchaseOrderDetails id={id} />, BillingSheet: (id) => <BillingSheetDetails id={id} />, ShipmentDocument: (id) => <ShipmentDetails id={id} />,
   PurchaseRequisition: (id) => <RequisitionDetails id={id} />, TrialRequisition: (id) => <RequisitionDetails id={id} />, StockRequisition: (id) => <RequisitionDetails id={id} />,

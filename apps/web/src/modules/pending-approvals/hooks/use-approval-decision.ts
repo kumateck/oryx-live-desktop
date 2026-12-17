@@ -1,3 +1,4 @@
+import { productionApi } from "@/shared/api/generated/production";
 import { z } from "zod";
 import { isProductionStockDocument, stockRejectionKind, stpRevisionKind } from "../lib/stock-rejection";
 import { useVerifiedMutation } from "@/shared/workflows/use-verified-mutation";
@@ -15,6 +16,8 @@ export function useApprovalDecision(approval: PendingApproval, decision: Decisio
   const [readEvidence] = decisionEvidenceApi.useLazyDecisionEvidenceQuery();
   const [rejectRawStock] = approvalApi.useRejectProductionRawStockRequisitionMutation();
   const [rejectPackagingStock] = approvalApi.useRejectProductionPackagingStockRequisitionMutation();
+  const [approvePacking] = productionApi.useApprovePackingDeviationMutation();
+  const [rejectPacking] = productionApi.useRejectPackingDeviationMutation();
   const [approve] = approvalApi.usePostApiV1ApprovalApproveByModelTypeAndModelIdMutation();
   const [reject] = approvalApi.usePostApiV1ApprovalRejectByModelTypeAndModelIdMutation();
   const submit = async (comments: string, outcome: 0 | 1 | null) => {
@@ -33,6 +36,13 @@ export function useApprovalDecision(approval: PendingApproval, decision: Decisio
       if (!current || current.id !== approval.id || current.type !== type) throw new Error("This request is no longer assigned to you.");
       return { approval: current, evidence: currentEvidence };
     }, async fresh => {
+      if (type === "PackingDeviation") {
+        const decide = decision === "approve" ? approvePacking : rejectPacking;
+        const result = await decide({ ...audit, id: approval.id,
+          domainEntitiesProductionSchedulesPackingPackingDeviationDecision: { comments: comments.trim() || null } });
+        if ("error" in result) throw new Error(apiErrorMessage(result.error));
+        return;
+      }
       const responseEvidence = type === "Response" ? fresh.evidence.entries.find(entry => entry.url === `/api/v1/form/responses/${encodeURIComponent(approval.id)}`) : null;
       const reporting = z.object({ coaReportingToken: z.string().nullish() }).safeParse(responseEvidence?.data);
       const reportingToken = reporting.success ? reporting.data.coaReportingToken : null;

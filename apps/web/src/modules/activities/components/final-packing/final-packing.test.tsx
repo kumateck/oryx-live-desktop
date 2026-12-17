@@ -91,6 +91,7 @@ it("omits received measurements for syrup and keeps samples out of the loss calc
   const table = screen.getByRole("table", { name: "Yield on packaging" });
   expect(table.textContent).toContain("997 bottles");
   expect(table.textContent).toContain("0 bottles");
+  expect(table.textContent).toContain("0.00%");
   fireEvent.click(screen.getByRole("button", { name: "Record final packing" }));
   await screen.findByText("Batch board");
   expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({ totalWeightReceived: 0, yieldTotalQuantityPacked: 1000,
@@ -135,6 +136,22 @@ it("refuses a stale syrup composition value before saving", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Record final packing" }));
   await screen.findByText(/issued quantities changed/);
   expect(calls).toEqual([]);
+});
+
+it("shows whole expected units and two decimal places for gain and loss in the yield table and summary", async () => {
+  open({ category: "tablet" });
+  await fill();
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Total weight of tablets received for packaging" }), { target: { value: "357.9" } });
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Average weight of tablet" }), { target: { value: "720.23" } });
+  const packed = screen.getByRole("spinbutton", { name: "Total quantity packed (including samples)" });
+  fireEvent.change(packed, { target: { value: "500540" } });
+  const table = screen.getByRole("table", { name: "Yield on packaging" });
+  expect(table.textContent).toContain("496,924 tablets");
+  expect(table.textContent).toContain("+0.73%");
+  expect(screen.getByText("+0.73% (limit ±2%)")).toBeTruthy();
+  fireEvent.change(packed, { target: { value: "496427" } });
+  expect(table.textContent).toContain("-0.10%");
+  expect(screen.getByText("-0.10% (limit ±2%)")).toBeTruthy();
 });
 
 it("still requires received weight for tablets and leaves the record unsaved when it is missing", async () => {
@@ -262,4 +279,27 @@ it("opens and saves first final packing when an older backend reports the absent
   fireEvent.click(screen.getByRole("button", { name: "Record final packing" }));
   await screen.findByText("Batch board");
   expect(calls.filter((call) => call.path.endsWith("/final-packing"))).toHaveLength(1);
+});
+
+async function enterDeviation(count: string) {
+  await fill();
+  fireEvent.change(screen.getByRole("spinbutton", { name: "Total quantity packed (including samples)" }), { target: { value: count } });
+  fireEvent.change(await screen.findByRole("textbox", { name: /Reason for the yield variance/ }), { target: { value: "Reviewed production count" } });
+}
+
+it.each(["1021", "979"])("records %s with a QA investigation and continues the material return", async count => {
+  const { calls } = open();
+  await enterDeviation(count);
+  expect(screen.getByText(/sends the deviation to QA/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Record final packing" }));
+  await screen.findByText("Batch board");
+  expect(calls.map(call => call.path.split("/").at(-1))).toEqual(["final-packing", "return-after-production"]);
+  expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({ yieldTotalQuantityPacked: Number(count),
+    percentageVarianceDescription: "Reviewed production count" });
+});
+
+it.each(["1020", "980"])("keeps the reason at the boundary %s without reporting to QA", async count => {
+  open();
+  await enterDeviation(count);
+  expect(screen.queryByText(/sends the deviation to QA/)).toBeNull();
 });

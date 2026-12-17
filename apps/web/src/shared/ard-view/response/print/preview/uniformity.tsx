@@ -407,6 +407,11 @@ function UniformityReadings({ config: { mode, sampleCount, decimalPlaces, percen
                 decimalPlaces={decimalPlaces}
               />
               <Metric
+                label="Average content weight (content ÷ N)"
+                value={results.totalContent !== null && sampleCount > 0 ? results.totalContent / sampleCount : null}
+                decimalPlaces={decimalPlaces}
+              />
+              <Metric
                 label="Average Weight of Capsule (bulk ÷ N)"
                 value={results.avgCapsule}
                 decimalPlaces={decimalPlaces}

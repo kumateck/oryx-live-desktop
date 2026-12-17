@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
+import { chooseAction } from "@/test/menu";
 import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
@@ -44,13 +45,13 @@ function open(permissions: string[]) {
 it("does not offer the reported tests without the packaging view key, even with the raw material keys", async () => {
   const { calls } = open(["CanViewRawMaterialCoaReportedTests", "CanEditRawMaterialCoaReportedTests"]);
   await screen.findByRole("heading", { name: /QCD\/SPC\/PM\/003/ });
-  expect(screen.queryByRole("button", { name: "Microbial tests on COA" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Tests on COA/ })).toBeNull();
   expect(calls).toEqual([]);
 });
 
 it("shows the material's reported tests read-only without the packaging edit key", async () => {
   const { calls } = open(["CanViewPackagingMaterialCoaReportedTests"]);
-  await userEvent.click(await screen.findByRole("button", { name: "Microbial tests on COA" }));
+  await chooseAction(/Tests on COA/, "Microbial tests");
   const dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findAllByText("Culture media verification")).not.toHaveLength(0);
   expect(within(dialog).queryByRole("button", { name: "Edit reported tests" })).toBeNull();
@@ -59,7 +60,7 @@ it("shows the material's reported tests read-only without the packaging edit key
 
 it("saves the material specification's override with a reason through the material endpoint", async () => {
   const { calls } = open(["CanViewPackagingMaterialCoaReportedTests", "CanEditPackagingMaterialCoaReportedTests"]);
-  await userEvent.click(await screen.findByRole("button", { name: "Microbial tests on COA" }));
+  await chooseAction(/Tests on COA/, "Microbial tests");
   const dialog = await screen.findByRole("dialog");
   await userEvent.click(await within(dialog).findByRole("button", { name: "Edit reported tests" }));
   await userEvent.click(within(dialog).getByRole("switch", { name: "Report Culture media verification on COA" }));
@@ -68,5 +69,5 @@ it("saves the material specification's override with a reason through the materi
   await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
   const put = calls.find((call) => call.method === "PUT");
   expect(put?.path).toBe("/api/v1/material-specifications/s1/coa-reporting/1");
-  expect(JSON.parse(put?.body ?? "{}")).toEqual({ reason: "Media verification is a lab control, not a result.", overrides: [{ formFieldId: "media", reportOnCoa: false }] });
+  expect(JSON.parse(put?.body ?? "{}")).toEqual({ reason: "Media verification is a lab control, not a result.", overrides: [{ formFieldId: "media", reportOnCoa: false }], outputs: [] });
 });
