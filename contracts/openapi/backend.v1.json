@@ -139283,6 +139283,429 @@
           }
         }
       }
+    },
+    "/api/v1/production-schedule/packing-deviations/batch/{batchId}": {
+      "get": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "operationId": "GetPackingDeviationStatus",
+        "parameters": [
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/packing-deviations/{id}": {
+      "get": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "operationId": "GetQaPackingDeviation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/packing-deviations/{id}/approve": {
+      "post": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "operationId": "ApprovePackingDeviation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/packing-deviations/{id}/reject": {
+      "post": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "operationId": "RejectPackingDeviation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/pending-certificates/{responseId}/product/worksheet-return": {
+      "post": {
+        "tags": [
+          "PendingCertificate"
+        ],
+        "operationId": "ReturnProductCertificateToWorksheet",
+        "parameters": [
+          {
+            "name": "responseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/pending-certificates/{responseId}/raw-material/worksheet-return": {
+      "post": {
+        "tags": [
+          "PendingCertificate"
+        ],
+        "operationId": "ReturnRawMaterialCertificateToWorksheet",
+        "parameters": [
+          {
+            "name": "responseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/pending-certificates/{responseId}/packaging-material/worksheet-return": {
+      "post": {
+        "tags": [
+          "PendingCertificate"
+        ],
+        "operationId": "ReturnPackagingMaterialCertificateToWorksheet",
+        "parameters": [
+          {
+            "name": "responseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Forms.RequestCertificateChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -151362,6 +151785,9 @@
           "coaReportingError": {
             "type": "string",
             "nullable": true
+          },
+          "coaOutputChoice": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaOutputChoiceDto"
           }
         },
         "additionalProperties": false
@@ -209995,6 +210421,20 @@
           },
           "reportOnCoa": {
             "type": "boolean"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaOutputOptionDto"
+            },
+            "nullable": true
+          },
+          "outputsError": {
+            "type": "string",
+            "nullable": true
+          },
+          "outputChoice": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaOutputChoiceDto"
           }
         },
         "additionalProperties": false
@@ -210030,6 +210470,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaReportingOverrideRequest"
+            },
+            "nullable": true
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaOutputChoiceRequest"
             },
             "nullable": true
           }
@@ -216610,6 +217057,140 @@
           }
         },
         "additionalProperties": false
+      },
+      "DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expectedYield": {
+            "type": "number",
+            "format": "double"
+          },
+          "submission": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.Packing.CreateFinalPacking"
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "comments": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.ProductionSchedules.Packing.PackingDeviationDecision": {
+        "type": "object",
+        "properties": {
+          "comments": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Forms.CoaOutputChoiceDto": {
+        "type": "object",
+        "properties": {
+          "reportedOutputKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "comparedOutputKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "comparedUnit": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaUnitConversion"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Forms.CoaOutputChoiceRequest": {
+        "required": [
+          "formFieldId"
+        ],
+        "type": "object",
+        "properties": {
+          "formFieldId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportedOutputKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "comparedOutputKey": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "comparedUnit": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaUnitConversion"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Forms.CoaOutputOptionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Forms.CoaUnitConversion": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
       }
     },
     "securitySchemes": {

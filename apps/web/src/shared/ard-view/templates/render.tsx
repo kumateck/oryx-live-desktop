@@ -2,6 +2,8 @@ import { CoaReportedResults } from "../raw-data/coa-reported-results";
 import { hasCoaReporting } from "../raw-data/coa-reporting";
 import { selectedOptionLabels } from "@/shared/ard-view/response/selected-options";
 import StoredFormulaResult from "@/shared/ard-view/raw-data/print/stored-formula-result";
+import { CoaChosenOutputs } from "@/shared/ard-view/raw-data/coa-chosen-outputs";
+import { coaOutputs } from "@/shared/ard-view/raw-data/coa-output-choice";
 import { isGovernedFormulaResponse } from "@/shared/ard-view/raw-data/governed-formula-result";
 import { getCompactFormulaEvaluations } from "@/shared/ard-view/raw-data/print/formula-evaluation";
 import { parsedResponseValueOnly } from "@/shared/ard-view/raw-data/print/question-renderers/parsers/value";
@@ -22,7 +24,10 @@ export const renderSpecificationResult = (
 ) => {
   // Worksheets keep their own formula results; COA reporting applies only to specification and certificate views.
   if (!worksheet && hasCoaReporting(response)) return <CoaReportedResults response={response} certificate={certificate} />;
-  if (isGovernedFormulaResponse(response)) return <StoredFormulaResult response={response} preferAverage />;
+  if (isGovernedFormulaResponse(response)) {
+    const chosen = worksheet ? null : coaOutputs(response);
+    return chosen ? <CoaChosenOutputs outputs={chosen} /> : <StoredFormulaResult response={response} preferAverage />;
+  }
   const questionType = sanitizeNumber(templateField.question?.type ?? response.formField?.question?.type);
   if ([QuestionType.Dropdown, QuestionType.SingleChoice, QuestionType.Checkbox].some(type => questionType === sanitizeNumber(type))) {
     const question = templateField.question ?? response.formField?.question;

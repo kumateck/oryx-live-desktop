@@ -141,6 +141,12 @@ export const buildUniformityDefinition = (
           digits,
         ),
         result(
+          "averageContentWeight",
+          `Average content weight (content ÷ ${n})`,
+          `(:capsulesWeight - :shellsWeight) / ${n}`,
+          digits,
+        ),
+        result(
           "averageCapsuleWeight",
           `Average weight of capsule (bulk ÷ ${n})`,
           `:capsulesWeight / ${n}`,

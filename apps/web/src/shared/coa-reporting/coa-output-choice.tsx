@@ -1,0 +1,54 @@
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { coaUnitLabels, CoaUnit, defaultOutputChoice, printedOutputs, type CoaReportingField, type OutputChoice } from "./coa-reporting";
+
+const usual = "usual";
+
+/**
+ * The outputs of one formula test that print on the certificate, and the output compared with the specification,
+ * converted to the specification's unit. Read-only until the dialog is editing.
+ */
+export function CoaOutputChoice({ field, choice, editing, onChange }: {
+  field: CoaReportingField; choice: OutputChoice | null; editing: boolean; onChange: (choice: OutputChoice) => void;
+}) {
+  if (field.outputsError) return <p className="pl-3 text-xs text-muted-foreground">Outputs unavailable: {field.outputsError}</p>;
+  if (field.outputs.length < 2 && !editing && !choice) return null;
+  const current = choice ?? defaultOutputChoice;
+  const printed = printedOutputs(field, current);
+  const label = field.questionLabel ?? "result";
+  const toggle = (key: string, on: boolean) => {
+    const keys = field.outputs.map((output) => output.key).filter((item) => item === key ? on : printed.includes(item));
+    const compared = current.comparedOutputKey && keys.includes(current.comparedOutputKey) ? current.comparedOutputKey : null;
+    onChange({ ...current, reportedOutputKeys: keys, comparedOutputKey: compared, comparedUnit: compared ? current.comparedUnit : CoaUnit.AsRecorded });
+  };
+  return <div className="space-y-2 rounded-md bg-muted/40 p-2 pl-3 text-xs">
+    <fieldset className="space-y-1">
+      <legend className="text-muted-foreground">Outputs printed on the COA</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">{field.outputs.map((output) => {
+        const id = `coa-output-${field.formFieldId}-${output.key}`;
+        return <span key={output.key} className="flex items-center gap-1.5">
+          <Checkbox id={id} checked={printed.includes(output.key)} disabled={!editing} onCheckedChange={(checked) => toggle(output.key, checked === true)} />
+          <Label htmlFor={id} className="text-xs font-normal">{output.label ?? output.key}{output.unit ? ` (${output.unit})` : ""}</Label>
+        </span>;
+      })}</div>
+    </fieldset>
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-muted-foreground">Compared with the specification</span>
+      <Select value={current.comparedOutputKey ?? usual} disabled={!editing}
+        onValueChange={(value) => onChange({ ...current, comparedOutputKey: value === usual ? null : value, comparedUnit: value === usual ? CoaUnit.AsRecorded : current.comparedUnit })}>
+        <SelectTrigger size="sm" className="w-auto min-w-40 text-xs" aria-label={`Output of ${label} compared with the specification`}><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value={usual}>Usual result</SelectItem>
+          {field.outputs.filter((output) => printed.includes(output.key)).map((output) => <SelectItem key={output.key} value={output.key}>{output.label ?? output.key}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      {current.comparedOutputKey ? <Select value={String(current.comparedUnit)} disabled={!editing}
+        onValueChange={(value) => onChange({ ...current, comparedUnit: Number(value) === CoaUnit.GramsToMilligrams ? CoaUnit.GramsToMilligrams
+          : Number(value) === CoaUnit.MilligramsToGrams ? CoaUnit.MilligramsToGrams : CoaUnit.AsRecorded })}>
+        <SelectTrigger size="sm" className="w-auto min-w-40 text-xs" aria-label={`Unit of ${label} compared with the specification`}><SelectValue /></SelectTrigger>
+        <SelectContent>{Object.values(CoaUnit).map((unit) => <SelectItem key={unit} value={String(unit)}>{coaUnitLabels[unit]}</SelectItem>)}</SelectContent>
+      </Select> : null}
+    </div>
+  </div>;
+}

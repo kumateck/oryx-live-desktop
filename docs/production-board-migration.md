@@ -77,9 +77,7 @@ Final packing also has regression coverage in `lib/final-packing.test.ts` and `c
 
 ### Backend requirements for final packing
 
-The inspected backend `ProductionScheduleRepository.CreateFinalPacking` inserts the record and then completes the step in separate saves. `ReturnLeftOverStockAfterProductionEnds` separately inserts the return note and its lines. The controller requires authentication, but these methods do not themselves check current-step ownership, reconcile quantities, or deduplicate repeated requests. Client checks cannot close races between sessions or recover an atomic transaction after a browser reload.
-
-Production hardening therefore also requires backend validation and authorization, a unique packing record per batch, a transaction covering packing/step/return intent, and idempotency keys for packing and returns with a durable operation status to query after uncertain responses. Pending returns currently survive only while this page remains open; leaving or reloading after a partial save requires staff to reconcile the saved record and return note. Do not treat the desktop guard as a substitute for those server guarantees.
+The backend checks batch ownership, active step, permissions, issued materials and yield before recording final packing. It saves the packing, step completion and any [QA investigation](final-packing-yield.md) together and refuses a second packing for the batch. Material returns still use a separate request. If that request fails after packing succeeds, retry the return alone. Pending returns survive only while the page remains open. After a reload, reconcile the saved record and return note before another return.
 
 ## Extra-material completion gate (2026-10-27)
 

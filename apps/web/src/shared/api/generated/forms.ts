@@ -1075,6 +1075,51 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    returnProductCertificateToWorksheet: build.mutation<
+      ReturnProductCertificateToWorksheetApiResponse,
+      ReturnProductCertificateToWorksheetApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "pending-certificate", id: "LIST" }, { type: "pending-certificate", id: queryArg.responseId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/pending-certificates/${queryArg.responseId}/product/worksheet-return`,
+        method: "POST",
+        body: queryArg.domainEntitiesFormsRequestCertificateChange,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    returnRawMaterialCertificateToWorksheet: build.mutation<
+      ReturnRawMaterialCertificateToWorksheetApiResponse,
+      ReturnRawMaterialCertificateToWorksheetApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "pending-certificate", id: "LIST" }, { type: "pending-certificate", id: queryArg.responseId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/pending-certificates/${queryArg.responseId}/raw-material/worksheet-return`,
+        method: "POST",
+        body: queryArg.domainEntitiesFormsRequestCertificateChange,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    returnPackagingMaterialCertificateToWorksheet: build.mutation<
+      ReturnPackagingMaterialCertificateToWorksheetApiResponse,
+      ReturnPackagingMaterialCertificateToWorksheetApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "pending-certificate", id: "LIST" }, { type: "pending-certificate", id: queryArg.responseId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/pending-certificates/${queryArg.responseId}/packaging-material/worksheet-return`,
+        method: "POST",
+        body: queryArg.domainEntitiesFormsRequestCertificateChange,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1802,6 +1847,33 @@ export type RequestPackagingMaterialCertificateCorrectionApiArg = {
   subModule?: string;
   domainEntitiesFormsRequestCertificateChange: DomainEntitiesFormsRequestCertificateChange;
 };
+export type ReturnProductCertificateToWorksheetApiResponse = void;
+export type ReturnProductCertificateToWorksheetApiArg = {
+  responseId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsRequestCertificateChange: DomainEntitiesFormsRequestCertificateChange;
+};
+export type ReturnRawMaterialCertificateToWorksheetApiResponse = void;
+export type ReturnRawMaterialCertificateToWorksheetApiArg = {
+  responseId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsRequestCertificateChange: DomainEntitiesFormsRequestCertificateChange;
+};
+export type ReturnPackagingMaterialCertificateToWorksheetApiResponse = void;
+export type ReturnPackagingMaterialCertificateToWorksheetApiArg = {
+  responseId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsRequestCertificateChange: DomainEntitiesFormsRequestCertificateChange;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -2005,6 +2077,12 @@ export type DomainEntitiesProductSpecificationsAssayReportedResultDto = {
   converted?: boolean;
   decimalPlaces?: number;
 };
+export type DomainEntitiesFormsCoaUnitConversion = 0 | 1 | 2;
+export type DomainEntitiesFormsCoaOutputChoiceDto = {
+  reportedOutputKeys?: string[] | null;
+  comparedOutputKey?: string | null;
+  comparedUnit?: DomainEntitiesFormsCoaUnitConversion;
+};
 export type DomainEntitiesFormsFormResponseDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -2027,6 +2105,7 @@ export type DomainEntitiesFormsFormResponseDto = {
   coaReportedResults?:
     DomainEntitiesProductSpecificationsAssayReportedResultDto[] | null;
   coaReportingError?: string | null;
+  coaOutputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
 };
 export type DomainEntitiesFormsFormDto = {
   id?: string;
@@ -2514,4 +2593,7 @@ export const {
   useSavePendingPackagingMaterialCertificateMutation,
   useRequestPackagingMaterialCertificateReviewMutation,
   useRequestPackagingMaterialCertificateCorrectionMutation,
+  useReturnProductCertificateToWorksheetMutation,
+  useReturnRawMaterialCertificateToWorksheetMutation,
+  useReturnPackagingMaterialCertificateToWorksheetMutation,
 } = injectedRtkApi;

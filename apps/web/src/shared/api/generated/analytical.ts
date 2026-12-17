@@ -3383,6 +3383,12 @@ export type DomainEntitiesProductSpecificationsAssayReportedResultDto = {
   converted?: boolean;
   decimalPlaces?: number;
 };
+export type DomainEntitiesFormsCoaUnitConversion = 0 | 1 | 2;
+export type DomainEntitiesFormsCoaOutputChoiceDto = {
+  reportedOutputKeys?: string[] | null;
+  comparedOutputKey?: string | null;
+  comparedUnit?: DomainEntitiesFormsCoaUnitConversion;
+};
 export type DomainEntitiesFormsFormResponseDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -3405,6 +3411,7 @@ export type DomainEntitiesFormsFormResponseDto = {
   coaReportedResults?:
     DomainEntitiesProductSpecificationsAssayReportedResultDto[] | null;
   coaReportingError?: string | null;
+  coaOutputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
 };
 export type DomainEntitiesFormsFormDto = {
   id?: string;
@@ -4925,6 +4932,11 @@ export type DomainEntitiesFormsSaveMicrobialLimitsRequest = {
   reason: string;
   limits?: DomainEntitiesFormsMicrobialLimitRequest[] | null;
 };
+export type DomainEntitiesFormsCoaOutputOptionDto = {
+  key?: string | null;
+  label?: string | null;
+  unit?: string | null;
+};
 export type DomainEntitiesFormsCoaReportingFieldDto = {
   formFieldId?: string;
   formSectionId?: string;
@@ -4934,6 +4946,9 @@ export type DomainEntitiesFormsCoaReportingFieldDto = {
   templateReportOnCoa?: boolean;
   override?: boolean | null;
   reportOnCoa?: boolean;
+  outputs?: DomainEntitiesFormsCoaOutputOptionDto[] | null;
+  outputsError?: string | null;
+  outputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
 };
 export type DomainEntitiesFormsSpecificationCoaReportingDto = {
   specificationId?: string;
@@ -4947,9 +4962,16 @@ export type DomainEntitiesFormsCoaReportingOverrideRequest = {
   formFieldId: string;
   reportOnCoa?: boolean;
 };
+export type DomainEntitiesFormsCoaOutputChoiceRequest = {
+  formFieldId: string;
+  reportedOutputKeys?: string[] | null;
+  comparedOutputKey?: string | null;
+  comparedUnit?: DomainEntitiesFormsCoaUnitConversion;
+};
 export type DomainEntitiesFormsSaveCoaReportingRequest = {
   reason: string;
   overrides?: DomainEntitiesFormsCoaReportingOverrideRequest[] | null;
+  outputs?: DomainEntitiesFormsCoaOutputChoiceRequest[] | null;
 };
 export const {
   usePostApiV1QaAnalyticalTestsMutation,
