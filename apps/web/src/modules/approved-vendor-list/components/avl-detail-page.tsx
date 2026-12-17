@@ -3,6 +3,7 @@ import { GitBranchPlus, Pencil, Printer, Send, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ConfirmActionDialog, TableMenu, type ActionItem } from "@/shared/actions";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
@@ -76,7 +77,8 @@ function CorrectionHistory({ list }: { list: ListDetail }) {
 
 function VendorListFacts({ list }: { list: ListDetail }) {
   return <section aria-label="List" className="space-y-3 rounded-lg border bg-card p-4">
-    <Badge variant={stageVariant(list)}>{stageLabel(list.status, list.reviewStatus)}</Badge>
+    <div className="flex flex-wrap items-center gap-2"><Badge variant={stageVariant(list)}>{stageLabel(list.status, list.reviewStatus)}</Badge>
+      {list.status === ListStatus.Pending ? <ApprovalAssignee modelType={avlModelType} modelId={list.id} /> : null}</div>
     <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <Fact label="Annexure No.">{list.annexureNumber ?? "–"}</Fact><Fact label="Revision No.">{list.revisionNumber}</Fact>
       <Fact label="Supersedes">{list.supersedesRevision ?? "–"}</Fact>

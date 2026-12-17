@@ -1,8 +1,9 @@
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import type { AttachedFile } from "@/shared/attachments/attachment-list";
 import { formatDate, formatDateTime } from "@/shared/format/dates";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
-import { categories, statuses, label, employeeName, type Leave } from "../lib/leave";
+import { categories, statuses, label, employeeName, isWaiting, type Leave } from "../lib/leave";
 export function leaveFiles(row: Leave): AttachedFile[] {
   return (row.attachments ?? []).map((file, index) => ({ id: file.id ?? `attachment-${index}`, name: file.name ?? "Attachment", link: file.link ?? null }));
 }
@@ -29,14 +30,16 @@ export function leaveFacts(row: Leave) {
     { label: "Destination", value: row.destination ?? "Not recorded" },
   ];
 }
-export function LeaveRecord({ row }: { row: Leave }) {
+export function LeaveRecord({ row, showApprover = false }: { row: Leave; showApprover?: boolean }) {
   return (
     <>
       <KeyFacts>
         {leaveFacts(row)
           .slice(0, 5)
           .map((fact) => (
-            <KeyFact key={fact.label} {...fact} />
+            <KeyFact key={fact.label} {...fact} value={fact.label === "Status" && showApprover && row.id && isWaiting(row)
+              ? <span className="inline-flex flex-wrap items-center gap-2">{fact.value}<ApprovalAssignee modelType="LeaveRequest" modelId={row.id} /></span>
+              : fact.value} />
           ))}
       </KeyFacts>
       <dl className="grid gap-4 rounded-md border p-4 sm:grid-cols-2 lg:grid-cols-3">

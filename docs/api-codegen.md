@@ -11,6 +11,14 @@ preview and generate under `ConvertCustomerQuotation`; list and detail under `Ca
 `bun scripts/import-fg-customer-orders.ts EXPORT.json`, then regenerate and check. Digest `6d453c49aa75a733027affd614d0568beab2cc7f5e008030d47038489d6b37c7`; removing only these
 additions restores `372e4adb…9367`. The backend migration `AddDepartmentProductionOrders` adds two tables.
 
+The requester approval read adds `GET /api/v1/approval/requests/{modelType}/{modelId}/routing` and its response schema.
+The typed contract digest is `caefdeca776ebf9a3c5afd00689b9b9e538e384321bab8b2b95b2b66261293c2`.
+Removing the operation and schema restores `3a04b775cfecf54fc1b5cd92eb3a174a71d0a7b76067b1ad8a4c8fb019677f7a`.
+
+Approval routing adds notification kind 36 for private in-app confirmations of the current approver. The typed contract digest is
+`3a04b775cfecf54fc1b5cd92eb3a174a71d0a7b76067b1ad8a4c8fb019677f7a`. Removing that kind restores
+`2b527c3bf1f89b3b63847274386b2fbf246a0499b8fce5d0d64daed6db8a2149`.
+
 Costing adds typed operations to delete a price-list revision and prepare a
 correction under its existing revision number. The detail response includes
 optional links to the parent revision and any open correction. The typed

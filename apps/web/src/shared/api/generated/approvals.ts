@@ -333,6 +333,19 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getOwnApprovalRouting: build.query<
+      GetOwnApprovalRoutingApiResponse,
+      GetOwnApprovalRoutingApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "approval/request", id: queryArg.modelType }],
+      query: (queryArg) => ({
+        url: `/api/v1/approval/requests/${queryArg.modelType}/${queryArg.modelId}/routing`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     getApiV1ApprovalRequiredDocuments: build.query<
       GetApiV1ApprovalRequiredDocumentsApiResponse,
       GetApiV1ApprovalRequiredDocumentsApiArg
@@ -561,6 +574,16 @@ export type PostApiV1ApprovalResubmitByModelTypeAndModelIdApiArg = {
   subModule?: string;
   domainEntitiesApprovalsResubmitForApprovalRequest: DomainEntitiesApprovalsResubmitForApprovalRequest;
 };
+export type GetOwnApprovalRoutingApiResponse =
+  /** status 200 OK */ DomainEntitiesApprovalsApprovalRoutingDto;
+export type GetOwnApprovalRoutingApiArg = {
+  modelType: string;
+  modelId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1ApprovalRequiredDocumentsApiResponse =
   /** status 200 OK */ DomainEntitiesApprovalsRequiredApprovalDto[];
 export type GetApiV1ApprovalRequiredDocumentsApiArg = {
@@ -750,6 +773,10 @@ export type DomainEntitiesApprovalsApprovalRejectionDto = {
 export type DomainEntitiesApprovalsResubmitForApprovalRequest = {
   comments?: string | null;
 };
+export type DomainEntitiesApprovalsApprovalRoutingDto = {
+  pending?: boolean;
+  assignees?: string[] | null;
+};
 export type DomainEntitiesApprovalsRequiredApprovalDto = {
   itemType?: string | null;
   configured?: boolean;
@@ -791,6 +818,8 @@ export const {
   useGetApiV1ApprovalRejectionByModelTypeAndModelIdQuery,
   useLazyGetApiV1ApprovalRejectionByModelTypeAndModelIdQuery,
   usePostApiV1ApprovalResubmitByModelTypeAndModelIdMutation,
+  useGetOwnApprovalRoutingQuery,
+  useLazyGetOwnApprovalRoutingQuery,
   useGetApiV1ApprovalRequiredDocumentsQuery,
   useLazyGetApiV1ApprovalRequiredDocumentsQuery,
 } = injectedRtkApi;

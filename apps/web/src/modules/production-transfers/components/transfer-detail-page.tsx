@@ -6,6 +6,7 @@ import { useAccess } from "@/shared/auth/use-access";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { formatDateTime } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { RefusalNotice } from "@/shared/workflows/refusal-notice";
@@ -32,7 +33,9 @@ function TransferDetail({ id }: { id: string }) {
   return <article className="space-y-4">
     <PageHeader title={`Transfer of ${transfer.material?.name ?? "material"}`} crumbs={[{ label: "Stock transfers", to: `${transfersPath}?type=${direction}` }, { label: transfer.material?.code ?? "Details" }]}
       actions={<TransferActions transfer={transfer} direction={direction} detail />} />
-    <TransferStanding status={transfer.status} />
+    <div className="flex flex-wrap items-center gap-2"><TransferStanding status={transfer.status} />
+      {direction === TransferDirection.Outgoing && transfer.status === TransferStatus.Pending
+        ? <ApprovalAssignee modelType="StockTransferSource" modelId={transfer.id} /> : null}</div>
     {transfer.status === TransferStatus.Rejected ? <RefusalNotice title={`${transfer.fromDepartment?.name ?? "The supplying store"} will not supply this transfer`} reason={transfer.rejectionReason}
       by={transfer.rejectedBy?.name} at={transfer.rejectedAt} next={direction === TransferDirection.Outgoing ? "You can raise a new request, from this department or another one that holds the stock." : undefined} /> : null}
     <KeyFacts><KeyFact label="Material" value={transfer.material?.name ?? "Not recorded"} note={transfer.material?.code} />

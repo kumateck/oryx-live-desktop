@@ -58,7 +58,7 @@ export function BillingSheetDetail({ sheet }: { sheet: BillingSheet }) {
       {has(billingPermissions.edit) ? <Button asChild={change === null} type="button" size="sm" variant="outline" disabled={change !== null} title={change ?? undefined}>{change === null ? <Link to={editBillingSheetPath(sheet.id)}><Pencil />Edit</Link> : <><Pencil />Edit</>}</Button> : null}
       {has(billingPermissions.pay) ? <Button type="button" size="sm" disabled={payment !== null} title={payment ?? undefined} onClick={() => setOpen("pay")}><Banknote />Record payment</Button> : null}
     </>} />
-    <BillingSheetStatus sheet={sheet} />
+    <BillingSheetStatus sheet={sheet} showApprover />
     <ReviewPanel record={review.record} keys={review.keys} label="billing sheet" />
     {sheet.rejected ? <RejectionNotice modelType={review.record.modelType} modelId={sheet.id} label="billing sheet" require={billingPermissions.edit} hint="Use Edit to change its details and Add charges to add a missing charge." /> : null}
     {!sheet.approved && !sheet.rejected && !inReview ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">This billing sheet is waiting for approval. Until it is approved it cannot be changed, its charges cannot be paid, and its shipment cannot be cleared.</p> : null}

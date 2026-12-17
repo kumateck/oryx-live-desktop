@@ -1,6 +1,7 @@
 import { stockShelfSchema, stockShelfLocation } from "@/shared/warehouse/stock-location";
 import { StockBatchLocation } from "@/shared/warehouse/stock-batch-location";
 import { useMemo } from "react";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { z } from "zod";
 import { productionApi } from "@/shared/api/generated/production";
 import { warehouseApi } from "@/shared/api/generated/warehouse";
@@ -154,10 +155,11 @@ const adjustmentColumns = adjustmentColumn.columns([
   adjustmentColumn.accessor((row) => row.notes ?? "", { id: "notes", header: "Note", size: 300, cell: ({ row }) => <div className="whitespace-pre-wrap break-words text-sm">{row.original.notes || "–"}</div> }),
 ]);
 /** A stock count that disagrees with the system: approving it changes the recorded stock to what was counted. */
-export function StockAdjustmentDetails({ id }: { id: string }) {
+export function StockAdjustmentDetails({ id, showApprover = false }: { id: string; showApprover?: boolean }) {
   const query = useGetApiV1StockAdjustmentByIdQuery({ ...audit, id });
   const value = useParsed(adjustmentSchema, query.data);
   return <DetailState {...queryState(query)} value={value} label="stock adjustment">{(adjustment) => <div className="space-y-4">
+    {showApprover ? <ApprovalAssignee modelType="StockAdjustment" modelId={id} showPending /> : null}
     <DetailGroup title="Adjustment"><DetailItem label="Number" value={adjustment.adjustmentNumber} /><DetailItem label="Counted on" value={formatDate(adjustment.adjustmentDate)} />
       <DetailItem label="Stock" value={adjustment.targetType === null || adjustment.targetType === undefined ? null : targets[adjustment.targetType]} /></DetailGroup>
     <p role="note" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">Approving changes the recorded stock of each line to what was counted.</p>

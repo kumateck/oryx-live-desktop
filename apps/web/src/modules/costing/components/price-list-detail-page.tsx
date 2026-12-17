@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { Pencil, Printer, Send, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { TableMenu, type ActionItem } from "@/shared/actions";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -76,7 +77,8 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<TableMenu label={`Actions for ${title}`} items={actions} />} />
     {!evidence && revision.status !== listStatus.approved ? <MissingApprovalNotice type="CostingPriceList" /> : null}
     <section aria-label="Revision" className="space-y-3 rounded-lg border bg-card p-4">
-      <Badge variant={priceListTone(revision.stage)}>{revision.stage}</Badge>
+      <div className="flex flex-wrap items-center gap-2"><Badge variant={priceListTone(revision.stage)}>{revision.stage}</Badge>
+        {!evidence && revision.status === listStatus.pending ? <ApprovalAssignee modelType={priceListModel} modelId={id} /> : null}</div>
       <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[{ label: "Document No.", value: revision.documentNumber }, { label: "Division", value: divisionLabel(revision.division) },
           { label: "Supersedes", value: revision.supersedesRevision ?? "–" }, { label: "Effective from", value: formatDate(revision.effectiveFrom) },

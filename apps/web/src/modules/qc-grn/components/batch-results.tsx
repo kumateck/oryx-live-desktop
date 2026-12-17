@@ -1,4 +1,6 @@
 import { MissingApprovalNotice } from "@/shared/approvals/missing-approval-notice";
+import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { CertificateChangeRequestNotice, PendingCertificateEditButton } from "@/shared/ard-view/pending-certificate-actions";
 import { TestCorrectionPanel } from "@/shared/qc/test-correction-panel";
@@ -44,6 +46,8 @@ export function BatchResultsPage() {
   // The certificate shows only the tests reported on it; the worksheet keeps them all.
   const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], responseDetail.currentData?.coaHiddenFieldIds), [sheet.rawForm, responseDetail.currentData]);
   const submitted = Boolean(responseDetail.currentData?.checkedAt);
+  const pendingResponseId = responseDetail.currentData?.hasPendingApproval && !responseDetail.currentData.coaReturnKind
+    && !responseDetail.currentData.approved && !responseDetail.currentData.rejected ? responseId : undefined;
   const canGenerate = Boolean(responseDetail.currentData && !submitted && !responseDetail.currentData.approved && !responseDetail.currentData.rejected);
   const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
     : buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses, submitted]);
@@ -66,16 +70,20 @@ export function BatchResultsPage() {
   };
   return <BatchFrame sheet={sheet} title="Analytical raw data" crumb="Results">
     {canGenerate ? <MissingApprovalNotice type="ResponseMaterial" /> : null}
-    <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-wrap items-center justify-end gap-2">
       <Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
       <PermissionGuard require={qcPermissions.check[route.kind]}><Button type="button" disabled={!sheet.rawForm} onClick={() => { void sheet.reload(); setPreviewing(true); }}>{submitted ? "View certificate" : "Preview certificate"}</Button></PermissionGuard>
+      {pendingResponseId ? <ApprovalBadge approved={false} rejected={false} waitingLabel="Pending approval"
+        request={{ modelType: "Response", modelId: pendingResponseId }} /> : null}
     </div>
     {sheet.responseId ? <TestCorrectionPanel responseId={sheet.responseId} kind={route.kind === 0 ? "raw" : "packaging"} canReturn={Boolean((route.submitted ?? batchQuery.data?.status === 9) && responseDetail.currentData && !responseDetail.currentData.checkedAt && !responseDetail.currentData.approved && !responseDetail.currentData.rejected)}
       onReturned={() => { toast.success("Test returned to the analyst for correction"); void navigate(route.notePath); }} /> : null}
     {sheet.formMissing ? <p className="text-sm text-muted-foreground">This material has no test form linked.</p> : <BatchWorksheet details={sheet.details} form={sheet.rawForm} responses={sheet.responses} blank={false} />}
     {printing ? <PrintPreviewDialog title="Analytical raw data" onClose={() => setPrinting(false)}><BatchWorksheet details={sheet.details} form={sheet.rawForm} responses={sheet.responses} blank={false} /></PrintPreviewDialog> : null}
     {previewing ? <Dialog open onOpenChange={(open) => { if (!open && !generating.isLoading) setPreviewing(false); }}><DialogContent className="sm:max-w-5xl">
-      <DialogHeader><DialogTitle>Certificate of analysis</DialogTitle><DialogDescription>{submitted ? "Certificate submitted" : "Check each test's compliance, then submit the certificate for approval."}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Certificate of analysis</DialogTitle><DialogDescription className="flex flex-wrap items-center gap-2">
+        <span>{pendingResponseId ? "Pending approval" : submitted ? "Certificate submitted" : "Check each test's compliance, then submit the certificate for approval."}</span>
+        {pendingResponseId ? <ApprovalAssignee modelType="Response" modelId={pendingResponseId} /> : null}</DialogDescription></DialogHeader>
       <DialogBody><CertificateChangeRequestNotice response={responseDetail.currentData} />
         <CertificatePreview kind="Material" editable={canGenerate} notes={responseDetail.currentData?.certificateNotes} signatories={certificateSignatories(sheet.responses, responseDetail.currentData ?? null)} facts={facts} sections={sections} responses={sheet.responses} compliance={compliance}
         onCompliance={(sectionId, complies) => setCompliance((list) => list.map((item) => item.formSectionId === sectionId ? { ...item, complies, requiresReview: false } : item))} />
