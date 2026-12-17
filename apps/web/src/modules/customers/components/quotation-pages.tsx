@@ -6,6 +6,7 @@ import { useFieldArray, useForm, useWatch, type UseFormReturn } from "react-hook
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ConfirmActionDialog } from "@/shared/actions";
@@ -105,6 +106,7 @@ function Detail({ quotation }: { quotation: CustomerQuotation }) {
       {amendable && has(customerPermissions.amendQuotation) ? <Button asChild size="sm" variant="outline"><Link to={amendQuotationPath(quotation.amendsQuotationId ?? quotation.id)}>Amend order</Link></Button> : null}
     </>} />
     <div className="flex flex-wrap items-center gap-2"><Badge variant={quotation.status === 3 ? "destructive" : quotation.status === 2 ? "default" : "outline"}>{quotationStatusLabels[quotation.status] ?? "Unknown"}</Badge>
+      {quotation.status === 1 ? <ApprovalAssignee modelType="CustomerQuotation" modelId={quotation.id} /> : null}
       <span className="text-sm text-muted-foreground">{quotation.customerName} · valid until {formatDate(quotation.validUntil) ?? "a date not recorded"}</span>
       <span className="ml-auto text-lg font-semibold">{formatMoney(quotation.total, currency)}</span></div>
     <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">{step.note}{quotation.status === 1 ? <> <Link className="text-primary underline-offset-2 hover:underline" to="/qa/pending-approvals">Open pending approvals</Link></> : null}</p>

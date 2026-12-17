@@ -8,6 +8,7 @@ import { PurchaseOrderLines } from "@/modules/proforma-requests/components/purch
 import { PurchaseOrderPrint } from "@/modules/proforma-requests/components/purchase-order-print";
 import type { PurchaseOrder } from "@/modules/proforma-requests/schemas/purchase-order-schema";
 import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { AttachmentList } from "@/shared/attachments/attachment-list";
 import { useAccess } from "@/shared/auth/use-access";
@@ -45,7 +46,9 @@ export function OrderDetail({ order, type }: { order: PurchaseOrder; type: Suppl
       actions={<>{mayRevise ? <Button asChild variant="outline"><Link to={reviseOrderPath(order.id, type)}><FilePenLine />Revise order</Link></Button> : null}
         {mayCancel ? <Button type="button" variant="outline" className="text-destructive" onClick={() => setCancelling(true)}><Ban />Cancel order</Button> : null}
         <PrintButton size="default" preview={(close) => <PurchaseOrderPrint order={order} title="Purchase order" type={type} onClose={close} />} /></>} />
-    <div className="flex flex-wrap items-center gap-2"><OrderStatusBadge status={order.status} />{order.rejected ? <ApprovalBadge approved={false} rejected /> : null}<Badge variant="outline">{supplierTypeLabels[type]} supplier</Badge>
+    <div className="flex flex-wrap items-center gap-2"><OrderStatusBadge status={order.status} />{order.rejected ? <ApprovalBadge approved={false} rejected /> : null}
+      {order.status === orderStatus.checked && !order.rejected ? <ApprovalAssignee modelType="PurchaseOrder" modelId={order.id} /> : null}
+      <Badge variant="outline">{supplierTypeLabels[type]} supplier</Badge>
       {order.revised ? <Badge variant="outline">Revision {order.revisionNumber}</Badge> : null}</div>
     <KeyFacts>
       <KeyFact label="Supplier" value={order.supplier.name} note={order.supplier.country ?? undefined} />

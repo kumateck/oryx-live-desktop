@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { whitePlaceboPreparationPath } from "@/shared/production/white-placebo-path";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
@@ -12,6 +13,7 @@ import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { requisitionsPath } from "../lib/requisition-access";
 import { requisitionReview } from "../lib/requisition-review";
+import { requisitionStatus, requisitionType } from "../lib/requisition-status";
 import type { Requisition, RequisitionLine } from "../schemas/requisition-schema";
 import { CorrectRequisitionDialog } from "./correct-requisition-dialog";
 import { RequisitionFacts } from "./requisition-facts";
@@ -29,11 +31,14 @@ export function RequisitionDetail({ requisition }: { requisition: Requisition })
     column.accessor("status", { header: "Status", size: 190, cell: ({ row }) => <RequisitionStatusBadge status={row.original.status} type={requisition.type} /> }),
   ]), [requisition.type]);
   const review = useMemo(() => requisitionReview(requisition), [requisition]);
+  const approvalType = { [requisitionType.stock]: "StockRequisition", [requisitionType.purchase]: "PurchaseRequisition", [requisitionType.trial]: "TrialRequisition" }[requisition.type];
   return <article className="min-w-0 space-y-4">
     <PageHeader title={requisition.code} crumbs={[{ label: "Material requisitions", to: requisitionsPath }, { label: requisition.code }]}
       actions={<><PrintButton preview={(close) => <RequisitionPrint requisition={requisition} onClose={close} />} />
         {requisition.whitePlaceboPreparationId ? <Button asChild><Link to={whitePlaceboPreparationPath(requisition.whitePlaceboPreparationId)}>White Placebo preparation</Link></Button> : null}</>} />
-    <div className="flex flex-wrap gap-2"><RequisitionStatusBadge status={requisition.status} type={requisition.type} />{requisition.rejected && requisition.status !== 4 ? <ApprovalBadge approved={false} rejected /> : null}</div>
+    <div className="flex flex-wrap items-center gap-2"><RequisitionStatusBadge status={requisition.status} type={requisition.type} />
+      {requisition.rejected && requisition.status !== 4 ? <ApprovalBadge approved={false} rejected /> : null}
+      {requisition.status === requisitionStatus.new && !requisition.rejected ? <ApprovalAssignee modelType={approvalType} modelId={requisition.id} /> : null}</div>
     <RequisitionFacts requisition={requisition} />
     {review ? <ReviewPanel record={review.record} keys={review.keys} label="requisition"
       correction={review.edit ? { label: "Correct requisition", require: review.edit, dialog: (close) => <CorrectRequisitionDialog requisition={requisition} onClose={close} /> } : undefined} /> : null}

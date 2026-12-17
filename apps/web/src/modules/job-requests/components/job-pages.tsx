@@ -148,7 +148,7 @@ export function JobRequestDetailPage() {
     <PageHeader title={job.code} crumbs={[...crumbs, { label: job.code }]} actions={actions.length ? <TableMenu label={`Actions for ${job.code}`} items={actions} /> : undefined} />
     <section aria-label="Job request" className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2"><Badge variant={statusVariant(job.status)}>{jobStatusLabel(job.status)}</Badge>
-        <ApprovalBadge approved={job.approved} rejected={job.rejected} />
+        <ApprovalBadge approved={job.approved} rejected={job.rejected} request={{ modelType: "JobRequest", modelId: job.id }} />
         <span className="text-sm text-muted-foreground">{handlingLabel(job.handling)}</span></div>
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="Date of issue">{formatDate(job.issued) ?? "–"}</Fact><Fact label="Preferred completion">{formatDate(job.wantedBy) ?? "–"}</Fact>

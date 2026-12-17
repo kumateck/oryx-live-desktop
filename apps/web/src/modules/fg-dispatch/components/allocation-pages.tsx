@@ -119,7 +119,8 @@ function Detail({ allocation }: { allocation: Allocation }) {
       {!allocation.hasInvoice && allocation.status !== 5 && !held && has(dispatchPermissions.generateProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setInvoicing(true)}><FileText />Generate proforma invoice</Button> : null}
       {step && has(stepPermission(step)) ? <Button type="button" size="sm" onClick={() => setActing(step)}>{stepLabels[step]}</Button> : null}
     </>} />
-    <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={allocation.approved} rejected={allocation.rejected} />
+    <div className="flex flex-wrap items-center gap-2"><ApprovalBadge approved={allocation.approved} rejected={allocation.rejected}
+      request={{ modelType: "AllocateProductionOrder", modelId: allocation.id }} />
       <Badge variant={allocation.hasInvoice ? "secondary" : "outline"}>Proforma {allocation.hasInvoice ? allocation.invoiceCode ?? "raised" : "missing"}</Badge><Badge variant={allocation.hasWaybill ? "secondary" : "outline"}>Waybill {allocation.hasWaybill ? "raised" : "missing"}</Badge>
       {allocation.revisionNumber > 0 ? <Badge variant="outline">Revision {allocation.revisionNumber}</Badge> : null}{allocation.revisedAt ? <Badge variant="destructive">Retired</Badge> : null}</div>
     <RevisionNotice allocation={allocation} />

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -32,7 +33,9 @@ export function BmrHistoryDialog({ row, onClose, pendingOnly = false, allowRevie
         : parsed?.success ? <>
           <section className="space-y-3"><h3 className="font-semibold">Date revisions</h3>
             {revisions.length ? revisions.map(revision => <article key={revision.id} className="space-y-2 rounded-lg border p-3 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2"><Badge variant={revision.status === 0 ? "outline" : "secondary"}>{statuses[revision.status]}</Badge>
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="inline-flex flex-wrap items-center gap-2">
+                <Badge variant={revision.status === 0 ? "outline" : "secondary"}>{statuses[revision.status]}</Badge>
+                {revision.status === 0 && revision.isRequester ? <ApprovalAssignee modelType="IssuedBmrRevision" modelId={revision.id} /> : null}</span>
                 {allowReview && revision.status === 0 && !row.isRetired && !revision.isRequester ? <PermissionGuard require={issuedBmrPermissions.approve}><div className="flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => setReviewing({ revision, approve: false })}>Reject revision</Button>
                   <Button size="sm" onClick={() => setReviewing({ revision, approve: true })}>Approve revision</Button>

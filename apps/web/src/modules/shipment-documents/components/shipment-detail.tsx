@@ -57,7 +57,8 @@ export function ShipmentDetail({ kind, shipment }: { kind: ShipmentKind; shipmen
         <DetailItem label="Total cost" value={invoice ? invoice.total === null ? "Not available" : <span className="font-semibold">{formatMoney(invoice.total, invoice.currency)}</span> : null} />
         <DetailItem label="Purchase orders" value={invoice?.orders.join(", ")} />
         <DetailItem label="Invoice payment" value={invoice ? invoice.paidAt ? <Badge>Paid</Badge> : <Badge variant="outline">Not yet paid</Badge> : null} />
-        <DetailItem label="Arrival approval" value={<ApprovalBadge approved={shipment.approved} rejected={shipment.rejected} />} />
+        <DetailItem label="Arrival approval" value={<ApprovalBadge approved={shipment.approved} rejected={shipment.rejected}
+          request={shipment.status === shipmentStatus.arrived ? { modelType: "ShipmentDocument", modelId: shipment.id } : undefined} />} />
         {kind === "shipment" ? <DetailItem label="Billing sheet" value={!shipment.hasBillingSheet ? "None yet" : shipment.billingSheetApproved ? <Badge variant="secondary">Approved</Badge> : <Badge variant="outline">Awaiting approval</Badge>} /> : null}
       </DetailGroup>
       {invoice ? <SupplierDetails supplier={invoice.supplier} /> : <p role="alert" className="text-sm">The invoice this delivery carries could not be read.</p>}

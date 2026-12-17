@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { warehouseApi } from "@/shared/api/generated/warehouse";
 import { materialsApi } from "@/shared/api/generated/materials";
 import { Button } from "@/components/ui/button";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ConfirmActionDialog } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -40,7 +41,8 @@ export function StockDiscrepancyEvidence({ id, embedded = false }: { id: string;
   const [confirm, setConfirm] = useState(false);
   const { has } = useAccess();
   return <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(record) => <div className="space-y-4">
-    <p className="text-sm font-medium">{stockDiscrepancyStatus(record)}</p>
+    <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium">{stockDiscrepancyStatus(record)}</p>
+      {!embedded && !record.approved && !record.rejected ? <ApprovalAssignee modelType="StockDiscrepancy" modelId={record.id} /> : null}</div>
     <DetailGroup title="Physical count evidence"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber} /><DetailItem label="AR number" value={record.arNumber} />
       <DetailItem label="Recorded quantity" value={`${formatQuantityNumber(record.systemQuantitySnapshot, "entered")} ${record.unit}`} /><DetailItem label="Physical count" value={`${formatQuantityNumber(record.physicalQuantity, "entered")} ${record.unit}`} />
       <DetailItem label="Variance" value={`${formatQuantityNumber(record.variance, "calculated")} ${record.unit}`} /><DetailItem label="Reason" value={discrepancyReasons[record.reasonCode]} />

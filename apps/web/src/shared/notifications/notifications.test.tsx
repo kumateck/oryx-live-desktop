@@ -67,6 +67,15 @@ it("shows what is already waiting without announcing it, and connects with the s
   await waitFor(() => expect(live.handlers).not.toBeNull());
 });
 
+it("shows the approval assignee to the requester in the notification bell", async () => {
+  const message = "Job request J1 is awaiting approval from QA Manager (role).";
+  open([{ id: "approval-routing", message, type: 36 }]);
+  await userEvent.click(await screen.findByRole("button", { name: "Notifications, 1 unread" }));
+  const list = await screen.findByRole("list", { name: "Unread notifications" });
+  expect(within(list).getByText("Approval assigned")).toBeTruthy();
+  expect(within(list).getByText(message)).toBeTruthy();
+});
+
 it("announces a pushed notification once, then brings the bell in step with the server", async () => {
   const state = open(waiting);
   await screen.findByRole("button", { name: "Notifications, 2 unread" });

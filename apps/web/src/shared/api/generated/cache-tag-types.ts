@@ -10,6 +10,7 @@ export const generatedTagTypes = [
   "approval/my-pending",
   "approval/reject",
   "approval/rejection",
+  "approval/request",
   "approval/required-document",
   "approval/resubmit",
   "approval/transfer-right",

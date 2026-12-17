@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { customerPath, quotationPath } from "@/modules/customers/lib/customers";
 import { generateDepartmentOrdersPath } from "@/modules/department-orders/public";
 import { ApprovalBadge } from "@/shared/approvals/approval-badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { useAccess } from "@/shared/auth/use-access";
 import { ClientDataTable, ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
@@ -91,6 +92,7 @@ function Detail({ order }: { order: ProductionOrder }) {
     <PageHeader title={`Customer order ${order.code}`} crumbs={[{ label: "Customer orders", to: ordersPath }, { label: order.code }]}
       actions={order.status !== 2 && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" disabled={!open} title={open ? undefined : "Every product on this order is packed."} onClick={() => setPacking(true)}><PackagePlus />Generate packing list</Button> : null} />
     <div className="flex flex-wrap items-center gap-2"><Standing status={order.status} />{order.approved || order.rejected ? <ApprovalBadge approved={order.approved} rejected={order.rejected} /> : null}
+      {!order.approved && !order.rejected ? <ApprovalAssignee modelType="ProductionOrder" modelId={order.id} /> : null}
       <span className="text-sm text-muted-foreground">Created {formatDate(order.createdAt) ?? "on an unrecorded date"}{order.createdBy ? ` by ${order.createdBy}` : ""}</span></div>
     {order.rejected ? <RejectionNotice modelType="ProductionOrder" modelId={order.id} label="production order" require={orderPermissions.edit} /> : null}
     <KeyFacts>
