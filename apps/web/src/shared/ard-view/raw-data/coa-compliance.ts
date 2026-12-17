@@ -24,6 +24,8 @@ const normalizeText = (value?: string | null) =>
     .replace(/&nbsp;/gi, " ")
     .replace(/&(?:plusmn|#177|#xb1);/gi, "±")
     .replace(/−|&(?:minus|#8722|#x2212);/gi, "-")
+    .replace(/\+\s*\/\s*-/g, "±")
+    .replace(/＋/g, "+")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
@@ -47,7 +49,8 @@ const lowerLimit = new RegExp(String.raw`(?:\bnlt\b|not less than|\bmin(?:imum)?
 
 const deviationNumber = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
 const deviationLimit = new RegExp(String.raw`^±\s*(${deviationNumber})\s*%$`);
-const deviationReadings = new RegExp(String.raw`^([+-]?${deviationNumber})\s*%?(?:\s*,?\s*([+-]${deviationNumber})\s*%?)?$`);
+// "-2.90 +2.40", "-2.90%, +2.40%", "-2.90 / +2.40" or "-2.90 to +2.40": each reading must be within the tolerance.
+const deviationReadings = new RegExp(String.raw`^([+-]?${deviationNumber})\s*%?(?:\s*(?:,|/|to|and)?\s*([+-]${deviationNumber})\s*%?)?$`);
 
 /** The limits a specification states: one-sided ("NMT 120.0%", "NLT 85%"), both, or a plain "2 to 4" range. */
 const getRange = (spec: string) => {
