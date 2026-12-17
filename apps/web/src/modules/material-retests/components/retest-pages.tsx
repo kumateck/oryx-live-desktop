@@ -9,6 +9,7 @@ import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { formatDate, formatDateTime } from "@/shared/format/dates";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RecordState } from "@/shared/workflows/record-state";
 import { usePageSearch } from "@/shared/search/page-search";
 import { formatQuantityNumber } from "@/shared/units/quantity";
@@ -93,7 +94,9 @@ export function MaterialRetestDetailPage() {
   const [action, setAction] = useState<RetestAction | null>(null);
   return <article className="min-w-0 space-y-4"><PageHeader title="Material retest" crumbs={[{ label: "Material retests", to: root }, { label: "Retest" }]} />
     <RecordState loading={query.isLoading} data={parsed.success ? parsed.data : null} error={query.error ? apiErrorMessage(query.error) : null} retry={() => void query.refetch()}>{(record) => <>
-      <div className="flex flex-wrap items-center justify-between gap-2"><Badge variant="outline">{retestStatuses[record.status]}</Badge>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex flex-wrap items-center gap-2"><Badge variant="outline">{retestStatuses[record.status]}</Badge>
+          {record.status === S.PendingApproval || record.status === S.Checked ? <ApprovalAssignee modelType="QcMaterialRetest" modelId={id} /> : null}</span>
         <DropdownButton label="Next step" items={nextSteps(record, id, setAction)} />
       </div>
       {record.status === S.Checked ? <p role="status" className="text-sm text-muted-foreground">The certificate is waiting for approval. Its approval extends the expiry and returns the batch to stock.</p> : null}

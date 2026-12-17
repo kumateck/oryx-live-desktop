@@ -9,6 +9,7 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import { ModelApprovalHistory } from "@/shared/approvals/model-history";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { overtimeAudit, overtimeRoot, overtimeDuration, statuses } from "../lib/overtime";
 import type { DomainEntitiesEmployeesEmployeeDto as Employee } from "@/shared/api/generated/hr";
@@ -52,7 +53,9 @@ function Detail({ id }: { id: string }) {
         }
       />
       <KeyFacts>
-        <KeyFact label="Status" value={row.status === undefined ? "Not recorded" : statuses[row.status]} />
+        <KeyFact label="Status" value={<span className="inline-flex flex-wrap items-center gap-2">
+          {row.status === undefined ? "Not recorded" : statuses[row.status]}
+          {row.status === 0 ? <ApprovalAssignee modelType="OvertimeRequest" modelId={id} /> : null}</span>} />
         <KeyFact label="Department" value={row.department?.name ?? "Not recorded"} />
         <KeyFact label="Date" value={formatDate(row.overtimeDate) ?? "Not recorded"} />
         <KeyFact label="Time" value={`${row.startTime ?? "–"} – ${row.endTime ?? "–"}`} />

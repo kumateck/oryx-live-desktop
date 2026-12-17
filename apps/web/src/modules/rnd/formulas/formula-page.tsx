@@ -11,6 +11,7 @@ import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { formatDate } from "@/shared/format/dates";
 import { send } from "@/shared/hr/hr-records";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { useMaterialOptions } from "@/shared/reference-data/use-material-options";
 import { Facts, Loaded, Status } from "../components/record";
@@ -71,7 +72,9 @@ function FormulaView({ formula, projectId }: { formula: Formula; projectId: stri
     <PageHeader title={`Formula version ${formula.version ?? ""}`} crumbs={[{ label: "Projects", to: paths.projects }, list(projectId), { label: `Version ${formula.version ?? ""}` }]} actions={<DropdownButton label="Formula actions" icon={Settings2} items={[
       draft && !locked && { id: "edit", label: "Edit", icon: Pencil, require: keys.editFormula, onSelect: () => setMode("edit") }, draft && { id: "submit", label: "Send for approval", icon: Send, require: keys.editFormula, onSelect: () => show("submit") },
       formula.status === FormulaStatus.review && { id: "back", label: "Take back to draft", icon: Undo2, require: keys.editFormula, onSelect: () => show("back") }, { id: "version", label: "New version", icon: FilePlus2, require: keys.createFormula, onSelect: () => setMode("version") }]} />} />
-    <div className="flex flex-wrap items-center gap-2 text-sm"><Status words={formulaStatuses} value={formula.status} tone={formula.status === FormulaStatus.approved ? "default" : "secondary"} />{locked ? <span className="text-muted-foreground">A trial has used this version, so its materials cannot change.</span> : null}</div>
+    <div className="flex flex-wrap items-center gap-2 text-sm"><Status words={formulaStatuses} value={formula.status} tone={formula.status === FormulaStatus.approved ? "default" : "secondary"} />
+      {formula.status === FormulaStatus.review && formula.id ? <ApprovalAssignee modelType="RndFormulation" modelId={formula.id} /> : null}
+      {locked ? <span className="text-muted-foreground">A trial has used this version, so its materials cannot change.</span> : null}</div>
     <Facts facts={[["Project", <Link key="project" className="underline underline-offset-2" to={paths.project(projectId)}>Open the project</Link>], ["Written by", [formula.createdBy?.firstName, formula.createdBy?.lastName].filter(Boolean).join(" ")], ["Written on", formatDate(formula.createdAt)], ["What changed", formula.changeReason]]} />
     <Rows kind={lineKind} context={context} rows={toLines(formula)} />
     {open === "submit" ? <ConfirmStep require={keys.editFormula} title={`Send ${name} for approval?`} description="Every material needs its function, both amounts and its unit. Lab trials can already use a draft; pilot and exhibit batches need an approved formula." confirmLabel="Send for approval" done="Sent for approval" onClose={close} run={move(FormulaStatus.review)} /> : null}

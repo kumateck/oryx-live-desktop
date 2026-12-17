@@ -1,5 +1,6 @@
 import { useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Button } from "@/components/ui/button";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { formatDate, formatDateTime } from "@/shared/format/dates";
@@ -18,7 +19,8 @@ function PaymentDetail({ id, approval }: { id: string; approval: boolean }) {
   if (query.isLoading) return <DetailPageSkeleton label="Loading payment" groups={4} />;
   if (query.error || !payment?.id || payment.id !== id) return <section role="alert" className="space-y-3"><h1 className="font-semibold">Payment unavailable</h1><p>{query.error ? apiErrorMessage(query.error) : "The server did not return this payment."}</p><Button variant="outline" onClick={() => void query.refetch()}>Retry</Button></section>;
   return <article className="space-y-4"><PageHeader title={`${payment.payableType === 3 ? "Receipt" : "Payment"} ${payment.reference ?? ""}`} crumbs={[{ label: approval ? "My payment approvals" : "Payments & receipts", to: approval ? "/finance/payment-approvals" : "/finance/payments" }, { label: payment.reference ?? "Details" }]} />
-    <Badge variant={payment.status === PaymentStatus.Rejected ? "destructive" : "outline"}>{labelFor(statuses, payment.status)}</Badge>
+    <div className="flex flex-wrap items-center gap-2"><Badge variant={payment.status === PaymentStatus.Rejected ? "destructive" : "outline"}>{labelFor(statuses, payment.status)}</Badge>
+      {!approval && payment.status === PaymentStatus.Pending ? <ApprovalAssignee modelType="Payment" modelId={id} /> : null}</div>
     <KeyFacts><KeyFact label="Amount" value={formatMoney(payment.amount, payment.currency?.name)} /><KeyFact label="Payment date" value={formatDate(payment.paymentDate) ?? "Not recorded"} /><KeyFact label="Method" value={labelFor(methods, payment.method)} /><KeyFact label="Document type" value={labelFor(payableTypes, payment.payableType)} /><KeyFact label="Recorded by" value={[payment.recordedBy?.firstName, payment.recordedBy?.lastName].filter(Boolean).join(" ") || "Not recorded"} /></KeyFacts>
     <dl className="space-y-2"><div><dt className="text-muted-foreground">Document ID</dt><dd className="break-all">{payment.payableId ?? "Not recorded"}</dd></div><div><dt className="text-muted-foreground">Notes</dt><dd className="whitespace-pre-wrap break-words">{payment.notes || "No notes recorded."}</dd></div></dl>
     <section className="space-y-3"><h2 className="font-semibold">Approval history</h2>
