@@ -26,6 +26,7 @@ export function ardDisplayData(sections: readonly ArdResultSection[], recorded: 
     ...(answer.formulaGoverned != null ? { formulaGoverned: answer.formulaGoverned } : {}),
     ...(answer.formulaResultFinalized != null ? { formulaResultFinalized: answer.formulaResultFinalized } : {}),
     formulaExecutionId: answer.formulaExecutionId ?? null, formulaDisplayResultsJson: answer.formulaDisplayResultsJson ?? null,
+    ...(answer.coaOutputChoice ? { coaOutputChoice: answer.coaOutputChoice } : {}),
     attachments: (answer.attachments ?? []).map((attachment) => ({ name: attachment.name, link: attachment.link })),
   }));
   return { sections: displaySections, responses };

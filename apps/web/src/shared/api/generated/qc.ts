@@ -3585,6 +3585,12 @@ export type DomainEntitiesProductSpecificationsAssayReportedResultDto = {
   converted?: boolean;
   decimalPlaces?: number;
 };
+export type DomainEntitiesFormsCoaUnitConversion = 0 | 1 | 2;
+export type DomainEntitiesFormsCoaOutputChoiceDto = {
+  reportedOutputKeys?: string[] | null;
+  comparedOutputKey?: string | null;
+  comparedUnit?: DomainEntitiesFormsCoaUnitConversion;
+};
 export type DomainEntitiesFormsFormResponseDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -3607,6 +3613,7 @@ export type DomainEntitiesFormsFormResponseDto = {
   coaReportedResults?:
     DomainEntitiesProductSpecificationsAssayReportedResultDto[] | null;
   coaReportingError?: string | null;
+  coaOutputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
 };
 export type DomainEntitiesFormsFormDto = {
   id?: string;

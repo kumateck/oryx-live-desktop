@@ -128,8 +128,9 @@ export function AtrResultsPage() {
   const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), [sheet.rawForm, sheet.responseDetail]);
   const submitted = Boolean(sheet.responseDetail?.checkedAt);
   const pendingResponseId = sheet.certificate.label === "Pending approval" ? sheet.responseId : null;
+  const rechecked = useMemo(() => buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses]);
   const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
-    : buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses, submitted]);
+    : rechecked, [sections, sheet.responses, submitted, rechecked]);
   const [compliance, setCompliance] = useState<CoaComplianceItem[]>([]);
   useEffect(() => { setCompliance(inferred); }, [inferred]);
   const atr = sheet.atr;
@@ -148,7 +149,7 @@ export function AtrResultsPage() {
   return <Frame sheet={sheet} title="Analytical raw data">
     {atr && sheet.certificate.canGenerate ? <MissingApprovalNotice type={atrApprovalDocument(atr)} /> : null}
     <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
-      <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} onSaved={sheet.reload} />
+      <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} rechecked={rechecked} onSaved={sheet.reload} />
       <PermissionGuard require={atrPermissions.check}><Button type="button" disabled={!sheet.rawForm} onClick={() => { sheet.reload(); setPreviewing(true); }}>
         {sheet.certificate.canGenerate ? "Preview certificate" : `View certificate · ${sheet.certificate.label}`}</Button></PermissionGuard>
       {pendingResponseId ? <ApprovalAssignee modelType="Response" modelId={pendingResponseId} /> : null}</div>
@@ -170,7 +171,7 @@ export function AtrResultsPage() {
         {message ? <p role="alert" className="mt-2 text-sm text-destructive">{message}</p> : null}
         <div className="mt-6 border-t pt-4"><AtrRequestSection data={sheet.rawAtr} response={sheet.responseDetail} /></div></DialogBody>
       <DialogFooter><Button type="button" variant="outline" disabled={generating.isLoading} onClick={() => setPreviewing(false)}>Close</Button>
-        <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} onSaved={sheet.reload} />
+        <PendingCertificateEditButton response={sheet.responseDetail} sections={sections} compliance={inferred} rechecked={rechecked} onSaved={sheet.reload} />
         {sheet.certificate.canGenerate ? <Button type="button" disabled={generating.isLoading || compliance.length === 0} onClick={() => void issue()}>{generating.isLoading ? <><Spinner />Submitting…</> : "Generate certificate"}</Button> : null}</DialogFooter>
     </DialogContent></Dialog> : null}
   </Frame>;

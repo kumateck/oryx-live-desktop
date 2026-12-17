@@ -85,6 +85,7 @@ it("uses the matching review or correction permission and sends a reason with th
   const writes = mount(<CertificateRequestButtons response={pending} onRequested={onRequested} />, ["CanRequestProductCertificateCorrection"]);
   fireEvent.click(await screen.findByRole("button", { name: "Request correction" }));
   expect(screen.queryByRole("button", { name: "Request review" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Return to worksheet" })).toBeNull();
   const dialog = within(await screen.findByRole("dialog", { name: "Request correction" }));
   fireEvent.click(dialog.getByRole("button", { name: "Request correction" }));
   expect((await dialog.findByRole("alert")).textContent).toMatch(/Enter what the preparer needs to address/);
@@ -114,4 +115,29 @@ it("exposes Edit COA for the original preparer before approval without waiting f
     ["CanEditProductCertificateOfAnalysis"]);
   fireEvent.click(await screen.findByRole("button", { name: "Edit COA" }));
   expect(await screen.findByRole("dialog", { name: "Edit certificate" })).toBeTruthy();
+});
+
+it.each([
+  [0, "Product", "product"],
+  [1, "RawMaterial", "raw-material"],
+  [2, "PackagingMaterial", "packaging-material"],
+] as const)("returns a pending worksheet of kind %s with a required reason and current version", async (kind, subject, path) => {
+  const onRequested = vi.fn();
+  const response = { ...pending, coaSubjectKind: kind };
+  const writes = mount(<>
+    <CertificateRequestButtons response={response} onRequested={onRequested} />
+    <CertificateRequestButtons response={{ ...response, approved: true }} onRequested={onRequested} />
+    <CertificateRequestButtons response={{ ...response, coaReturnKind: 1 }} onRequested={onRequested} />
+  </>, ["CanReturn" + subject + "CertificateToWorksheet"]);
+  fireEvent.click(await screen.findByRole("button", { name: "Return to worksheet" }));
+  const dialog = within(await screen.findByRole("dialog", { name: "Return to worksheet" }));
+  const submit = dialog.getByRole("button", { name: "Return to worksheet" });
+  fireEvent.click(submit);
+  expect((await dialog.findByRole("alert")).textContent).toMatch(/analyst needs to correct/);
+  expect(writes).toHaveLength(0);
+  fireEvent.change(dialog.getByLabelText("Reason"), { target: { value: "  Verify the weight  " } });
+  fireEvent.click(submit);
+  await waitFor(() => expect(onRequested).toHaveBeenCalledOnce());
+  expect(writes).toEqual([{ path: "/api/v1/pending-certificates/response-1/" + path + "/worksheet-return",
+    method: "POST", body: JSON.stringify({ version: 3, reason: "Verify the weight" }) }]);
 });

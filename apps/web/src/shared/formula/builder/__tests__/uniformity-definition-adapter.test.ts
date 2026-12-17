@@ -69,6 +69,7 @@ describe("Uniformity of Weight governed definition", () => {
     );
     expect(results).toEqual({
       contentWeight: "11500.0000",
+      averageContentWeight: "575.0000",
       averageCapsuleWeight: "650.0000",
       plusDeviation: legacyDeviation(640, 622.5, 4),
       minusDeviation: legacyDeviation(600, 622.5, 4),

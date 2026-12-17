@@ -24,7 +24,7 @@ function Packing({ activity, batchId }: { activity: Activity; batchId: string })
   const processing = state.saving || state.pendingReturn || state.uncertain || state.completed;
   if (state.loading && !processing) return <FormPageSkeleton label="Loading final packing" sections={[6, 4]} />;
   if (state.error && !processing) return <div role="alert" className="flex flex-wrap items-center gap-2 text-sm">{state.error}<Button type="button" size="sm" variant="outline" onClick={state.retry}>Retry</Button></div>;
-  if (state.recorded && !processing) return <RecordedPackingView recorded={state.recorded} />;
+  if (state.recorded && !processing) return <RecordedPackingView batchId={batchId} recorded={state.recorded} />;
   if (!processing && (!step || !policy?.canFinalPack)) return <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/50 p-3 text-sm">
     {policy?.blocked ?? "Final packing can be recorded only while the batch is at its final packing step and that step is in progress."}
     <Button asChild size="sm" variant="outline"><Link to={batchBoardPath(activity.id)}>Back to the batch</Link></Button></div>;

@@ -1,3 +1,4 @@
+import { certificateWorksheetAccess } from "@/shared/qc/test-correction-access";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,11 +23,14 @@ const edits = [
 ] as const;
 const requests = [
   [{ permission: "CanRequestProductCertificateReview", endpoint: formsApi.endpoints.requestProductCertificateReview },
-    { permission: "CanRequestProductCertificateCorrection", endpoint: formsApi.endpoints.requestProductCertificateCorrection }],
+    { permission: "CanRequestProductCertificateCorrection", endpoint: formsApi.endpoints.requestProductCertificateCorrection },
+    { permission: certificateWorksheetAccess[0], endpoint: formsApi.endpoints.returnProductCertificateToWorksheet }],
   [{ permission: "CanRequestRawMaterialCertificateReview", endpoint: formsApi.endpoints.requestRawMaterialCertificateReview },
-    { permission: "CanRequestRawMaterialCertificateCorrection", endpoint: formsApi.endpoints.requestRawMaterialCertificateCorrection }],
+    { permission: "CanRequestRawMaterialCertificateCorrection", endpoint: formsApi.endpoints.requestRawMaterialCertificateCorrection },
+    { permission: certificateWorksheetAccess[1], endpoint: formsApi.endpoints.returnRawMaterialCertificateToWorksheet }],
   [{ permission: "CanRequestPackagingMaterialCertificateReview", endpoint: formsApi.endpoints.requestPackagingMaterialCertificateReview },
-    { permission: "CanRequestPackagingMaterialCertificateCorrection", endpoint: formsApi.endpoints.requestPackagingMaterialCertificateCorrection }],
+    { permission: "CanRequestPackagingMaterialCertificateCorrection", endpoint: formsApi.endpoints.requestPackagingMaterialCertificateCorrection },
+    { permission: certificateWorksheetAccess[2], endpoint: formsApi.endpoints.returnPackagingMaterialCertificateToWorksheet }],
 ] as const;
 type CertificateKind = 0 | 1 | 2;
 const kind = (value: number | null | undefined): CertificateKind | null => value === 0 || value === 1 || value === 2 ? value : null;
@@ -122,38 +126,46 @@ function CertificateEditDialog({ response, id, subject, sections, compliance, on
 }
 
 export function CertificateRequestButtons({ response, onRequested }: { response: ResponseDetail | null | undefined; onRequested: () => void }) {
-  const [choice, setChoice] = useState<0 | 1 | null>(null);
+  const [choice, setChoice] = useState<0 | 1 | 2 | null>(null);
   const { has } = useAccess();
   const subject = kind(response?.coaSubjectKind);
   if (!response?.id || subject === null || !pending(response) || response.coaReturnKind) return null;
-  const [review, correction] = requests[subject];
+  const [review, correction, worksheet] = requests[subject];
   return <>
     {has(review.permission) ? <Button type="button" variant="outline" size="sm" onClick={() => setChoice(0)}>Request review</Button> : null}
     {has(correction.permission) ? <Button type="button" variant="outline" size="sm" onClick={() => setChoice(1)}>Request correction</Button> : null}
+    {has(worksheet.permission) ? <Button type="button" variant="outline" size="sm" onClick={() => setChoice(2)}>Return to worksheet</Button> : null}
     {choice !== null ? <CertificateRequestDialog key={choice} choice={choice} subject={subject} id={response.id} version={response.coaVersion ?? 0}
+      batchId={response.materialBatch?.id ?? response.batchManufacturingRecord?.id}
       onClose={() => setChoice(null)} onRequested={onRequested} /> : null}
   </>;
 }
 
-function CertificateRequestDialog({ choice, subject, id, version, onClose, onRequested }: {
-  choice: 0 | 1; subject: CertificateKind; id: string; version: number; onClose: () => void; onRequested: () => void;
+function CertificateRequestDialog({ choice, subject, id, batchId, version, onClose, onRequested }: {
+  choice: 0 | 1 | 2; batchId: string | null | undefined; subject: CertificateKind; id: string; version: number; onClose: () => void; onRequested: () => void;
 }) {
   const action = requests[subject][choice];
   const permission = usePermissionAction(action.permission);
   const dispatch = useApiDispatch();
   const reasonId = useId();
   const [reason, setReason] = useState("");
-  const label = choice === 0 ? "Request review" : "Request correction";
+  const label = choice === 2 ? "Return to worksheet" : choice === 0 ? "Request review" : "Request correction";
   return <ConfirmActionDialog require={action.permission} destructive={false} title={label}
-    description="The preparer will receive your request. Approval pauses until they resubmit the certificate."
+    description={choice === 2
+      ? "The analyst receives an editable copy. The original readings and signatures stay on file. Approval restarts when the corrected worksheet is submitted and a new COA is generated. This records no rejection."
+      : "The preparer will receive your request. Approval pauses until they resubmit the certificate."}
     confirmLabel={label} busyLabel="Sending…" onClose={onClose} onConfirm={async () => {
       const denied = permission.check();
       if (denied) return denied;
-      if (!reason.trim()) return "Enter what the preparer needs to address.";
+      if (!reason.trim()) return choice === 2 ? "Enter what the analyst needs to correct." : "Enter what the preparer needs to address.";
       const result = await dispatch(action.endpoint.initiate({ responseId: id, domainEntitiesFormsRequestCertificateChange: { version, reason: reason.trim() } }, { track: false }));
       if ("error" in result) return apiErrorMessage(result.error);
       refreshCertificate(dispatch, id);
-      toast.success(choice === 0 ? "Review requested" : "Correction requested");
+      if (choice === 2) {
+        dispatch(formsApi.util.invalidateTags([{ type: "test-correction", id },
+          ...(batchId ? [{ type: "form/with-response", id: batchId } as const] : [])]));
+      }
+      toast.success(choice === 2 ? "Worksheet returned to the analyst" : choice === 0 ? "Review requested" : "Correction requested");
       onRequested();
       return null;
     }}>

@@ -2521,6 +2521,62 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getPackingDeviationStatus: build.query<
+      GetPackingDeviationStatusApiResponse,
+      GetPackingDeviationStatusApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "production-schedule/packing-deviation", id: queryArg.batchId }],
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/packing-deviations/batch/${queryArg.batchId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getQaPackingDeviation: build.query<
+      GetQaPackingDeviationApiResponse,
+      GetQaPackingDeviationApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "production-schedule/packing-deviation", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/packing-deviations/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    approvePackingDeviation: build.mutation<
+      ApprovePackingDeviationApiResponse,
+      ApprovePackingDeviationApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "production-schedule/packing-deviation", id: "LIST" }, { type: "production-schedule", id: "LIST" }, { type: "production-schedule/packing-deviation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/packing-deviations/${queryArg.id}/approve`,
+        method: "POST",
+        body: queryArg.domainEntitiesProductionSchedulesPackingPackingDeviationDecision,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    rejectPackingDeviation: build.mutation<
+      RejectPackingDeviationApiResponse,
+      RejectPackingDeviationApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "production-schedule/packing-deviation", id: "LIST" }, { type: "production-schedule", id: "LIST" }, { type: "production-schedule/packing-deviation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/packing-deviations/${queryArg.id}/reject`,
+        method: "POST",
+        body: queryArg.domainEntitiesProductionSchedulesPackingPackingDeviationDecision,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -4221,6 +4277,42 @@ export type PostApiV1FinishedGoodsAllocationsByIdReviseApiArg = {
   subModule?: string;
   domainEntitiesFinishedGoodsRecallEvidenceRequest: DomainEntitiesFinishedGoodsRecallEvidenceRequest;
 };
+export type GetPackingDeviationStatusApiResponse =
+  /** status 200 OK */ DomainEntitiesProductionSchedulesPackingPackingDeviationDto;
+export type GetPackingDeviationStatusApiArg = {
+  batchId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetQaPackingDeviationApiResponse =
+  /** status 200 OK */ DomainEntitiesProductionSchedulesPackingPackingDeviationDto;
+export type GetQaPackingDeviationApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type ApprovePackingDeviationApiResponse = void;
+export type ApprovePackingDeviationApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductionSchedulesPackingPackingDeviationDecision: DomainEntitiesProductionSchedulesPackingPackingDeviationDecision;
+};
+export type RejectPackingDeviationApiResponse = void;
+export type RejectPackingDeviationApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductionSchedulesPackingPackingDeviationDecision: DomainEntitiesProductionSchedulesPackingPackingDeviationDecision;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -4684,6 +4776,12 @@ export type DomainEntitiesProductSpecificationsAssayReportedResultDto = {
   converted?: boolean;
   decimalPlaces?: number;
 };
+export type DomainEntitiesFormsCoaUnitConversion = 0 | 1 | 2;
+export type DomainEntitiesFormsCoaOutputChoiceDto = {
+  reportedOutputKeys?: string[] | null;
+  comparedOutputKey?: string | null;
+  comparedUnit?: DomainEntitiesFormsCoaUnitConversion;
+};
 export type DomainEntitiesFormsFormResponseDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -4706,6 +4804,7 @@ export type DomainEntitiesFormsFormResponseDto = {
   coaReportedResults?:
     DomainEntitiesProductSpecificationsAssayReportedResultDto[] | null;
   coaReportingError?: string | null;
+  coaOutputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
 };
 export type DomainEntitiesFormsFormDto = {
   id?: string;
@@ -7196,6 +7295,21 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     startPageIndex?: number;
     stopPageIndex?: number;
   };
+export type DomainEntitiesProductionSchedulesPackingPackingDeviationDto = {
+  id?: string;
+  batchNumber?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  requestedAt?: string;
+  expectedYield?: number;
+  submission?: DomainEntitiesProductionSchedulesPackingCreateFinalPacking;
+  status?: string | null;
+  comments?: string | null;
+  decidedAt?: string | null;
+};
+export type DomainEntitiesProductionSchedulesPackingPackingDeviationDecision = {
+  comments?: string | null;
+};
 export const {
   usePostApiV1ProductionOrdersMutation,
   useGetApiV1ProductionOrdersQuery,
@@ -7450,4 +7564,10 @@ export const {
   useGetApiV1DepartmentProductionOrdersByIdQuery,
   useLazyGetApiV1DepartmentProductionOrdersByIdQuery,
   usePostApiV1FinishedGoodsAllocationsByIdReviseMutation,
+  useGetPackingDeviationStatusQuery,
+  useLazyGetPackingDeviationStatusQuery,
+  useGetQaPackingDeviationQuery,
+  useLazyGetQaPackingDeviationQuery,
+  useApprovePackingDeviationMutation,
+  useRejectPackingDeviationMutation,
 } = injectedRtkApi;
