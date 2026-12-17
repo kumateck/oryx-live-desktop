@@ -1,3 +1,4 @@
+import { productionApi } from "@/shared/api/generated/production";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { approvalsApi } from "@/shared/api/generated/approvals";
 import { addTags } from "@/shared/api/add-tags";
@@ -11,6 +12,11 @@ const decided = (_result: void | undefined, error: FetchBaseQueryError | undefin
     ? [{ type: "FinishedGoods" as const, id: "all" }, { type: "ProductionOrders" as const, id: "all" }] : [])];
 // Stored-kind stock rejection endpoints do not accept the generic approval modelType argument.
 const rejectedStock = (result: void | undefined, error: FetchBaseQueryError | undefined) => decided(result, error, { modelType: "StockRequisition" });
+
+productionApi.enhanceEndpoints({ endpoints: {
+  approvePackingDeviation: definition => { definition.invalidatesTags = addTags(definition.invalidatesTags, [queue]); },
+  rejectPackingDeviation: definition => { definition.invalidatesTags = addTags(definition.invalidatesTags, [queue]); },
+} });
 
 export const approvalApi = approvalsApi.enhanceEndpoints({
   endpoints: {

@@ -1,3 +1,4 @@
+import { packingDeviationAccess } from "@/shared/packing/yield-deviation";
 import { directDocument } from "./direct-documents";
 import { stockRejectionPermissions } from "./stock-rejection-access";
 export const approvalsPath = "/qa/pending-approvals";
@@ -8,7 +9,8 @@ export const approvalPermissions = { view: "CanViewPendingApprovals", approve: "
 /** An STP revision's decision key follows its stored kind (0 raw, 1 packaging, 2 product), read from the evidence. */
 const stpVariant = { 0: "RawMaterial", 1: "PackagingMaterial", 2: "Product" } as const;
 export const decisionPermission = (type: string, decision: Decision, stockKind: 0 | 1 | null = null, stpKind: 0 | 1 | 2 | null = null): string | null =>
-  type === "StpRevision" ? stpKind === null ? null : `Can${decision === "approve" ? "Approve" : "Reject"}${stpVariant[stpKind]}StpRevision`
+  type === "PackingDeviation" ? packingDeviationAccess[decision]
+    : type === "StpRevision" ? stpKind === null ? null : `Can${decision === "approve" ? "Approve" : "Reject"}${stpVariant[stpKind]}StpRevision`
     : type === "CostingPriceList" ? decision === "approve" ? "CanApproveCostingPriceList" : "CanRejectCostingPriceList"
     : decision === "reject" && stockKind !== null && ["StockRequisition", "RawStockRequisition", "PackageStockRequisition"].includes(type) ? stockRejectionPermissions[stockKind]
     : type === "StockDiscrepancy" ? decision === "approve" ? "CanApproveStockDiscrepancy" : "CanRejectStockDiscrepancy"
@@ -20,7 +22,7 @@ export const decisionPermission = (type: string, decision: Decision, stockKind: 
 export const audit = { module: "Quality Assurance", subModule: "Pending Approvals" } as const;
 
 /** Documents whose content this app can show, so they can be read before they are decided. The names are the server's. */
-const readable = ["PurchaseOrder", "BillingSheet", "ShipmentDocument", "PurchaseRequisition", "TrialRequisition", "StockRequisition", "StockRequisitionIssue", "RawStockRequisition", "PackageStockRequisition", "ProductionExtraPacking",
+const readable = ["PackingDeviation", "PurchaseOrder", "BillingSheet", "ShipmentDocument", "PurchaseRequisition", "TrialRequisition", "StockRequisition", "StockRequisitionIssue", "RawStockRequisition", "PackageStockRequisition", "ProductionExtraPacking",
   "FinishedGoodsTransferNote", "LeaveRequest", "OvertimeRequest", "StaffRequisition", "JobRequest", "ProductionOrder", "ProformaInvoice", "AllocateProductionOrder", "StockAdjustment", "CustomerQuotation", "SupplierPricingAgreement", "PayrollRun", "PerformanceReview",
   "RndProject", "RndFormulation", "Response", "StockDiscrepancy", "ShipmentDiscrepancy", "ApprovedVendorList", "CostingPriceList", "StpRevision"] as const;
 export type ReadableDocument = (typeof readable)[number];
@@ -39,7 +41,7 @@ export function decidedElsewhere(type: string): string | null {
   return null;
 }
 
-const names: Record<string, string> = { ProductionExtraPacking: "Production extra material", RawStockRequisition: "Raw material stock requisition", PackageStockRequisition: "Packaging material stock requisition", StockRequisitionIssue: "Stock requisition issue check",
+const names: Record<string, string> = { PackingDeviation: "Packing yield deviation", ProductionExtraPacking: "Production extra material", RawStockRequisition: "Raw material stock requisition", PackageStockRequisition: "Packaging material stock requisition", StockRequisitionIssue: "Stock requisition issue check",
   AllocateProductionOrder: "Production order allocation", Response: "Certificate of analysis", RndProject: "R&D project", RndFormulation: "R&D formulation", ApprovedVendorList: "Approved vendor list", StpRevision: "STP revision" };
 /** A document type as people say it: "PurchaseOrder" is "Purchase order", "QcCoa" is "QC COA". */
 export function documentLabel(type: string | null | undefined): string {
@@ -72,4 +74,4 @@ export function decisionProblem(decision: Decision, comments: string): string | 
   return null;
 }
 
-export const decisionViewPermission = (type: string) => type === "StockDiscrepancy" ? "CanViewStockDiscrepancy" : type === "ShipmentDiscrepancy" ? "CanViewShipmentDiscrepancy" : approvalPermissions.view;
+export const decisionViewPermission = (type: string) => type === "PackingDeviation" ? packingDeviationAccess.review : type === "StockDiscrepancy" ? "CanViewStockDiscrepancy" : type === "ShipmentDiscrepancy" ? "CanViewShipmentDiscrepancy" : approvalPermissions.view;

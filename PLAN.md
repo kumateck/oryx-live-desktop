@@ -1,3 +1,11 @@
+## Monthly production output report (2026-12-16)
+
+Production (Beta) needs a month selector and a report of actual finished output by product and recorded pack configuration. The current Production monthly report lists batches by their scheduled start month. Use **Monthly Production Output** as the working title for the requested report.
+
+The sample groups output into TPL and ITD sections. Its draft columns are Product, Unit pack, Actual quantity (packs), Packs per shipper, Full shippers, and Loose packs. Confirm the Oryx field that defines the sections. Keep different unit packs or shipper capacities on distinct rows. Add the recorded full shippers and loose packs across batches with matching pack configurations.
+
+Production will confirm the report title and columns. Confirm whether the report month follows final packing, QA release, or warehouse receipt. The proposed quantity is finished packs available after samples, which is the basis for the full shipper and loose pack figures on final packing records. Oryx also records gross production and warehouse receipts, so confirm which quantity belongs in the report before implementing the query.
+
 ## Formula variable display (2026-11-24)
 
 Reuse the shared DropdownButton for supplied input aliases, with exact keys and descriptions. Keep local insertion repeatable and preserve calculation behavior. Supply reserved-key label defaults consistently across test entry, viewing, printing and review; preserve custom labels and stored evidence. See `docs/formula-variable-alias-display.md`.

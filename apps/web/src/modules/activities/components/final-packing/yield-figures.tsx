@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { pluralUnit } from "@/shared/packing/packs";
 import { formatQuantityNumber } from "@/shared/units/quantity";
-import { varianceLimitPercent, type YieldFigures } from "../../lib/final-packing";
+import { formatYieldPercent, varianceLimitPercent, type YieldFigures } from "../../lib/final-packing";
 
 const count = (value: number) => formatQuantityNumber(value, "calculated");
 
@@ -26,7 +26,7 @@ export function YieldFiguresView({ figures, countUnit, packsPerShipper, packName
     <Figure label="Expected yield" value={figures.expected > 0 ? `${count(figures.expected)} ${countUnit}` : blank} />
     <Figure label="Total packed including samples" value={entered ? `${count(figures.afterSamples + figures.samples)} ${countUnit}` : blank} note={figures.samples ? `${count(figures.samples)} set aside as samples` : undefined} />
     <Figure label="Gain or loss" value={entered && figures.expected > 0 ? `${figures.gainOrLoss > 0 ? "+" : ""}${count(figures.gainOrLoss)} ${countUnit}` : blank}
-      note={entered && figures.percent !== null ? `${figures.percent > 0 ? "+" : ""}${count(figures.percent)}% (limit ±${varianceLimitPercent}%)` : undefined} alert={figures.needsReason} />
+      note={entered && figures.percent !== null ? `${formatYieldPercent(figures.percent)} (limit ±${varianceLimitPercent}%)` : undefined} alert={figures.needsReason} />
     <Figure label="Available for warehouse transfer" value={entered && packsPerShipper ? packs(figures.totalPacked) : blank} alert={entered && (figures.afterSamples <= 0 || figures.totalPacked <= 0)}
       note={entered && packsPerShipper ? transferNote : undefined} />
   </dl>;

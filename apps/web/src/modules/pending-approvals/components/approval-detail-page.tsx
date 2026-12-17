@@ -1,3 +1,5 @@
+import { PermissionGuard } from "@/shared/auth/permission-guard";
+import { packingDeviationAccess } from "@/shared/packing/yield-deviation";
 import { stockRejectionKind, stpRevisionKind, isProductionStockDocument } from "../lib/stock-rejection";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { decisionEvidenceApi, type DecisionEvidence } from "../api/decision-evidence";
@@ -61,5 +63,9 @@ function Detail({ type, id }: { type: string; id: string }) {
 /** One request waiting for the user: what it is, the document itself, what earlier approvers said, and the decision. */
 export function ApprovalDetailPage() {
   const { type, id } = useParams();
+  if (type === "PackingDeviation" && id) return <PermissionGuard require={packingDeviationAccess.review}
+    fallback={<p role="alert">You need QA packing review access to open this deviation.</p>}>
+    <Detail key={id} type={type} id={id} />
+  </PermissionGuard>;
   return type && id ? <Detail key={`${type}/${id}`} type={type} id={id} /> : null;
 }

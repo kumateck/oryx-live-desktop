@@ -73,6 +73,20 @@ describe("specification limits", () => {
     expect(inferCompliance("Free flowing light pink powder", "12")).toMatchObject({ isCertain: false });
   });
 
+  it.each([
+    ["±5.00%", "-2.90 +2.40", true],
+    ["<p>&plusmn;5.00%</p>", "−5.00% +5.00%", true],
+    ["±5.00%", "-2.90 +5.01", false],
+    ["±5.00%", "-5.01 +2.40", false],
+    ["±5.00%", "2.40", true],
+  ])("checks all deviations for %s with %s", (specification, result, complies) => {
+    expect(inferCompliance(specification, result)).toEqual({ complies, isCertain: true });
+  });
+
+  it("asks for review when a deviation result cannot be read in full", () => {
+    expect(inferCompliance("±5.00%", "-2.90 pending")).toEqual({ complies: false, isCertain: false });
+  });
+
   it("reads a hyphen between two numbers as a range, as for Weight per ml (1.00-1.300) g/ml", () => {
     expect(inferCompliance("(1.00-1.300) g/ml", "1.13")).toEqual({ complies: true, isCertain: true });
     expect(inferCompliance("(1.00-1.300) g/ml", "1.31")).toEqual({ complies: false, isCertain: true });

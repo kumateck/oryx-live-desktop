@@ -144,7 +144,7 @@ export function useFinalPacking(batchId: string, activity: Activity) {
       created.current = true;
       if (!(await sendReturn(returnedMaterials(materials, input.entries, unitIds)))) return false;
       setCompleted(true);
-      toast.success("Final packing recorded");
+      toast.success(figures.needsQa ? "Final packing recorded and deviation sent to QA" : "Final packing recorded");
       return true;
     } catch {
       if (writeStarted) setUncertain(true);
