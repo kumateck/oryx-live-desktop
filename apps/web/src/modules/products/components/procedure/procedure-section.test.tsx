@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
@@ -29,7 +30,7 @@ function open(saved: object[] = routes, analyticalRawData: object[] = []) {
     if (input.method !== "GET" && path !== "/api/v1/collection") calls.push({ method: input.method, path, body: await input.clone().text() });
     if (path === `/api/v1/product/${id}/routes`) return input.method === "GET" ? Response.json(saved) : new Response(null, { status: 204 });
     if (path === "/api/v1/collection/operations") return Response.json([{ id: "op-test", name: "Testing" }, { id: "op-pack", name: "Packing" }, { id: "op-mix", name: "Mixing" }]);
-    if (path === "/api/v1/collection") return Response.json({ WorkCenter: [{ id: "w1", name: "Lab" }], Role: [{ id: "role-1", name: "Operator" }], User: [{ id: "u1", name: "Ama" }] });
+    if (path === "/api/v1/collection") return Response.json({ WorkCenter: [{ id: "w1", name: "Lab" }], Role: [{ id: "role-1", name: "Operator" }, { id: "role-2", name: "Warehouse supervisor" }, { id: "role-3", name: "QA Manager" }], User: [{ id: "u1", name: "Ama" }] });
     if (path === `/api/v1/product-ard/product/${id}`) return Response.json(analyticalRawData);
     return new Response(null, { status: 404 });
   });
@@ -111,4 +112,18 @@ it("opens a copied ATR with its destination document and stage already selected"
   expect(dialog.getByRole("combobox", { name: /Analytical raw data \/ ATR stage/ }).textContent).toContain("STP-TARGET (Bulk)");
   fireEvent.click(dialog.getByRole("button", { name: "Update step" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("finds a responsible role by typing part of its name", async () => {
+  const user = userEvent.setup();
+  open();
+  await screen.findByText("Testing");
+  fireEvent.click(screen.getByRole("button", { name: "Add step" }));
+  const dialog = await screen.findByRole("dialog");
+  await chooseAction("Add responsible", "Role");
+  await user.click(await within(dialog).findByRole("combobox", { name: "Role" }));
+  await user.type(await screen.findByRole("combobox", { name: "Search Role" }), "super");
+  expect(screen.queryByRole("option", { name: "QA Manager" })).toBeNull();
+  await user.click(await screen.findByRole("option", { name: "Warehouse supervisor" }));
+  expect(within(dialog).getByRole("combobox", { name: "Role" }).textContent).toContain("Warehouse supervisor");
 });
