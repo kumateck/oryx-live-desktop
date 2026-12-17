@@ -16,7 +16,7 @@ For a reported formula test, the same dialog lists the formula's outputs (from i
 
 The choice is saved with the reported tests (same reason, same re-approval) and is returned on each worksheet answer as `coaOutputChoice`. `coaOutputs` (`shared/ard-view/raw-data/coa-output-choice.ts`) applies it in the certificate and specification views and in the compliance check. A compared value that cannot be converted is shown as recorded and the test needs review. Worksheets still show every output. The choice applies to governed formula results only; legacy formula answers and assay % w/v reporting are unchanged.
 
-Capsule **Uniformity of Weight** has a new output, `averageContentWeight` (content weight ÷ sample count). An existing Uniformity question gets it when its formula is saved again and the new revision is approved. Worksheets already pinned to the earlier revision do not have it; rework them to report it.
+Every result on the **Uniformity of Weight** worksheet is an output. Capsules: weight of content, average content weight, average capsule weight, capsule min and max, content min and max, + Dev and − Dev. Tablets and tubes: average weight, minimum and maximum weight, + Dev and − Dev. The server reads the minimums and maximums from the individual readings. An existing Uniformity question lists the new outputs only after its formula is saved again and the new revision is approved; until then the dialog lists the earlier revision's outputs. Worksheets already pinned to the earlier revision keep its outputs; rework them to report the new ones.
 
 Backend: `SpecificationCoaOutput`, migration `AddSpecificationCoaOutputs`. No new permission keys.
 
