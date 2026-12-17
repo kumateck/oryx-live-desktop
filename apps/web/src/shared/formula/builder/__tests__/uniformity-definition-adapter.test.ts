@@ -65,12 +65,18 @@ describe("Uniformity of Weight governed definition", () => {
         shellsWeight: "1500",
         maximumContentWeight: "640",
         minimumContentWeight: "600",
+        maximumCapsuleWeight: "705",
+        minimumCapsuleWeight: "672.25",
       },
     );
     expect(results).toEqual({
       contentWeight: "11500.0000",
       averageContentWeight: "575.0000",
       averageCapsuleWeight: "650.0000",
+      capsuleMinimum: "672.2500",
+      capsuleMaximum: "705.0000",
+      contentMinimum: "600.0000",
+      contentMaximum: "640.0000",
       plusDeviation: legacyDeviation(640, 622.5, 4),
       minusDeviation: legacyDeviation(600, 622.5, 4),
     });
@@ -87,6 +93,8 @@ describe("Uniformity of Weight governed definition", () => {
       );
       expect(results).toEqual({
         averageWeight: "251.00",
+        weightMinimum: "240.00",
+        weightMaximum: "262.50",
         plusDeviation: legacyDeviation(262.5, 250, 2),
         minusDeviation: legacyDeviation(240, 250, 2),
       });
