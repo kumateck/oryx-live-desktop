@@ -8,6 +8,7 @@ import { formatDate, formatDateTime } from "@/shared/format/dates";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { ModelApprovalHistory } from "@/shared/approvals/model-history";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { staffAudit, staffRoot, appointments, budgets, statuses } from "../lib/staff";
 import { StaffActions } from "./staff-actions";
@@ -45,7 +46,9 @@ function Detail({ id }: { id: string }) {
         <KeyFact label="Employees required" value={row.staffRequired ?? "Not recorded"} />
         <KeyFact label="Department" value={row.department?.name ?? row.departmentName ?? "Not recorded"} />
         <KeyFact label="Job title" value={row.designation?.name ?? "Not recorded"} />
-        <KeyFact label="Status" value={row.staffRequisitionStatus === undefined ? "Not recorded" : statuses[row.staffRequisitionStatus]} />
+        <KeyFact label="Status" value={<span className="inline-flex flex-wrap items-center gap-2">
+          {row.staffRequisitionStatus === undefined ? "Not recorded" : statuses[row.staffRequisitionStatus]}
+          {row.staffRequisitionStatus === 0 || row.staffRequisitionStatus === 1 ? <ApprovalAssignee modelType="StaffRequisition" modelId={id} /> : null}</span>} />
         <KeyFact label="Required by" value={formatDate(row.requestUrgency) ?? "Not recorded"} />
       </KeyFacts>
       <dl className="grid gap-4 rounded-md border p-4 sm:grid-cols-2">

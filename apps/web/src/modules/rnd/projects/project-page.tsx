@@ -9,6 +9,7 @@ import { useServerTable } from "@/shared/datatable";
 import { Tabs, useTabParam } from "@/shared/detail/tabs";
 import { formatDate } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Facts, Loaded, Panel, Status } from "../components/record";
 import { ConfirmStep, useOpenDialog } from "../components/steps";
 import { PagedList, RowList, cols } from "../components/tables";
@@ -59,7 +60,8 @@ function ProjectView({ project }: { project: Project }) {
     <PageHeader title={title} crumbs={[{ label: "Projects", to: paths.projects }, { label: project.code ?? title }]} actions={<DropdownButton label="Project actions" icon={Settings2} items={[
       { id: "dossier", label: "Open dossier", icon: BookOpen, to: paths.dossier(id), require: keys.viewDossier }, early && { id: "edit", label: "Edit details", icon: Pencil, require: keys.editProject, onSelect: () => show("edit") }, linkable && { id: "link", label: project.product ? "Change product" : "Link to a product", icon: Link2, require: keys.linkProduct, onSelect: () => show("link") },
       nextSteps(project).length > 0 && { id: "move", label: "Change status", icon: GitBranch, require: keys.moveProject, onSelect: () => show("move") }, status === ProjectStatus.intake && { id: "delete", label: "Delete project", icon: Trash2, destructive: true, separated: true, require: keys.deleteProject, onSelect: () => show("delete") }]} />} />
-    <div className="flex flex-wrap items-center gap-2 text-sm"><Status words={projectStatuses} value={status} tone={developing ? "default" : "secondary"} /><span className="text-muted-foreground">{project.code}{early ? ". Development begins once the project is approved." : ""}</span></div>
+    <div className="flex flex-wrap items-center gap-2 text-sm"><Status words={projectStatuses} value={status} tone={developing ? "default" : "secondary"} /><span className="text-muted-foreground">{project.code}{early ? ". Development begins once the project is approved." : ""}</span>
+      {early ? <ApprovalAssignee modelType="RndProject" modelId={id} showPending /> : null}</div>
     {project.approvalRejectedAt ? <RejectionNotice modelType="RndProject" modelId={id} label="project" require={keys.editProject} hint="Edit the details first if something was wrong, then submit it again." /> : null}
     <Tabs label="Project" tabs={tabs} active={tab} onSelect={selectTab}>
       {tab === "overview" ? <Overview project={project} /> : null}{tab === "design" ? <DocumentsPanel kind={DocumentKind.design} projectId={id} projectTitle={title} canAdd={open_} /> : null}{tab === "formulas" ? <FormulasPanel projectId={id} canAdd={open_} /> : null}{tab === "procedures" ? <DocumentsPanel kind={DocumentKind.procedure} projectId={id} projectTitle={title} canAdd={open_} /> : null}

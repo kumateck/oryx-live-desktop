@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { History } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { Button } from "@/components/ui/button";
 import { ConfirmActionDialog, ReasonDialog } from "@/shared/actions";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -49,6 +50,7 @@ export function RosterPanel({ schedule }: { schedule: Schedule }) {
   return <section aria-label="Roster" className="space-y-2 rounded-lg border p-3 text-sm">
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Badge variant={state.status === RosterStatus.Published ? "default" : "secondary"}>{rosterStatuses[state.status]}{state.version ? ` · version ${state.version}` : ""}</Badge>
+      {state.status === RosterStatus.Submitted ? <ApprovalAssignee modelType="ShiftSchedule" modelId={schedule.id} /> : null}
       <p className="text-muted-foreground">{explained[state.status]}</p>
       <div className="ml-auto flex flex-wrap gap-2">
         <Button size="sm" variant="ghost" onClick={() => setStep("history")}><History />History</Button>

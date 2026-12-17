@@ -2091,7 +2091,27 @@ test("department production orders add the batch plan and the department order p
 /** Manual top-up lines accept optional manufacturer and supplier names. */
 const stockMigrationSchema = "DOMAIN.Entities.Materials.StockMigrations.";
 const stockTopUpNameFields = ["manufacturerName", "supplierName"];
+const notificationType = "DOMAIN.Entities.Notifications.NotificationType";
+const approvalRoutingPath = "/api/v1/approval/requests/{modelType}/{modelId}/routing";
+const approvalRoutingDto = "DOMAIN.Entities.Approvals.ApprovalRoutingDto";
+
+function beforeRequestApprovalRouting(contract: ObjectValue) {
+  delete object(contract.paths ?? null)[approvalRoutingPath];
+  delete object(object(contract.components ?? null).schemas ?? null)[approvalRoutingDto];
+  return contract;
+}
+
+function beforeApprovalRouting(contract: ObjectValue) {
+  beforeRequestApprovalRouting(contract);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const schema = object(schemas[notificationType] ?? null);
+  if (!Array.isArray(schema.enum)) throw new Error("Notification enum is missing.");
+  schema.enum = schema.enum.filter((value) => value !== 36);
+  return contract;
+}
+
 function beforeStockTopUpNames(contract: ObjectValue) {
+  beforeApprovalRouting(contract);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const create = object(object(schemas[stockMigrationSchema + "CreateStockTopUpRequest"] ?? null).properties ?? null);
   object(object(create.lines ?? null).items ?? null).$ref = "#/components/schemas/" + stockMigrationSchema + "UpdateStockMigrationLineRequest";
@@ -2102,7 +2122,7 @@ function beforeStockTopUpNames(contract: ObjectValue) {
 }
 
 test("manual stock top-ups record optional manufacturer and supplier names", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeApprovalRouting(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const create = object(object(schemas[stockMigrationSchema + "CreateStockTopUpRequest"] ?? null).properties ?? null);
   const request = object(schemas[stockMigrationSchema + "CreateStockTopUpLineRequest"] ?? null);
@@ -2116,6 +2136,22 @@ test("manual stock top-ups record optional manufacturer and supplier names", () 
   }
   checkCompatibility(hostConfig, policy, contractDigest(contract));
   assert.equal(contractDigest(beforeStockTopUpNames(contract)), "b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3");
+});
+
+test("approval assignment adds only the requester notification type", () => {
+  const contract = beforeRequestApprovalRouting(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  assert.deepEqual(object(schemas[notificationType] ?? null).enum, Array.from({ length: 37 }, (_item, index) => index));
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+  assert.equal(contractDigest(beforeApprovalRouting(contract)), "2b527c3bf1f89b3b63847274386b2fbf246a0499b8fce5d0d64daed6db8a2149");
+});
+
+test("the requester approval read adds only the routing operation and its response", () => {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const operation = object(object(object(contract.paths ?? null)[approvalRoutingPath] ?? null).get ?? null);
+  assert.equal(operation.operationId, "GetOwnApprovalRouting");
+  checkCompatibility(hostConfig, policy, contractDigest(contract));
+  assert.equal(contractDigest(beforeRequestApprovalRouting(contract)), "3a04b775cfecf54fc1b5cd92eb3a174a71d0a7b76067b1ad8a4c8fb019677f7a");
 });
 
 const revisionFields = ["cancelledAt", "cancellationReason", "revisionRequiredAt", "revisionRequiredByQuotationId", "revisionRequiredReason", "revisedAt", "revisionOfId", "revisionNumber"];

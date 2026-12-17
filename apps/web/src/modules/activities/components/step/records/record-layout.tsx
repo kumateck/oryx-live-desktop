@@ -14,8 +14,9 @@ const tones: Record<RecordTone, string> = {
 const empty = (value: ReactNode) => value === null || value === undefined || value === "" || value === false;
 
 /** One recorded action: what it is, where it stands, and who recorded it. */
-export function ActionRecord({ icon: Icon, title, code, status, tone, flags, recorded, batchScoped, children }: {
+export function ActionRecord({ icon: Icon, title, code, status, statusDetail, tone, flags, recorded, batchScoped, children }: {
   icon: LucideIcon; title: string; code?: string | null | undefined;
+  statusDetail?: ReactNode;
   status?: string | null | undefined; tone?: RecordTone | undefined; flags?: readonly (string | false | null | undefined)[];
   recorded?: { at?: string | null | undefined; by?: string | null | undefined } | undefined;
   batchScoped: boolean; children: ReactNode;
@@ -34,10 +35,11 @@ export function ActionRecord({ icon: Icon, title, code, status, tone, flags, rec
           {byline}{byline && batchScoped ? " · " : ""}{batchScoped ? "Linked to the batch, not specifically to this step" : ""}
         </p> : null}
       </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-1">
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
         {batchScoped ? <Badge variant="outline">Batch level</Badge> : null}
         {(flags ?? []).filter((flag): flag is string => Boolean(flag)).map((flag) => <Badge key={flag} variant="outline">{flag}</Badge>)}
         {status ? <Badge variant="outline" className={tone ? tones[tone] : undefined}>{status}</Badge> : null}
+        {statusDetail}
       </div>
     </header>
     <div className="min-w-0 space-y-3 border-t p-3">{children}</div>

@@ -58,7 +58,7 @@ function Detail({ id }: { id: string }) {
           </>
         }
       />
-      <LeaveRecord row={row} />
+      <LeaveRecord row={row} showApprover />
       <AttachmentList title="Supporting attachments" files={leaveFiles(row)} />
       {/* Its review (the "Checked by" step before approval). Corrections use the page's own Edit action. */}
       <ReviewPanel record={{ modelType: "LeaveRequest", modelId: id }} label="leave request"
