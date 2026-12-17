@@ -17,7 +17,7 @@ function PartyRow({ form, index, users, roles, ard, onRemove }: {
   const role = kind === "role";
   const fields: WizardField<ProcedureStepFormValues>[] = [
     { type: InputTypes.SELECT, name: `parties.${index}.who`, label: role ? "Role" : "User", mode: "single", source: "sync", options: role ? roles : users,
-      required: true, placeholder: role ? "Select a role" : "Select a user" },
+      required: true, searchable: true, placeholder: role ? "Select a role" : "Select a user", searchPlaceholder: role ? "Search roles" : "Search users" },
     { type: InputTypes.SELECT, name: `parties.${index}.action`, label: "Instruction", mode: "single", source: "sync", options: actionOptions, required: true,
       placeholder: "Select an instruction" },
     ...(action?.value === atrAction ? [{ type: InputTypes.SELECT, name: `parties.${index}.ard`, label: "Analytical raw data / ATR stage", required: true, mode: "single", source: "sync", options: ard,

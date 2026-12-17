@@ -66,7 +66,9 @@ export const isUniformityConfig = (config: Config): boolean =>
 /**
  * The governed definition of a Uniformity of Weight question. It matches the worksheet
  * evaluator: the weighed values (combined weight and the minimum and maximum of the
- * individual weights) are the inputs, and deviations are always percentages of the
+ * individual weights) are the inputs. Every worksheet result, the minimums and maximums
+ * included, is a result, so a specification can print or compare any of them on the
+ * COA. Deviations are always percentages of the
  * nominal weight. The `percent` setting only changes how the worksheet shows the deviation,
  * so it does not change the definition.
  */
@@ -124,6 +126,8 @@ export const buildUniformityDefinition = (
       [
         variable("capsulesWeight", `Weight of ${n} capsules`),
         variable("shellsWeight", `Weight of ${n} empty shells`),
+        variable("minimumCapsuleWeight", "Lowest capsule weight"),
+        variable("maximumCapsuleWeight", "Highest capsule weight"),
         variable(
           "minimumContentWeight",
           "Minimum content weight (capsule − shell)",
@@ -152,6 +156,10 @@ export const buildUniformityDefinition = (
           `:capsulesWeight / ${n}`,
           digits,
         ),
+        result("capsuleMinimum", "Capsule min (caps wt)", ":minimumCapsuleWeight", digits),
+        result("capsuleMaximum", "Capsule max (caps wt)", ":maximumCapsuleWeight", digits),
+        result("contentMinimum", "Content min", ":minimumContentWeight", digits),
+        result("contentMaximum", "Content max", ":maximumContentWeight", digits),
         result(
           "plusDeviation",
           "+ Dev",
@@ -184,6 +192,8 @@ export const buildUniformityDefinition = (
         `:combinedWeight / ${n}`,
         digits,
       ),
+      result("weightMinimum", "Minimum weight (individual)", ":minimumWeight", digits),
+      result("weightMaximum", "Maximum weight (individual)", ":maximumWeight", digits),
       result(
         "plusDeviation",
         "+ Dev",
