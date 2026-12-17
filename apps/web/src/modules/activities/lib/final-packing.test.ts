@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { finalPackingRequest, materialFigures, materialRequests, packCategory, packingMaterials, packingProblem, returnedMaterials, yieldFigures, yieldTerms, type YieldInputs } from "./final-packing";
+import { finalPackingRequest, formatYieldPercent, materialFigures, materialRequests, packCategory, packingMaterials, packingProblem, returnedMaterials, yieldFigures, yieldTerms, type YieldInputs } from "./final-packing";
 import { finalPackingFormSchema, issuedPackagingSchema, packingFormSchema, recordedPackingSchema } from "../schemas/final-packing-schema";
 
 const inputs: YieldInputs = { received: 120, averageFilled: 500, actualPacked: 240_000, qcSample: 0, retained: 0, stability: 0 };
@@ -39,6 +39,22 @@ it("does not count syrup samples as loss and preserves the preloaded expected yi
   expect(yieldFigures(input, { ...source, packingExpectedYield: 0 }).expected).toBe(0);
 });
 
+it("counts only whole capsules and uses that count for the gain", () => {
+  const capsules = { ...source, category: "capsules" as const };
+  expect(yieldFigures({ ...inputs, received: 357.9, averageFilled: 720.23, actualPacked: 500_540 }, capsules))
+    .toMatchObject({ expected: 496_924, gainOrLoss: 3_616 });
+  expect(yieldFigures({ ...inputs, received: 1.2349, averageFilled: 1_000 }, capsules).expected).toBe(1_234);
+  expect(yieldFigures({ ...inputs, received: 350.035, averageFilled: 700.07 }, capsules).expected).toBe(500_000);
+});
+
+it("keeps small changes visible and checks the variance limit before formatting", () => {
+  expect(formatYieldPercent(0.001)).toBe("<+0.01%");
+  expect(formatYieldPercent(-0.001)).toBe(">-0.01%");
+  const figures = yieldFigures({ ...inputs, actualPacked: 244_799 }, source);
+  expect(formatYieldPercent(figures.percent ?? 0)).toBe("+2.00%");
+  expect(figures.needsReason).toBe(false);
+});
+
 it("requires received weight only for the weight-based forms and never substitutes the style's expected count", () => {
   const values = { averageFilled: 150, actualPacked: 20_025, qcSample: 3, retained: 12, stability: 0 };
   expect(packingFormSchema("syrup").safeParse(values).success).toBe(true);
@@ -67,8 +83,8 @@ it("uses the same yield rules for every packaging category and requires a reason
     expect(yieldFigures(inputs, { ...source, category }).expected).toBe(240_000);
   }
   const syrup = { ...source, category: "syrup" as const, receivedUnit: "L", packingExpectedYield: 100 };
-  expect(yieldFigures({ ...inputs, actualPacked: 98 }, syrup)).toMatchObject({ expected: 100, percent: -2, needsReason: true });
-  expect(yieldFigures({ ...inputs, actualPacked: 102 }, syrup)).toMatchObject({ percent: 2, needsReason: true });
+  expect(yieldFigures({ ...inputs, actualPacked: 98 }, syrup)).toMatchObject({ expected: 100, percent: -2, needsReason: true, needsQa: false });
+  expect(yieldFigures({ ...inputs, actualPacked: 102 }, syrup)).toMatchObject({ percent: 2, needsReason: true, needsQa: false });
   expect(yieldFigures({ ...inputs, actualPacked: 101 }, syrup).needsReason).toBe(false);
 });
 
@@ -132,4 +148,12 @@ it("receives what the store issued for packaging, so an over-issue comes back as
     { material: { id: "caps", name: "Caps", code: "PM-2" }, uoM: { id: "pcs", symbol: "pcs" }, quantity: 500 },
   ] });
   expect(issued.map((item) => [item.materialId, item.quantity])).toEqual([["labels", 20_000], ["caps", 500]]);
+});
+
+it("checks unrounded gain and loss even when both display as exactly two percent", () => {
+  for (const sign of [-1, 1]) {
+    const figures = yieldFigures({ ...inputs, actualPacked: 240_000 + sign * 4_801 }, source);
+    expect(formatYieldPercent(figures.percent ?? 0)).toBe(sign > 0 ? "+2.00%" : "-2.00%");
+    expect(figures.needsQa).toBe(true);
+  }
 });

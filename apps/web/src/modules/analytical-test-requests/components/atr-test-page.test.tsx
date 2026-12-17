@@ -6,7 +6,7 @@ import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend, testUserId } from "@/test/backend";
 import { SessionReady } from "@/test/session-ready";
-import { AtrProgressPage, AtrTestPage } from "./atr-pages";
+import { AtrProgressPage, AtrResultsPage, AtrTestPage } from "./atr-pages";
 
 vi.setConfig({ testTimeout: 30_000 });
 const me = { id: testUserId, firstName: "Ada", lastName: "Mensah" };
@@ -121,4 +121,47 @@ it("shows test progress and prints only saved worksheet answers", async () => {
   expect(preview.getByText("Finished product test")).toBeTruthy();
   expect(preview.getByText("Worksheet in progress · saved responses")).toBeTruthy();
   expect(preview.getAllByText("White tablet").length).toBeGreaterThan(0);
+});
+
+it("rechecks an in-range deviation when editing a pending product certificate", async () => {
+  const backend = stubBackend({ permissions: ["CanCheckProductTest", "CanEditProductCertificateOfAnalysis"] });
+  const auth = backend.fetcher.getMockImplementation();
+  const deviation = field("deviation", "Deviation", 1);
+  const form = { id: "form-1", name: "Finished product test", sections: [
+    { id: "s1", name: "Deviation", description: "<p>±5.00%</p>", fields: [deviation] },
+  ] };
+  const writes: string[] = [];
+  backend.fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
+    switch (new URL(input.url).pathname) {
+      case "/api/v1/qa/analytical-tests/atr-1": return Response.json({ id: "atr-1", status: 4, stage: 2,
+        batchManufacturingRecord: { id: "bmr-1" }, productionActivityStep: { id: "step-1" },
+        productionScheduleProduct: { product: { id: "product-1", name: "Paracetamol" } } });
+      case "/api/v1/product-ard/product/product-1": return Response.json([{ id: "ard-1", stage: 2, form }]);
+      case "/api/v1/form/form-1": return Response.json(form);
+      case "/api/v1/form/response": return Response.json("response-1");
+      case "/api/v1/form/responses/response-1": return Response.json({ id: "response-1", checkedAt: "2026-12-15",
+        checkedBy: me, hasPendingApproval: true, coaSubjectKind: 0, coaVersion: 1, effectiveForm: form,
+        formResponses: [{ responseId: "response-1", formField: deviation, value: "-2.90 +2.40", complies: false }] });
+      case "/api/v1/pending-certificates/response-1/product":
+        writes.push(await input.text());
+        return new Response(null, { status: 204 });
+      default: return new Response(null, { status: 404 });
+    }
+  });
+  rememberSession();
+  render(<SessionProvider><SessionReady><ApiProvider><MemoryRouter initialEntries={["/atr/atr-1"]}>
+    <Routes><Route path="/atr/:id" element={<AtrResultsPage />} /></Routes>
+  </MemoryRouter></ApiProvider></SessionReady></SessionProvider>);
+  fireEvent.click(await screen.findByRole("button", { name: "View certificate · Pending approval" }));
+  const preview = within(await screen.findByRole("dialog", { name: "Certificate of analysis" }));
+  expect(preview.getByRole("radio", { name: "Does not comply" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(preview.getByRole("button", { name: "Edit COA" }));
+  const editor = within(await screen.findByRole("dialog", { name: "Edit certificate" }));
+  expect(editor.getByRole("radio", { name: "Complies" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.change(editor.getByLabelText("Reason for resubmission"), { target: { value: "Verified both deviations" } });
+  fireEvent.click(editor.getByRole("button", { name: "Save and resubmit" }));
+  await waitFor(() => expect(writes.map((body) => JSON.parse(body))).toEqual([
+    { version: 1, reason: "Verified both deviations", notes: "", compliance: [{ formSectionId: "s1", complies: true }] },
+  ]));
 });

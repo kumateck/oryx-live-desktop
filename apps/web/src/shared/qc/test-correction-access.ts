@@ -4,3 +4,9 @@ export const testCorrectionAccess = {
   packaging: { return: "CanReturnPackagingMaterialTestForCorrection", history: "CanViewPackagingMaterialTestCorrectionHistory" },
 } as const;
 export type TestCorrectionKind = keyof typeof testCorrectionAccess;
+
+export const certificateWorksheetAccess = [
+  "CanReturnProductCertificateToWorksheet",
+  "CanReturnRawMaterialCertificateToWorksheet",
+  "CanReturnPackagingMaterialCertificateToWorksheet",
+] as const;

@@ -1,7 +1,9 @@
+export { formatYieldPercent } from "@/shared/packing/yield-deviation";
 import type {
   DomainEntitiesProductionSchedulesPackingCreateFinalPacking as FinalPackingRequest,
   DomainEntitiesProductionSchedulesPackingCreateFinalPackingMaterial as MaterialRequest,
 } from "@/shared/api/generated/production";
+import { divideRational, parseRationalDecimal } from "@/shared/formula/core/rational";
 import { shipperSplit, toPacks } from "@/shared/packing/packs";
 import { fromSmallestUnit, isVolumeUnit, relatedUnits, toLargestUnit, toSmallestUnit } from "@/shared/units/quantity";
 
@@ -42,6 +44,17 @@ export interface YieldSource {
 
 const amount = (value: number | null) => value !== null && Number.isFinite(value) ? value : 0;
 
+function wholeUnitYield(received: number, unit: string, average: number): number {
+  if (received <= 0 || average <= 0) return 0;
+  // Divide the entered decimals exactly so a whole count like 350.035 kg / 700.07 mg stays 500,000.
+  const weight = parseRationalDecimal(String(received), 29);
+  const fill = parseRationalDecimal(String(average), 29);
+  const factor = toSmallestUnit(1, unit);
+  if (!weight || !fill) return Math.trunc(received * factor / average);
+  const ratio = divideRational(weight, fill);
+  return Number((ratio.numerator * BigInt(factor)) / ratio.denominator);
+}
+
 /**
  * Everything the yield and quantity-packed sections work out from what was entered. Nothing here
  * is typed in: expected packs, what is left after samples, the gain or loss, and how it packs into shippers.
@@ -50,9 +63,8 @@ const amount = (value: number | null) => value !== null && Number.isFinite(value
  */
 export function yieldFigures(inputs: YieldInputs, source: YieldSource) {
   // Syrup uses its preloaded packing-style yield. Other categories retain weight-based calculations.
-  const bulk = toSmallestUnit(amount(inputs.received), source.receivedUnit);
   const expected = source.category === "syrup" ? amount(source.packingExpectedYield)
-    : bulk > 0 && amount(inputs.averageFilled) > 0 ? Math.round(bulk / amount(inputs.averageFilled)) : 0;
+    : wholeUnitYield(amount(inputs.received), source.receivedUnit, amount(inputs.averageFilled));
   const samples = amount(inputs.qcSample) + amount(inputs.retained) + amount(inputs.stability);
   const afterSamples = amount(inputs.actualPacked) - samples;
   // Samples remain accounted product. Only warehouse availability is reduced by sampling.
@@ -66,7 +78,8 @@ export function yieldFigures(inputs: YieldInputs, source: YieldSource) {
     fullShippers: whole ? split.shippers : 0, leftOver: whole ? split.loose : 0, totalPacked: whole?.packs ?? 0, leftoverUnits: whole?.leftover ?? 0,
     // The backend holds finished goods as yield: the base units in the whole packs that can go to the store.
     transferableYield: whole ? whole.packs * perPack : 0,
-    needsReason: percent !== null && Math.abs(percent) >= varianceLimitPercent };
+    needsQa: percent !== null && Math.abs(gainOrLoss) * 100 > expected * varianceLimitPercent,
+    needsReason: percent !== null && Math.abs(gainOrLoss) * 100 >= expected * varianceLimitPercent };
 }
 export type YieldFigures = ReturnType<typeof yieldFigures>;
 

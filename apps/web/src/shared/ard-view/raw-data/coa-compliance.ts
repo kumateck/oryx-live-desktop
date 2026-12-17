@@ -6,6 +6,7 @@ import {
   FormSectionDto,
 } from "@/shared/ard-view/dto";
 import { getCompactFormulaEvaluations } from "./print/formula-evaluation";
+import { coaOutputs } from "./coa-output-choice";
 import { getBestResponseMap } from "./print/response-pick";
 import {
   isGovernedFormulaResponse,
@@ -21,6 +22,8 @@ const normalizeText = (value?: string | null) =>
   sanitizeString(value)
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
+    .replace(/&(?:plusmn|#177|#xb1);/gi, "±")
+    .replace(/−|&(?:minus|#8722|#x2212);/gi, "-")
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
@@ -41,6 +44,10 @@ const extractNumbers = (value: string) =>
 const number = String.raw`(-?\d[\d,]*(?:\.\d+)?)`;
 const upperLimit = new RegExp(String.raw`(?:\bnmt\b|not more than|\bmax(?:imum)?\b\.?|≤|<=|less than or equal to)\s*:?\s*` + number);
 const lowerLimit = new RegExp(String.raw`(?:\bnlt\b|not less than|\bmin(?:imum)?\b\.?|≥|>=|greater than or equal to)\s*:?\s*` + number);
+
+const deviationNumber = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
+const deviationLimit = new RegExp(String.raw`^±\s*(${deviationNumber})\s*%$`);
+const deviationReadings = new RegExp(String.raw`^([+-]?${deviationNumber})\s*%?(?:\s*,?\s*([+-]${deviationNumber})\s*%?)?$`);
 
 /** The limits a specification states: one-sided ("NMT 120.0%", "NLT 85%"), both, or a plain "2 to 4" range. */
 const getRange = (spec: string) => {
@@ -69,6 +76,15 @@ export const inferCompliance = (specification: string, result: string) => {
   }
 
   const normalizedSpec = normalizeText(specification);
+  const tolerance = deviationLimit.exec(normalizedSpec)?.[1];
+  if (tolerance !== undefined) {
+    const limit = Number(tolerance);
+    const readings = deviationReadings.exec(normalizedResult);
+    if (!readings || !Number.isFinite(limit)) return { complies: false, isCertain: false };
+    const values = readings.slice(1).filter((reading) => reading !== undefined).map(Number);
+    return { complies: values.every((value) => Math.abs(value) <= limit), isCertain: true };
+  }
+
   const range = getRange(normalizedSpec);
   const resultNumber = extractNumbers(normalizedResult)[0];
   if (range && resultNumber !== undefined) {
@@ -95,6 +111,10 @@ const getFieldResult = (response: FormResponseDto, section: FormSectionDto) => {
   }
 
   if (isGovernedFormulaResponse(response)) {
+    // The specification's compared output, in its unit, is the result checked; an unconverted value needs review.
+    const chosen = coaOutputs(response);
+    if (chosen?.missing) return "";
+    if (chosen?.compared) return chosen.unconverted ? "" : [chosen.compared.value + (chosen.compared.unit ? ` ${chosen.compared.unit}` : "")];
     // Every sample's result must meet the specification, not only the first.
     const results = parseStoredFormulaResults(response).map((result) => result.value);
     return results.length ? results : "";

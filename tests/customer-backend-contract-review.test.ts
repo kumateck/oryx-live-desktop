@@ -2060,7 +2060,7 @@ test("rejected approvals can be read and sent for approval again", () => {
 });
 
 test("the R&D rebuild changes R&D, its alerts and the trial requisition only", () => {
-  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeStockTopUpNames(beforePackingDeviations());
   assert.equal(contractDigest(beforeRndRebuild()), "f748300fd086b1bdc0ac26b9d9078a0baae8df457de777115d0ff500cdbed3ea");
   const outside = Object.keys(object(beforeRnd().paths ?? null)).filter((name) => !name.startsWith("/api/v1/rnd/"));
   assert.deepEqual(outside, ["/api/v1/requisition/issue-trial-requisition/{requisitionId}"]);
@@ -2080,7 +2080,7 @@ function beforeFgCustomerOrders() {
 }
 
 test("department production orders add the batch plan and the department order paths only", () => {
-  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeStockTopUpNames(beforePackingDeviations());
   assert.equal(contractDigest(beforeFgCustomerOrders()), "372e4adbef852d909bd54d1c543c89966b8c1d14f14f258164db07ff20309367");
   const paths = object(contract.paths ?? null);
   assert.ok(object(paths["/api/v1/production-schedule/batch-plan"] ?? null).post);
@@ -2122,7 +2122,7 @@ function beforeStockTopUpNames(contract: ObjectValue) {
 }
 
 test("manual stock top-ups record optional manufacturer and supplier names", () => {
-  const contract = beforeApprovalRouting(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeApprovalRouting(beforePackingDeviations());
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const create = object(object(schemas[stockMigrationSchema + "CreateStockTopUpRequest"] ?? null).properties ?? null);
   const request = object(schemas[stockMigrationSchema + "CreateStockTopUpLineRequest"] ?? null);
@@ -2139,7 +2139,7 @@ test("manual stock top-ups record optional manufacturer and supplier names", () 
 });
 
 test("approval assignment adds only the requester notification type", () => {
-  const contract = beforeRequestApprovalRouting(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeRequestApprovalRouting(beforePackingDeviations());
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   assert.deepEqual(object(schemas[notificationType] ?? null).enum, Array.from({ length: 37 }, (_item, index) => index));
   checkCompatibility(hostConfig, policy, contractDigest(contract));
@@ -2147,7 +2147,7 @@ test("approval assignment adds only the requester notification type", () => {
 });
 
 test("the requester approval read adds only the routing operation and its response", () => {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforePackingDeviations();
   const operation = object(object(object(contract.paths ?? null)[approvalRoutingPath] ?? null).get ?? null);
   assert.equal(operation.operationId, "GetOwnApprovalRouting");
   checkCompatibility(hostConfig, policy, contractDigest(contract));
@@ -2157,7 +2157,7 @@ test("the requester approval read adds only the routing operation and its respon
 const revisionFields = ["cancelledAt", "cancellationReason", "revisionRequiredAt", "revisionRequiredByQuotationId", "revisionRequiredReason", "revisedAt", "revisionOfId", "revisionNumber"];
 /** Packing list revisions add the revise operation and optional cancellation and revision fields on the packing list. */
 function beforePackingListRevisions() {
-  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeStockTopUpNames(beforePackingDeviations());
   const paths = object(contract.paths ?? null), schemas = object(object(contract.components ?? null).schemas ?? null);
   delete paths["/api/v1/finished-goods/allocations/{id}/revise"];
   const properties = object(object(schemas["DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto"] ?? null).properties ?? null);
@@ -2166,7 +2166,7 @@ function beforePackingListRevisions() {
 }
 
 test("packing list revisions add the revise operation and optional packing list fields only", () => {
-  const contract = beforeStockTopUpNames(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8"))));
+  const contract = beforeStockTopUpNames(beforePackingDeviations());
   assert.equal(contractDigest(beforePackingListRevisions()), "6d453c49aa75a733027affd614d0568beab2cc7f5e008030d47038489d6b37c7");
   const revise = object(object(object(contract.paths ?? null)["/api/v1/finished-goods/allocations/{id}/revise"] ?? null).post ?? null);
   assert.deepEqual(revise.tags, ["FinishedGoods"]);
@@ -2174,4 +2174,50 @@ test("packing list revisions add the revise operation and optional packing list 
   // Every addition is optional, so older readers are unaffected.
   assert.equal((dto.required as Json[] | undefined)?.some((name) => typeof name === "string" && revisionFields.includes(name)) ?? false, false);
   checkCompatibility(hostConfig, policy, contractDigest(contract));
+});
+
+/** COA output choices add four owned schemas and optional fields on the reported-tests DTOs and worksheet answers; no paths. */
+function beforeCoaOutputChoices() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const forms = "DOMAIN.Entities.Forms.";
+  for (const name of ["CoaOutputChoiceDto", "CoaOutputChoiceRequest", "CoaOutputOptionDto", "CoaUnitConversion"]) {
+    assert.ok(schemas[forms + name], name);
+    delete schemas[forms + name];
+  }
+  for (const [schema, fields] of [["CoaReportingFieldDto", ["outputs", "outputsError", "outputChoice"]], ["SaveCoaReportingRequest", ["outputs"]],
+    ["FormResponseDto", ["coaOutputChoice"]]] as const) {
+    const properties = object(object(schemas[forms + schema] ?? null).properties ?? null);
+    for (const field of fields) { assert.ok(properties[field], schema + "." + field); delete properties[field]; }
+  }
+  return contract;
+}
+
+/** Packing investigations add four production operations and two schemas; pending certificates add three worksheet returns. */
+function beforePackingDeviations() {
+  const contract = beforeCoaOutputChoices();
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const prefix = "/api/v1/production-schedule/packing-deviations";
+  for (const suffix of ["/batch/{batchId}", "/{id}", "/{id}/approve", "/{id}/reject"]) {
+    assert.deepEqual(Object.keys(object(paths[prefix + suffix] ?? null)), [suffix.endsWith("}") ? "get" : "post"]);
+    delete paths[prefix + suffix];
+  }
+  for (const kind of ["product", "raw-material", "packaging-material"]) {
+    const path = "/api/v1/pending-certificates/{responseId}/" + kind + "/worksheet-return";
+    assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["post"]);
+    delete paths[path];
+  }
+  for (const name of ["PackingDeviationDto", "PackingDeviationDecision"]) delete schemas["DOMAIN.Entities.ProductionSchedules.Packing." + name];
+  return contract;
+}
+
+test("COA output choices add only owned schemas and optional fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCoaOutputChoices()), "a8ca0d17444eed9d131b502a79f6ea170a33354f210f2dda712972bed0ac5bab");
+});
+
+test("packing investigations and worksheet returns add seven operations and two schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCoaOutputChoices()));
+  assert.equal(contractDigest(beforePackingDeviations()), "caefdeca776ebf9a3c5afd00689b9b9e538e384321bab8b2b95b2b66261293c2");
 });

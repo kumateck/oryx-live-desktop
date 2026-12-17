@@ -58,6 +58,15 @@ function open(address: string, options: { countsFail?: boolean; permissions?: st
     if (path === "/api/v1/approval/delegations/dg-1" && input.method === "DELETE") return new Response(null, { status: 204 });
     if (path === "/api/v1/user/by-permission") return Response.json({ data: [{ id: "u-kofi", firstName: "Kofi", lastName: "Boateng" }], pageIndex: 1, pageCount: 1 });
     if (path === "/api/v1/approval/my-pending/LeaveRequest/lr-1") return Response.json(entity("LeaveRequest", "lr-1", { approvalLogs: [{ user: { name: "K. Mensah" }, status: 2, approvedAt: "2026-09-30T12:00:00Z", comments: "Dates clash with the audit" }] }));
+    if (path === "/api/v1/approval/my-pending/PackingDeviation/d1") return Response.json(entity("PackingDeviation", "d1"));
+    if (path === "/api/v1/production-schedule/packing-deviations/d1") return Response.json({
+      id: "d1", productName: "Capsules", batchNumber: "B123", expectedYield: 1000, status: "Pending",
+      submission: { productionScheduleProductId: "batch", productionActivityStepId: "step", productPackingId: "style",
+        totalWeightReceived: 1, averageVolumeFilledPerBottle: 1000, yieldTotalQuantityPacked: 975,
+        qualityControlAnalyticalSample: 0, retainedSamples: 0, stabilitySamples: 0, totalQuantityPacked: 975,
+        percentageVarianceDescription: "Verified reported loss", materials: [] },
+    });
+    if (path.startsWith("/api/v1/production-schedule/packing-deviations/d1/")) return new Response(null, { status: 204 });
     if (path === "/api/v1/approval/my-pending/Response/doc-1") return Response.json(entity("Response", "doc-1"));
     if (path === "/api/v1/approval/my-pending/ServiceMemo/sm-1") return Response.json(entity("ServiceMemo", "sm-1"));
     if (path === "/api/v1/approval/my-pending/LeaveRequest/gone") return new Response(null, { status: 403 });
@@ -286,4 +295,30 @@ it("says the system approved what Settings has no document for", () => {
   expect(screen.getByText("No approval document was set up for this in Settings.")).toBeTruthy();
   expect(screen.queryByText(/SystemAutoApproved/)).toBeNull();
   expect(screen.getByText(/by an unnamed user/)).toBeTruthy();
+});
+
+it("requires QA review access before loading the packing evidence", async () => {
+  const { calls } = open("/qa/pending-approvals/PackingDeviation/d1");
+  await screen.findByText(/need QA packing review access/);
+  expect(calls.some(call => call.path.includes("packing-deviations"))).toBe(false);
+  expect(writes(calls)).toEqual([]);
+});
+
+it.each(["Approve", "Reject"])("uses only the granted QA packing decision for %s", async action => {
+  const user = userEvent.setup();
+  const { calls } = open("/qa/pending-approvals/PackingDeviation/d1", {
+    permissions: ["CanViewPendingApprovals", "CanViewQaPackingDeviations", "Can" + action + "QaPackingDeviation"],
+  });
+  await screen.findByText("Verified reported loss");
+  expect(screen.getByText("-25 (-2.50%)")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: action === "Approve" ? "Reject" : "Approve" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: action }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("button", { name: action + " request" }));
+  await dialog.findByText("Record the QA investigation findings");
+  expect(writes(calls)).toEqual([]);
+  await user.type(await dialog.findByRole("textbox"), "Verified the readings");
+  await user.click(dialog.getByRole("button", { name: action + " request" }));
+  await waitFor(() => expect(writes(calls)).toEqual([{ method: "POST", path: "/api/v1/production-schedule/packing-deviations/d1/" + action.toLowerCase(),
+    body: { comments: "Verified the readings" } }]));
 });

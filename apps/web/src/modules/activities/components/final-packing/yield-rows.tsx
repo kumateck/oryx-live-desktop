@@ -2,7 +2,7 @@ import { Controller, type UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { formatQuantityNumber } from "@/shared/units/quantity";
-import type { YieldFigures, YieldInputs, yieldTerms } from "../../lib/final-packing";
+import { formatYieldPercent, type YieldFigures, type YieldInputs, type yieldTerms } from "../../lib/final-packing";
 import type { FinalPackingFormValues } from "../../schemas/final-packing-schema";
 
 type CountField = keyof YieldInputs;
@@ -36,7 +36,7 @@ export function YieldRows({ form, inputs, batchSize, batchUnit, packingName, ter
     { label: "Stability/Registration sample", field: "stability", unit: terms.countUnit },
     { label: "Available for warehouse transfer", value: entered ? quantity(figures.afterSamples) : "–" },
     { label: "Total gain or loss on packed", value: entered && figures.expected > 0 ? `${figures.gainOrLoss > 0 ? "+" : ""}${quantity(figures.gainOrLoss)}` : "–" },
-    { label: "Percentage gain or loss", value: figures.percent === null ? "–" : `${figures.percent > 0 ? "+" : ""}${count(figures.percent)}%` },
+    { label: "Percentage gain or loss", value: figures.percent === null ? "–" : formatYieldPercent(figures.percent) },
   ];
   return <div className="min-w-0">
     <table aria-label="Yield on packaging" className="w-full table-fixed border-separate border-spacing-0 text-sm">
