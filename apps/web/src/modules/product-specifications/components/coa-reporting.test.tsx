@@ -21,7 +21,13 @@ const reporting = { specificationId: "spec-a", analysisType: 1, formId: "micro",
 const uniformity = { ...field("uniformity", "s-uniformity", "Uniformity of content weight", true), questionType: 9, outputChoice: null,
   outputs: [{ key: "contentWeight", label: "Weight of content" }, { key: "averageContentWeight", label: "Average content weight (content ÷ 20)" },
     { key: "averageCapsuleWeight", label: "Average weight of capsule (bulk ÷ 20)" }, { key: "plusDeviation", label: "+ Dev", unit: "%" }, { key: "minusDeviation", label: "- Dev", unit: "%" }] };
-const chemical = { specificationId: "spec-a", analysisType: 0, formId: "form", reason: null, savedAt: null, fields: [uniformity] };
+/** The chemical reporting response; a test may replace its fields. */
+type FixtureField = ReturnType<typeof field> & { outputChoice?: null; outputs?: { key: string; label: string; unit?: string }[];
+  outputsRevision?: number; pendingRevision?: { revision: number; status: number } };
+type ChemicalReporting = { specificationId: string; analysisType: number; formId: string; reason: null; savedAt: null; fields: FixtureField[] };
+let chemical: ChemicalReporting = { specificationId: "spec-a", analysisType: 0, formId: "form", reason: null, savedAt: null, fields: [uniformity] };
+const usualChemical = chemical;
+afterEach(() => { chemical = usualChemical; });
 function open(extra: string[]) {
   const backend = stubBackend({ permissions: ["CanViewProductSpecifications", ...extra] });
   const session = backend.fetcher.getMockImplementation();
@@ -94,4 +100,18 @@ it("chooses a chemical formula's printed outputs and the output compared with th
   expect(JSON.parse(calls.find((call) => call.method === "PUT")?.body ?? "{}")).toEqual({
     reason: "The specification states average content in mg.", overrides: [],
     outputs: [{ formFieldId: "uniformity", reportedOutputKeys: ["averageContentWeight", "plusDeviation", "minusDeviation"], comparedOutputKey: "averageContentWeight", comparedUnit: 1 }] });
+});
+
+it("names the formula revision the outputs come from and warns of a newer one awaiting approval", async () => {
+  chemical = { ...usualChemical, fields: [field("average", "s-average", "Average weight", true),
+    { ...uniformity, outputsRevision: 3, pendingRevision: { revision: 4, status: 1 } }] };
+  open(["CanViewProductCoaReportedTests", "CanEditProductCoaReportedTests"]);
+  await chooseAction(/Tests on COA/, "Chemical tests");
+  const dialog = await screen.findByRole("dialog");
+  expect(await within(dialog).findByText("Formula revision 4 is in review and not approved yet. "
+    + "The outputs listed are from revision 3; the new revision's outputs appear here once it is approved.")).toBeTruthy();
+  expect(within(dialog).getByText(/from formula revision 3/)).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Edit reported tests" }));
+  // Only the formula test has outputs to choose; the plain test shows no empty output list.
+  expect(within(dialog).getAllByText(/Outputs printed on the COA/)).toHaveLength(1);
 });
