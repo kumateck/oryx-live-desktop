@@ -52,6 +52,24 @@ const deviationLimit = new RegExp(String.raw`^±\s*(${deviationNumber})\s*%$`);
 // "-2.90 +2.40", "-2.90%, +2.40%", "-2.90 / +2.40" or "-2.90 to +2.40": each reading must be within the tolerance.
 const deviationReadings = new RegExp(String.raw`^([+-]?${deviationNumber})\s*%?(?:\s*(?:,|/|to|and)?\s*([+-]${deviationNumber})\s*%?)?$`);
 
+// "850.0mg ±5.0%" or "250 mg ± 12.5 mg": a nominal value with a tolerance. A percentage tolerance on a
+// nominal that is not itself a percentage is relative ("850 ±5%" is 807.5 to 892.5); otherwise it is absolute.
+const nominalTolerance = new RegExp(String.raw`^\(?\s*${number}\s*([a-zµμ/%]*)\s*\)?\s*±\s*(${deviationNumber})\s*(%?)`);
+
+const getNominalRange = (spec: string) => {
+  const match = nominalTolerance.exec(spec);
+  if (!match) return null;
+  const [, nominalText = "", nominalUnit = "", toleranceText = "", tolerancePercent = ""] = match;
+  const nominal = toNumber(nominalText);
+  const tolerance = Number(toleranceText);
+  if (nominal === null || !Number.isFinite(tolerance)) return null;
+  const relative = tolerancePercent === "%" && !nominalUnit.includes("%");
+  const delta = relative ? Math.abs(nominal) * tolerance / 100 : tolerance;
+  // Allow for floating-point error at the boundary, so 807.5 is within 850 ±5%.
+  const epsilon = 1e-9 * Math.max(1, Math.abs(nominal));
+  return { min: nominal - delta - epsilon, max: nominal + delta + epsilon };
+};
+
 /** The limits a specification states: one-sided ("NMT 120.0%", "NLT 85%"), both, or a plain "2 to 4" range. */
 const getRange = (spec: string) => {
   const upper = upperLimit.exec(spec)?.[1];
@@ -88,7 +106,7 @@ export const inferCompliance = (specification: string, result: string) => {
     return { complies: values.every((value) => Math.abs(value) <= limit), isCertain: true };
   }
 
-  const range = getRange(normalizedSpec);
+  const range = getNominalRange(normalizedSpec) ?? getRange(normalizedSpec);
   const resultNumber = extractNumbers(normalizedResult)[0];
   if (range && resultNumber !== undefined) {
     return {
