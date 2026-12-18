@@ -7,11 +7,12 @@ import { decisionEvidenceApi, type DecisionEvidence } from "../api/decision-evid
 import { approvalApi } from "../api/approval-api";
 import { audit, decidedElsewhere, decisionPermission, decisionViewPermission, isReadable, type Decision } from "../lib/approval-documents";
 import { approvalSchema, type PendingApproval } from "../schemas/approval-schema";
+import { comparableEvidence } from "../lib/decision-comparison";
 
 export function useApprovalDecision(approval: PendingApproval, decision: Decision, evidence: DecisionEvidence) {
   const stockKind = stockRejectionKind(evidence);
   const decisionKey = decisionPermission(approval.type, decision, stockKind, stpRevisionKind(evidence));
-  const guard = useVerifiedMutation<{ approval: PendingApproval; evidence: DecisionEvidence }>({ kind: "all", permissions: decisionKey === null ? [decisionViewPermission(approval.type)] : [decisionKey, decisionViewPermission(approval.type)] }, { approval, evidence });
+  const guard = useVerifiedMutation<{ approval: PendingApproval; evidence: DecisionEvidence }>({ kind: "all", permissions: decisionKey === null ? [decisionViewPermission(approval.type)] : [decisionKey, decisionViewPermission(approval.type)] }, { approval, evidence: comparableEvidence(approval.type, evidence) });
   const [read] = approvalApi.useLazyGetApiV1ApprovalMyPendingByModelTypeAndModelIdQuery();
   const [readEvidence] = decisionEvidenceApi.useLazyDecisionEvidenceQuery();
   const [rejectRawStock] = approvalApi.useRejectProductionRawStockRequisitionMutation();
@@ -27,14 +28,14 @@ export function useApprovalDecision(approval: PendingApproval, decision: Decisio
     if (!isReadable(type) || decidedElsewhere(type)) return "This document must be decided in its dedicated workflow.";
     if (decisionKey === null) return "The STP revision's kind could not be verified. Reload its details.";
     if (type === "Response" && decision === "reject" && outcome === null) return "Choose rework testing or disposal.";
-    return guard.run({ approval, evidence }, async () => {
+    return guard.run({ approval, evidence: comparableEvidence(type, evidence) }, async () => {
       const [record, currentEvidence] = await Promise.all([
         read({ ...audit, modelType: type, modelId: approval.id }, false).unwrap(),
         readEvidence({ type, id: approval.id, supplierId: approval.supplierId }, false).unwrap(),
       ]);
       const current = approvalSchema.parse(record);
       if (!current || current.id !== approval.id || current.type !== type) throw new Error("This request is no longer assigned to you.");
-      return { approval: current, evidence: currentEvidence };
+      return { approval: current, evidence: comparableEvidence(type, currentEvidence) };
     }, async fresh => {
       if (type === "PackingDeviation") {
         const decide = decision === "approve" ? approvePacking : rejectPacking;
