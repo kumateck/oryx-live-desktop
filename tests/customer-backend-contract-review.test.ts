@@ -2177,8 +2177,24 @@ test("packing list revisions add the revise operation and optional packing list 
 });
 
 /** COA output choices add four owned schemas and optional fields on the reported-tests DTOs and worksheet answers; no paths. */
-function beforeCoaOutputChoices() {
+/** COA formula revisions add one owned schema and two optional fields on the reported-tests field DTO; no paths. */
+function beforeCoaFormulaRevisions() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  assert.ok(schemas["DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto"]);
+  delete schemas["DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto"];
+  const properties = object(object(schemas["DOMAIN.Entities.Forms.CoaReportingFieldDto"] ?? null).properties ?? null);
+  for (const field of ["outputsRevision", "pendingRevision"]) { assert.ok(properties[field], field); delete properties[field]; }
+  return contract;
+}
+
+test("COA formula revisions add only the pending revision schema and two optional fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCoaFormulaRevisions()), "c5eed9a4e470f7fa6339e13501d6a153c9254e243e9586ae4aa4e66890930d8f");
+});
+
+function beforeCoaOutputChoices() {
+  const contract = beforeCoaFormulaRevisions();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const forms = "DOMAIN.Entities.Forms.";
   for (const name of ["CoaOutputChoiceDto", "CoaOutputChoiceRequest", "CoaOutputOptionDto", "CoaUnitConversion"]) {
@@ -2213,7 +2229,7 @@ function beforePackingDeviations() {
 }
 
 test("COA output choices add only owned schemas and optional fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCoaFormulaRevisions()));
   assert.equal(contractDigest(beforeCoaOutputChoices()), "a8ca0d17444eed9d131b502a79f6ea170a33354f210f2dda712972bed0ac5bab");
 });
 
