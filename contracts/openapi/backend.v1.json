@@ -210435,6 +210435,14 @@
           },
           "outputChoice": {
             "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaOutputChoiceDto"
+          },
+          "outputsRevision": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pendingRevision": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto"
           }
         },
         "additionalProperties": false
@@ -217191,6 +217199,19 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Formulas.FormulaRevisionStatus"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

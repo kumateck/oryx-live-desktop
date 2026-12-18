@@ -1,7 +1,8 @@
+import { TriangleAlert } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { coaUnitLabels, CoaUnit, defaultOutputChoice, printedOutputs, type CoaReportingField, type OutputChoice } from "./coa-reporting";
+import { coaUnitLabels, CoaUnit, defaultOutputChoice, pendingRevisionMessage, printedOutputs, type CoaReportingField, type OutputChoice } from "./coa-reporting";
 
 const usual = "usual";
 
@@ -12,8 +13,12 @@ const usual = "usual";
 export function CoaOutputChoice({ field, choice, editing, onChange }: {
   field: CoaReportingField; choice: OutputChoice | null; editing: boolean; onChange: (choice: OutputChoice) => void;
 }) {
-  if (field.outputsError) return <p className="pl-3 text-xs text-muted-foreground">Outputs unavailable: {field.outputsError}</p>;
-  if (field.outputs.length < 2 && !editing && !choice) return null;
+  const pending = pendingRevisionMessage(field);
+  const warning = pending ? <p role="status" className="flex items-start gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs">
+    <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" /><span>{pending}</span></p> : null;
+  if (field.outputsError) return <div className="space-y-2 pl-3">{warning}<p className="text-xs text-muted-foreground">Outputs unavailable: {field.outputsError}</p></div>;
+  // A test that is not a formula, or a formula with one output, has nothing to choose.
+  if (field.outputs.length === 0 || (field.outputs.length < 2 && !editing && !choice)) return warning;
   const current = choice ?? defaultOutputChoice;
   const printed = printedOutputs(field, current);
   const label = field.questionLabel ?? "result";
@@ -23,8 +28,10 @@ export function CoaOutputChoice({ field, choice, editing, onChange }: {
     onChange({ ...current, reportedOutputKeys: keys, comparedOutputKey: compared, comparedUnit: compared ? current.comparedUnit : CoaUnit.AsRecorded });
   };
   return <div className="space-y-2 rounded-md bg-muted/40 p-2 pl-3 text-xs">
+    {warning}
     <fieldset className="space-y-1">
-      <legend className="text-muted-foreground">Outputs printed on the COA</legend>
+      <legend className="text-muted-foreground">Outputs printed on the COA{field.outputsRevision
+        ? <span className="ml-1 text-muted-foreground/80">· from formula revision {field.outputsRevision}</span> : null}</legend>
       <div className="flex flex-wrap gap-x-4 gap-y-1">{field.outputs.map((output) => {
         const id = `coa-output-${field.formFieldId}-${output.key}`;
         return <span key={output.key} className="flex items-center gap-1.5">
