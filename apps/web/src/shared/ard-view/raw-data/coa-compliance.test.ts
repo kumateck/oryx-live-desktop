@@ -92,6 +92,22 @@ describe("specification limits", () => {
     expect(inferCompliance("±5.00%", "-2.90 pending")).toEqual({ complies: false, isCertain: false });
   });
 
+  it.each([
+    ["850.0mg ±5.0%", "852.7", true],
+    ["850.0mg ±5.0%", "807.5", true],
+    ["850.0mg ±5.0%", "892.5", true],
+    ["850.0mg ±5.0%", "807.4", false],
+    ["850.0mg ±5.0%", "892.6", false],
+    ["<p>850.0 mg &plusmn; 5.0%</p>", "852.7 mg", true],
+    ["850 mg +/- 5%", "900", false],
+    ["250 mg ± 12.5 mg", "262.5", true],
+    ["250 mg ± 12.5 mg", "263", false],
+    ["98.0% ± 2.0%", "100.0", true],
+    ["98.0% ± 2.0%", "100.1", false],
+  ])("reads %s as a nominal with a tolerance, with %s", (specification, result, complies) => {
+    expect(inferCompliance(specification, result)).toEqual({ complies, isCertain: true });
+  });
+
   it("reads a hyphen between two numbers as a range, as for Weight per ml (1.00-1.300) g/ml", () => {
     expect(inferCompliance("(1.00-1.300) g/ml", "1.13")).toEqual({ complies: true, isCertain: true });
     expect(inferCompliance("(1.00-1.300) g/ml", "1.31")).toEqual({ complies: false, isCertain: true });
