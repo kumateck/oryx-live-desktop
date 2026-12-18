@@ -63,6 +63,19 @@ function storedScopes(value: unknown): Record<string, number> {
   }));
 }
 
+const wrapperKeys = new Set(["type", "expression", "variableScopes"]);
+/**
+ * Older Simple and Uniformity questions store the builder's own settings (expression, variables, decimals, percent) in
+ * one flat object instead of wrapping the builder's JSON in `expression`. The builder needs the whole object, not the
+ * bare expression, or it opens empty.
+ */
+function isFlatBuilderOption(parsed: FormulaOptionJson | null): boolean {
+  if (!parsed || Array.isArray(parsed) || typeof parsed.expression !== "string") return false;
+  const inner = safeFormulaOptionParse(parsed.expression);
+  if (inner && !Array.isArray(inner)) return false;
+  return Object.keys(parsed).some((key) => !wrapperKeys.has(key));
+}
+
 /** The form values of a saved formula question. The latest revision's authoring text wins over the question's stored option. */
 export function toFormulaValues(question: FormQuestion | null, authoringPayload?: string | null): QuestionFormulaValues {
   const optionName = (authoringPayload || question?.options[0] || "").trim();
@@ -70,7 +83,7 @@ export function toFormulaValues(question: FormQuestion | null, authoringPayload?
   const typeNumber = Number(parsed?.type);
   const formulaType = Number.isFinite(typeNumber) && known(typeNumber) ? typeNumber : FormulaType.Simple;
   const universal = formulaType === FormulaType.Universal && parsed ? upgradeUniversalOption(parsed) : null;
-  const expression = universal ? JSON.stringify(universal) : typeof parsed?.expression === "string" ? parsed.expression.trim() : optionName;
+  const expression = universal ? JSON.stringify(universal) : isFlatBuilderOption(parsed) ? optionName : typeof parsed?.expression === "string" ? parsed.expression.trim() : optionName;
   return {
     label: question?.label ?? "", description: question?.description ?? "", reference: question?.reference ?? "",
     formulaType: formulaTypeOptions.find((entry) => Number(entry.value) === formulaType) ?? formulaTypeOptions[0] ?? null,
