@@ -33,6 +33,18 @@ export const outputChoiceSchema = z.object({
 export type OutputChoice = z.infer<typeof outputChoiceSchema>;
 export const defaultOutputChoice: OutputChoice = { reportedOutputKeys: null, comparedOutputKey: null, comparedUnit: CoaUnit.AsRecorded };
 const outputSchema = z.object({ key: z.string(), label: text, unit: text });
+/** FormulaRevisionStatus on the backend: only a draft or a revision in review is reported as pending. */
+export const PendingRevisionStatus = { Draft: 0, InReview: 1 } as const;
+const pendingRevisionSchema = z.object({ revision: z.number().int(), status: z.union([z.literal(0), z.literal(1)]) });
+
+/** Why a test's outputs may be out of date: a newer formula revision that is not approved yet. */
+export function pendingRevisionMessage(field: CoaReportingField): string | null {
+  const pending = field.pendingRevision;
+  if (!pending) return null;
+  const state = pending.status === PendingRevisionStatus.InReview ? "is in review" : "is a draft";
+  const listed = field.outputsRevision ? `revision ${String(field.outputsRevision)}` : "the approved formula";
+  return `Formula revision ${String(pending.revision)} ${state} and not approved yet. The outputs listed are from ${listed}; the new revision's outputs appear here once it is approved.`;
+}
 export const coaReportingSchema = z.object({
   formId: z.string().nullish().transform((value) => value ?? null),
   fields: z.array(z.object({
@@ -40,6 +52,8 @@ export const coaReportingSchema = z.object({
     templateReportOnCoa: z.boolean(), override: z.boolean().nullish().transform((value) => value ?? null), reportOnCoa: z.boolean(),
     outputs: z.array(outputSchema).nullish().transform((value) => value ?? []), outputsError: text,
     outputChoice: outputChoiceSchema.nullish().transform((value) => value ?? null),
+    outputsRevision: z.number().int().nullish().transform((value) => value ?? null),
+    pendingRevision: pendingRevisionSchema.nullish().transform((value) => value ?? null),
   })).nullish().transform((value) => value ?? []),
   reason: text, savedAt: text,
 });
