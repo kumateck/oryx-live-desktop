@@ -17,6 +17,7 @@ import { Beaker, Trash2, Undo2 } from "lucide-react";
 import { sanitizeForEval } from "../../utils";
 import { SimpleEvaluate } from "./evaluate";
 import { evaluateExpression as safeEval } from "../universal/engine/expressionEngine";
+import { addMissingColons, findBareNames } from "./bare-names";
 
 /**
  * SimpleFormula
@@ -154,6 +155,9 @@ export const SimpleConfig = ({
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  // Names typed without ":" never receive a value, so the formula always shows "—".
+  const bareNames = useMemo(() => findBareNames(expression), [expression]);
+
   const handleKeyButton = (key: string) => {
     const ta = textareaRef.current;
     const insertion = `:${key}`;
@@ -259,6 +263,35 @@ export const SimpleConfig = ({
           disabled={disabled}
           textareaRef={textareaRef}
         />
+
+        {bareNames.length > 0 && (
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            <span>
+              {bareNames.map((name) => `"${name}"`).join(", ")}{" "}
+              {bareNames.length === 1 ? "has" : "have"} no ":" in front, so{" "}
+              {bareNames.length === 1 ? "it gets" : "they get"} no value and
+              the formula cannot be calculated. Write{" "}
+              {bareNames.map((name) => `:${name}`).join(", ")}.
+            </span>
+            {!disabled && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setExpression((current) =>
+                    addMissingColons(current, bareNames),
+                  )
+                }
+              >
+                Add ":"
+              </Button>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-3">
           <FormulaCard
