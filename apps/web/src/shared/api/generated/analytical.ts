@@ -4937,6 +4937,11 @@ export type DomainEntitiesFormsCoaOutputOptionDto = {
   label?: string | null;
   unit?: string | null;
 };
+export type DomainEntitiesFormulasFormulaRevisionStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesFormsCoaPendingFormulaRevisionDto = {
+  revision?: number;
+  status?: DomainEntitiesFormulasFormulaRevisionStatus;
+};
 export type DomainEntitiesFormsCoaReportingFieldDto = {
   formFieldId?: string;
   formSectionId?: string;
@@ -4949,6 +4954,8 @@ export type DomainEntitiesFormsCoaReportingFieldDto = {
   outputs?: DomainEntitiesFormsCoaOutputOptionDto[] | null;
   outputsError?: string | null;
   outputChoice?: DomainEntitiesFormsCoaOutputChoiceDto;
+  outputsRevision?: number | null;
+  pendingRevision?: DomainEntitiesFormsCoaPendingFormulaRevisionDto;
 };
 export type DomainEntitiesFormsSpecificationCoaReportingDto = {
   specificationId?: string;
