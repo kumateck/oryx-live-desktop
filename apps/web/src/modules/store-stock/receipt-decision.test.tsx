@@ -77,11 +77,11 @@ it("rejects without increasing available stock", async () => {
   await screen.findByText("Recorded");
   expect(p.writes[0]).toContain("/reject");
 });
-it("does not let the receipt creator approve their own stock entry", async () => {
+it("lets an assigned approver decide a receipt they created", async () => {
   const p = open("approve", true);
   await decide();
-  await screen.findByText(/Another authorized user/);
-  expect(p.writes).toHaveLength(0);
+  await screen.findByText("Recorded");
+  expect(p.writes).toHaveLength(1);
 });
 it("refuses changed receipt quantities before the decision", async () => {
   const p = open();

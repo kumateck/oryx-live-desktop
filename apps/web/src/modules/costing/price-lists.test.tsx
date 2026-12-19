@@ -33,7 +33,7 @@ const revision = { id, division: 1, documentNumber: "FIN/PL/001", revisionNumber
 const line = { id: "line1", productId: product, productPackingId: packing, packingStyle: "24 x 100 ml bottles", productCode: "FP001", productName: "Suspension",
   price: 240, previousPrice: 220, previousCurrencySymbol: "GHS", priceUoM: "pack", currencyId: currency, currencyName: "Cedi", currencySymbol: "GHS" };
 interface Call { method: string; path: string; query: string; body: object | null }
-function open(address: string, permissions: string[], stage = revision, paged = false) {
+function open(address: string, permissions: string[], stage: object = revision, paged = false) {
   const backend = stubBackend({ permissions }); const session = backend.fetcher.getMockImplementation();
   rememberSession(); const calls: Call[] = [];
   let deleted = false;
@@ -60,6 +60,7 @@ function open(address: string, permissions: string[], stage = revision, paged = 
       return deleted ? new Response(null, { status: 404 }) : Response.json(stage);
     }
     if (path === `/api/v1/costing/price-lists/${id}/print`) return Response.json({ revision: stage, lines: [line] });
+    if (path === `/api/v1/costing/price-lists/${id}/return`) return new Response(null, { status: 204 });
     if (path === `/api/v1/costing/price-lists/${id}/submit` || input.method === "PUT") return new Response(null,{ status:204 });
     if (path.includes("document-review")) return Response.json({ reviewRequired: true, canConfirm:false, canReturn:false, canResubmit:false, review:null });
     return new Response(null,{status:404});
@@ -182,4 +183,25 @@ it("sets the pack price in the chosen currency through FormWizard", async () => 
   await userEvent.click(pricedIn);await userEvent.click(await screen.findByRole("option",{name:"US Dollar ($)"}));
   await userEvent.click(within(dialog).getByRole("button",{name:"Save pack price"}));
   await waitFor(()=>expect(calls.find(call=>call.method==="PUT")?.body).toEqual({version:3,productId:product,productPackingId:packing,price:240,currencyId:dollars,priceUoM:"pack"}));
+});
+const awaitingApproval = { ...revision, status: 0, stage: "Awaiting approval", reviewStatus: 2, canReturnFromApproval: true };
+it("lets the assigned approver return the list for correction, with a reason", async () => {
+  const calls = open(`/finance/costing/revisions/${id}`, [priceListKeys.view, priceListKeys.returnFromApproval], awaitingApproval);
+  await userEvent.click(await screen.findByRole("button", { name: "Return for correction" }));
+  const dialog = await screen.findByRole("dialog");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Return" }));
+  expect(within(dialog).getByRole("alert").textContent).toBe("Say what needs correcting.");
+  expect(calls.some((call) => call.path.endsWith("/return"))).toBe(false);
+  await userEvent.type(within(dialog).getByRole("textbox", { name: "What needs correcting" }), "Carton price is per bottle");
+  await userEvent.click(within(dialog).getByRole("button", { name: "Return" }));
+  await waitFor(() => expect(calls.find((call) => call.path.endsWith("/return"))?.body).toEqual({ version: 3, comments: "Carton price is per bottle" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+it.each([
+  ["the caller lacks the permission", [priceListKeys.view, priceListKeys.return, priceListKeys.reject], awaitingApproval],
+  ["the list is not waiting for the caller", [priceListKeys.view, priceListKeys.returnFromApproval], { ...awaitingApproval, canReturnFromApproval: false }],
+])("hides the approver's return when %s", async (_case, permissions, stage) => {
+  open(`/finance/costing/revisions/${id}`, permissions, stage);
+  await screen.findByText("GHS 240.00");
+  expect(screen.queryByRole("button", { name: "Return for correction" })).toBeNull();
 });

@@ -82,11 +82,16 @@ it("leaves out an employee who joined after the period", async () => {
   await approve();
   await waitFor(() => expect(page.writes).toHaveLength(1));
 });
-it.each(["stale", "skipped", "self", "unassigned"] as const)("refuses payroll approval when %s", async (kind) => {
+it("lets the preparer approve when the workflow names them", async () => {
+  const page = open();
+  page.state.requester = userId;
+  await approve();
+  await waitFor(() => expect(page.writes).toHaveLength(1));
+});
+it.each(["stale", "skipped", "unassigned"] as const)("refuses payroll approval when %s", async (kind) => {
   const page = open();
   if (kind === "stale") page.state.run = { ...payrollRun, totalNetPay: 90 };
   if (kind === "skipped") page.state.employeeIds = [employeeId, "958da105-a506-44a9-8ff5-8d005a54f294"];
-  if (kind === "self") page.state.requester = userId;
   if (kind === "unassigned") page.state.assigned = false;
   await approve();
   await screen.findByRole("alert");

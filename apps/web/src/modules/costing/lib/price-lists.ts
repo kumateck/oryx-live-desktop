@@ -6,7 +6,8 @@ export const priceListKeys = {
   view: "CanViewCostingPriceList", create: "CanCreateCostingPriceList", edit: "CanEditCostingPriceList", delete: "CanDeleteCostingPriceList",
   correct: "CanCorrectCostingPriceList",
   revise: "CanReviseCostingPriceList", submit: "CanSubmitCostingPriceList", review: "CanReviewCostingPriceList",
-  return: "CanReturnCostingPriceList", approve: "CanApproveCostingPriceList", reject: "CanRejectCostingPriceList", print: "CanPrintCostingPriceList",
+  return: "CanReturnCostingPriceList", approve: "CanApproveCostingPriceList", reject: "CanRejectCostingPriceList",
+  returnFromApproval: "CanReturnCostingPriceListApproval", print: "CanPrintCostingPriceList",
 } as const;
 export const priceListDetailPath = (id: string) => `${priceListRoot}/revisions/${encodeURIComponent(id)}`;
 export const priceListAudit = { module: "Finance", subModule: "Costing" } as const;
@@ -24,7 +25,7 @@ export const priceListSummarySchema = z.object({
 });
 const signatory = z.object({ name: text, designation: text, signature: text, signedAt: text }).nullish().transform((value) => value ?? null);
 export const priceListDetailSchema = priceListSummarySchema.extend({
-  correctionOfId: text, openCorrectionId: text, preparedBySignatory: signatory, checkedBy: signatory, approvedBy: signatory,
+  correctionOfId: text, openCorrectionId: text, canReturnFromApproval: z.boolean().nullish().transform((value) => value ?? false), preparedBySignatory: signatory, checkedBy: signatory, approvedBy: signatory,
 });
 export const priceListLineSchema = z.object({
   id: z.string(), productId: z.string(), productPackingId: z.string(), packingStyle: z.string(), productCode: text, productName: z.string(),
