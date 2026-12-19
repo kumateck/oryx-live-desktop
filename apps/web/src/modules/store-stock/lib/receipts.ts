@@ -9,11 +9,10 @@ export const readReceipts = (load: (page: number) => Promise<ReceiptPage>, signa
     (r) => r.id,
     signal,
   );
-export function receiptProblem(original: StockReceipt, current: StockReceipt | undefined, actor: string): string | null {
+export function receiptProblem(original: StockReceipt, current: StockReceipt | undefined): string | null {
   if (!current || JSON.stringify(current) !== JSON.stringify(original)) return "This receipt changed. Reopen the current receiving register.";
   if (current.status !== ReceiptStatus.Pending || !current.item.isActive || current.quantity <= 0 || !Number.isInteger(current.quantity))
     return "Only pending, positive whole-number receipts for active items can be decided.";
   if (!current.createdBy?.id) return "The receipt creator could not be verified. Review its audit identity before a decision.";
-  if (current.createdBy.id === actor) return "Another authorized user must decide a receipt you created.";
   return null;
 }

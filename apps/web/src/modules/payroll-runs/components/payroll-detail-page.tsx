@@ -65,7 +65,7 @@ function Detail({ id }: { id: string }) {
       </dl>
       <p className="text-sm text-muted-foreground">
         Everyone employed during the period must have a payslip before this run can be approved, and nobody's dates or unpaid leave may have changed since it was
-        submitted. The person who prepared it, or who changed pay it uses, cannot approve it.
+        submitted. A person who changed pay it uses cannot approve it.
       </p>
       {has(p.payslip) && row.status < PayrollStatus.Approved ? <PayrollChecks id={id} /> : null}
       {has(p.payslip) ? (

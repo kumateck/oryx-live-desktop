@@ -8,6 +8,10 @@ export const priceListApi = salesApi.enhanceEndpoints({ endpoints: {
     (_result, error, arg) => error ? [] : [lists, { type: "costing/price-list", id: arg.id }]); },
   postApiV1CostingPriceListsByIdSubmit: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags,
     (_result, error, arg) => error ? [] : [lists, { type: "costing/price-list", id: arg.id }]); },
+  // It leaves the approver's queue and its review shows as returned.
+  postApiV1CostingPriceListsByIdReturn: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags,
+    (_result, error, arg) => error ? [] : [{ type: "PendingApprovals", id: "all" }, { type: "PendingReviews", id: "all" },
+      { type: "DocumentReview", id: `CostingPriceList:${arg.id}` }]); },
 } });
 
 export const {
@@ -23,4 +27,5 @@ export const {
   usePostApiV1CostingPriceListsByIdCorrectionMutation: useCorrectPriceListMutation,
   usePutApiV1CostingPriceListsByIdLinesMutation: useSavePriceListLineMutation,
   usePostApiV1CostingPriceListsByIdSubmitMutation: useSubmitPriceListMutation,
+  usePostApiV1CostingPriceListsByIdReturnMutation: useReturnPriceListMutation,
 } = priceListApi;

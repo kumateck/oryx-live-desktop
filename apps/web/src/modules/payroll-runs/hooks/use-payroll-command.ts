@@ -70,7 +70,6 @@ export function usePayrollCommand(original: PayrollRun, action: PayrollAction, o
         if ("error" in pending) return fail(apiErrorMessage(pending.error));
         if (pending.data?.id !== original.id || pending.data.modelType !== "PayrollRun" || !pending.data.requestedBy?.id)
           return fail("The active assigned approval stage and requester could not be verified.");
-        if (pending.data.requestedBy.id === currentUser.current) return fail("The person who requested this payroll cannot approve or reject their own run.");
         const revoked = gate.check();
         if (revoked) return fail(revoked);
         const decide = action === "approve" ? approve : reject;

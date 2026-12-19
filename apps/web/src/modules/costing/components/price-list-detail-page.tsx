@@ -17,6 +17,7 @@ import { divisionLabel, editablePriceList, listStatus, priceListAudit, priceList
 import { PriceListHeaderDialog } from "./price-list-header-dialog";
 import { PriceListCorrectionDialog } from "./price-list-correction-dialog";
 import { PriceListDeleteDialog } from "./price-list-delete-dialog";
+import { PriceListReturn } from "./price-list-return";
 import { PriceListLines } from "./price-list-lines";
 const PriceListPrintView = lazy(() => import("./price-list-print").then((module) => ({ default: module.PriceListPrintView })));
 
@@ -74,7 +75,7 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
     <p role="alert" className="text-sm text-destructive">{query.error ? apiErrorMessage(query.error) : "The price-list revision could not be read."}</p></article>;
   const title = revision.correctionOfId ? `Correction to revision ${revision.revisionNumber}` : `Revision ${revision.revisionNumber}`;
   return <article className="min-w-0 space-y-4">
-    <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<TableMenu label={`Actions for ${title}`} items={actions} />} />
+    <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<>{evidence ? null : <PriceListReturn id={id} />}<TableMenu label={`Actions for ${title}`} items={actions} /></>} />
     {!evidence && revision.status !== listStatus.approved ? <MissingApprovalNotice type="CostingPriceList" /> : null}
     <section aria-label="Revision" className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2"><Badge variant={priceListTone(revision.stage)}>{revision.stage}</Badge>
