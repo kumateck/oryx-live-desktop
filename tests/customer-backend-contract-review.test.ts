@@ -100,7 +100,7 @@ function stripVendorListDelete(document: ObjectValue) {
 }
 
 /** Versioned division price sheets and optional saved-price provenance are additive. */
-const costingSchemas = ["APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.Costing.CostingPackingOptionDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]", "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.Costing.CostingPriceListLineDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]", "DOMAIN.Entities.Costing.CostingPackingOptionDto", "DOMAIN.Entities.Costing.CostingPriceListDetailDto", "DOMAIN.Entities.Costing.CostingPriceListLineDto", "DOMAIN.Entities.Costing.CostingPriceListPageDto", "DOMAIN.Entities.Costing.CostingPriceListPrintDto", "DOMAIN.Entities.Costing.CostingPriceListSignatoryDto", "DOMAIN.Entities.Costing.CostingPriceListStatus", "DOMAIN.Entities.Costing.CostingPriceListSummaryDto", "DOMAIN.Entities.Costing.PrepareCostingPriceListRequest", "DOMAIN.Entities.Costing.SaveCostingPriceListLineRequest", "DOMAIN.Entities.Costing.SubmitCostingPriceListRequest", "DOMAIN.Entities.Costing.UpdateCostingPriceListRequest"] as const;
+const costingSchemas = ["APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.Costing.CostingPackingOptionDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]", "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.Costing.CostingPriceListLineDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]", "DOMAIN.Entities.Costing.CostingPackingOptionDto", "DOMAIN.Entities.Costing.CostingPriceListDetailDto", "DOMAIN.Entities.Costing.CostingPriceListLineDto", "DOMAIN.Entities.Costing.CostingPriceListPageDto", "DOMAIN.Entities.Costing.CostingPriceListPrintDto", "DOMAIN.Entities.Costing.CostingPriceListSignatoryDto", "DOMAIN.Entities.Costing.CostingPriceListStatus", "DOMAIN.Entities.Costing.CostingPriceListSummaryDto", "DOMAIN.Entities.Costing.PrepareCostingPriceListRequest", "DOMAIN.Entities.Costing.ReturnCostingPriceListRequest", "DOMAIN.Entities.Costing.SaveCostingPriceListLineRequest", "DOMAIN.Entities.Costing.SubmitCostingPriceListRequest", "DOMAIN.Entities.Costing.UpdateCostingPriceListRequest"] as const;
 const costingFields: Record<string, readonly string[]> = {"DOMAIN.Entities.ProductionOrders.AllocateProductionOrderProductDto": ["unitPrice", "priceCurrencyId", "priceListRevisionId"],"DOMAIN.Entities.ProformaInvoices.CreateProformaInvoiceProduct": ["productPackingId"], "DOMAIN.Entities.ProformaInvoices.ProformaInvoiceProductDto": ["productPackingId", "unitPrice", "priceCurrencyId", "priceListRevisionId"]};
 function stripVersionedCosting(document: ObjectValue) {
   stripFinishedGoods(document);
@@ -2177,9 +2177,28 @@ test("packing list revisions add the revise operation and optional packing list 
 });
 
 /** COA output choices add four owned schemas and optional fields on the reported-tests DTOs and worksheet answers; no paths. */
+/** An approver's return of a price list adds one operation, its request and one optional detail field. */
+function beforePriceListApprovalReturn() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const path = "/api/v1/costing/price-lists/{id}/return";
+  const request = "DOMAIN.Entities.Costing.ReturnCostingPriceListRequest";
+  const detail = object(object(schemas["DOMAIN.Entities.Costing.CostingPriceListDetailDto"] ?? null).properties ?? null);
+  assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["post"]);
+  assert.ok(schemas[request]); assert.ok(detail.canReturnFromApproval);
+  delete paths[path]; delete schemas[request]; delete detail.canReturnFromApproval;
+  return contract;
+}
+
+test("price-list return at approval adds only its operation, request and detail field", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforePriceListApprovalReturn()), "8a6e9f58b19afcdce50e8d7b3ccac453957e94231ed43e496655177f4d75bb6f");
+});
+
 /** COA formula revisions add one owned schema and two optional fields on the reported-tests field DTO; no paths. */
 function beforeCoaFormulaRevisions() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforePriceListApprovalReturn();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   assert.ok(schemas["DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto"]);
   delete schemas["DOMAIN.Entities.Forms.CoaPendingFormulaRevisionDto"];
@@ -2189,7 +2208,7 @@ function beforeCoaFormulaRevisions() {
 }
 
 test("COA formula revisions add only the pending revision schema and two optional fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforePriceListApprovalReturn()));
   assert.equal(contractDigest(beforeCoaFormulaRevisions()), "c5eed9a4e470f7fa6339e13501d6a153c9254e243e9586ae4aa4e66890930d8f");
 });
 

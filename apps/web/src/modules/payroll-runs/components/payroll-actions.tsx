@@ -22,7 +22,7 @@ const notes = {
   submit:
     "Generate payslips for everyone employed during the period and begin approval. Someone who joined or left part way, or took unpaid leave, is paid for their days. A person who left gets their final pay. If someone cannot be paid, such as an employee with no salary, nothing is submitted and the message names them. Approved overtime up to the end of the period is included at the configured overtime rates. Submitting a rejected run again replaces its earlier payslips.",
   approve:
-    "Approve your assigned stage after the employees, payslips and totals are checked. You cannot approve a payroll you prepared or one that uses pay you changed. This does not transfer money.",
+    "Approve your assigned stage after the employees, payslips and totals are checked. You cannot approve a payroll that uses pay you changed. This does not transfer money.",
   reject: "Return this payroll to draft with a reason. Once the pay is corrected it can be submitted again, which generates new payslips.",
   process:
     "Record that this approved payroll has been processed or paid. This changes its financial status and cannot be cancelled afterward. No bank transfer is sent by this action.",

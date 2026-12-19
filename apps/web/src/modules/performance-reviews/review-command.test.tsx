@@ -33,9 +33,12 @@ it("approves with current assessments, complete goals, an assigned stage and aud
  const page=open();await approve();await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Done"));
  expect(page.writes).toEqual([{ path:`/api/v1/approval/approve/PerformanceReview/${review.id}`,audit:"HR Management" }]);
 });
-it.each(["stale","missing-goals","self","unassigned"] as const)("refuses approval when %s",async (kind) => {
+it("lets whoever submitted the review approve it when the workflow names them",async () => {
+ const page=open();page.state.requester=userId;await approve();await waitFor(() => expect(page.writes).toHaveLength(1));
+});
+it.each(["stale","missing-goals","unassigned"] as const)("refuses approval when %s",async (kind) => {
  const page=open();if (kind === "stale") page.state.row={ ...review,managerComments:"Changed" };
- if (kind === "missing-goals") page.state.goals=[];if (kind === "self") page.state.requester=userId;if (kind === "unassigned") page.state.assigned=false;
+ if (kind === "missing-goals") page.state.goals=[];if (kind === "unassigned") page.state.assigned=false;
  await approve();expect(page.writes).toHaveLength(0);expect(screen.getByRole("status").textContent).not.toBe("Done");
 });
 it("does not replay a refused approval",async () => { const page=open();page.state.writeStatus=409;await approve();expect(page.writes).toHaveLength(1);expect(screen.getByRole("status").textContent).not.toBe("Done"); });

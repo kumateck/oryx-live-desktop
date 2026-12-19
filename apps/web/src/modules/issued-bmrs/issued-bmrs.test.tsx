@@ -152,7 +152,7 @@ it("allows a separate approver to review the recorded dates and approve with a r
 it("does not offer approval for the requester's own revision", async () => {
   const { writes } = open([p.view, p.approve], { self: true });
   await chooseAction("Actions for BATCH-1", "History and revisions");
-  expect(await screen.findByText("Someone else with approval permission must review your request.")).toBeTruthy();
+  expect(await screen.findByText("An approver named in the approval workflow must review your request.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Approve revision" })).toBeNull();
   expect(writes).toEqual([]);
 });

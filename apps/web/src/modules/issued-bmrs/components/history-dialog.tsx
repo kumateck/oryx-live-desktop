@@ -43,7 +43,7 @@ export function BmrHistoryDialog({ row, onClose, pendingOnly = false, allowRevie
               <dl className="grid gap-1 sm:grid-cols-2"><div><dt className="text-muted-foreground">Manufacturing</dt><dd>{dateText(revision.previousManufacturingDate)} → {dateText(revision.manufacturingDate)}</dd></div>
                 <div><dt className="text-muted-foreground">Expiry</dt><dd>{dateText(revision.previousExpiryDate)} → {dateText(revision.expiryDate)}</dd></div></dl>
               <p className="break-words">{revision.reason}</p><p className="text-xs text-muted-foreground">Requested by {revision.requestedByName || "Recorded user"} · {formatDateTime(revision.requestedAt)}</p>
-              {revision.status === 0 && revision.isRequester ? <p className="text-muted-foreground">Someone else with approval permission must review your request.</p> : null}
+              {revision.status === 0 && revision.isRequester ? <p className="text-muted-foreground">An approver named in the approval workflow must review your request.</p> : null}
               {revision.reviewedAt ? <p className="break-words text-xs text-muted-foreground">{revision.reviewedByName} · {formatDateTime(revision.reviewedAt)} · {revision.reviewReason}</p> : null}
             </article>) : <p className="text-sm text-muted-foreground">{pendingOnly ? "No date revisions are awaiting approval." : "No date revisions requested."}</p>}
           </section>

@@ -610,6 +610,21 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1CostingPriceListsByIdReturn: build.mutation<
+      PostApiV1CostingPriceListsByIdReturnApiResponse,
+      PostApiV1CostingPriceListsByIdReturnApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/price-list", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/price-list", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/price-lists/${queryArg.id}/return`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingReturnCostingPriceListRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -993,6 +1008,15 @@ export type PostApiV1CostingPriceListsByIdCorrectionApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type PostApiV1CostingPriceListsByIdReturnApiResponse = void;
+export type PostApiV1CostingPriceListsByIdReturnApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingReturnCostingPriceListRequest: DomainEntitiesCostingReturnCostingPriceListRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -1379,6 +1403,7 @@ export type DomainEntitiesCostingCostingPriceListDetailDto = {
   approvedBy?: DomainEntitiesCostingCostingPriceListSignatoryDto;
   correctionOfId?: string | null;
   openCorrectionId?: string | null;
+  canReturnFromApproval?: boolean;
 };
 export type DomainEntitiesCostingUpdateCostingPriceListRequest = {
   division?: DomainEntitiesProductsDivision;
@@ -1430,6 +1455,10 @@ export type DomainEntitiesCostingCostingPriceListPrintDto = {
 };
 export type DomainEntitiesCostingSubmitCostingPriceListRequest = {
   version?: number;
+};
+export type DomainEntitiesCostingReturnCostingPriceListRequest = {
+  version?: number;
+  comments?: string | null;
 };
 export const {
   usePostApiV1CustomersMutation,
@@ -1492,4 +1521,5 @@ export const {
   usePostApiV1CostingPriceListsReviseMutation,
   usePostApiV1CostingPriceListsByIdSubmitMutation,
   usePostApiV1CostingPriceListsByIdCorrectionMutation,
+  usePostApiV1CostingPriceListsByIdReturnMutation,
 } = injectedRtkApi;
