@@ -76,7 +76,7 @@ export function WorkflowForm({ workflow }: { workflow?: Workflow }) {
     <UnsavedChangesGuard when={form.formState.isDirty && !busy && !saved} />
     <PageHeader title={workflow ? `Edit workflow · ${workflowLabel(workflow.type)}` : "New approval workflow"} crumbs={[{ label: "Approvals", to: workflowsPath }, { label: workflow ? "Edit" : "New" }]}
       actions={<><Button type="button" variant="outline" disabled={busy} onClick={() => void navigate(workflowsPath)}>Cancel</Button><Button type="submit" disabled={busy || !permission.allowed}>{busy ? <><Spinner />Saving…</> : workflow ? "Save changes" : "Create workflow"}</Button></>} />
-    {workflow ? <p role="note" className="rounded-md border bg-muted/50 p-3 text-sm">Changes apply to requests made from now on. Requests already waiting keep the approvers they were given.</p> : null}
+    {workflow ? <p role="note" className="rounded-md border bg-muted/50 p-3 text-sm">A changed approver also takes over the requests already waiting at that stage. Stages already decided stay as they are, and added or removed stages apply only to new requests.</p> : null}
     {people.error ? <p role="alert" className="text-sm text-destructive">{apiErrorMessage(people.error)} <Button type="button" size="sm" variant="link" onClick={() => void loadPeople({ ...audit, body: ["Role", "User"] })}>Retry</Button></p> : null}
     {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <section className="rounded-lg border bg-card p-4"><FormWizard form={form} fields={fields} className="md:grid-cols-3" />
