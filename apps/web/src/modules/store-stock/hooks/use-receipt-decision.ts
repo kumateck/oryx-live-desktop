@@ -24,7 +24,7 @@ export function useReceiptDecision(original: StockReceipt, decision: "approve" |
     try {
       const current = await readReceipts((page) => list({ store: original.item.store, status: ReceiptStatus.Pending, page, pageSize: 100 }, false).unwrap());
       const fresh = current.find((r) => r.id === original.id);
-      const problem = receiptProblem(original, fresh, actor);
+      const problem = receiptProblem(original, fresh);
       if (problem) return problem;
       const before = itemSchema.parse(await read({ ...audit, id: original.itemId }, false).unwrap());
       if (

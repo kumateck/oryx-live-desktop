@@ -48,7 +48,6 @@ export function useReviewDecision(original: Review, action: "approve" | "reject"
       const pending = await assigned({ ...performanceAudit, modelType: "PerformanceReview", modelId: original.id }, false).unwrap();
       if (pending.id !== original.id || pending.modelType !== "PerformanceReview" || !pending.requestedBy?.id)
         return "The active approval assignment could not be verified.";
-      if (pending.requestedBy.id === actor) return "The person submitting the review cannot decide their own request.";
       const revoked = gate.check();
       if (revoked) return revoked;
       if (sessionUserId() !== actor) return "The signed-in account changed. Reopen the review before deciding.";

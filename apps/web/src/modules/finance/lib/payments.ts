@@ -12,7 +12,6 @@ export const dayEndUtc = (date: Date) => `${calendarDay(date)}T23:59:59.999Z`;
 export function paymentReviewProblem(payment: Payment, userId: string | null): string | null {
   if (!payment.id || payment.status !== PaymentStatus.Pending) return "This payment is no longer pending review.";
   if (!userId || !payment.recordedBy?.id) return "The recorder could not be verified. Refresh the payment.";
-  if (payment.recordedBy.id === userId) return "You cannot review a payment or receipt you recorded.";
   if (!payment.currency?.id || !payment.payableId || !payment.amount || payment.amount <= 0 || !payment.paymentDate || !Number.isFinite(Date.parse(payment.paymentDate))) return "The payment evidence is incomplete. Refresh before reviewing.";
   if (!payment.approvals?.some((stage) => stage.status === PaymentStatus.Pending)) return "There is no pending approval stage.";
   return null;
