@@ -64,7 +64,7 @@ export function AllocationListPage() {
   const meta = pageMeta(query.data, table, rows.length);
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
   const columns = useMemo(() => column.columns([
-    column.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "Invoice", size: 220, cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.invoiceCode ?? "No invoice yet"}</div><div className="text-xs text-muted-foreground">Order {row.original.orderCode ?? "–"}</div></div> }),
+    column.accessor((row) => row.code ?? row.invoiceCode ?? "", { id: "invoice", header: "PL Ref and invoice", size: 220, cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.code ?? row.original.invoiceCode ?? "No invoice yet"}</div><div className="text-xs text-muted-foreground">{row.original.code && row.original.invoiceCode ? `${row.original.invoiceCode} · ` : ""}Order {row.original.orderCode ?? "–"}</div></div> }),
     column.accessor((row) => row.customer.name, { id: "customer", header: "Customer", cell: ({ row }) => <span className="break-words">{row.original.customer.name}</span> }),
     column.accessor((row) => row.createdAt ?? "", { id: "created", header: "Created", size: 170, cell: ({ row }) => <div><div>{formatDate(row.original.createdAt) ?? "–"}</div><div className="text-xs text-muted-foreground">{row.original.products.length} {row.original.products.length === 1 ? "product" : "products"}</div></div> }),
     column.display({ id: "movement", header: "Loaded and delivered", size: 210, cell: ({ row }) => <div><div>Loaded {formatDate(row.original.loadedAt) ?? "not yet"}</div><div className="text-xs text-muted-foreground">Delivered {formatDate(row.original.deliveredAt) ?? "not yet"}</div></div> }),
@@ -113,7 +113,7 @@ function Detail({ allocation }: { allocation: Allocation }) {
   const review = { modelType: "AllocateProductionOrder", modelId: allocation.id };
   const inReview = useReviewOpen(review);
   return <article className="min-w-0 space-y-4">
-    <PageHeader title={`Packing list · ${allocation.orderCode ?? "order"}`} crumbs={[{ label: allocationKinds[kind].title, to: back }, { label: allocation.orderCode ?? "Packing list" }]} actions={<>
+    <PageHeader title={`Packing list · ${allocation.code ?? allocation.orderCode ?? "order"}`} crumbs={[{ label: allocationKinds[kind].title, to: back }, { label: allocation.code ?? allocation.orderCode ?? "Packing list" }]} actions={<>
       <PrintButton preview={(close) => <PackingListPrint allocation={allocation} onClose={close} />} />
       {editable && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil />Edit packing list</Button> : null}
       {!allocation.hasInvoice && allocation.status !== 5 && !held && has(dispatchPermissions.generateProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setInvoicing(true)}><FileText />Generate proforma invoice</Button> : null}

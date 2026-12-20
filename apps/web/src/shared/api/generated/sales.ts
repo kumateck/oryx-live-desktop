@@ -628,6 +628,117 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CommercialTransactionsPendingCustomers: build.query<
+      GetApiV1CommercialTransactionsPendingCustomersApiResponse,
+      GetApiV1CommercialTransactionsPendingCustomersApiArg
+    >({
+      providesTags: [{ type: "commercial-transaction/pending-customer", id: "LIST" }, { type: "commercial-transaction", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/pending-customers`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CommercialTransactionsPendingPackingLists: build.query<
+      GetApiV1CommercialTransactionsPendingPackingListsApiResponse,
+      GetApiV1CommercialTransactionsPendingPackingListsApiArg
+    >({
+      providesTags: [{ type: "commercial-transaction/pending-packing-list", id: "LIST" }, { type: "commercial-transaction", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/pending-packing-lists`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          departmentId: queryArg.departmentId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CommercialTransactionsPreview: build.mutation<
+      PostApiV1CommercialTransactionsPreviewApiResponse,
+      PostApiV1CommercialTransactionsPreviewApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "commercial-transaction/preview", id: "LIST" }, { type: "commercial-transaction", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/preview`,
+        method: "POST",
+        body: queryArg.domainEntitiesCommercialTransactionsCreateCommercialTransactionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CommercialTransactions: build.mutation<
+      PostApiV1CommercialTransactionsApiResponse,
+      PostApiV1CommercialTransactionsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "commercial-transaction", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions`,
+        method: "POST",
+        body: queryArg.domainEntitiesCommercialTransactionsCreateCommercialTransactionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CommercialTransactions: build.query<
+      GetApiV1CommercialTransactionsApiResponse,
+      GetApiV1CommercialTransactionsApiArg
+    >({
+      providesTags: [{ type: "commercial-transaction", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1CommercialTransactionsById: build.query<
+      GetApiV1CommercialTransactionsByIdApiResponse,
+      GetApiV1CommercialTransactionsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "commercial-transaction", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CommercialTransactionsByIdCancel: build.mutation<
+      PostApiV1CommercialTransactionsByIdCancelApiResponse,
+      PostApiV1CommercialTransactionsByIdCancelApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "commercial-transaction", id: "LIST" }, { type: "commercial-transaction", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/${queryArg.id}/cancel`,
+        method: "POST",
+        body: queryArg.domainEntitiesCommercialTransactionsCancelCommercialTransactionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1023,6 +1134,76 @@ export type PostApiV1CostingPriceListsByIdReturnApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesCostingReturnCostingPriceListRequest: DomainEntitiesCostingReturnCostingPriceListRequest;
+};
+export type GetApiV1CommercialTransactionsPendingCustomersApiResponse =
+  /** status 200 OK */ DomainEntitiesCommercialTransactionsPendingCustomerDto[];
+export type GetApiV1CommercialTransactionsPendingCustomersApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CommercialTransactionsPendingPackingListsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCommercialTransactionsPendingPackingListDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CommercialTransactionsPendingPackingListsApiArg = {
+  customerId?: string;
+  departmentId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CommercialTransactionsPreviewApiResponse =
+  /** status 200 OK */ DomainEntitiesCommercialTransactionsCommercialTransactionPreviewDto;
+export type PostApiV1CommercialTransactionsPreviewApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCommercialTransactionsCreateCommercialTransactionRequest: DomainEntitiesCommercialTransactionsCreateCommercialTransactionRequest;
+};
+export type PostApiV1CommercialTransactionsApiResponse =
+  /** status 200 OK */ DomainEntitiesCommercialTransactionsCommercialTransactionCreatedDto;
+export type PostApiV1CommercialTransactionsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCommercialTransactionsCreateCommercialTransactionRequest: DomainEntitiesCommercialTransactionsCreateCommercialTransactionRequest;
+};
+export type GetApiV1CommercialTransactionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CommercialTransactionsApiArg = {
+  status?: DomainEntitiesCommercialTransactionsCommercialTransactionStatus;
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CommercialTransactionsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto;
+export type GetApiV1CommercialTransactionsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CommercialTransactionsByIdCancelApiResponse = void;
+export type PostApiV1CommercialTransactionsByIdCancelApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCommercialTransactionsCancelCommercialTransactionRequest: DomainEntitiesCommercialTransactionsCancelCommercialTransactionRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -1474,6 +1655,155 @@ export type DomainEntitiesCostingReturnCostingPriceListRequest = {
   version?: number;
   comments?: string | null;
 };
+export type DomainEntitiesCommercialTransactionsPendingCustomerDto = {
+  customerId?: string;
+  customerName?: string | null;
+  packingLists?: number;
+};
+export type DomainEntitiesCommercialTransactionsCommercialBatchDto = {
+  batchNumber?: string | null;
+  manufacturingDate?: string | null;
+  expiryDate?: string | null;
+  packs?: number;
+};
+export type DomainEntitiesCommercialTransactionsCommercialPriceSource =
+  0 | 1 | 2;
+export type DomainEntitiesCommercialTransactionsCommercialLineDto = {
+  packingListId?: string;
+  packingListReference?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  productPackingId?: string;
+  packingStyle?: string | null;
+  departmentName?: string | null;
+  packs?: number;
+  batches?: DomainEntitiesCommercialTransactionsCommercialBatchDto[] | null;
+  unitPrice?: number | null;
+  discountPercent?: number;
+  amount?: number | null;
+  currencyId?: string | null;
+  currencySymbol?: string | null;
+  currencyName?: string | null;
+  priceSource?: DomainEntitiesCommercialTransactionsCommercialPriceSource;
+  priceSourceReference?: string | null;
+  problem?: string | null;
+};
+export type DomainEntitiesCommercialTransactionsPendingPackingListDto = {
+  id?: string;
+  reference?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  orderCode?: string | null;
+  departments?: string[] | null;
+  createdAt?: string;
+  totalPacks?: number;
+  lines?: DomainEntitiesCommercialTransactionsCommercialLineDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCommercialTransactionsPendingPackingListDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCommercialTransactionsPendingPackingListDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto = {
+  currencyId?: string;
+  currencySymbol?: string | null;
+  currencyName?: string | null;
+  amount?: number;
+};
+export type DomainEntitiesCommercialTransactionsCommercialTransactionPreviewDto =
+  {
+    customerId?: string;
+    customerName?: string | null;
+    pricedAt?: string;
+    totalPacks?: number;
+    lines?: DomainEntitiesCommercialTransactionsCommercialLineDto[] | null;
+    totals?:
+      DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto[] | null;
+    canConsolidate?: boolean;
+    problems?: string[] | null;
+  };
+export type DomainEntitiesCommercialTransactionsCreateCommercialTransactionRequest =
+  {
+    packingListIds?: string[] | null;
+    notes?: string | null;
+  };
+export type DomainEntitiesCommercialTransactionsCommercialTransactionCreatedDto =
+  {
+    id?: string;
+    code?: string | null;
+  };
+export type DomainEntitiesCommercialTransactionsCommercialTransactionStatus =
+  0 | 1;
+export type DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto =
+  {
+    id?: string;
+    code?: string | null;
+    status?: DomainEntitiesCommercialTransactionsCommercialTransactionStatus;
+    customerId?: string;
+    customerName?: string | null;
+    createdAt?: string;
+    createdBy?: string | null;
+    pricedAt?: string;
+    packingListCount?: number;
+    totalPacks?: number;
+    totals?:
+      DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto[] | null;
+    version?: number;
+  };
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?:
+      | DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto[]
+      | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto =
+  {
+    id?: string;
+    reference?: string | null;
+    departments?: string[] | null;
+    totalPacks?: number;
+    changed?: boolean;
+  };
+export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
+  {
+    id?: string;
+    code?: string | null;
+    status?: DomainEntitiesCommercialTransactionsCommercialTransactionStatus;
+    customerId?: string;
+    customerName?: string | null;
+    createdAt?: string;
+    createdBy?: string | null;
+    pricedAt?: string;
+    packingListCount?: number;
+    totalPacks?: number;
+    totals?:
+      DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto[] | null;
+    version?: number;
+    notes?: string | null;
+    cancelledAt?: string | null;
+    cancellationReason?: string | null;
+    packingLists?:
+      | DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto[]
+      | null;
+    lines?: DomainEntitiesCommercialTransactionsCommercialLineDto[] | null;
+  };
+export type DomainEntitiesCommercialTransactionsCancelCommercialTransactionRequest =
+  {
+    version?: number;
+    reason?: string | null;
+  };
 export const {
   usePostApiV1CustomersMutation,
   useGetApiV1CustomersQuery,
@@ -1536,4 +1866,15 @@ export const {
   usePostApiV1CostingPriceListsByIdSubmitMutation,
   usePostApiV1CostingPriceListsByIdCorrectionMutation,
   usePostApiV1CostingPriceListsByIdReturnMutation,
+  useGetApiV1CommercialTransactionsPendingCustomersQuery,
+  useLazyGetApiV1CommercialTransactionsPendingCustomersQuery,
+  useGetApiV1CommercialTransactionsPendingPackingListsQuery,
+  useLazyGetApiV1CommercialTransactionsPendingPackingListsQuery,
+  usePostApiV1CommercialTransactionsPreviewMutation,
+  usePostApiV1CommercialTransactionsMutation,
+  useGetApiV1CommercialTransactionsQuery,
+  useLazyGetApiV1CommercialTransactionsQuery,
+  useGetApiV1CommercialTransactionsByIdQuery,
+  useLazyGetApiV1CommercialTransactionsByIdQuery,
+  usePostApiV1CommercialTransactionsByIdCancelMutation,
 } = injectedRtkApi;

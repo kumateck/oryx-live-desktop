@@ -230,7 +230,8 @@ export const navigationCatalog = [
         "label": "Costing",
         "path": "/finance/costing",
         "permissions": [
-          "CanViewCostingPriceList"
+          "CanViewCostingPriceList",
+          "CanViewCommercialTransactions"
         ]
       },
       {
