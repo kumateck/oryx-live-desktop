@@ -18,8 +18,23 @@ The Costing entry opens price lists. A user with only `CanViewCommercialTransact
 These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. The backend rules are in `oryx-backend/docs/commercial-transactions.md`.
 
 - **Pending packing lists.** Choose a customer; only customers with lists waiting are offered. Each row shows the PL Ref (the packing list's code), its departments, each product with its batches and expiry, and the total packs. Select the lists to combine, from any department. **Cost list** opens the priced summary: the price per pack, the source (customer agreement or Price List Master revision), the order discount, the amount and a total per currency. Add a note, then **Consolidate & price** (`CanCreateCommercialTransaction`). The server creates the commercial transaction (CT) and returns its code, `CT-yyMMdd-nnn`. A line without a price blocks consolidation; the dialog lists the problems and keeps the button disabled.
-- **Commercial transactions.** One collapsible row per CT shows its number, status, customer, packing lists, packs and totals. Opening a row loads its packing lists and priced lines. **Cancel transaction** (`CanCancelCommercialTransaction`) needs a reason and sends the version the user saw; the lists return to Pending packing lists. Generating the PFI and invoice from a CT comes next.
+- **Commercial transactions.** One collapsible row per CT shows its number, status, customer, packing lists, packs and totals. Opening a row loads its packing lists and priced lines. **Cancel transaction** (`CanCancelCommercialTransaction`) needs a reason and sends the version the user saw; the lists return to Pending packing lists. **Generate PFI** (`CanGenerateProformaInvoice`) and then **Generate invoice** (`CanCreateInvoice`) produce `PFI-yyMMdd-nnn` and `INV-yyMMdd-nnn` from the stored prices, once each. **Print PFI** and **Print invoice** need `CanViewProformaInvoice` or `CanViewInvoice`, and `CanViewCommercialTransactions`, because they read the transaction's detail. A CT can be cancelled until its customer PO is reconciled.
 - Packing-list pages and prints now show the PL Ref instead of the order code where one exists.
+
+## Customer purchase orders (2026-12-20)
+
+**Finance → Customer Purchase Orders** (`/finance/costing/customer-orders`, `CanViewProformaInvoice`) has the document's two tabs. The server rules are in `oryx-backend/docs/commercial-transactions.md`.
+
+- **Yet to send PFI** lists each CT with its PFI and invoice: CT code, PFI, INV, customer, value and status.
+  - **Send PFI** (`CanSendProformaInvoice`) records that the PFI went to the customer.
+  - **Record PO** (`CanVerifyFinishedGoodsCustomerPo`, plus `CanViewCommercialTransactions` to read the PFI lines) takes the customer's PO number, date, file and notes, and the PO packs for each PFI line. **Reconcile customer PO** first attaches the file, then checks the permission again, then sends the reconciliation. The server refuses a PO that differs from the PFI.
+  - A rejected CT returns here with its reason, ready for the PO to be recorded again.
+- **Approved to customer orders** lists the approved CTs, with the customer PO number and date.
+- **The approval document** (`/finance/costing/customer-orders/:id`, `CanViewProformaInvoice` and `CanViewCommercialTransactions`) shows:
+  - the PFI, invoice, send and reconciliation details, and the PO file;
+  - the packing lists and priced lines.
+
+  **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) apply while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order*. Both keys are granted to nobody. With no workflow set up, the server approves at reconciliation.
 
 ## One Price List Master (2026-12-20)
 
@@ -39,6 +54,8 @@ Deploy the backend with its `AddConsolidatedPriceListMaster` migration first; th
 revisions, which the earlier backend rejects.
 
 ## Revisions and dates
+
+The revisions list follows the document's columns: Document No., Effective from, Prepared by & date, Approved by & date (the final approver of the published revision), product pack price lines, revision, supersedes and status. On a revision's lines, the product name is shown above its code.
 
 Prepare a draft, set the document number, revision number, effective date and reason, then set its pack prices. Only one draft or pending revision can exist at a time. The revision source and open-state information come from the server independently of the table's current page and search.
 

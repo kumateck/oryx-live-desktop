@@ -18,14 +18,19 @@ import { PriceListHeaderDialog } from "./price-list-header-dialog";
 import { PriceListScopes } from "./price-list-scopes";
 
 const column = dataTableColumns<PriceListSummary>();
+// Columns in the order of the Final Finished Goods Processes document (D9); who and when are stacked in one cell.
+const stacked = (name: string | null, at: string | null, none: string) => <span className="flex flex-col">
+  <span>{name ?? (at ? "Unknown" : none)}</span><span className="text-xs text-muted-foreground">{formatDate(at) ?? ""}</span></span>;
 const summaryColumns = column.columns([
+  column.accessor("documentNumber", { header: "Document No." }),
+  column.accessor("effectiveFrom", { header: "Effective from", cell: ({ row }) => formatDate(row.original.effectiveFrom) ?? "–" }),
+  column.accessor((row) => row.preparedBy ?? "", { id: "prepared", header: "Prepared by & date",
+    cell: ({ row }) => stacked(row.original.preparedBy, row.original.createdAt, "–") }),
+  column.accessor((row) => row.approvedByName ?? "", { id: "approved", header: "Approved by & date",
+    cell: ({ row }) => stacked(row.original.approvedByName, row.original.approvedAt, "Not approved") }),
+  column.accessor("lineCount", { header: "Product pack price lines", size: 120 }),
   column.accessor("revisionNumber", { header: "Revision", size: 100, cell: ({ row }) => `Rev. ${row.original.revisionNumber}` }),
   column.accessor((row) => row.supersedesRevision ?? -1, { id: "supersedes", header: "Supersedes", size: 110, cell: ({ row }) => row.original.supersedesRevision ?? "–" }),
-  column.accessor("documentNumber", { header: "Document No." }),
-  column.accessor("lineCount", { header: "Pack prices", size: 100 }),
-  column.accessor((row) => row.preparedBy ?? "", { id: "preparedBy", header: "Prepared by" }),
-  column.accessor((row) => row.createdAt ?? "", { id: "prepared", header: "Prepared", cell: ({ row }) => formatDate(row.original.createdAt) ?? "–" }),
-  column.accessor("effectiveFrom", { header: "Effective from", cell: ({ row }) => formatDate(row.original.effectiveFrom) ?? "–" }),
   column.accessor("stage", { header: "Status", cell: ({ row }) => <Badge variant={priceListTone(row.original.stage)}>{row.original.stage}</Badge> }),
 ]);
 
