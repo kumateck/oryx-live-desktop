@@ -8,7 +8,6 @@ import { SessionProvider } from "@/shared/auth/session-provider";
 import { PageSearchProvider } from "@/shared/search/page-search";
 import { AnimatedSearch } from "@/components/shell/animated-search";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
-import { openMenu } from "@/test/menu";
 import { modules } from "../registry";
 import { canAccess, routeAccessRule } from "../registry-model";
 import { CommercialTransactionsPage } from "./components/commercial-transactions-page";
@@ -130,8 +129,7 @@ it("shows each commercial transaction folded, opens its packing lists, and cance
   await userEvent.click(screen.getByRole("button", { name: "Show CT-261220-001" }));
   expect(await screen.findByText(/Ship together/)).toBeTruthy();
   expect(screen.getByRole("region", { name: "PL-261220-002" })).toBeTruthy();
-  await openMenu("Actions");
-  await userEvent.click(await screen.findByRole("menuitem", { name: "Cancel transaction" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   const dialog = await screen.findByRole("dialog");
   await userEvent.type(within(dialog).getByLabelText(/Reason/), "Customer changed the order");
   await userEvent.click(within(dialog).getByRole("button", { name: "Cancel transaction" }));

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { countText, fgCount, fgStockLayout, yieldOf } from "@/shared/packing/fg-quantity";
+import { fgStockLayout } from "@/shared/packing/fg-quantity";
 import { api } from "@/shared/api/base-api";
 import { productionApi } from "@/shared/api/generated/production";
 import { addTags } from "@/shared/api/add-tags";
@@ -7,7 +7,10 @@ import { addTags } from "@/shared/api/add-tags";
 export const notesPath = "/warehouse/finished-goods-transfer-notes";
 export const notePath = (id: string) => `${notesPath}/${id}`;
 export const audit = { module: "Warehouse", subModule: "Finished Goods Transfer Notes" } as const;
-export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn", create: "CanCreateFgtn" } as const;
+export const notePermissions = { view: "CanViewFgtn", approve: "CanApproveFgtn", adjust: "CanAdjustFgtnReceipt", create: "CanCreateFgtn" } as const;
+/** Beta-lactam and non-beta-lactam products are made and stored apart (`Division` on the server). */
+export const divisions = [{ id: "beta", label: "Beta", value: 0 }, { id: "non-beta", label: "Non-Beta", value: 1 }] as const;
+export type DivisionId = (typeof divisions)[number]["id"];
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -17,7 +20,10 @@ const note = z.object({ id: z.string().nullish(), approvalRejectedAt: z.string()
   quantityPerPack: amount, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: z.number().nullish(),
     basePackingUoM: z.object({ name: z.string().nullish(), symbol: z.string().nullish() }).nullish(),
     packingLists: z.array(z.object({ uom: z.object({ name: z.string().nullish(), symbol: z.string().nullish() }).nullish(), quantity: z.number().nullish(), order: z.number().nullish() })).nullish() }).nullish(), uoM: z.object({ symbol: text }).nullish(), totalQuantity: amount, quantityReceived: amount, notes: text, qarNumber: text,
-  isApproved: z.boolean().nullish(), loose: amount, allocatedQuantity: amount, remainingQuantity: amount, pendingAllocatedQuantity: amount,
+  isApproved: z.boolean().nullish(), loose: amount, physicalCount: z.number().nullish(), quarantinedAtReceipt: amount, damagedAtReceipt: amount, rejectedAtReceipt: amount,
+  acceptedAt: z.string().nullish(), receivedByName: text, departmentName: text,
+  receiptAdjustments: z.array(z.object({ id: z.string(), previousPhysicalCount: amount, previousReceived: amount, previousQuarantined: amount, previousDamaged: amount, previousRejected: amount,
+    physicalCount: amount, received: amount, quarantined: amount, damaged: amount, rejected: amount, reason: text, adjustedBy: text, adjustedAt: z.string().nullish() })).nullish(), allocatedQuantity: amount, remainingQuantity: amount, pendingAllocatedQuantity: amount,
   batchManufacturingRecord: z.object({ id: z.string().nullish(), batchNumber: text, manufacturingDate: date, expiryDate: date,
     productionScheduleProduct: z.object({ product: z.object({ id: z.string().nullish(), name: text, code: text, genericName: text, category: z.object({ name: text }).nullish() }).nullish() }).nullish() }).nullish() });
 
@@ -30,32 +36,25 @@ function read(entry: z.infer<typeof note>) {
     batchNumber: entry.batchManufacturingRecord?.batchNumber ?? null, made: entry.batchManufacturingRecord?.manufacturingDate ?? null, expires: entry.batchManufacturingRecord?.expiryDate ?? null,
     packing: entry.productPacking?.name ?? entry.packingStyleSnapshot ?? null, perShipper: layout.perShipper ?? 0, layout, unit: entry.uoM?.symbol ?? null, total: entry.totalQuantity, received: entry.quantityReceived,
     needsReconciliation: entry.requiresStockReconciliation === true, physical: entry.physicalQuantity, reserved: entry.reservedQuantity, available: entry.availableQuantity, dispatched: entry.dispatchedQuantity, held: entry.isOnHold === true, holdReason: entry.holdReason, released: entry.qualityReleased === true,
-    loose: entry.loose, allocated: entry.allocatedQuantity, remaining: entry.remainingQuantity, pending: entry.pendingAllocatedQuantity, notes: entry.notes, qar: entry.qarNumber, approved: entry.isApproved === true, rejected: entry.approvalRejectedAt != null };
+    physicalCount: entry.physicalCount ?? entry.quantityReceived, quarantined: entry.quarantinedAtReceipt, damaged: entry.damagedAtReceipt, rejected: entry.rejectedAtReceipt,
+    receivedAt: entry.acceptedAt ?? null, receivedBy: entry.receivedByName, department: entry.departmentName,
+    adjustments: (entry.receiptAdjustments ?? []).map((item) => ({ ...item, adjustedAt: item.adjustedAt ?? null })),
+    loose: entry.loose, allocated: entry.allocatedQuantity, remaining: entry.remainingQuantity, pending: entry.pendingAllocatedQuantity, notes: entry.notes, qar: entry.qarNumber, approved: entry.isApproved === true, refused: entry.approvalRejectedAt != null };
 }
 /** Packed product sent from production to the finished goods store: what was sent, what the store received, and what is left. */
 export const noteSchema = note.transform(read);
 export const noteRowsSchema = z.array(note).nullish().transform((value) => (value ?? []).flatMap((entry) => { const row = read(entry); return row ? [row] : []; }));
 export type TransferNote = z.infer<typeof noteRowsSchema>[number];
 
-// An empty number field reports "not a number"; it counts as none.
-const count = (message: string) => z.number().or(z.nan()).refine((value) => Number.isNaN(value) || (Number.isInteger(value) && value >= 0), message);
-/** The store enters shippers and loose packs. They are checked as yield: never nothing, never more than was sent. */
-export const approveSchema = (noteLike: Pick<TransferNote, "total" | "layout">) => z.object({ shippers: count("Enter a whole number of shippers, 0 or more"), loose: count("Enter a whole number of loose packs, 0 or more"), units: count("Enter a whole number of loose units, 0 or more").transform(value => Number.isNaN(value) ? 0 : value).optional(), notes: z.string().max(500, "Use at most 500 characters and cite the supporting report") })
-  .superRefine((value, context) => {
-    const received = yieldOf(value.shippers, value.loose, noteLike.layout, value.units ?? 0);
-    if (received === null) context.addIssue({ code: "custom", path: ["shippers"], message: "The packing style does not say how many units fill a pack, so shippers cannot be counted" });
-    else if (received === 0 && !value.notes.trim()) context.addIssue({ code: "custom", path: ["shippers"], message: "Enter what was received or explain a zero receipt" });
-    else if (received < noteLike.total && !value.notes.trim()) context.addIssue({ code: "custom", path: ["notes"], message: "Explain the shortage or discrepancy" });
-    else if (received > noteLike.total) { const sent = fgCount(noteLike.total, noteLike.layout);
-      context.addIssue({ code: "custom", path: ["shippers"], message: `That is more than was sent (${sent ? countText(sent, noteLike.layout.baseName) : "–"})` }); }
-  });
-export type ApproveValues = z.infer<ReturnType<typeof approveSchema>>;
-
 const list = { type: "FinishedGoods" as const, id: "all" };
 export const noteApi = productionApi.enhanceEndpoints({ endpoints: { getApiV1ProductionScheduleFinishedGoodsTransferNote: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); }, getApiV1ProductionScheduleFinishedGoodsTransferNoteById: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); },
   getApiV1ProductionScheduleApprovedProducts: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); }, getApiV1ProductionScheduleApprovedProductsByProductId: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); } } });
 export const { useGetApiV1ProductionScheduleFinishedGoodsTransferNoteQuery, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteByIdQuery, useGetApiV1ProductionScheduleApprovedProductsQuery, useGetApiV1ProductionScheduleApprovedProductsByProductIdQuery } = noteApi;
-/** The server's approve action has no typed response in its contract, so it is declared here. */
-export const { useApproveTransferNoteMutation } = api.injectEndpoints({ endpoints: (build) => ({ approveTransferNote: build.mutation<void, { id: string; quantityReceived: number; notes: string | null }>({
-  query: ({ id, quantityReceived, notes }) => ({ url: `/api/v1/production-schedule/finished-goods-transfer-note/${id}/approve`, method: "PUT", body: { quantityReceived, notes }, headers: { Module: audit.module, SubModule: audit.subModule } }),
-  invalidatesTags: (_result, error) => error ? [] : [list, { type: "PendingApprovals", id: "all" }] }) }) });
+export interface ReceiptBody { quantityReceived: number; physicalCount: number; quarantined: number; damaged: number; rejected: number; notes: string | null }
+/** The server's receive action has no typed response in its contract, so it is declared here. */
+export const { useApproveTransferNoteMutation } = api.injectEndpoints({ endpoints: (build) => ({ approveTransferNote: build.mutation<void, ReceiptBody & { id: string }>({
+  query: ({ id, ...body }) => ({ url: `/api/v1/production-schedule/finished-goods-transfer-note/${id}/approve`, method: "PUT", body, headers: { Module: audit.module, SubModule: audit.subModule } }),
+  invalidatesTags: (_result, error) => error ? [] : [list] }) }) });
+const adjustApi = productionApi.enhanceEndpoints({ endpoints: { putApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceipt: (definition) => {
+  definition.invalidatesTags = (_result, error) => error ? [] : [list]; } } });
+export const { usePutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptMutation: useAdjustReceiptMutation } = adjustApi;

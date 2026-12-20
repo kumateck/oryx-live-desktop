@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
-import ApprovedProductPackingRoute from "../../pages/(workspace)/warehouse/approved-products/[id]/packing-style/page";
 import ApprovedProductsRoute from "../../pages/(workspace)/warehouse/approved-products/page";
+import ApprovedProductRoute from "../../pages/(workspace)/warehouse/approved-products/[id]/page";
 import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
-import { chooseAction } from "../../test/menu";
+import { chooseAction, openMenu } from "../../test/menu";
 
 HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.setPointerCapture = () => {};
@@ -19,11 +19,11 @@ const beta = "11111111-1111-4111-8111-111111111111";
 const bottle = { id: "u-bottle", name: "Bottle", symbol: "btl", type: 1 };
 const style = { id: "33333333-3333-4333-8333-333333333333", name: "100 ml bottle", isDefault: true, basePackingQuantity: 100, packPerShipper: 24, expectedYield: 15000,
   basePackingUoM: bottle, packingLists: [{ uom: bottle, quantity: 1, order: 1 }] };
+const stock = (id: string, sent: number, reserved = 0) => ({ transferNoteId: id, productPackingId: "k1", packingStyle: "10 x 10", baseUnit: "Tablet", quantityPerPack: 1, packsPerShipper: 100, sent, received: sent - 10, physical: sent - 10, reserved, available: sent - 10 - reserved });
 const products = [
-  { product: { id: beta, code: "BL-1", name: "Amoxicillin 250", division: 0 }, totalQuantity: 100, totalRemainingQuantity: 50 },
-  { product: { id: "p2", code: "NL-1", name: "Wormee 4", division: 1 }, totalQuantity: 80, totalRemainingQuantity: 20 },
+  { product: { id: beta, code: "BL-1", name: "Amoxicillin 250", division: 0 }, stocks: [stock("n1", 250, 150), stock("n2", 30), { ...stock("n3", 48), productPackingId: "k2", packingStyle: "Shipper of 24", packsPerShipper: 24, reserved: 0, available: 38 }] },
+  { product: { id: "p2", code: "NL-1", name: "Wormee 4", division: 1 }, stocks: [] },
 ];
-
 function open(address: string, permissions: string[]) {
   const backend = stubBackend({ permissions });
   rememberSession();
@@ -42,42 +42,41 @@ function open(address: string, permissions: string[]) {
   });
   const router = createMemoryRouter([
     { path: "/warehouse/approved-products", element: <ApprovedProductsRoute /> },
-    { path: "/warehouse/approved-products/:id/packing-style", element: <ApprovedProductPackingRoute /> },
+    { path: "/warehouse/approved-products/:id", element: <ApprovedProductRoute /> },
   ], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { posts, router };
 }
 
-it("lists beta-lactam and non-beta-lactam products apart, behind a division switch", async () => {
+it("lists each product per packing style with the founder's columns, in packs over shippers and loose", async () => {
+  open("/warehouse/approved-products", ["CanViewApprovedProducts"]);
+  expect((await screen.findAllByText("Amoxicillin 250")).length).toBe(2);
+  for (const header of ["Product", "Packing Style", "Pack per shipper", "Total Transferred to date", "Total Received to date", "Onsite", "Reserved", "Available"])
+    expect(screen.getByRole("columnheader", { name: header })).toBeTruthy();
+  // Two transfers of the 10 x 10 style add up: 250 + 30 packs sent.
+  expect(screen.getByText("280 packs")).toBeTruthy();
+  expect(screen.getByText("2 shippers · 80 loose")).toBeTruthy();
+  expect(screen.getByText("48 packs")).toBeTruthy();
+  expect(screen.getByText("Shipper of 24")).toBeTruthy();
+});
+
+it("lists beta and non-beta products apart, behind division tabs", async () => {
   const { router } = open("/warehouse/approved-products", ["CanViewApprovedProducts"]);
-  expect(await screen.findByText("Amoxicillin 250")).toBeTruthy();
+  expect((await screen.findAllByText("Amoxicillin 250")).length).toBeGreaterThan(0);
   expect(screen.queryByText("Wormee 4")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Non-beta-lactam" }));
-  expect(await screen.findByText("Wormee 4")).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "Non-Beta" }));
+  expect(await screen.findByText(/No approved Non-Beta products/)).toBeTruthy();
   expect(screen.queryByText("Amoxicillin 250")).toBeNull();
-  expect(router.state.location.search).toBe("?division=1");
+  expect(router.state.location.search).toBe("?division=non-beta");
 });
 
-it("opens a product's packing styles from its row menu", async () => {
+it("has one row action, View Details, which opens the batch-wise stock and bin card", async () => {
   const { router } = open("/warehouse/approved-products", ["CanViewApprovedProducts"]);
-  await chooseAction("Actions for Amoxicillin 250", "View packing style");
-  await waitFor(() => expect(router.state.location.pathname).toBe(`/warehouse/approved-products/${beta}/packing-style`));
-  expect(await screen.findByText("100 ml bottle")).toBeTruthy();
+  await openMenu("Actions for Amoxicillin 250, Shipper of 24");
+  expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["View Details"]);
+  fireEvent.click(screen.getByRole("menuitem", { name: "View Details" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe(`/warehouse/approved-products/${beta}`));
+  expect(await screen.findByRole("tab", { name: "Batch-wise" })).toBeTruthy();
+  expect(screen.getByRole("tab", { name: "Bin card" })).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Packing styles" })).toBeNull();
 });
-
-it("shows packing styles read-only without the approved-product packing permission", async () => {
-  open(`/warehouse/approved-products/${beta}/packing-style`, ["CanViewApprovedProducts", "CanEditProductionPlan"]);
-  expect(await screen.findByText("100 ml bottle")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Add style" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Save packing styles" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Actions for 100 ml bottle" })).toBeNull();
-});
-
-it("saves edits through the finished goods endpoint with the approved-product packing permission", async () => {
-  const { posts } = open(`/warehouse/approved-products/${beta}/packing-style`, ["CanViewApprovedProducts", "CanEditApprovedProductPackingStyle"]);
-  expect(await screen.findByText("100 ml bottle")).toBeTruthy();
-  await chooseAction("Actions for 100 ml bottle", "Remove");
-  fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove" }));
-  fireEvent.click(screen.getByRole("button", { name: "Save packing styles" }));
-  await waitFor(() => expect(posts).toEqual([{ path: `/api/v1/product/${beta}/packing/approved-product`, body: "[]" }]));
-}, 20_000);

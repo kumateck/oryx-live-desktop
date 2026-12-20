@@ -220,9 +220,15 @@ it("will not invoice an allocation that is still waiting for approval", async ()
   expect((within(dialog).getByRole("button", { name: "Generate proforma invoice" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
+it("offers editing a packing list only with the edit key", async () => {
+  open("/crm/allocations/a-1", ["CanViewPackingList", "CanGeneratePackingList"], awaitingApproval());
+  expect(await screen.findByText("Subtotal · Dicnac 100")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Edit packing list" })).toBeNull();
+});
+
 it("edits a packing list waiting for approval, counting its own packs as free again", async () => {
   const user = userEvent.setup();
-  const { calls } = open("/crm/allocations/a-1", ["CanViewPackingList", "CanGeneratePackingList"], awaitingApproval());
+  const { calls } = open("/crm/allocations/a-1", ["CanViewPackingList", "CanEditPackingList"], awaitingApproval());
   await user.click(await screen.findByRole("button", { name: "Edit packing list" }));
   // B-10 opens at 2 shippers and 50 loose; its 250 packs count as free in the batch again.
   const loose = await screen.findByRole("spinbutton", { name: "Loose packs from batch B-10 for Dicnac 100" }, { timeout: 5_000 });
@@ -271,7 +277,7 @@ it("keeps saved pack price and currency through proforma generation without quer
 });
 
 it("shows a rejected packing list as rejected, not as waiting for approval", async () => {
-  open("/crm/allocations/a-1", ["CanViewPackingList", "CanGeneratePackingList"], { ...awaitingApproval(), approvalRejectedAt: "2026-12-01T09:00:00Z" });
+  open("/crm/allocations/a-1", ["CanViewPackingList", "CanEditPackingList"], { ...awaitingApproval(), approvalRejectedAt: "2026-12-01T09:00:00Z" });
   expect(await screen.findByText("This packing list was rejected")).toBeTruthy();
   expect(screen.queryByText(/waiting for approval. It can be invoiced/)).toBeNull();
   expect(screen.getByRole("button", { name: "Edit packing list" })).toBeTruthy();

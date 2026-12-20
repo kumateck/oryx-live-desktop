@@ -88,9 +88,6 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/page")).default }) },
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/[id]/page")).default }) }
-          ] },
-          { path: "new", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/new/page")).default }) }
           ] }
         ] },
         { path: "invoices", Component: Outlet, children: [
@@ -108,6 +105,9 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/production-order/page")).default }) },
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/production-order/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/production-order/new/page")).default }) }
           ] }
         ] },
         { path: "proforma-invoice", Component: Outlet, children: [
@@ -119,8 +119,8 @@ export const routes: RouteObject[] = [
         { path: "quotations", Component: Outlet, children: [
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/page")).default }) },
-            { path: "amend", Component: Outlet, children: [
-              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/amend/page")).default }) }
+            { path: "edit", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/quotations/[id]/edit/page")).default }) }
             ] }
           ] }
         ] }
@@ -1459,10 +1459,7 @@ export const routes: RouteObject[] = [
         { path: "approved-products", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/approved-products/page")).default }) },
           { path: ":id", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/approved-products/[id]/page")).default }) },
-            { path: "packing-style", Component: Outlet, children: [
-              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/approved-products/[id]/packing-style/page")).default }) }
-            ] }
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/approved-products/[id]/page")).default }) }
           ] }
         ] },
         { path: "distributed-area", Component: Outlet, children: [
@@ -1570,6 +1567,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "rejected-area", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/rejected-area/page")).default }) }
+        ] },
+        { path: "shipping", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/shipping/page")).default }) }
         ] },
         { path: "stock-adjustments", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/stock-adjustments/page")).default }) },

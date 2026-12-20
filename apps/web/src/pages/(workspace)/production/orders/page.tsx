@@ -1,5 +1,5 @@
-import { DepartmentOrderListPage } from "@/modules/department-orders/components/department-order-pages";
+import { DepartmentProductionOrdersPage } from "@/modules/customer-quotations/components/production-orders";
 
 export default function DepartmentProductionOrdersRoute() {
-  return <DepartmentOrderListPage view="production" />;
+  return <DepartmentProductionOrdersPage />;
 }

@@ -849,6 +849,155 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CrmQuotations: build.query<
+      GetApiV1CrmQuotationsApiResponse,
+      GetApiV1CrmQuotationsApiArg
+    >({
+      providesTags: [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CrmQuotations: build.mutation<
+      PostApiV1CrmQuotationsApiResponse,
+      PostApiV1CrmQuotationsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations`,
+        method: "POST",
+        body: queryArg.domainEntitiesCustomersSaveCrmQuotationRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CrmQuotationsById: build.query<
+      GetApiV1CrmQuotationsByIdApiResponse,
+      GetApiV1CrmQuotationsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "crm/quotation", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1CrmQuotationsById: build.mutation<
+      PutApiV1CrmQuotationsByIdApiResponse,
+      PutApiV1CrmQuotationsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }, { type: "crm/quotation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}`,
+        method: "PUT",
+        body: queryArg.domainEntitiesCustomersSaveCrmQuotationRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    deleteApiV1CrmQuotationsById: build.mutation<
+      DeleteApiV1CrmQuotationsByIdApiResponse,
+      DeleteApiV1CrmQuotationsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }, { type: "crm/quotation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}`,
+        method: "DELETE",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CrmQuotationsByIdCopy: build.mutation<
+      PostApiV1CrmQuotationsByIdCopyApiResponse,
+      PostApiV1CrmQuotationsByIdCopyApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }, { type: "crm/quotation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}/copy`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CrmQuotationsByIdHold: build.mutation<
+      PostApiV1CrmQuotationsByIdHoldApiResponse,
+      PostApiV1CrmQuotationsByIdHoldApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }, { type: "crm/quotation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}/hold`,
+        method: "POST",
+        body: queryArg.domainEntitiesCustomersCrmQuotationNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CrmQuotationsByIdRelease: build.mutation<
+      PostApiV1CrmQuotationsByIdReleaseApiResponse,
+      PostApiV1CrmQuotationsByIdReleaseApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "crm/quotation", id: "LIST" }, { type: "crm", id: "LIST" }, { type: "crm/quotation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/crm/quotations/${queryArg.id}/release`,
+        method: "POST",
+        body: queryArg.domainEntitiesCustomersCrmQuotationNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CrmProductionOrders: build.query<
+      GetApiV1CrmProductionOrdersApiResponse,
+      GetApiV1CrmProductionOrdersApiArg
+    >({
+      providesTags: [{ type: "crm/production-order", id: "LIST" }, { type: "crm", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/crm/production-orders`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          departmentId: queryArg.departmentId,
+        },
+      }),
+    }),
+    getApiV1CrmProductionOrdersMyDepartment: build.query<
+      GetApiV1CrmProductionOrdersMyDepartmentApiResponse,
+      GetApiV1CrmProductionOrdersMyDepartmentApiArg
+    >({
+      providesTags: [{ type: "crm/production-order", id: "LIST" }, { type: "crm", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/crm/production-orders/my-department`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1381,6 +1530,98 @@ export type GetApiV1CommercialTransactionsCustomerOrdersApiArg = {
   page?: number;
   pageSize?: number;
   searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CrmQuotationsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCustomersCrmQuotationRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CrmQuotationsApiArg = {
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CrmQuotationsApiResponse =
+  /** status 201 Created */ DomainEntitiesCustomersCrmQuotationRowDto;
+export type PostApiV1CrmQuotationsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCustomersSaveCrmQuotationRequest: DomainEntitiesCustomersSaveCrmQuotationRequest;
+};
+export type GetApiV1CrmQuotationsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesCustomersCrmQuotationDto;
+export type GetApiV1CrmQuotationsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1CrmQuotationsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesCustomersCrmQuotationRowDto;
+export type PutApiV1CrmQuotationsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCustomersSaveCrmQuotationRequest: DomainEntitiesCustomersSaveCrmQuotationRequest;
+};
+export type DeleteApiV1CrmQuotationsByIdApiResponse = void;
+export type DeleteApiV1CrmQuotationsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CrmQuotationsByIdCopyApiResponse =
+  /** status 201 Created */ DomainEntitiesCustomersCrmQuotationRowDto;
+export type PostApiV1CrmQuotationsByIdCopyApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CrmQuotationsByIdHoldApiResponse = void;
+export type PostApiV1CrmQuotationsByIdHoldApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCustomersCrmQuotationNoteRequest: DomainEntitiesCustomersCrmQuotationNoteRequest;
+};
+export type PostApiV1CrmQuotationsByIdReleaseApiResponse = void;
+export type PostApiV1CrmQuotationsByIdReleaseApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCustomersCrmQuotationNoteRequest: DomainEntitiesCustomersCrmQuotationNoteRequest;
+};
+export type GetApiV1CrmProductionOrdersApiResponse =
+  /** status 200 OK */ DomainEntitiesCustomersCrmProductionProductDto[];
+export type GetApiV1CrmProductionOrdersApiArg = {
+  departmentId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CrmProductionOrdersMyDepartmentApiResponse =
+  /** status 200 OK */ DomainEntitiesCustomersCrmProductionProductDto[];
+export type GetApiV1CrmProductionOrdersMyDepartmentApiArg = {
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -2048,6 +2289,110 @@ export type DomainEntitiesCommercialTransactionsDecideCommercialTransactionReque
     version?: number;
     comments?: string | null;
   };
+export type DomainEntitiesCustomersCrmQuotationStatus = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesCustomersCrmQuotationRowDto = {
+  id?: string;
+  code?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  quotationDate?: string | null;
+  requiredDeliveryDate?: string | null;
+  products?: number;
+  totalPacks?: number;
+  status?: DomainEntitiesCustomersCrmQuotationStatus;
+  holdNote?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCustomersCrmQuotationRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCustomersCrmQuotationRowDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCustomersSaveCrmQuotationLineRequest = {
+  productId?: string;
+  productPackingId?: string;
+  shippers?: number;
+  loose?: number;
+};
+export type DomainEntitiesCustomersSaveCrmQuotationRequest = {
+  customerId?: string;
+  quotationDate?: string;
+  requiredDeliveryDate?: string;
+  lines?: DomainEntitiesCustomersSaveCrmQuotationLineRequest[] | null;
+  notes?: string | null;
+  submit?: boolean;
+};
+export type DomainEntitiesCustomersCrmQuotationLineDto = {
+  productId?: string;
+  productName?: string | null;
+  productCode?: string | null;
+  productPackingId?: string;
+  packingStyle?: string | null;
+  packPerShipper?: number;
+  shippers?: number;
+  loose?: number;
+  totalPacks?: number;
+  departmentName?: string | null;
+};
+export type DomainEntitiesCustomersCrmProductionOrderRefDto = {
+  id?: string;
+  code?: string | null;
+  departmentName?: string | null;
+  products?: number;
+};
+export type DomainEntitiesCustomersCrmQuotationHoldDto = {
+  held?: boolean;
+  note?: string | null;
+  by?: string | null;
+  at?: string;
+};
+export type DomainEntitiesCustomersCrmQuotationDto = {
+  id?: string;
+  code?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  quotationDate?: string | null;
+  requiredDeliveryDate?: string | null;
+  products?: number;
+  totalPacks?: number;
+  status?: DomainEntitiesCustomersCrmQuotationStatus;
+  holdNote?: string | null;
+  notes?: string | null;
+  lines?: DomainEntitiesCustomersCrmQuotationLineDto[] | null;
+  productionOrders?: DomainEntitiesCustomersCrmProductionOrderRefDto[] | null;
+  holds?: DomainEntitiesCustomersCrmQuotationHoldDto[] | null;
+};
+export type DomainEntitiesCustomersCrmQuotationNoteRequest = {
+  note?: string | null;
+};
+export type DomainEntitiesCustomersCrmProductionRequestDto = {
+  customerId?: string;
+  customerName?: string | null;
+  quotationId?: string;
+  quotationCode?: string | null;
+  productionOrderCode?: string | null;
+  packs?: number;
+  status?: DomainEntitiesCustomersCrmQuotationStatus;
+};
+export type DomainEntitiesCustomersCrmProductionProductDto = {
+  productId?: string;
+  productName?: string | null;
+  productCode?: string | null;
+  productPackingId?: string | null;
+  packingStyle?: string | null;
+  departmentId?: string;
+  departmentName?: string | null;
+  customers?: DomainEntitiesCustomersCrmProductionRequestDto[] | null;
+  totalRequestedPacks?: number;
+  standardYieldPerBatch?: number | null;
+  fullBatches?: number | null;
+  halfBatch?: boolean;
+  problem?: string | null;
+};
 export const {
   usePostApiV1CustomersMutation,
   useGetApiV1CustomersQuery,
@@ -2129,4 +2474,18 @@ export const {
   usePostApiV1CommercialTransactionsByIdRejectMutation,
   useGetApiV1CommercialTransactionsCustomerOrdersQuery,
   useLazyGetApiV1CommercialTransactionsCustomerOrdersQuery,
+  useGetApiV1CrmQuotationsQuery,
+  useLazyGetApiV1CrmQuotationsQuery,
+  usePostApiV1CrmQuotationsMutation,
+  useGetApiV1CrmQuotationsByIdQuery,
+  useLazyGetApiV1CrmQuotationsByIdQuery,
+  usePutApiV1CrmQuotationsByIdMutation,
+  useDeleteApiV1CrmQuotationsByIdMutation,
+  usePostApiV1CrmQuotationsByIdCopyMutation,
+  usePostApiV1CrmQuotationsByIdHoldMutation,
+  usePostApiV1CrmQuotationsByIdReleaseMutation,
+  useGetApiV1CrmProductionOrdersQuery,
+  useLazyGetApiV1CrmProductionOrdersQuery,
+  useGetApiV1CrmProductionOrdersMyDepartmentQuery,
+  useLazyGetApiV1CrmProductionOrdersMyDepartmentQuery,
 } = injectedRtkApi;

@@ -33,10 +33,9 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
     // Name over code, as the document lays it out.
     column.accessor("productName", { header: "Product", cell: ({ row }) => <span className="flex flex-col"><span>{row.original.productName}</span>
       <span className="text-xs text-muted-foreground">{row.original.productCode ?? "No code"}</span></span> }),
-    column.accessor((row) => row.departmentName ?? "", { id: "department", header: "Department", cell: ({ row }) => row.original.departmentName ?? "–" }),
     column.accessor("packingStyle", { header: "Packing style" }),
     column.accessor((row) => row.previousPrice ?? -1, { id: "previous", header: "Previous price", cell: ({ row }) => row.original.previousPrice === null ? "–" : priceIn(row.original.previousPrice, { symbol: row.original.previousCurrencySymbol }) }),
-    column.accessor((row) => row.price ?? -1, { id: "price", header: "Price per pack", cell: ({ row }) => row.original.price === null ? "Not priced"
+    column.accessor((row) => row.price ?? -1, { id: "price", header: "Current price", cell: ({ row }) => row.original.price === null ? "Not priced"
       : priceIn(row.original.price, { name: row.original.currencyName, symbol: row.original.currencySymbol }) }),
     ...(editable ? [column.display({ id: "actions", header: TableMenuHeader, size: 56, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.productName} / ${row.original.packingStyle}`}
       items={[{ id: "edit", label: "Change price", icon: Pencil, require: priceListKeys.edit, onSelect: () => setEditing(row.original) }]} /> })] : []),
