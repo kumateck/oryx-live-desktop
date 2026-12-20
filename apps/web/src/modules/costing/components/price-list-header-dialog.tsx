@@ -8,8 +8,8 @@ import type { WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { usePreparePriceListMutation, useRevisePriceListMutation, useUpdatePriceListMutation } from "../api/price-list-api";
-import { calendarDate, dateOnly, divisionLabel, priceListAudit, priceListDetailPath, priceListHeaderSchema, priceListKeys,
-  type PriceListDetail, type PriceListHeaderValues, type PriceListSummary } from "../lib/price-lists";
+import { calendarDate, dateOnly, priceListAudit, priceListDetailPath, priceListHeaderSchema, priceListKeys,
+  scopeLabel, type PriceListDetail, type PriceListHeaderValues, type PriceListScope, type PriceListSummary } from "../lib/price-lists";
 
 const fields: readonly WizardField<PriceListHeaderValues>[] = [
   { type: InputTypes.TEXT, name: "documentNumber", label: "Document number", required: true },
@@ -21,7 +21,7 @@ const fields: readonly WizardField<PriceListHeaderValues>[] = [
 const correctionFields = fields.filter((field) => "name" in field && (field.name === "documentNumber" || field.name === "revisionReason"));
 
 export function PriceListHeaderDialog({ division, source, editing = false, nextRevisionNumber, onClose, onSaved }: {
-  division: 0 | 1; source: PriceListSummary | PriceListDetail | null; editing?: boolean; nextRevisionNumber?: number; onClose: () => void; onSaved?: () => void;
+  division: PriceListScope; source: PriceListSummary | PriceListDetail | null; editing?: boolean; nextRevisionNumber?: number; onClose: () => void; onSaved?: () => void;
 }) {
   const navigate = useNavigate();
   const correction = editing && source && "correctionOfId" in source && Boolean(source.correctionOfId);
@@ -40,7 +40,8 @@ export function PriceListHeaderDialog({ division, source, editing = false, nextR
   } });
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    const body = { ...values, division, effectiveFrom: dateOnly(values.effectiveFrom),
+    // A new revision always belongs to the master (no division); only an earlier division draft keeps its division.
+    const body = { ...values, ...(editing && division !== null ? { division } : {}), effectiveFrom: dateOnly(values.effectiveFrom),
       previousRevisionId: editing ? source?.previousRevisionId ?? null : source?.id ?? null };
     setMessage("");
     if (editing && source) {
@@ -54,7 +55,7 @@ export function PriceListHeaderDialog({ division, source, editing = false, nextR
     if (typeof result.data === "string") { onClose(); void navigate(priceListDetailPath(result.data)); }
   });
   return <FormDialog allowed={permission.allowed} title={editing ? "Correct revision header" : source ? "New price-list revision" : "Prepare price list"}
-    description={`${divisionLabel(division)}. Each product packing style has its own price per complete pack. Saving prepares a draft for review.`}
+    description={`${scopeLabel(editing ? division : null)}: every product, whatever its department or division. Each product packing style has its own price per complete pack. Saving prepares a draft for review.`}
     form={form} fields={correction ? correctionFields : fields} submitLabel={editing ? "Save correction" : "Prepare revision"}
     busy={preparing.isLoading || revising.isLoading || updating.isLoading} message={message}
     onSubmit={(event) => void submit(event)} onClose={onClose} />;

@@ -80,7 +80,7 @@ Rules:
 - The document cannot be changed on edit.
 - The five quality routes (test results to a QA role, extra material to the QA GM) take exactly one approver, which has to be a role.
 - The same approver cannot be in a workflow twice.
-- Changes apply to requests made afterwards; requests already waiting keep the approvers they were given.
+- A changed approver also takes over the undecided stage of requests already waiting. Decided stages stay as they are, and added or removed stages apply only to requests made afterwards.
 
 ## Changed from oryx-next, and why
 

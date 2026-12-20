@@ -17,6 +17,7 @@ import { useGetApiV1ApprovalMyPendingByModelTypeAndModelIdQuery } from "../api/a
 import { approvalListPath, approvalsPath, audit, decidedElsewhere, decisionPermission, decisionViewPermission, documentLabel, isReadable, type Decision } from "../lib/approval-documents";
 import { approvalSchema } from "../schemas/approval-schema";
 import { ActivityTimeline } from "./activity-timeline";
+import { PriceListReturn } from "@/modules/costing/public";
 import { ApprovalContent } from "./approval-content";
 import { DecisionDialog } from "./decision-dialog";
 
@@ -42,7 +43,8 @@ function Detail({ type, id }: { type: string; id: string }) {
   const rejected = approval.logs.at(-1)?.status === 2 ? approval.logs.at(-1) : null;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`${label}${approval.code ? ` · ${approval.code}` : ""}`} crumbs={[{ label: "My pending approvals", to: approvalsPath }, { label, to: back }, { label: approval.code ?? "Request" }]}
-      actions={<>{allowed(decisionPermission(type, "reject", stockRejectionKind(evidence.data), stpRevisionKind(evidence.data))) ? <Button type="button" variant="outline" className="text-destructive" disabled={block !== null || !evidence.data || evidence.isFetching || !!evidence.error || isProductionStockDocument(type) && stockRejectionKind(evidence.data) === null} onClick={() => { if (evidence.data) setDecision({ kind: "reject", evidence: evidence.data }); }}><X />Reject</Button> : null}
+      actions={<>{type === "CostingPriceList" ? <PriceListReturn id={id} onReturned={() => void navigate(back)} /> : null}
+        {allowed(decisionPermission(type, "reject", stockRejectionKind(evidence.data), stpRevisionKind(evidence.data))) ? <Button type="button" variant="outline" className="text-destructive" disabled={block !== null || !evidence.data || evidence.isFetching || !!evidence.error || isProductionStockDocument(type) && stockRejectionKind(evidence.data) === null} onClick={() => { if (evidence.data) setDecision({ kind: "reject", evidence: evidence.data }); }}><X />Reject</Button> : null}
         {allowed(decisionPermission(type, "approve", null, stpRevisionKind(evidence.data))) ? <Button type="button" disabled={block !== null || !evidence.data || evidence.isFetching || !!evidence.error || isProductionStockDocument(type) && stockRejectionKind(evidence.data) === null} onClick={() => { if (evidence.data) setDecision({ kind: "approve", evidence: evidence.data }); }}><Check />Approve</Button> : null}</>} />
     {evidence.error ? <p role="alert" className="text-sm text-destructive">Decision evidence could not be verified. <Button variant="outline" size="sm" onClick={() => void evidence.refetch()}>Retry evidence</Button></p> : null}
     {block ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">{block}{type === "Payment" && has("CanApprovePayment") ? <> <Link className="underline" to={`/finance/payment-approvals/${encodeURIComponent(id)}`}>Review payment in Finance</Link></> : null}{type === "PerformanceReview" && has("CanViewPerformanceReviews") ? <> <Link className="underline" to={`/hr/performance-reviews/${encodeURIComponent(id)}`}>Review assessment in HR</Link></> : null}{type === "PayrollRun" && has("CanViewPayrollRuns") ? <> <Link className="underline" to={`/hr/payroll-runs/${encodeURIComponent(id)}`}>Review and reconcile payroll in HR</Link></> : null}</p> : null}

@@ -1,18 +1,38 @@
 # Finance costing
 
-Finance & Cashflow → Costing lists division price-list revisions, following the Approved Vendor List document pattern. Each row is a whole division revision. On the revision page, the search above Product pack prices matches product name, code or packing style across all pages. Forms use FormDialog/FormWizard, Select and DatePicker. Printing uses PrintPreviewDialog and the shared print sheet.
+Finance & Cashflow → Costing opens the one **Price List Master**: every product's price per packing style, whatever its department or division, following the Approved Vendor List document pattern. Each row is a whole master revision. The earlier Beta-lactam and Non-beta-lactam lists are kept as read-only pricing history behind "Earlier … list" (shown only when they exist). On the revision page, the search above Product pack prices matches product name, code or packing style across all pages. Forms use FormDialog/FormWizard, Select and DatePicker. Printing uses PrintPreviewDialog and the shared print sheet.
 
 | Page | Route | Access |
 | --- | --- | --- |
-| Price-list revisions | `/finance/costing?division=0` or `division=1` | `CanViewCostingPriceList` |
+| Price List Master revisions | `/finance/costing` | `CanViewCostingPriceList` |
+| Earlier division list (history) | `/finance/costing?division=0` or `division=1` | `CanViewCostingPriceList` |
 | Revision and its pack prices | `/finance/costing/revisions/:id` | `CanViewCostingPriceList` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
+## One Price List Master (2026-12-20)
+
+There is one governed price list, not a Beta list and a Non-Beta list. Department and division are only filters: the
+revision page's "All products / Beta-lactam / Non-beta-lactam" buttons and the Department column narrow what is shown,
+never which prices the revision holds. Customer agreements still take precedence over the master.
+
+- **Prepare Price List Master** starts the first revision. It copies the latest approved Beta-lactam and Non-beta-lactam
+  prices line for line and adds every other packing style unpriced. It must take effect after the latest division list,
+  and it waits while a division revision is still open (the page links to it). Until it is approved and effective, the
+  division lists keep pricing as before.
+- Later revisions copy the latest approved master revision. The server refuses a new revision for a division.
+- Earlier division lists cannot be revised, and once the master exists they cannot be corrected. Their revisions show
+  as Superseded once the master is in force, and remain the record of what applied on earlier dates.
+
+Deploy the backend with its `AddConsolidatedPriceListMaster` migration first; this desktop sends no division on new
+revisions, which the earlier backend rejects.
+
 ## Revisions and dates
 
-Prepare a draft for the division, set the document number, revision number, effective date and reason, then set its pack prices. Only one draft or pending revision can exist per division. The revision source and open-state information come from the server independently of the table's current page and search.
+Prepare a draft, set the document number, revision number, effective date and reason, then set its pack prices. Only one draft or pending revision can exist at a time. The revision source and open-state information come from the server independently of the table's current page and search.
 
-Send for review opens the existing document review workflow. A required `CostingPriceList` approval workflow must be configured first. A reviewer may return it for correction. Confirmed revisions go to their assigned human approval stages. “New revision” copies the latest approved document, including an approved future revision, and requires a later number and effective date.
+Send for review opens the existing document review workflow. A required `CostingPriceList` approval workflow must be configured first. A reviewer may return it for correction. Confirmed revisions go to their assigned human approval stages. Approvers and checkers see price lists whichever production department prepared them; whoever prepared a list may approve it when the approval workflow names them or a role they hold.
+
+An assigned approver can **Return for correction** instead of approving or rejecting, with a required reason. The list goes back to its preparer with its prices kept, can be edited, and is then sent back, checked and approved again by every approver. While it waits for approval it cannot be edited. “New revision” copies the latest approved document, including an approved future revision, and requires a later number and effective date.
 
 Use **Correct revision** on an approved revision to prepare a correction to its header or pack prices. The correction keeps the revision number and effective date. Submit it for review and approval. The approved document and prices continue to apply while the correction is in progress. Final approval publishes the corrected copy under the original revision, with the earlier prices retained for historical reporting.
 
@@ -24,11 +44,11 @@ Use **Delete revision** from the row or revision menu to remove it from use, inc
 
 Every line is one **product + packing style**, priced per complete pack. A 100 ml bottle and a carton of 24 bottles have separate amounts; one style never borrows another's price. “Priced in” chooses the line's configured currency. Amounts are stored exactly as entered, without conversion. The saved currency name and symbol are snapshots and appear beside current/previous amounts and in print.
 
-The initial draft includes active packing styles in the division. Legacy product prices seed only a product with exactly one active style; styles on multi-style products start unpriced. Subsequent revisions copy the predecessor. Add a newly introduced style with “Add product pack”, whose choices search product name, code and style within the revision's division. Mark unwanted styles “Leave this packing style unpriced”.
+The first master draft carries the division lists' prices and every other active packing style (a division that never had a list seeds legacy product prices only for single-style products). Subsequent revisions copy the predecessor. Add a newly introduced style with “Add product pack”, whose choices search product name, code and style across every product and show its department. Mark unwanted styles “Leave this packing style unpriced”.
 
-Customer-specific agreements still take precedence. Once a division has an effective approved list, an absent or unpriced style cannot fall back to a different style or old product price. Before the first approved revision becomes effective, legacy pricing remains available. New quotation/order lines retain their chosen amount and revision reference. Orders with a saved amount/currency carry them into fulfilment; migrated historical invoices retain their prior amounts.
+Customer-specific agreements still take precedence. Once a master (or, before it, a division) revision is effective, an absent or unpriced style cannot fall back to a different style or old product price. Before the first approved revision becomes effective, legacy pricing remains available. New quotation/order lines retain their chosen amount and revision reference. Orders with a saved amount/currency carry them into fulfilment; migrated historical invoices retain their prior amounts.
 
-The product details link to pack prices in Finance instead of showing a potentially stale product-level amount. Older direct price-setting endpoints refuse price changes once a division has revision documents.
+The product details link to pack prices in Finance instead of showing a potentially stale product-level amount. Older direct price-setting endpoints refuse price changes once the master or the product's division has revision documents.
 
 ## Printing
 
@@ -38,6 +58,6 @@ The Print action has its own permission and requests only the selected document 
 
 The price-list keys are under Finance → Costing. Assign `CanCorrectCostingPriceList` to roles that can prepare corrections and `CanDeleteCostingPriceList` to roles that can remove revisions. Corrections use the existing edit, submit, review and approval permissions for subsequent steps.
 
-Deploy the backend and additive migrations before this desktop change. Existing `ManageCosting` roles receive view/create/edit/revise/submit/print grants with the same access types. Review/return/approve/reject are new oversight tasks granted to nobody by the migration; configure these and the required approval stages through the existing access/workflow settings. Customer agreement management keeps its existing permission and behavior.
+Deploy the backend and additive migrations before this desktop change. Existing `ManageCosting` roles receive view/create/edit/revise/submit/print grants with the same access types. `CanReturnCostingPriceListApproval` (return during approval) is granted to every role that holds `CanRejectCostingPriceList`. Review/return/approve/reject are new oversight tasks granted to nobody by the migration; configure these and the required approval stages through the existing access/workflow settings. Customer agreement management keeps its existing permission and behavior.
 
 The list reads are scalar projections with server search and pagination. They do not fetch warehouse, equipment, inventory or BOM graphs. Only explicit print loads all snapshot lines of the selected revision. The legacy product price lookup also now uses a narrow projection, stable ordering, search, department/currency and optional division filters.

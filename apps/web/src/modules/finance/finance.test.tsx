@@ -43,7 +43,7 @@ function open(path: string, permissions = ["CanViewPayments", "CanApprovePayment
 }
 afterEach(() => { cleanup(); forgetSession(); });
 it("validates money, selected documents and positive conversion rates without dropping zero enums", () => {
-  expect(paymentReviewProblem({ ...payment(), recordedBy: { id: testUserId } }, testUserId)).toContain("you recorded");
+  expect(paymentReviewProblem({ ...payment(), recordedBy: { id: testUserId } }, testUserId)).toBeNull();
   expect(paymentReviewProblem({ ...payment(), status: PaymentStatus.Approved }, testUserId)).toContain("no longer pending");
   expect(paymentFormSchema.safeParse({ amount: -1 }).success).toBe(false);
   expect(rateSchema.safeParse({ currency: { value: "usd", label: "USD" }, rate: 0, effectiveDate: new Date() }).success).toBe(false);
@@ -78,9 +78,9 @@ it("refuses changed payment evidence and no longer assigned records", async () =
   await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Approve stage" }));
   expect((await screen.findByRole("alert")).textContent).toContain("no longer assigned"); expect(page.writes()).toHaveLength(0);
 });
-it("hides stage actions for the recorder", async () => {
+it("offers the stage to a recorder the workflow names", async () => {
   const page = open("/finance/payment-approvals/pay1"); page.state.payment.recordedBy = { id: testUserId };
-  await screen.findByText("You cannot review a payment or receipt you recorded."); expect(screen.queryByRole("button", { name: "Approve stage" })).toBeNull(); expect(page.writes()).toHaveLength(0);
+  expect(await screen.findByRole("button", { name: "Approve stage" })).toBeTruthy();
 });
 it("keeps pending status and payment direction filters explicit", async () => {
   const user = userEvent.setup(); const page = open("/finance/payments?status=0&entry=payment");

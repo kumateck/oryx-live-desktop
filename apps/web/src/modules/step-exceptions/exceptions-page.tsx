@@ -14,7 +14,7 @@ import { exceptionPermissions, ExceptionStatus, exceptionsSchema, exceptionStatu
 const column = dataTableColumns<StepException>();
 const none: StepException[] = [];
 
-/** Batch steps signed, or waiting to be signed, by someone who was off shift or not trained. Nobody decides on their own request. */
+/** Batch steps signed, or waiting to be signed, by someone who was off shift or not trained. People decide on their own request only when the approval workflow names them. */
 export function StepExceptionsPage() {
   const [all, setAll] = useState(false);
   const table = useServerTable({ resetKey: all ? "all" : "waiting" });
