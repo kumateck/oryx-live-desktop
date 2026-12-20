@@ -40,6 +40,7 @@ export const generatedTagTypes = [
   "collection/package-style",
   "collection/uom",
   "commercial-transaction",
+  "commercial-transaction/customer-order",
   "commercial-transaction/pending-customer",
   "commercial-transaction/pending-packing-list",
   "commercial-transaction/preview",
