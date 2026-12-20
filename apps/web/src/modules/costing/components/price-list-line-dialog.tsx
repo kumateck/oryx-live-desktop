@@ -36,12 +36,13 @@ export function PriceListLineDialog({ revision, line, onClose, onSaved }: {
   } });
   const unpriced = useWatch({ control: form.control, name: "unpriced" });
   const loader = useCallback<SelectLoader>(async (search, page, signal) => {
-    const request = load({ ...priceListAudit, division: revision.division, searchQuery: search, page, pageSize: 20 });
+    // The master offers every product; an earlier division draft only its own division's.
+    const request = load({ ...priceListAudit, ...(revision.division === null ? {} : { division: revision.division }), searchQuery: search, page, pageSize: 20 });
     signal.addEventListener("abort", () => request.abort(), { once: true });
     const result = await request.unwrap();
     const parsed = packingOptionSchema.array().parse(result.data ?? []);
     return { options: parsed.map((item) => ({ value: `${item.productId}/${item.productPackingId}`,
-      label: `${item.productCode ?? ""} · ${item.productName} / ${item.packingStyle}` })),
+      label: `${item.productCode ?? ""} · ${item.productName} / ${item.packingStyle}${item.departmentName ? ` (${item.departmentName})` : ""}` })),
       hasNext: (result.pageIndex ?? page) < (result.pageCount ?? page), hasPrevious: page > 1 };
   }, [load, revision.division]);
   const fields = useMemo<readonly WizardField<Values>[]>(() => [

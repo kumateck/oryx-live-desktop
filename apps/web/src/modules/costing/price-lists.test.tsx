@@ -26,13 +26,15 @@ const product = "10000000-0000-4000-8000-000000000003";
 const currency = "10000000-0000-4000-8000-000000000004";
 const dollars = "10000000-0000-4000-8000-000000000005";
 const correctionId = "10000000-0000-4000-8000-000000000006";
-const revision = { id, division: 1, documentNumber: "FIN/PL/001", revisionNumber: 21, previousRevisionId: null,
+const revision = { id, division: null, documentNumber: "FIN/PL/001", revisionNumber: 21, previousRevisionId: null,
   supersedesRevision: 20, effectiveFrom: "2026-12-01T00:00:00Z", revisionReason: "Packaging review", status: 4,
   stage: "Draft", reviewStatus: null, version: 3, lineCount: 2, preparedBy: "Price Officer", createdAt: "2026-11-21T12:00:00Z", approvedAt: null,
   preparedBySignatory: null, checkedBy: null, approvedBy: null };
 const line = { id: "line1", productId: product, productPackingId: packing, packingStyle: "24 x 100 ml bottles", productCode: "FP001", productName: "Suspension",
   price: 240, previousPrice: 220, previousCurrencySymbol: "GHS", priceUoM: "pack", currencyId: currency, currencyName: "Cedi", currencySymbol: "GHS" };
 interface Call { method: string; path: string; query: string; body: object | null }
+let openDivisionRevisionId: string | null = null;
+afterEach(() => { openDivisionRevisionId = null; });
 function open(address: string, permissions: string[], stage: object = revision, paged = false) {
   const backend = stubBackend({ permissions }); const session = backend.fetcher.getMockImplementation();
   rememberSession(); const calls: Call[] = [];
@@ -43,7 +45,8 @@ function open(address: string, permissions: string[], stage: object = revision, 
     calls.push({ method: input.method, path, query: url.search, body: input.body ? await input.clone().json() : null });
     if (path === "/api/v1/collection") return Response.json({ Currency: [{ id: currency, name: "Cedi", symbol: "GHS" }, { id: dollars, name: "US Dollar", symbol: "$" }] });
     if (path === "/api/v1/costing/price-lists") return Response.json({ data: deleted ? [] : [stage], pageIndex: 1, pageCount: 1, totalRecordCount: deleted ? 0 : 1,
-      latestApproved: deleted ? null : { ...stage, status: 1, stage: "Current" }, openRevisionId: null, nextRevisionNumber: 22 });
+      latestApproved: deleted ? null : { ...stage, status: 1, stage: "Current" }, openRevisionId: null, nextRevisionNumber: 22,
+      hasDivisionHistory: true, openDivisionRevisionId });
     if (path.endsWith("/lines") && input.method === "GET") {
       const other = { ...line, id: "line2", productPackingId: "other", productCode: "FP002", productName: "Capsules", packingStyle: "100 ml bottle", price: 12 };
       const pageIndex = Number(url.searchParams.get("page") ?? "1");
@@ -81,15 +84,48 @@ it("requires the price-list view key and never infers it from agreement manageme
   expect(editablePriceList(priceListSummarySchema.parse(revision))).toBe(true);
   expect(editablePriceList(priceListSummarySchema.parse({...revision,status:1}))).toBe(false);
 });
-it("loads paged division summaries and offers a revision with its own permission", async () => {
-  const calls=open("/finance/costing?division=1",[priceListKeys.view,priceListKeys.revise]);
+it("loads the Price List Master without a division and offers a revision with its own permission", async () => {
+  const calls=open("/finance/costing",[priceListKeys.view,priceListKeys.revise]);
   expect(await screen.findByText("Rev. 21")).toBeTruthy();
+  expect(screen.getByRole("heading",{name:"Price List Master"})).toBeTruthy();
   expect(screen.getByRole("button",{name:"New revision"})).toBeTruthy();
-  expect(calls.find(call=>call.path==="/api/v1/costing/price-lists")?.query).toContain("division=1");
+  expect(calls.find(call=>call.path==="/api/v1/costing/price-lists")?.query).not.toContain("division");
   expect(calls.some(call=>call.path.endsWith("/lines") || call.path.endsWith("/print") || call.path.includes("/product/"))).toBe(false);
   await userEvent.click(screen.getByRole("button",{name:"New revision"}));
   const dialog=await screen.findByRole("dialog");
   expect(await within(dialog).findByDisplayValue("22")).toBeTruthy();
+});
+it("prepares a new revision for the master, never for a division", async () => {
+  const calls=open("/finance/costing",[priceListKeys.view,priceListKeys.revise]);
+  await userEvent.click(await screen.findByRole("button",{name:"New revision"}));
+  const dialog=await screen.findByRole("dialog");
+  await userEvent.type(within(dialog).getByRole("textbox",{name:/Revision reason/}),"Annual review");
+  await userEvent.click(within(dialog).getByRole("button",{name:"Prepare revision"}));
+  await waitFor(()=>expect(calls.find(call=>call.method==="POST")).toMatchObject({ path:"/api/v1/costing/price-lists/revise" }));
+  expect(calls.find(call=>call.method==="POST")?.body).toMatchObject({ previousRevisionId:id, revisionNumber:22 });
+  expect(calls.find(call=>call.method==="POST")?.body).not.toHaveProperty("division");
+});
+it("shows an earlier division list as history with no way to prepare one", async () => {
+  const calls=open("/finance/costing?division=1",[priceListKeys.view,priceListKeys.create,priceListKeys.revise],{ ...revision, division:1, status:1, stage:"Superseded" });
+  expect(await screen.findByText("Rev. 21")).toBeTruthy();
+  expect(screen.getByRole("heading",{name:"Earlier division price list"})).toBeTruthy();
+  expect(calls.find(call=>call.path==="/api/v1/costing/price-lists")?.query).toContain("division=1");
+  expect(screen.queryByRole("button",{name:/New revision|Prepare/})).toBeNull();
+  await userEvent.click(screen.getByRole("button",{name:"Price List Master"}));
+  await waitFor(()=>expect(calls.filter(call=>call.path==="/api/v1/costing/price-lists").at(-1)?.query).not.toContain("division"));
+});
+it("waits for an open division revision before the first master is prepared", async () => {
+  openDivisionRevisionId="10000000-0000-4000-8000-000000000009";
+  open("/finance/costing",[priceListKeys.view,priceListKeys.create,priceListKeys.revise]);
+  expect(await screen.findByText(/An earlier division revision is still open/)).toBeTruthy();
+  expect(screen.queryByRole("button",{name:/New revision|Prepare/})).toBeNull();
+});
+it("filters the master's prices by division without changing the revision", async () => {
+  const calls=open(`/finance/costing/revisions/${id}`,[priceListKeys.view]);
+  await screen.findByText("GHS 240.00");
+  await userEvent.click(screen.getByRole("button",{name:"Non-beta-lactam"}));
+  await waitFor(()=>expect(calls.some(call=>call.path.endsWith("/lines") && new URLSearchParams(call.query).get("division")==="1")).toBe(true));
+  expect(calls.some(call=>call.method!=="GET")).toBe(false);
 });
 it("shows pack-specific prices and hides writes and print without their own keys", async () => {
   const calls=open(`/finance/costing/revisions/${id}`,[priceListKeys.view]);
@@ -118,21 +154,21 @@ it("searches all product packs by code, syncs the header, and returns to the fir
 });
 
 it.each(["Scheduled", "Current", "Superseded"])("deletes a %s revision after confirmation and refreshes the list", async (stage) => {
-  const calls = open("/finance/costing?division=1", [priceListKeys.view, priceListKeys.delete], { ...revision, status: 1, stage });
+  const calls = open("/finance/costing", [priceListKeys.view, priceListKeys.delete], { ...revision, status: 1, stage });
   await screen.findByText("Rev. 21");
   await openMenu("Actions for revision 21");
   await userEvent.click(await screen.findByRole("menuitem", { name: "Delete revision" }));
   const dialog = await screen.findByRole("dialog", { name: "Delete revision 21?" });
   expect(calls.some((call) => call.method === "DELETE")).toBe(false);
   await userEvent.click(within(dialog).getByRole("button", { name: "Delete revision" }));
-  expect(await screen.findByText("No price-list revisions yet")).toBeTruthy();
+  expect(await screen.findByText("No Price List Master revisions yet")).toBeTruthy();
   expect(calls.find((call) => call.method === "DELETE")).toMatchObject({
     path: `/api/v1/costing/price-lists/${id}`, query: "?version=3",
   });
 });
 
 it("hides deletion and correction on an approved revision without their own permissions", async () => {
-  const calls = open("/finance/costing?division=1", [priceListKeys.view, priceListKeys.edit],
+  const calls = open("/finance/costing", [priceListKeys.view, priceListKeys.edit],
     { ...revision, status: 1, stage: "Current" });
   await screen.findByText("Rev. 21");
   expect(screen.queryByRole("button", { name: "Actions for revision 21" })).toBeNull();
