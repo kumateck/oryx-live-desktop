@@ -12,8 +12,8 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { ReviewPanel } from "@/shared/reviews/review-panel";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { usePriceListPrintQuery, usePriceListQuery, useSubmitPriceListMutation } from "../api/price-list-api";
-import { divisionLabel, editablePriceList, listStatus, priceListAudit, priceListDetailPath, priceListDetailSchema, priceListKeys, priceListModel,
-  priceListPrintSchema, priceListRoot, priceListTone } from "../lib/price-lists";
+import { editablePriceList, listStatus, priceListAudit, priceListDetailPath, priceListDetailSchema, priceListKeys, priceListModel,
+  priceListPrintSchema, priceListRoot, priceListTone, scopeLabel, scopePath } from "../lib/price-lists";
 import { PriceListHeaderDialog } from "./price-list-header-dialog";
 import { PriceListCorrectionDialog } from "./price-list-correction-dialog";
 import { PriceListDeleteDialog } from "./price-list-delete-dialog";
@@ -76,12 +76,14 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
   const title = revision.correctionOfId ? `Correction to revision ${revision.revisionNumber}` : `Revision ${revision.revisionNumber}`;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<>{evidence ? null : <PriceListReturn id={id} />}<TableMenu label={`Actions for ${title}`} items={actions} /></>} />
+    {revision.division !== null ? <p className="text-sm text-muted-foreground">This earlier division list is kept as pricing history.
+      Prices are now kept in the one <Link className="text-primary underline underline-offset-2" to={priceListRoot}>Price List Master</Link>.</p> : null}
     {!evidence && revision.status !== listStatus.approved ? <MissingApprovalNotice type="CostingPriceList" /> : null}
     <section aria-label="Revision" className="space-y-3 rounded-lg border bg-card p-4">
       <div className="flex flex-wrap items-center gap-2"><Badge variant={priceListTone(revision.stage)}>{revision.stage}</Badge>
         {!evidence && revision.status === listStatus.pending ? <ApprovalAssignee modelType={priceListModel} modelId={id} /> : null}</div>
       <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {[{ label: "Document No.", value: revision.documentNumber }, { label: "Division", value: divisionLabel(revision.division) },
+        {[{ label: "Document No.", value: revision.documentNumber }, { label: "Price list", value: scopeLabel(revision.division) },
           { label: "Supersedes", value: revision.supersedesRevision ?? "–" }, { label: "Effective from", value: formatDate(revision.effectiveFrom) },
           { label: "Prepared by", value: revision.preparedBy ?? "–" }, { label: "Approved", value: formatDate(revision.approvedAt) ?? "–" }]
           .map((fact) => <div key={fact.label} className="min-w-0"><dt className="text-xs text-muted-foreground">{fact.label}</dt><dd className="text-sm">{fact.value}</dd></div>)}
@@ -102,7 +104,7 @@ export function PriceListDetailPage({ recordId, evidence = false }: { recordId?:
     {editing ? <PriceListHeaderDialog division={revision.division} source={revision} editing onClose={() => setEditing(false)} onSaved={refresh} /> : null}
     {correcting ? <PriceListCorrectionDialog revision={revision} onClose={() => setCorrecting(false)} /> : null}
     {deleting ? <PriceListDeleteDialog revision={revision} onClose={() => setDeleting(false)}
-      onDeleted={() => void navigate(`${priceListRoot}?division=${revision.division}`, { replace: true })} /> : null}
+      onDeleted={() => void navigate(scopePath(revision.division), { replace: true })} /> : null}
     {printing ? <PrintFromServer id={id} onClose={() => setPrinting(false)} /> : null}
   </article>;
 }
