@@ -120464,6 +120464,14 @@
             }
           },
           {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -121042,6 +121050,21 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Products.Division"
             }
           },
           {
@@ -206659,6 +206682,18 @@
           "packingStyle": {
             "type": "string",
             "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "division": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Products.Division"
           }
         },
         "additionalProperties": false
@@ -206900,6 +206935,18 @@
           "currencySymbol": {
             "type": "string",
             "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productDivision": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Products.Division"
           }
         },
         "additionalProperties": false
@@ -207110,6 +207157,14 @@
           "nextRevisionNumber": {
             "type": "integer",
             "format": "int32"
+          },
+          "hasDivisionHistory": {
+            "type": "boolean"
+          },
+          "openDivisionRevisionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false
