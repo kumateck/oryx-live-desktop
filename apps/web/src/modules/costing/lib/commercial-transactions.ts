@@ -4,12 +4,27 @@ import { costingPath } from "./costing";
 /** Costing tabs 1 and 2 of the Final Finished Goods Processes document. */
 export const commercialKeys = {
   view: "CanViewCommercialTransactions", create: "CanCreateCommercialTransaction", cancel: "CanCancelCommercialTransaction",
+  // The PFI, invoice and customer PO steps use the keys of the same tasks on the earlier proforma flow.
+  generatePfi: "CanGenerateProformaInvoice", generateInvoice: "CanCreateInvoice", sendPfi: "CanSendProformaInvoice",
+  viewPfi: "CanViewProformaInvoice", viewInvoice: "CanViewInvoice", recordPo: "CanVerifyFinishedGoodsCustomerPo",
+  approve: "CanApproveCommercialTransaction", reject: "CanRejectCommercialTransaction",
 } as const;
 export const pendingPath = `${costingPath}/pending`;
 export const transactionsPath = `${costingPath}/transactions`;
+export const customerOrdersPath = `${costingPath}/customer-orders`;
+export const approvedOrdersPath = `${customerOrdersPath}/approved`;
+export const customerOrderPath = (id: string) => `${customerOrdersPath}/${encodeURIComponent(id)}`;
 export const commercialAudit = { module: "Finance", subModule: "Costing" } as const;
-export const transactionStatus = { priced: 0, cancelled: 1 } as const;
-export const transactionStatusLabel = (status: number) => status === transactionStatus.cancelled ? "Cancelled" : "Priced";
+export const transactionStatus = { priced: 0, cancelled: 1, documented: 2, pfiSent: 3, awaitingApproval: 4, approved: 5 } as const;
+const statusLabels: Record<number, string> = { 0: "Priced", 1: "Cancelled", 2: "PFI and invoice generated", 3: "PFI sent", 4: "Awaiting approval", 5: "Approved" };
+export const transactionStatusLabel = (status: number) => statusLabels[status] ?? "Unknown";
+/**
+ * A step that reads the transaction's detail (`GET commercial-transactions/{id}`, CanViewCommercialTransactions) needs that key as well
+ * as its own: printing the PFI or invoice, recording the PO, and the approval document.
+ */
+export const withDetail = (key: string) => ({ kind: "all" as const, permissions: [key, commercialKeys.view] });
+/** Until the customer's PO is reconciled the transaction can still be cancelled. */
+export const cancellable = (status: number) => status === transactionStatus.priced || status === transactionStatus.documented || status === transactionStatus.pfiSent;
 export const priceSourceLabel = (source: number | null) =>
   source === 0 ? "Customer agreement" : source === 1 ? "Price List Master" : source === 2 ? "Product price" : "Not priced";
 
@@ -18,7 +33,7 @@ const number = z.number().nullish().transform((value) => value ?? null);
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
 export const batchSchema = z.object({ batchNumber: text, manufacturingDate: text, expiryDate: text, packs: z.number() });
 export const lineSchema = z.object({
-  packingListId: z.string(), packingListReference: text, productId: z.string(), productCode: text, productName: text,
+  lineId: text, packingListId: z.string(), packingListReference: text, productId: z.string(), productCode: text, productName: text,
   productPackingId: z.string(), packingStyle: text, departmentName: text, packs: z.number(), batches: list(batchSchema),
   unitPrice: number, discountPercent: z.number().nullish().transform((value) => value ?? 0), amount: number, currencyId: text,
   currencySymbol: text, currencyName: text, priceSource: number, priceSourceReference: text, problem: text,
@@ -36,9 +51,14 @@ export const previewSchema = z.object({
 export const summarySchema = z.object({
   id: z.string(), code: z.string(), status: z.number(), customerId: z.string(), customerName: text, createdAt: z.string(),
   createdBy: text, pricedAt: z.string(), packingListCount: z.number(), totalPacks: z.number(), totals: list(totalSchema), version: z.number(),
+  pfiCode: text, invoiceCode: text, pfiSentAt: text, customerPoNumber: text, customerPoDate: text, approvedAt: text, rejectedAt: text, rejectionReason: text,
 });
 export const detailSchema = summarySchema.extend({
   notes: text, cancelledAt: text, cancellationReason: text, lines: list(lineSchema),
+  customerAddress: text, customerEmail: text, customerPhone: text, pfiGeneratedAt: text, pfiGeneratedBy: text,
+  invoiceGeneratedAt: text, invoiceGeneratedBy: text, pfiSentBy: text, customerPoAttachmentId: text, customerPoAttachmentName: text,
+  customerPoAttachmentLink: text, customerPoNotes: text, customerPoReconciledAt: text, customerPoReconciledBy: text,
+  attachments: list(z.object({ id: z.string(), name: text, reference: text, link: text })),
   packingLists: list(z.object({ id: z.string(), reference: text, departments: list(z.string()), totalPacks: z.number(),
     changed: z.boolean().nullish().transform((value) => value ?? false) })),
 });
@@ -62,4 +82,19 @@ export function productTotals(lines: readonly CommercialLine[]) {
   }
   return [...byProduct.values()].map((entry) => ({ ...entry, lists: entry.lists.size }))
     .sort((left, right) => left.product.localeCompare(right.product) || left.packingStyle.localeCompare(right.packingStyle));
+}
+
+export const customerPoSchema = z.object({
+  customerPoNumber: z.string().trim().min(1, "Enter the customer's PO number").max(100, "Keep the PO number within 100 characters"),
+  customerPoDate: z.date({ message: "Choose the PO date" }).refine((value) => value <= new Date(), "The PO date cannot be in the future"),
+  notes: z.string().max(2000, "Keep the notes within 2,000 characters"),
+});
+export type CustomerPoValues = z.infer<typeof customerPoSchema>;
+export const rejectSchema = z.object({ comments: z.string().trim().min(1, "Give the reason for rejecting").max(1000, "Keep the reason within 1,000 characters") });
+export const approveSchema = z.object({ comments: z.string().max(1000, "Keep the comment within 1,000 characters") });
+
+/** The PO lines a matching purchase order carries: every PFI line once, with its packs, price and currency. */
+export function matchingPoLines(lines: readonly CommercialLine[], packs: ReadonlyMap<string, number>) {
+  return lines.flatMap((line) => line.lineId && line.unitPrice !== null && line.currencyId
+    ? [{ lineId: line.lineId, packs: packs.get(line.lineId) ?? line.packs, unitPrice: line.unitPrice, currencyId: line.currencyId }] : []);
 }

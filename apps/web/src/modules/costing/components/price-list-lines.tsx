@@ -30,8 +30,9 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
   const editable = !readOnly && editablePriceList(revision) && has(priceListKeys.edit);
   const [editing, setEditing] = useState<PriceListLine | "new" | null>(null);
   const columns = useMemo(() => column.columns([
-    column.accessor((row) => row.productCode ?? "", { id: "code", header: "Product code", size: 120 }),
-    column.accessor("productName", { header: "Product" }),
+    // Name over code, as the document lays it out.
+    column.accessor("productName", { header: "Product", cell: ({ row }) => <span className="flex flex-col"><span>{row.original.productName}</span>
+      <span className="text-xs text-muted-foreground">{row.original.productCode ?? "No code"}</span></span> }),
     column.accessor((row) => row.departmentName ?? "", { id: "department", header: "Department", cell: ({ row }) => row.original.departmentName ?? "–" }),
     column.accessor("packingStyle", { header: "Packing style" }),
     column.accessor((row) => row.previousPrice ?? -1, { id: "previous", header: "Previous price", cell: ({ row }) => row.original.previousPrice === null ? "–" : priceIn(row.original.previousPrice, { symbol: row.original.previousCurrencySymbol }) }),

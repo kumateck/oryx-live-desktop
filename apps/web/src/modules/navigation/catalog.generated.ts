@@ -235,6 +235,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-and-cashflow.customer-purchase-orders",
+        "label": "Customer Purchase Orders",
+        "path": "/finance/costing/customer-orders",
+        "permissions": [
+          "CanViewProformaInvoice"
+        ]
+      },
+      {
         "id": "finance-and-cashflow.proforma-invoice",
         "label": "Proforma Invoice",
         "path": "/crm/proforma-invoice",
