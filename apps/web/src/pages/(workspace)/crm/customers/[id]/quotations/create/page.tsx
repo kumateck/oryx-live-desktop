@@ -1,5 +1,5 @@
-import { CreateQuotationPage } from "@/modules/customers/components/quotation-pages";
+import { CustomerCreateQuotationPage } from "@/modules/customers/components/customer-quotation-create";
 
 export default function CreateQuotationRoute() {
-  return <CreateQuotationPage />;
+  return <CustomerCreateQuotationPage />;
 }

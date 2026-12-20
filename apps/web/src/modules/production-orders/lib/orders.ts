@@ -3,7 +3,7 @@ import { splitPacking } from "@/modules/customers/lib/customers";
 export const ordersPath = "/crm/production-order";
 export const orderPath = (id: string) => `${ordersPath}/${id}`;
 export const audit = { module: "Finished Goods Warehouse", subModule: "Production Orders" } as const;
-export const orderPermissions = { view: "CanViewOrder", convert: "ConvertCustomerQuotation", generatePackingList: "CanGeneratePackingList", edit: "CanEditOrder" } as const;
+export const orderPermissions = { view: "CanViewOrder", convert: "ConvertCustomerQuotation", generatePackingList: "CanGeneratePackingList", editPackingList: "CanEditPackingList", edit: "CanEditOrder" } as const;
 /** The numbers are the server's. */
 export type OrderStatus = 0 | 1 | 2;
 export const orderStatuses: readonly OrderStatus[] = [0, 1, 2];

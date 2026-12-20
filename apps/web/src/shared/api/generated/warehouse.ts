@@ -4261,10 +4261,27 @@ export type DomainEntitiesProductsProductionProductionActivityStepDto = {
   order?: number;
   isCritical?: boolean;
 };
+export type DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto = {
+  id?: string;
+  previousPhysicalCount?: number;
+  previousReceived?: number;
+  previousQuarantined?: number;
+  previousDamaged?: number;
+  previousRejected?: number;
+  physicalCount?: number;
+  received?: number;
+  quarantined?: number;
+  damaged?: number;
+  rejected?: number;
+  reason?: string | null;
+  adjustedBy?: string | null;
+  adjustedAt?: string;
+};
 export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
   createdAt?: string;
+  approvalRejectedAt?: string | null;
   transferNoteNumber?: string | null;
   fromWarehouse?: DomainEntitiesWarehousesWarehouseDto;
   toWarehouse?: DomainEntitiesWarehousesWarehouseDto;
@@ -4293,10 +4310,18 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   holdReason?: string | null;
   qualityReleased?: boolean;
   pendingAllocatedQuantity?: number;
+  physicalCount?: number | null;
+  quarantinedAtReceipt?: number;
+  damagedAtReceipt?: number;
+  rejectedAtReceipt?: number;
+  acceptedAt?: string | null;
+  receivedByName?: string | null;
+  departmentName?: string | null;
+  receiptAdjustments?:
+    DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto[] | null;
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
-  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesWarehousesDistributedFinishedProductStatus = 0 | 1;
 export type DomainEntitiesWarehousesDistributedFinishedProductDto = {

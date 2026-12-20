@@ -12,7 +12,7 @@ it("lists customers, quotations, customer orders and production orders under CRM
   expect(entries("production-planning").map((item) => item.path)).not.toContain("/crm/production-order");
   expect(entries("crm").map((item) => [item.path, item.permissions])).toEqual([
     ["/crm/customers", ["CanViewCustomers", "ViewCustomerCreditStatus", "ViewCustomerQuotations"]],
-    ["/crm/production-order", ["CanViewOrder"]],
+    ["/crm/production-order", ["ViewCustomerQuotations"]],
     ["/crm/department-orders", ["CanViewOrder"]],
   ]);
   expect(entries("crm").map((item) => item.label)).toEqual(["Customer Management", "Customer Orders", "Production Orders"]);
