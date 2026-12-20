@@ -86,26 +86,22 @@ it("opens the Customer Purchase Order tabs with the PFI view key, and the approv
 it("generates the PFI from a priced transaction with its version, and offers it only with the PFI key", async () => {
   const calls = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.generatePfi], transactionStatus.priced);
   await screen.findByText("CT-261220-001");
-  await openMenu("Actions");
-  await userEvent.click(await screen.findByRole("menuitem", { name: "Generate PFI" }));
-  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Generate PFI" }));
+  // The PDF shows the steps as buttons on the transaction; a click generates the document.
+  await userEvent.click(await screen.findByRole("button", { name: "Generate PFI" }));
   await waitFor(() => expect(posted(calls, "/pfi")?.body).toEqual({ version: 3 }));
   cleanup(); forgetSession();
   const denied = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.cancel], transactionStatus.priced);
   await screen.findByText("CT-261220-001");
-  await openMenu("Actions");
-  expect(await screen.findByRole("menuitem", { name: "Cancel transaction" })).toBeTruthy();
-  expect(screen.queryByRole("menuitem", { name: "Generate PFI" })).toBeNull();
+  expect(await screen.findByRole("button", { name: "Cancel" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Generate PFI" })).toBeNull();
   expect(posted(denied, "/pfi")).toBeUndefined();
 });
 
 it("generates the invoice after the PFI, only with the invoice key", async () => {
   const calls = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.generateInvoice], transactionStatus.priced, { pfiCode: "PFI-261220-001" });
   await screen.findByText("CT-261220-001");
-  await openMenu("Actions");
-  expect(screen.queryByRole("menuitem", { name: "Generate PFI" })).toBeNull();
-  await userEvent.click(await screen.findByRole("menuitem", { name: "Generate invoice" }));
-  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Generate invoice" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Generate Invoice" }));
+  expect(screen.queryByRole("button", { name: "Generate PFI" })).toBeNull();
   await waitFor(() => expect(posted(calls, "/invoice")?.body).toEqual({ version: 3 }));
 });
 

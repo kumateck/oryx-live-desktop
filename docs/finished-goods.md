@@ -91,6 +91,33 @@ Import the contract with `bun scripts/import-packing-list-revisions.ts EXPORT.js
 `b8274c40713cc0f88dc1b39f1bfc1d4a4340530e2acaba460807e4eb8ad018b3`. The amendment call is declared in the
 customer API alongside the other quotation calls.
 
+## Packing Lists and shipping (20 December 2026)
+
+The founder's process document is the specification for these pages.
+
+- **Packing Lists** (`/crm/allocations`, `fg-dispatch/components/packing-lists-page.tsx`; `?type=1` keeps the
+  approved-allocations list). A customer filter, department tabs with All first, and the columns PL Ref, Customer, Date,
+  Dept, Total Packs and Status (Draft, Submitted, Costed, Loaded, Dispatched, Delivered, Cancelled). Row actions: Print and
+  View Details (`CanViewPackingList`), and while the list is a draft or submitted, Edit (`CanEditPackingList`) and Cancel
+  (`CanCancelFinishedGoodsAllocation`, with a reason).
+- **New Customer Packing List (Per Department)** (`CanGeneratePackingList`): customer, department, the department's
+  customer request (CPO) and date load the request's products as cards (Available / Requested; no stock disables the
+  card). Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
+  packs per shipper, shippers, loose, total packs). A product subtotal preview and summary follow. **Save as Draft** keeps
+  the list and reserves its packs; **Submit to Costing** starts its approval. A FEFO exception reason is asked for only
+  when a later-expiring batch is packed before an earlier one, because the server requires it; the document does not
+  show this field. Editing sends `packingListId` to the request picker so the list's own packs count as available.
+- The older Generate packing list dialog on a customer order has no draft step, so it always submits.
+- **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Approved Transactions Ready for
+  Loading (Create Loading Record: vehicle, container, a loading supervisor chosen from active users, driver name and
+  phone, loaded packs per line, a reason for each shortage; `CanLoadFinishedGoods`), Loading Records & Container Capacity
+  (Generate Waybill with the delivery method; `CanCreateWaybillForFgw`), Waybills, Dispatch & Delivery Confirmation
+  (Print; Dispatch, `CanDispatchFinishedGoods`; Record POD with one of the five statuses, `CanDeliverFinishedGoods`) and
+  Batch Substitution (history with `CanViewBatchSubstitutions`; Record with `CanRequestBatchSubstitution`; Approve and
+  Reject with their own keys, which are granted to nobody until an administrator assigns them). The first three tabs
+  need `CanViewFinishedGoodsShipping`. Container capacity is the vehicle and container reference only; nothing is
+  calculated.
+
 ## Ownership and regeneration
 
 `fg-dispatch` owns the commercial/physical consignment controls and exports an

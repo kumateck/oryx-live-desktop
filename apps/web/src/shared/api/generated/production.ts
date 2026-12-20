@@ -275,19 +275,8 @@ const injectedRtkApi = api.injectEndpoints({
           searchQuery: queryArg.searchQuery,
           productionOrderId: queryArg.productionOrderId,
           approved: queryArg.approved,
-        },
-      }),
-    }),
-    getApiV1ProductionOrdersAllocateByAllocateProductionOrderId: build.query<
-      GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiResponse,
-      GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg
-    >({
-      providesTags: (_result, _error, queryArg) => [{ type: "production-order/allocate", id: queryArg.allocateProductionOrderId }],
-      query: (queryArg) => ({
-        url: `/api/v1/production-orders/allocate/${queryArg.allocateProductionOrderId}`,
-        headers: {
-          Module: queryArg["module"],
-          SubModule: queryArg.subModule,
+          customerId: queryArg.customerId,
+          departmentId: queryArg.departmentId,
         },
       }),
     }),
@@ -300,6 +289,19 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/production-orders/allocate/${queryArg.allocateProductionOrderId}`,
         method: "PUT",
         body: queryArg.domainEntitiesProductionOrdersAllocateProductionOrderRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ProductionOrdersAllocateByAllocateProductionOrderId: build.query<
+      GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiResponse,
+      GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "production-order/allocate", id: queryArg.allocateProductionOrderId }],
+      query: (queryArg) => ({
+        url: `/api/v1/production-orders/allocate/${queryArg.allocateProductionOrderId}`,
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
@@ -2592,6 +2594,232 @@ const injectedRtkApi = api.injectEndpoints({
           },
         }),
       }),
+    getApiV1ProductionOrdersAllocateRequests: build.query<
+      GetApiV1ProductionOrdersAllocateRequestsApiResponse,
+      GetApiV1ProductionOrdersAllocateRequestsApiArg
+    >({
+      providesTags: [{ type: "production-order/allocate", id: "LIST" }, { type: "production-order", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/production-orders/allocate/requests`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          departmentId: queryArg.departmentId,
+          packingListId: queryArg.packingListId,
+        },
+      }),
+    }),
+    getApiV1ShippingReadyForLoading: build.query<
+      GetApiV1ShippingReadyForLoadingApiResponse,
+      GetApiV1ShippingReadyForLoadingApiArg
+    >({
+      providesTags: [{ type: "shipping/ready-for-loading", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/ready-for-loading`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+        },
+      }),
+    }),
+    getApiV1ShippingLoadingRecords: build.query<
+      GetApiV1ShippingLoadingRecordsApiResponse,
+      GetApiV1ShippingLoadingRecordsApiArg
+    >({
+      providesTags: [{ type: "shipping/loading-record", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/loading-records`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1ShippingLoadingRecords: build.mutation<
+      PostApiV1ShippingLoadingRecordsApiResponse,
+      PostApiV1ShippingLoadingRecordsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "shipping/loading-record", id: "LIST" }, { type: "shipping", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/loading-records`,
+        method: "POST",
+        body: queryArg.domainEntitiesShippingCreateLoadingRecordRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ShippingLoadingSupervisors: build.query<
+      GetApiV1ShippingLoadingSupervisorsApiResponse,
+      GetApiV1ShippingLoadingSupervisorsApiArg
+    >({
+      providesTags: [{ type: "shipping/loading-supervisor", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/loading-supervisors`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1ShippingWaybills: build.query<
+      GetApiV1ShippingWaybillsApiResponse,
+      GetApiV1ShippingWaybillsApiArg
+    >({
+      providesTags: [{ type: "shipping/waybill", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/waybills`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1ShippingWaybills: build.mutation<
+      PostApiV1ShippingWaybillsApiResponse,
+      PostApiV1ShippingWaybillsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "shipping/waybill", id: "LIST" }, { type: "shipping", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/waybills`,
+        method: "POST",
+        body: queryArg.domainEntitiesShippingIssueWaybillRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1ShippingWaybillsByIdDispatch: build.mutation<
+      PutApiV1ShippingWaybillsByIdDispatchApiResponse,
+      PutApiV1ShippingWaybillsByIdDispatchApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "shipping/waybill", id: "LIST" }, { type: "shipping", id: "LIST" }, { type: "shipping/waybill", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/waybills/${queryArg.id}/dispatch`,
+        method: "PUT",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1ShippingWaybillsByIdPod: build.mutation<
+      PutApiV1ShippingWaybillsByIdPodApiResponse,
+      PutApiV1ShippingWaybillsByIdPodApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "shipping/waybill", id: "LIST" }, { type: "shipping", id: "LIST" }, { type: "shipping/waybill", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/waybills/${queryArg.id}/pod`,
+        method: "PUT",
+        body: queryArg.domainEntitiesShippingRecordPodRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ShippingBatchSubstitutions: build.query<
+      GetApiV1ShippingBatchSubstitutionsApiResponse,
+      GetApiV1ShippingBatchSubstitutionsApiArg
+    >({
+      providesTags: [{ type: "shipping/batch-substitution", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/batch-substitutions`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1ShippingBatchSubstitutions: build.mutation<
+      PostApiV1ShippingBatchSubstitutionsApiResponse,
+      PostApiV1ShippingBatchSubstitutionsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "shipping/batch-substitution", id: "LIST" }, { type: "shipping", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/batch-substitutions`,
+        method: "POST",
+        body: queryArg.domainEntitiesShippingRequestBatchSubstitution,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ShippingBatchSubstitutionsCandidates: build.query<
+      GetApiV1ShippingBatchSubstitutionsCandidatesApiResponse,
+      GetApiV1ShippingBatchSubstitutionsCandidatesApiArg
+    >({
+      providesTags: [{ type: "shipping/batch-substitution", id: "LIST" }, { type: "shipping", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/batch-substitutions/candidates`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+        },
+      }),
+    }),
+    putApiV1ShippingBatchSubstitutionsByIdApprove: build.mutation<
+      PutApiV1ShippingBatchSubstitutionsByIdApproveApiResponse,
+      PutApiV1ShippingBatchSubstitutionsByIdApproveApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "shipping/batch-substitution", id: "LIST" }, { type: "shipping", id: "LIST" }, { type: "shipping/batch-substitution", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/batch-substitutions/${queryArg.id}/approve`,
+        method: "PUT",
+        body: queryArg.domainEntitiesShippingDecideBatchSubstitutionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1ShippingBatchSubstitutionsByIdReject: build.mutation<
+      PutApiV1ShippingBatchSubstitutionsByIdRejectApiResponse,
+      PutApiV1ShippingBatchSubstitutionsByIdRejectApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "shipping/batch-substitution", id: "LIST" }, { type: "shipping", id: "LIST" }, { type: "shipping/batch-substitution", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/shipping/batch-substitutions/${queryArg.id}/reject`,
+        method: "PUT",
+        body: queryArg.domainEntitiesShippingDecideBatchSubstitutionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -2763,21 +2991,13 @@ export type GetApiV1ProductionOrdersAllocateApiArg = {
   searchQuery?: string;
   productionOrderId?: string;
   approved?: boolean;
+  customerId?: string;
+  departmentId?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
 };
-export type GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiResponse =
-  /** status 200 OK */ DomainEntitiesProductionOrdersAllocateProductionOrderDto;
-export type GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg =
-  {
-    allocateProductionOrderId: string;
-    /** The module this request falls under */
-    module?: string;
-    /** The sub module this request falls under */
-    subModule?: string;
-  };
 export type PutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiResponse = void;
 export type PutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg =
   {
@@ -2787,6 +3007,16 @@ export type PutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg =
     /** The sub module this request falls under */
     subModule?: string;
     domainEntitiesProductionOrdersAllocateProductionOrderRequest: DomainEntitiesProductionOrdersAllocateProductionOrderRequest;
+  };
+export type GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiResponse =
+  /** status 200 OK */ DomainEntitiesProductionOrdersAllocateProductionOrderDto;
+export type GetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdApiArg =
+  {
+    allocateProductionOrderId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
   };
 export type PutApiV1ProductionOrdersDeliverByAllocateProductionOrderIdApiResponse = void;
 export type PutApiV1ProductionOrdersDeliverByAllocateProductionOrderIdApiArg = {
@@ -4338,6 +4568,141 @@ export type PutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptApiArg
     subModule?: string;
     domainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest: DomainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest;
   };
+export type GetApiV1ProductionOrdersAllocateRequestsApiResponse =
+  /** status 200 OK */ AppServicesFinishedGoodsPackingListRequestDto[];
+export type GetApiV1ProductionOrdersAllocateRequestsApiArg = {
+  customerId?: string;
+  departmentId?: string;
+  packingListId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ShippingReadyForLoadingApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingReadyForLoadingDto[];
+export type GetApiV1ShippingReadyForLoadingApiArg = {
+  customerId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ShippingLoadingRecordsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingLoadingRecordDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1ShippingLoadingRecordsApiArg = {
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1ShippingLoadingRecordsApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingShippingCreatedDto;
+export type PostApiV1ShippingLoadingRecordsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingCreateLoadingRecordRequest: DomainEntitiesShippingCreateLoadingRecordRequest;
+};
+export type GetApiV1ShippingLoadingSupervisorsApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingLoadingSupervisorDto[];
+export type GetApiV1ShippingLoadingSupervisorsApiArg = {
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ShippingWaybillsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingShipmentWaybillDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1ShippingWaybillsApiArg = {
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1ShippingWaybillsApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingShippingCreatedDto;
+export type PostApiV1ShippingWaybillsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingIssueWaybillRequest: DomainEntitiesShippingIssueWaybillRequest;
+};
+export type PutApiV1ShippingWaybillsByIdDispatchApiResponse = void;
+export type PutApiV1ShippingWaybillsByIdDispatchApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1ShippingWaybillsByIdPodApiResponse = void;
+export type PutApiV1ShippingWaybillsByIdPodApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingRecordPodRequest: DomainEntitiesShippingRecordPodRequest;
+};
+export type GetApiV1ShippingBatchSubstitutionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingBatchSubstitutionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1ShippingBatchSubstitutionsApiArg = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1ShippingBatchSubstitutionsApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingShippingCreatedDto;
+export type PostApiV1ShippingBatchSubstitutionsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingRequestBatchSubstitution: DomainEntitiesShippingRequestBatchSubstitution;
+};
+export type GetApiV1ShippingBatchSubstitutionsCandidatesApiResponse =
+  /** status 200 OK */ DomainEntitiesShippingSubstitutablePackingListDto[];
+export type GetApiV1ShippingBatchSubstitutionsCandidatesApiArg = {
+  customerId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1ShippingBatchSubstitutionsByIdApproveApiResponse = void;
+export type PutApiV1ShippingBatchSubstitutionsByIdApproveApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingDecideBatchSubstitutionRequest: DomainEntitiesShippingDecideBatchSubstitutionRequest;
+};
+export type PutApiV1ShippingBatchSubstitutionsByIdRejectApiResponse = void;
+export type PutApiV1ShippingBatchSubstitutionsByIdRejectApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesShippingDecideBatchSubstitutionRequest: DomainEntitiesShippingDecideBatchSubstitutionRequest;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -4994,6 +5359,7 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderProductDto = {
 export type DomainEntitiesProductionOrdersAllocateProductionOrderStatus =
   0 | 1 | 2 | 3 | 4 | 5;
 export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
+  code?: string | null;
   approvalRejectedAt?: string | null;
   fefoExceptionReason?: string | null;
   costingConfirmedAt?: string | null;
@@ -5031,7 +5397,15 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
   revisedAt?: string | null;
   revisionOfId?: string | null;
   revisionNumber?: number;
-  code?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  departmentProductionOrderId?: string | null;
+  departmentProductionOrderCode?: string | null;
+  packingDate?: string | null;
+  notes?: string | null;
+  submittedAt?: string | null;
+  totalPacks?: number;
+  commercialTransactionCode?: string | null;
 };
 export type DomainEntitiesProformaInvoicesProformaInvoiceStatus = 0 | 1 | 2;
 export type DomainEntitiesProformaInvoicesProformaInvoiceProductDto = {
@@ -5143,6 +5517,11 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderProductRequest 
 export type DomainEntitiesProductionOrdersAllocateProductionOrderRequest = {
   fefoExceptionReason?: string | null;
   productionOrderId?: string;
+  departmentId?: string | null;
+  departmentProductionOrderId?: string | null;
+  packingDate?: string | null;
+  notes?: string | null;
+  submit?: boolean;
   products?:
     | DomainEntitiesProductionOrdersAllocateProductionOrderProductRequest[]
     | null;
@@ -7373,6 +7752,236 @@ export type DomainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest =
     seenQuantityReceived?: number;
     seenQuarantined?: number;
   };
+export type AppServicesFinishedGoodsPackingListBatchDto = {
+  finishedGoodsTransferNoteId?: string;
+  batchNumber?: string | null;
+  manufacturingDate?: string | null;
+  expiryDate?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  availablePacks?: number;
+};
+export type AppServicesFinishedGoodsPackingListRequestProductDto = {
+  productId?: string;
+  productName?: string | null;
+  productCode?: string | null;
+  productPackingId?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  requested?: number;
+  available?: number;
+  batches?: AppServicesFinishedGoodsPackingListBatchDto[] | null;
+};
+export type AppServicesFinishedGoodsPackingListRequestDto = {
+  departmentProductionOrderId?: string;
+  code?: string | null;
+  productionOrderId?: string;
+  orderCode?: string | null;
+  products?: AppServicesFinishedGoodsPackingListRequestProductDto[] | null;
+};
+export type DomainEntitiesShippingLoadableLineDto = {
+  allocateProductionOrderId?: string;
+  packingListCode?: string | null;
+  productId?: string;
+  productName?: string | null;
+  productPackingId?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  finishedGoodsTransferNoteId?: string;
+  batchNumber?: string | null;
+  plannedPacks?: number;
+};
+export type DomainEntitiesShippingReadyForLoadingDto = {
+  commercialTransactionId?: string;
+  code?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  status?: string | null;
+  packingLists?: string[] | null;
+  lines?: DomainEntitiesShippingLoadableLineDto[] | null;
+};
+export type DomainEntitiesShippingLoadingRecordLineDto = {
+  id?: string;
+  packingListCode?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  batchNumber?: string | null;
+  plannedPacks?: number;
+  loadedPacks?: number;
+  shortageReason?: string | null;
+};
+export type DomainEntitiesShippingLoadingRecordDto = {
+  id?: string;
+  code?: string | null;
+  commercialTransactionCode?: string | null;
+  customerName?: string | null;
+  vehicle?: string | null;
+  containerReference?: string | null;
+  loadingSupervisorName?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  completedAt?: string;
+  status?: string | null;
+  waybillCode?: string | null;
+  totalLoaded?: number;
+  lines?: DomainEntitiesShippingLoadingRecordLineDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingLoadingRecordDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesShippingLoadingRecordDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesShippingShippingCreatedDto = {
+  id?: string;
+  code?: string | null;
+};
+export type DomainEntitiesShippingCreateLoadingRecordLine = {
+  allocateProductionOrderId?: string;
+  finishedGoodsTransferNoteId?: string;
+  loadedPacks?: number;
+  shortageReason?: string | null;
+};
+export type DomainEntitiesShippingCreateLoadingRecordRequest = {
+  commercialTransactionId?: string;
+  vehicle?: string | null;
+  containerReference?: string | null;
+  loadingSupervisorId?: string;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  lines?: DomainEntitiesShippingCreateLoadingRecordLine[] | null;
+};
+export type DomainEntitiesShippingLoadingSupervisorDto = {
+  id?: string;
+  name?: string | null;
+  departmentName?: string | null;
+};
+export type DomainEntitiesShippingDeliveryMethod = 0 | 1 | 2;
+export type DomainEntitiesShippingShipmentWaybillStatus = 0 | 1 | 2;
+export type DomainEntitiesShippingShipmentStatus = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesShippingShipmentWaybillLineDto = {
+  id?: string;
+  packingListCode?: string | null;
+  productId?: string;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  batchNumber?: string | null;
+  manufacturingDate?: string | null;
+  expiryDate?: string | null;
+  loadedPacks?: number;
+  deliveredPacks?: number | null;
+};
+export type DomainEntitiesShippingShipmentWaybillDto = {
+  id?: string;
+  code?: string | null;
+  loadingRecordCode?: string | null;
+  commercialTransactionCode?: string | null;
+  customerName?: string | null;
+  customerAddress?: string | null;
+  deliveryMethod?: DomainEntitiesShippingDeliveryMethod;
+  status?: DomainEntitiesShippingShipmentWaybillStatus;
+  shipmentStatus?: DomainEntitiesShippingShipmentStatus;
+  vehicle?: string | null;
+  containerReference?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  issuedAt?: string;
+  dispatchedAt?: string | null;
+  podReference?: string | null;
+  receivedBy?: string | null;
+  deliveryNotes?: string | null;
+  totalLoaded?: number;
+  totalDelivered?: number;
+  lines?: DomainEntitiesShippingShipmentWaybillLineDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingShipmentWaybillDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesShippingShipmentWaybillDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesShippingIssueWaybillRequest = {
+  loadingRecordId?: string;
+  deliveryMethod?: DomainEntitiesShippingDeliveryMethod;
+};
+export type DomainEntitiesShippingRecordPodLine = {
+  lineId?: string;
+  deliveredPacks?: number;
+};
+export type DomainEntitiesShippingRecordPodRequest = {
+  shipmentStatus?: DomainEntitiesShippingShipmentStatus;
+  podReference?: string | null;
+  receivedBy?: string | null;
+  deliveryNotes?: string | null;
+  lines?: DomainEntitiesShippingRecordPodLine[] | null;
+};
+export type DomainEntitiesShippingBatchSubstitutionStatus = 0 | 1 | 2;
+export type DomainEntitiesShippingBatchSubstitutionDto = {
+  id?: string;
+  code?: string | null;
+  allocateProductionOrderId?: string;
+  packingListCode?: string | null;
+  productName?: string | null;
+  originalBatch?: string | null;
+  replacementBatch?: string | null;
+  packs?: number;
+  reason?: string | null;
+  supervisorName?: string | null;
+  status?: DomainEntitiesShippingBatchSubstitutionStatus;
+  createdAt?: string;
+  decisionComments?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingBatchSubstitutionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesShippingBatchSubstitutionDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesShippingRequestBatchSubstitution = {
+  allocateProductionOrderId?: string;
+  originalNoteId?: string;
+  replacementNoteId?: string;
+  packs?: number;
+  reason?: string | null;
+};
+export type DomainEntitiesShippingReplacementBatchDto = {
+  finishedGoodsTransferNoteId?: string;
+  batchNumber?: string | null;
+  expiryDate?: string | null;
+  availablePacks?: number;
+};
+export type DomainEntitiesShippingSubstitutableBatchDto = {
+  finishedGoodsTransferNoteId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packs?: number;
+  replacements?: DomainEntitiesShippingReplacementBatchDto[] | null;
+};
+export type DomainEntitiesShippingSubstitutablePackingListDto = {
+  id?: string;
+  code?: string | null;
+  customerName?: string | null;
+  batches?: DomainEntitiesShippingSubstitutableBatchDto[] | null;
+};
+export type DomainEntitiesShippingDecideBatchSubstitutionRequest = {
+  comments?: string | null;
+};
 export const {
   usePostApiV1ProductionOrdersMutation,
   useGetApiV1ProductionOrdersQuery,
@@ -7399,9 +8008,9 @@ export const {
   usePostApiV1ProductionOrdersAllocateMutation,
   useGetApiV1ProductionOrdersAllocateQuery,
   useLazyGetApiV1ProductionOrdersAllocateQuery,
+  usePutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdMutation,
   useGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery,
   useLazyGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery,
-  usePutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdMutation,
   usePutApiV1ProductionOrdersDeliverByAllocateProductionOrderIdMutation,
   usePutApiV1ProductionOrdersLoadByAllocateProductionOrderIdMutation,
   usePostApiV1ProductionOrdersByAllocateProductionOrderIdWaybillMutation,
@@ -7634,4 +8243,25 @@ export const {
   useApprovePackingDeviationMutation,
   useRejectPackingDeviationMutation,
   usePutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptMutation,
+  useGetApiV1ProductionOrdersAllocateRequestsQuery,
+  useLazyGetApiV1ProductionOrdersAllocateRequestsQuery,
+  useGetApiV1ShippingReadyForLoadingQuery,
+  useLazyGetApiV1ShippingReadyForLoadingQuery,
+  useGetApiV1ShippingLoadingRecordsQuery,
+  useLazyGetApiV1ShippingLoadingRecordsQuery,
+  usePostApiV1ShippingLoadingRecordsMutation,
+  useGetApiV1ShippingLoadingSupervisorsQuery,
+  useLazyGetApiV1ShippingLoadingSupervisorsQuery,
+  useGetApiV1ShippingWaybillsQuery,
+  useLazyGetApiV1ShippingWaybillsQuery,
+  usePostApiV1ShippingWaybillsMutation,
+  usePutApiV1ShippingWaybillsByIdDispatchMutation,
+  usePutApiV1ShippingWaybillsByIdPodMutation,
+  useGetApiV1ShippingBatchSubstitutionsQuery,
+  useLazyGetApiV1ShippingBatchSubstitutionsQuery,
+  usePostApiV1ShippingBatchSubstitutionsMutation,
+  useGetApiV1ShippingBatchSubstitutionsCandidatesQuery,
+  useLazyGetApiV1ShippingBatchSubstitutionsCandidatesQuery,
+  usePutApiV1ShippingBatchSubstitutionsByIdApproveMutation,
+  usePutApiV1ShippingBatchSubstitutionsByIdRejectMutation,
 } = injectedRtkApi;

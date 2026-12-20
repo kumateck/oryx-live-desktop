@@ -1568,6 +1568,9 @@ export const routes: RouteObject[] = [
         { path: "rejected-area", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/rejected-area/page")).default }) }
         ] },
+        { path: "shipping", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/shipping/page")).default }) }
+        ] },
         { path: "stock-adjustments", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/stock-adjustments/page")).default }) },
           { path: ":id", Component: Outlet, children: [

@@ -2372,9 +2372,50 @@ test("CRM quotations add only their seven paths and schemas", () => {
   assert.equal(contractDigest(beforeCrmQuotations()), "7f8ecb8e63bd71a858beb547209799e669813ade0092bf1e66fdb8a890a27a91");
 });
 
+/**
+ * Customer packing lists per department and Loading, Batch Substitution, Waybills & Delivery add the request picker, the
+ * nine shipping paths and their schemas, the customer and department filters on the packing list read, optional fields on
+ * the packing list request and response, and the edit operation's new description.
+ */
+function beforePackingAndShipping() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const added = ["/api/v1/production-orders/allocate/requests", ...Object.keys(paths).filter((name) => name.startsWith("/api/v1/shipping/"))];
+  assert.equal(added.length, 11);
+  const requests = object(object(paths["/api/v1/production-orders/allocate/requests"] ?? null).get ?? null);
+  assert.ok(((requests.parameters as Json[] | undefined) ?? []).some((parameter) => object(parameter).name === "packingListId"));
+  for (const name of added) delete paths[name];
+  const list = object(object(paths["/api/v1/production-orders/allocate"] ?? null).get ?? null);
+  const parameters = (list.parameters as Json[] | undefined) ?? [];
+  list.parameters = parameters.filter((parameter) => !["customerId", "departmentId"].includes(String(object(parameter).name)));
+  assert.equal((list.parameters as Json[]).length, parameters.length - 2);
+  const edit = object(object(paths["/api/v1/production-orders/allocate/{allocateProductionOrderId}"] ?? null).put ?? null);
+  edit.summary = "Changes a packing list that is still waiting for approval; approval starts again";
+  const names = Object.keys(schemas).filter((name) => name.startsWith("DOMAIN.Entities.Shipping.") || name.startsWith("APP.Services.FinishedGoods.PackingList")
+    || /^APP\.Utils\.Paginateable`1\[\[.*DOMAIN\.Entities\.Shipping\./.test(name));
+  assert.equal(names.length, 29);
+  for (const name of names) delete schemas[name];
+  const fields: Record<string, string[]> = {
+    "DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto": ["departmentId", "departmentName", "departmentProductionOrderId", "departmentProductionOrderCode",
+      "packingDate", "notes", "submittedAt", "totalPacks", "commercialTransactionCode"],
+    "DOMAIN.Entities.ProductionOrders.AllocateProductionOrderRequest": ["departmentId", "departmentProductionOrderId", "packingDate", "notes", "submit"],
+  };
+  for (const [name, extra] of Object.entries(fields)) {
+    const properties = object(object(schemas[name] ?? null).properties ?? null);
+    for (const field of extra) { assert.ok(properties[field], `${name}.${field}`); delete properties[field]; }
+  }
+  return contract;
+}
+
+test("packing lists per department and shipping add only their paths, filters and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforePackingAndShipping()), "9ff2e3fabbf5c93a7e68f5c93c515b6d700d05772b6926a926086356633e3c7d");
+});
+
 /** The FGTN receipt adds the Adjust operation, its request and adjustment schemas, and optional count and disposition fields. */
 function beforeFgtnReceipt() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforePackingAndShipping();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const receipt = "/api/v1/production-schedule/finished-goods-transfer-note/{id}/receipt";
@@ -2397,6 +2438,6 @@ function beforeFgtnReceipt() {
 }
 
 test("the FGTN receipt adds only Adjust, its schemas and optional count fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforePackingAndShipping()));
   assert.equal(contractDigest(beforeFgtnReceipt()), "07e05d2187c2d9c8796df7d9cb6a8bf2261c205002310df4ba78d7b991a5834b");
 });

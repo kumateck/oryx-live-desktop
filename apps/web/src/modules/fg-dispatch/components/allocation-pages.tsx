@@ -23,6 +23,7 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useGetApiV1ProductionOrdersAllocateByAllocateProductionOrderIdQuery, useGetApiV1ProductionOrdersAllocateQuery } from "../api/dispatch-api";
 import { allocationKinds, allocationPath, allocationsPath, audit, dispatchPermissions, needsRevision, nextStep, packingRows, packingTotals, stepLabels, type AllocationKind, type DispatchStep } from "../lib/dispatch";
 import { allocationRowsSchema, allocationSchema, type Allocation } from "../schemas/dispatch-schema";
+import { packingListKeys } from "../lib/packing-lists";
 import { PackingListPrint, PackingListTable } from "./packing-list-view";
 import { CostingConfirmationDialog } from "./costing-confirmation-dialog";
 import { GoodsActionDialog, goodsKeys } from "./goods-action-dialog";
@@ -115,7 +116,7 @@ function Detail({ allocation }: { allocation: Allocation }) {
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`Packing list · ${allocation.code ?? allocation.orderCode ?? "order"}`} crumbs={[{ label: allocationKinds[kind].title, to: back }, { label: allocation.code ?? allocation.orderCode ?? "Packing list" }]} actions={<>
       <PrintButton preview={(close) => <PackingListPrint allocation={allocation} onClose={close} />} />
-      {editable && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil />Edit packing list</Button> : null}
+      {editable && has(packingListKeys.edit) ? <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil />Edit packing list</Button> : null}
       {!allocation.hasInvoice && allocation.status !== 5 && !held && has(dispatchPermissions.generateProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setInvoicing(true)}><FileText />Generate proforma invoice</Button> : null}
       {step && has(stepPermission(step)) ? <Button type="button" size="sm" onClick={() => setActing(step)}>{stepLabels[step]}</Button> : null}
     </>} />

@@ -235,14 +235,6 @@ export const navigationCatalog = [
         ]
       },
       {
-        "id": "finance-and-cashflow.customer-purchase-orders",
-        "label": "Customer Purchase Orders",
-        "path": "/finance/costing/customer-orders",
-        "permissions": [
-          "CanViewProformaInvoice"
-        ]
-      },
-      {
         "id": "finance-and-cashflow.proforma-invoice",
         "label": "Proforma Invoice",
         "path": "/crm/proforma-invoice",
@@ -1526,6 +1518,22 @@ export const navigationCatalog = [
         "path": "/crm/allocations?type=0",
         "permissions": [
           "CanViewPackingList"
+        ]
+      },
+      {
+        "id": "fg-warehouse.customer-purchase-orders",
+        "label": "Customer Purchase Orders",
+        "path": "/finance/costing/customer-orders",
+        "permissions": [
+          "CanViewProformaInvoice"
+        ]
+      },
+      {
+        "id": "fg-warehouse.shipping",
+        "label": "Loading, Waybills & Delivery",
+        "path": "/warehouse/shipping",
+        "permissions": [
+          "CanViewFinishedGoodsShipping"
         ]
       },
       {
