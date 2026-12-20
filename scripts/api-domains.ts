@@ -21,13 +21,13 @@ export const apiDomains: readonly ApiDomain[] = [
   ] },
   { id: "materials", exportName: "materialsApi", tags: ["Material", "MaterialStockTrace", "BillOfMaterial", "StockMigration", "WhitePlacebo", "UnstartReservations"] },
   { id: "products", exportName: "productsApi", tags: ["Product"] },
-  { id: "production", exportName: "productionApi", tags: ["FinishedGoods", "ProductionSchedule", "ProductionOrder", "DepartmentProductionOrder", "WorkOrder", "IssuedMaterialRepair", "ProductionUnstart", "ProductionScheduleBulkRepair", "ReservationRepair"] },
+  { id: "production", exportName: "productionApi", tags: ["FinishedGoods", "ProductionSchedule", "ProductionOrder", "DepartmentProductionOrder", "WorkOrder", "IssuedMaterialRepair", "ProductionUnstart", "ProductionScheduleBulkRepair", "ReservationRepair", "Shipping"] },
   { id: "warehouse", exportName: "warehouseApi", tags: ["Warehouse", "Requisition", "UnstartLeftovers", "StockAdjustment", "StockDiscrepancy", "DamagedStocks"] },
   { id: "procurement", exportName: "procurementApi", tags: ["Procurement", "Supplier", "ApprovedVendorList"] },
   { id: "inventory", exportName: "inventoryApi", tags: [
     "Item", "ItemGrn", "ItemInventoryTransaction", "ItemStockRequisition", "InventoryProcurement", "Vendor", "RecoverableItemsReport",
   ] },
-  { id: "sales", exportName: "salesApi", tags: ["Customer", "Payment", "Costing"] },
+  { id: "sales", exportName: "salesApi", tags: ["Customer", "Payment", "Costing", "CRM"] },
   { id: "qc", exportName: "qcApi", tags: [
     "CommercialCertificate", "Instrument", "MicrobialRequirement", "QcAiExtractionSettings", "QcCoa", "QcEquipment",
     "QcMonitoringProgram", "QcOosCase", "QcSamplingPointGroup", "QcSpecification", "QcSpecificationProposal",
