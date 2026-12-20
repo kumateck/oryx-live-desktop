@@ -12,7 +12,7 @@ const allocation = z.object({ deliveryReceiver: text, deliveryEvidence: text, de
   deliveryLines: z.array(z.object({ finishedGoodsTransferNoteId: z.string(), acceptedYield: amount, damagedYield: amount, shortYield: amount })).nullish(), fefoExceptionReason: text, costingConfirmedAt: date, dispatchedAt: date, commercialClearedAt: date, commercialClearanceReason: text, exitReference: text,
   loadedVehicle: text, loadedDriver: text, loadedDriverPhone: text, loadingLocation: text, loadingInspectionReference: text, id: z.string().nullish(), invoiceCode: text, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), loadedAt: date, deliveredAt: date, createdAt: z.string().nullish(), hasInvoice: z.boolean().nullish(), hasWayBill: z.boolean().nullish(), status: z.number().nullish(),
   cancelledAt: date, cancellationReason: text, revisionRequiredAt: date, revisionRequiredReason: text, revisedAt: date, revisionOfId: z.string().nullish(), revisionNumber: z.number().nullish(),
-  productionOrder: z.object({ id: z.string().nullish(), code: text, customer }).nullish(),
+  code: text, productionOrder: z.object({ id: z.string().nullish(), code: text, customer }).nullish(),
   products: z.array(z.object({ unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, productPacking: z.object({ id: z.string().nullish(), name: text, packPerShipper: amount }).nullish(),
     fulfilledQuantities: z.array(z.object({ yieldQuantity: amount, unitsPerPack: amount, quantity: amount, finishedGoodsTransferNote: z.object({ id: z.string().nullish(), packingStyleSnapshot: text, packsPerShipperSnapshot: z.number().nullish(), quantityPerPack: amount,
       batchManufacturingRecord: z.object({ batchNumber: text, manufacturingDate: date, expiryDate: date }).nullish() }).nullish(), batchPackagingRecord: z.object({ batchNumber: text, manufacturingDate: date, expiryDate: date, productPacking: z.object({ name: text, packPerShipper: amount }).nullish() }).nullish() })).nullish() })).nullish() });
@@ -35,7 +35,8 @@ function readAllocation(entry: z.infer<typeof allocation>) {
     revisedAt: entry.revisedAt, revisionOfId: entry.revisionOfId ?? null, revisionNumber: entry.revisionNumber ?? 0,
     // 0 pending, 1 loaded, 2 waybill sent, 3 delivered.
     status: entry.status ?? 0,
-    orderId: entry.productionOrder?.id ?? null, orderCode: entry.productionOrder?.code ?? null, customer: readCustomer(entry.productionOrder?.customer), products };
+    // The packing list's own code (PL Ref); lists made before codes existed were coded by the backend migration.
+    code: entry.code, orderId: entry.productionOrder?.id ?? null, orderCode: entry.productionOrder?.code ?? null, customer: readCustomer(entry.productionOrder?.customer), products };
 }
 /** Packs set aside from approved batches for a customer's order: a packing list until it is approved, an allocation after. */
 export const allocationSchema = allocation.transform(readAllocation);

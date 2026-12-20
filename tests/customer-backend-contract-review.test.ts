@@ -2179,7 +2179,7 @@ test("packing list revisions add the revise operation and optional packing list 
 /** COA output choices add four owned schemas and optional fields on the reported-tests DTOs and worksheet answers; no paths. */
 /** The consolidated Price List Master adds optional read filters and optional department, division and history fields. */
 function beforeConsolidatedPriceList() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCommercialTransactions();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const added: Record<string, readonly string[]> = {
@@ -2205,7 +2205,7 @@ function beforeConsolidatedPriceList() {
 }
 
 test("the consolidated Price List Master adds only optional filters and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCommercialTransactions()));
   assert.equal(contractDigest(beforeConsolidatedPriceList()), "5b5c9822fa8fd8790c5a74c8d1c542a6aac8b41b6ba11d3492ceae6570690c46");
 });
 
@@ -2287,4 +2287,25 @@ test("COA output choices add only owned schemas and optional fields", () => {
 test("packing investigations and worksheet returns add seven operations and two schemas", () => {
   checkCompatibility(hostConfig, policy, contractDigest(beforeCoaOutputChoices()));
   assert.equal(contractDigest(beforePackingDeviations()), "caefdeca776ebf9a3c5afd00689b9b9e538e384321bab8b2b95b2b66261293c2");
+});
+
+/** Commercial transactions add seven operations on six paths, their owned schemas and the optional packing-list code. */
+function beforeCommercialTransactions() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const names = Object.keys(paths).filter((name) => name.startsWith("/api/v1/commercial-transactions"));
+  assert.equal(names.length, 6);
+  for (const name of names) delete paths[name];
+  const owned = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.CommercialTransactions."));
+  assert.equal(owned.length, 16);
+  for (const name of owned) delete schemas[name];
+  const allocation = object(object(schemas["DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto"] ?? null).properties ?? null);
+  assert.ok(allocation.code); delete allocation.code;
+  return contract;
+}
+
+test("commercial transactions add only their operations, schemas and the packing-list code", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCommercialTransactions()), "3338cb5c1c7d58ba0dcbe193c9ac8a2a966cf092e3e3893f74d00d76c7261be6");
 });

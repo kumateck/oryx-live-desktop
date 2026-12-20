@@ -4981,6 +4981,7 @@ export type DomainEntitiesProductionOrdersAllocateProductionOrderDto = {
   revisedAt?: string | null;
   revisionOfId?: string | null;
   revisionNumber?: number;
+  code?: string | null;
 };
 export type DomainEntitiesProformaInvoicesProformaInvoiceStatus = 0 | 1 | 2;
 export type DomainEntitiesProformaInvoicesProformaInvoiceProductDto = {

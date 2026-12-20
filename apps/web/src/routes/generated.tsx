@@ -271,10 +271,16 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/agreements/[id]/page")).default }) }
             ] }
           ] },
+          { path: "pending", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/pending/page")).default }) }
+          ] },
           { path: "revisions", Component: Outlet, children: [
             { path: ":id", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/revisions/[id]/page")).default }) }
             ] }
+          ] },
+          { path: "transactions", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/transactions/page")).default }) }
           ] }
         ] },
         { path: "payment-approvals", Component: Outlet, children: [
