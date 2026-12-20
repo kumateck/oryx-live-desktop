@@ -32,8 +32,8 @@ export function PackingListTable({ allocation }: { allocation: Allocation }) {
 
 /** The packing list as the document that travels with the goods. Printing can also save it as a PDF. */
 export function PackingListPrint({ allocation, onClose }: { allocation: Allocation; onClose: () => void }) {
-  return <PrintPreviewDialog title={`Packing list · ${allocation.orderCode ?? ""}`} note="Choose Save as PDF in the print window to keep a copy." onClose={onClose}>
-    <PrintHeader title="Packing list" reference={allocation.orderCode} />
+  return <PrintPreviewDialog title={`Packing list · ${allocation.code ?? allocation.orderCode ?? ""}`} note="Choose Save as PDF in the print window to keep a copy." onClose={onClose}>
+    <PrintHeader title="Packing list" reference={allocation.code ?? allocation.orderCode} />
     <PrintFacts facts={[{ label: "To", value: allocation.customer.name }, { label: "Address", value: allocation.customer.address }, { label: "Date", value: formatDate(new Date().toISOString()) },
       { label: "Packing list no.", value: allocation.orderCode }, { label: "Invoice", value: allocation.invoiceCode }, { label: "Vehicle no.", value: "____________________" }]} />
     <Rows allocation={allocation} print />

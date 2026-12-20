@@ -7,7 +7,19 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Price List Master revisions | `/finance/costing` | `CanViewCostingPriceList` |
 | Earlier division list (history) | `/finance/costing?division=0` or `division=1` | `CanViewCostingPriceList` |
 | Revision and its pack prices | `/finance/costing/revisions/:id` | `CanViewCostingPriceList` |
+| Pending packing lists | `/finance/costing/pending` | `CanViewCommercialTransactions` |
+| Commercial transactions | `/finance/costing/transactions` | `CanViewCommercialTransactions` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
+
+The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists.
+
+## Pending packing lists and commercial transactions (2026-12-20)
+
+These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. The backend rules are in `oryx-backend/docs/commercial-transactions.md`.
+
+- **Pending packing lists.** Choose a customer; only customers with lists waiting are offered. Each row shows the PL Ref (the packing list's code), its departments, each product with its batches and expiry, and the total packs. Select the lists to combine, from any department. **Cost list** opens the priced summary: the price per pack, the source (customer agreement or Price List Master revision), the order discount, the amount and a total per currency. Add a note, then **Consolidate & price** (`CanCreateCommercialTransaction`). The server creates the commercial transaction (CT) and returns its code, `CT-yyMMdd-nnn`. A line without a price blocks consolidation; the dialog lists the problems and keeps the button disabled.
+- **Commercial transactions.** One collapsible row per CT shows its number, status, customer, packing lists, packs and totals. Opening a row loads its packing lists and priced lines. **Cancel transaction** (`CanCancelCommercialTransaction`) needs a reason and sends the version the user saw; the lists return to Pending packing lists. Generating the PFI and invoice from a CT comes next.
+- Packing-list pages and prints now show the PL Ref instead of the order code where one exists.
 
 ## One Price List Master (2026-12-20)
 
@@ -59,5 +71,7 @@ The Print action has its own permission and requests only the selected document 
 The price-list keys are under Finance → Costing. Assign `CanCorrectCostingPriceList` to roles that can prepare corrections and `CanDeleteCostingPriceList` to roles that can remove revisions. Corrections use the existing edit, submit, review and approval permissions for subsequent steps.
 
 Deploy the backend and additive migrations before this desktop change. Existing `ManageCosting` roles receive view/create/edit/revise/submit/print grants with the same access types. `CanReturnCostingPriceListApproval` (return during approval) is granted to every role that holds `CanRejectCostingPriceList`. Review/return/approve/reject are new oversight tasks granted to nobody by the migration; configure these and the required approval stages through the existing access/workflow settings. Customer agreement management keeps its existing permission and behavior.
+
+Deploy the backend with `AddCommercialTransactions` before the commercial tabs. That migration codes existing packing lists and grants `CanViewCommercialTransactions`, `CanCreateCommercialTransaction` and `CanCancelCommercialTransaction`, with the same access types, to every role that holds `CanGenerateProformaInvoice`.
 
 The list reads are scalar projections with server search and pagination. They do not fetch warehouse, equipment, inventory or BOM graphs. Only explicit print loads all snapshot lines of the selected revision. The legacy product price lookup also now uses a narrow projection, stable ordering, search, department/currency and optional division filters.
