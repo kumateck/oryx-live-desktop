@@ -70,6 +70,11 @@ it("totals shippers and loose packs, suggests batches and allows only what each 
   const line = { product: { value: "p1", label: "P" }, packing: { value: "k1", label: "K" }, perShipper: 10, shippers: 0, loose: 0 };
   const parse = (lines: object[]) => quotationFormSchema.safeParse({ customer: { value: "c", label: "C" }, quotationDate: new Date(2026, 11, 20), requiredDeliveryDate: new Date(2026, 11, 19), lines, notes: "" });
   expect(parse([line, line]).error?.issues.map((issue) => issue.message)).toEqual(["Enter shippers or loose packs", "Enter shippers or loose packs", "The delivery date cannot be before the quotation date", "This product and packing style is already on the quotation"]);
+  // Loose packs are optional: a cleared field (NaN) is fine when shippers are entered, and so is a blank shippers field.
+  const withDates = (lines: object[]) => quotationFormSchema.safeParse({ customer: { value: "c", label: "C" }, quotationDate: new Date(2026, 11, 20), requiredDeliveryDate: new Date(2026, 11, 31), lines, notes: "" });
+  expect(withDates([{ ...line, shippers: 3, loose: Number.NaN }]).success).toBe(true);
+  expect(withDates([{ ...line, shippers: Number.NaN, loose: 4 }]).success).toBe(true);
+  expect(withDates([{ ...line, shippers: Number.NaN, loose: Number.NaN }]).error?.issues.map((issue) => issue.message)).toEqual(["Enter shippers or loose packs"]);
 });
 
 it("lists quotations with the document's columns and shows only the actions the user's keys allow", async () => {
