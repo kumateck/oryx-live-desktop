@@ -2577,6 +2577,21 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    putApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceipt:
+      build.mutation<
+        PutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptApiResponse,
+        PutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/production-schedule/finished-goods-transfer-note/${queryArg.id}/receipt`,
+          method: "PUT",
+          body: queryArg.domainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -4313,6 +4328,16 @@ export type RejectPackingDeviationApiArg = {
   subModule?: string;
   domainEntitiesProductionSchedulesPackingPackingDeviationDecision: DomainEntitiesProductionSchedulesPackingPackingDeviationDecision;
 };
+export type PutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptApiResponse = void;
+export type PutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptApiArg =
+  {
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest: DomainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest;
+  };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -4879,10 +4904,27 @@ export type DomainEntitiesProductsProductionProductionActivityStepDto = {
   order?: number;
   isCritical?: boolean;
 };
+export type DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto = {
+  id?: string;
+  previousPhysicalCount?: number;
+  previousReceived?: number;
+  previousQuarantined?: number;
+  previousDamaged?: number;
+  previousRejected?: number;
+  physicalCount?: number;
+  received?: number;
+  quarantined?: number;
+  damaged?: number;
+  rejected?: number;
+  reason?: string | null;
+  adjustedBy?: string | null;
+  adjustedAt?: string;
+};
 export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
   createdAt?: string;
+  approvalRejectedAt?: string | null;
   transferNoteNumber?: string | null;
   fromWarehouse?: DomainEntitiesWarehousesWarehouseDto;
   toWarehouse?: DomainEntitiesWarehousesWarehouseDto;
@@ -4911,10 +4953,18 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   holdReason?: string | null;
   qualityReleased?: boolean;
   pendingAllocatedQuantity?: number;
+  physicalCount?: number | null;
+  quarantinedAtReceipt?: number;
+  damagedAtReceipt?: number;
+  rejectedAtReceipt?: number;
+  acceptedAt?: string | null;
+  receivedByName?: string | null;
+  departmentName?: string | null;
+  receiptAdjustments?:
+    DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto[] | null;
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
-  approvalRejectedAt?: string | null;
 };
 export type DomainEntitiesProductsProductionBatchPackagingRecordDto = {
   id?: string;
@@ -6352,6 +6402,7 @@ export type DomainEntitiesMaterialsBatchApprovedProductStockDto = {
   available?: number;
   dispatched?: number;
   quarantinedReturns?: number;
+  quarantinedAtReceipt?: number;
 };
 export type DomainEntitiesMaterialsBatchApprovedProductDto = {
   stocks?: DomainEntitiesMaterialsBatchApprovedProductStockDto[] | null;
@@ -7311,6 +7362,17 @@ export type DomainEntitiesProductionSchedulesPackingPackingDeviationDto = {
 export type DomainEntitiesProductionSchedulesPackingPackingDeviationDecision = {
   comments?: string | null;
 };
+export type DomainEntitiesProductionSchedulesAdjustTransferNoteReceiptRequest =
+  {
+    physicalCount?: number;
+    quarantined?: number;
+    damaged?: number;
+    rejected?: number;
+    quantityReceived?: number;
+    notes?: string | null;
+    seenQuantityReceived?: number;
+    seenQuarantined?: number;
+  };
 export const {
   usePostApiV1ProductionOrdersMutation,
   useGetApiV1ProductionOrdersQuery,
@@ -7571,4 +7633,5 @@ export const {
   useLazyGetQaPackingDeviationQuery,
   useApprovePackingDeviationMutation,
   useRejectPackingDeviationMutation,
+  usePutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReceiptMutation,
 } = injectedRtkApi;

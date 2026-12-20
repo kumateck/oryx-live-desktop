@@ -2352,7 +2352,7 @@ test("the PFI, invoice and customer PO steps add only their operations, requests
 
 /** CRM quotations and production orders add seven /api/v1/crm paths and the eleven CRM schemas with their page. */
 function beforeCrmQuotations() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFgtnReceipt();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const names = Object.keys(paths).filter((name) => name.startsWith("/api/v1/crm/"));
@@ -2368,6 +2368,35 @@ function beforeCrmQuotations() {
 }
 
 test("CRM quotations add only their seven paths and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFgtnReceipt()));
   assert.equal(contractDigest(beforeCrmQuotations()), "7f8ecb8e63bd71a858beb547209799e669813ade0092bf1e66fdb8a890a27a91");
+});
+
+/** The FGTN receipt adds the Adjust operation, its request and adjustment schemas, and optional count and disposition fields. */
+function beforeFgtnReceipt() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const receipt = "/api/v1/production-schedule/finished-goods-transfer-note/{id}/receipt";
+  assert.ok(paths[receipt]);
+  delete paths[receipt];
+  for (const name of ["DOMAIN.Entities.FinishedGoods.FinishedGoodsReceiptAdjustmentDto", "DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest"]) {
+    assert.ok(schemas[name]);
+    delete schemas[name];
+  }
+  const fields: Record<string, string[]> = {
+    "DOMAIN.Entities.Materials.Batch.ApprovedProductStockDto": ["quarantinedAtReceipt"],
+    "DOMAIN.Entities.Materials.Batch.FinishedGoodsTransferNoteDto": ["physicalCount", "quarantinedAtReceipt", "damagedAtReceipt", "rejectedAtReceipt", "acceptedAt", "receivedByName", "departmentName", "receiptAdjustments"],
+    "DOMAIN.Entities.ProductionSchedules.ApproveTransferNoteRequest": ["physicalCount", "quarantined", "damaged", "rejected"],
+  };
+  for (const [name, added] of Object.entries(fields)) {
+    const properties = object(object(schemas[name] ?? null).properties ?? null);
+    for (const field of added) { assert.ok(properties[field], `${name}.${field}`); delete properties[field]; }
+  }
+  return contract;
+}
+
+test("the FGTN receipt adds only Adjust, its schemas and optional count fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFgtnReceipt()), "07e05d2187c2d9c8796df7d9cb6a8bf2261c205002310df4ba78d7b991a5834b");
 });

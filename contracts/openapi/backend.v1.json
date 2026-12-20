@@ -141899,6 +141899,107 @@
           }
         }
       }
+    },
+    "/api/v1/production-schedule/finished-goods-transfer-note/{id}/receipt": {
+      "put": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "\"Adjust\" a received transfer: the corrected physical count, quarantined, damaged and rejected packs, and the reason.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -165199,6 +165300,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "approvalRejectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "transferNoteNumber": {
             "type": "string",
             "nullable": true
@@ -165302,6 +165408,43 @@
             "type": "number",
             "format": "double"
           },
+          "physicalCount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "quarantinedAtReceipt": {
+            "type": "number",
+            "format": "double"
+          },
+          "damagedAtReceipt": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejectedAtReceipt": {
+            "type": "number",
+            "format": "double"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "receivedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptAdjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsReceiptAdjustmentDto"
+            },
+            "nullable": true
+          },
           "approved": {
             "type": "boolean"
           },
@@ -165310,11 +165453,6 @@
           },
           "isFulfilled": {
             "type": "boolean"
-          },
-          "approvalRejectedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -173100,6 +173238,23 @@
           "notes": {
             "type": "string",
             "nullable": true
+          },
+          "physicalCount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "quarantined": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejected": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -209766,6 +209921,10 @@
           "quarantinedReturns": {
             "type": "number",
             "format": "double"
+          },
+          "quarantinedAtReceipt": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -220667,6 +220826,106 @@
           "stopPageIndex": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinishedGoods.FinishedGoodsReceiptAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousPhysicalCount": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousReceived": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousQuarantined": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousDamaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousRejected": {
+            "type": "number",
+            "format": "double"
+          },
+          "physicalCount": {
+            "type": "number",
+            "format": "double"
+          },
+          "received": {
+            "type": "number",
+            "format": "double"
+          },
+          "quarantined": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejected": {
+            "type": "number",
+            "format": "double"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjustedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest": {
+        "type": "object",
+        "properties": {
+          "physicalCount": {
+            "type": "number",
+            "format": "double"
+          },
+          "quarantined": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejected": {
+            "type": "number",
+            "format": "double"
+          },
+          "quantityReceived": {
+            "type": "number",
+            "format": "double"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "seenQuantityReceived": {
+            "type": "number",
+            "format": "double"
+          },
+          "seenQuarantined": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
