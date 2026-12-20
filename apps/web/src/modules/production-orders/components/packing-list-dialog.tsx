@@ -41,7 +41,8 @@ type ExceptionValues = z.infer<typeof exceptionSchema>;
 const exceptionFields: WizardField<ExceptionValues>[] = [{ type: InputTypes.TEXTAREA, name: "fefoExceptionReason", label: "Authorised FEFO exception reason (when bypassing earlier-expiring available stock)" }];
 
 export function PackingListDialog({ order, editing, onClose }: { order: ProductionOrder; editing?: EditedPackingList; onClose: () => void }) {
-  const permission = usePermissionAction(orderPermissions.generatePackingList);
+  // Changing a list is its own task on the server.
+  const permission = usePermissionAction(editing ? orderPermissions.editPackingList : orderPermissions.generatePackingList);
   const form = useForm<ExceptionValues>({ resolver: zodResolver(exceptionSchema), defaultValues: { fefoExceptionReason: editing?.fefoExceptionReason ?? "" } });
   const heldByLine = useMemo(() => held(editing?.lines ?? [], lineKeyOf), [editing]);
   const heldByNote = useMemo(() => held(editing?.lines ?? [], (line) => line.noteId), [editing]);
@@ -111,7 +112,8 @@ export function PackingListDialog({ order, editing, onClose }: { order: Producti
     const found = packingProblems(picks, open, known);
     setProblems(found);
     if (found.length > 0) return;
-    const request = { productionOrderId: order.id, fefoExceptionReason: form.getValues("fefoExceptionReason").trim() || null,
+    // This dialog has no draft step: what it saves goes for approval and on to Costing, as it always has.
+    const request = { productionOrderId: order.id, fefoExceptionReason: form.getValues("fefoExceptionReason").trim() || null, submit: true,
       // One entry per product and packing style, carrying every batch it is packed from.
       products: open.flatMap((item) => { const mine = picks.filter((pick) => pick.lineKey === item.key);
         return mine.length > 0 && item.productId && item.packingId ? [{ productId: item.productId, productPackingId: item.packingId, fulfilledQuantities: mine.map((pick) => ({ finishedGoodsTransferNoteId: pick.noteId, quantity: pick.packs })) }] : []; }) };

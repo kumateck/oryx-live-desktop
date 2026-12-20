@@ -149,8 +149,6 @@ settings.items.splice(ownPasswordIndex + 1, 0, { id: "system-settings.change-use
 const finance = catalog.find((group) => group.id === "finance-and-cashflow");
 if (!finance) throw new Error("Finance navigation group is missing.");
 finance.items.push({ id: "finance-and-cashflow.costing", label: "Costing", path: "/finance/costing", permissions: ["CanViewCostingPriceList", "CanViewCommercialTransactions"] });
-// Customer Purchase Order (Final Finished Goods Processes): PFIs to send and customer POs to reconcile and approve.
-finance.items.push({ id: "finance-and-cashflow.customer-purchase-orders", label: "Customer Purchase Orders", path: "/finance/costing/customer-orders", permissions: ["CanViewProformaInvoice"] });
 
 const productionPlanning = catalog.find((group) => group.id === "production-planning");
 if (!productionPlanning) throw new Error("Production Planning navigation group is missing.");
@@ -168,9 +166,9 @@ const takeFromFgWarehouse = (path: string): CatalogItem => {
 };
 const crm = { id: "crm", label: "CRM", items: [
   { ...takeFromFgWarehouse("/crm/customers"), id: "crm.customer-management" },
-  // Each customer's order, at their quotation's prices; packing lists, invoices and waybills follow it.
-  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders" },
-  // One production order per department, generated from approved quotations.
+  // Customer Quotations & Orders: quotations, which become customer orders and department production orders when submitted.
+  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders", permissions: ["ViewCustomerQuotations"] },
+  // Every department's open customer demand by product, with the suggested batches.
   { id: "crm.department-orders", label: "Production Orders", path: "/crm/department-orders", permissions: ["CanViewOrder"] },
 ] };
 const mainIndex = catalog.findIndex((group) => group.id === "main");
@@ -185,6 +183,12 @@ productionPlanning.items.splice(scheduleIndex, 0, { id: "production-planning.pro
 const fgPackingIndex = fgWarehouse.items.findIndex((item) => item.path === "/crm/allocations?type=0");
 if (fgPackingIndex < 0) throw new Error("FG Warehouse Packing List navigation entry is missing.");
 fgWarehouse.items.splice(fgPackingIndex, 0, { id: "fg-warehouse.production-orders", label: "Production Orders", path: "/warehouse/production-orders", permissions: ["CanViewOrder"] });
+// After the packing lists come the Final Finished Goods Processes' Customer Purchase Order (PFIs to send, customer POs to
+// reconcile and approve) and Loading, Batch Substitution, Waybills & Delivery. The Customer Purchase Order page keeps its address.
+const fgListIndex = fgWarehouse.items.findIndex((item) => item.path === "/crm/allocations?type=0");
+fgWarehouse.items.splice(fgListIndex + 1, 0,
+  { id: "fg-warehouse.customer-purchase-orders", label: "Customer Purchase Orders", path: "/finance/costing/customer-orders", permissions: ["CanViewProformaInvoice"] },
+  { id: "fg-warehouse.shipping", label: "Loading, Waybills & Delivery", path: "/warehouse/shipping", permissions: ["CanViewFinishedGoodsShipping"] });
 
 const qualityAssurance = catalog.find(group => group.id === "quality-assurance");
 if (!qualityAssurance) throw new Error("Quality Assurance navigation group is missing.");

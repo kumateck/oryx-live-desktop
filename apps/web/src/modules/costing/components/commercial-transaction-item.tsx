@@ -3,7 +3,7 @@ import { ChevronDown, FilePlus2, Printer, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { DropdownButton } from "@/shared/actions";
+import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDate } from "@/shared/format/dates";
 import { Skeleton } from "@/shared/skeleton/skeleton";
@@ -12,24 +12,25 @@ import { useCommercialTransactionQuery } from "../api/commercial-transaction-api
 import { cancellable, commercialAudit, commercialKeys, withDetail, detailSchema, transactionStatus, transactionStatusLabel, type TransactionSummary } from "../lib/commercial-transactions";
 import { CancelTransactionDialog } from "./cancel-transaction-dialog";
 import { CommercialDocumentPrint } from "./commercial-document-print";
-import { CommercialStepDialog, type CommercialStep } from "./commercial-step-dialog";
+import { useCommercialStep } from "../hooks/use-commercial-step";
 import { CurrencyTotals, linePrice, packs, ProductsAndBatches } from "./commercial-cells";
 
 /** One commercial transaction: number, status and customer, with its packing lists and priced lines folded beneath. */
 export function CommercialTransactionItem({ transaction }: { transaction: TransactionSummary }) {
   const [open, setOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [step, setStep] = useState<CommercialStep | null>(null);
   const [printing, setPrinting] = useState<"pfi" | "invoice" | null>(null);
+  const { has, allows } = useAccess();
+  const { busy, run } = useCommercialStep(transaction);
   const priced = transaction.status === transactionStatus.priced;
-  const actions = [
-    ...(priced && !transaction.pfiCode ? [{ id: "pfi", label: "Generate PFI", icon: FilePlus2, require: commercialKeys.generatePfi, onSelect: () => setStep("pfi") }] : []),
-    ...(priced && transaction.pfiCode ? [{ id: "invoice", label: "Generate invoice", icon: FilePlus2, require: commercialKeys.generateInvoice, onSelect: () => setStep("invoice") }] : []),
-    ...(transaction.pfiCode ? [{ id: "print-pfi", label: "Print PFI", icon: Printer, require: withDetail(commercialKeys.viewPfi), onSelect: () => setPrinting("pfi") }] : []),
-    ...(transaction.invoiceCode ? [{ id: "print-invoice", label: "Print invoice", icon: Printer, require: withDetail(commercialKeys.viewInvoice), onSelect: () => setPrinting("invoice") }] : []),
-    ...(cancellable(transaction.status) ? [{ id: "cancel", label: "Cancel transaction", icon: XCircle, destructive: true,
-      require: commercialKeys.cancel, onSelect: () => setCancelling(true) }] : []),
-  ];
+  // The buttons stand in the row, justified against the number, status and customer, and act at once.
+  const buttons = [
+    priced && !transaction.pfiCode && has(commercialKeys.generatePfi) ? <Button key="pfi" size="sm" disabled={busy !== null} onClick={() => void run("pfi")}><FilePlus2 />{busy === "pfi" ? "Generating…" : "Generate PFI"}</Button> : null,
+    priced && transaction.pfiCode && has(commercialKeys.generateInvoice) ? <Button key="invoice" size="sm" disabled={busy !== null} onClick={() => void run("invoice")}><FilePlus2 />{busy === "invoice" ? "Generating…" : "Generate Invoice"}</Button> : null,
+    transaction.pfiCode && allows(withDetail(commercialKeys.viewPfi)) ? <Button key="print-pfi" size="sm" variant="outline" onClick={() => setPrinting("pfi")}><Printer />Print PFI</Button> : null,
+    transaction.invoiceCode && allows(withDetail(commercialKeys.viewInvoice)) ? <Button key="print-invoice" size="sm" variant="outline" onClick={() => setPrinting("invoice")}><Printer />Print Invoice</Button> : null,
+    cancellable(transaction.status) && has(commercialKeys.cancel) ? <Button key="cancel" size="sm" variant="outline" onClick={() => setCancelling(true)}><XCircle />Cancel</Button> : null,
+  ].filter(Boolean);
   return <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border">
     <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
       <CollapsibleTrigger asChild>
@@ -43,11 +44,10 @@ export function CommercialTransactionItem({ transaction }: { transaction: Transa
         </button>
       </CollapsibleTrigger>
       <div className="flex items-center gap-3 text-sm"><CurrencyTotals totals={transaction.totals} />
-        {actions.length > 0 ? <DropdownButton label="Actions" items={actions} /> : null}</div>
+        {buttons.length > 0 ? <div className="flex flex-wrap gap-2">{buttons}</div> : null}</div>
     </div>
     <CollapsibleContent>{open ? <TransactionLines id={transaction.id} /> : null}</CollapsibleContent>
     {cancelling ? <CancelTransactionDialog transaction={transaction} onClose={() => setCancelling(false)} /> : null}
-    {step ? <CommercialStepDialog step={step} transaction={transaction} onClose={() => setStep(null)} /> : null}
     {printing ? <CommercialDocumentPrint id={transaction.id} kind={printing} onClose={() => setPrinting(null)} /> : null}
   </Collapsible>;
 }

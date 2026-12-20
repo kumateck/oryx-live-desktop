@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import CrmOrderRoute from "../../pages/(workspace)/crm/department-orders/[id]/page";
-import GenerateRoute from "../../pages/(workspace)/crm/department-orders/new/page";
-import CrmOrdersRoute from "../../pages/(workspace)/crm/department-orders/page";
 import ProductionOrderRoute from "../../pages/(workspace)/production/orders/[id]/page";
-import ProductionOrdersRoute from "../../pages/(workspace)/production/orders/page";
 import WarehouseOrderRoute from "../../pages/(workspace)/warehouse/production-orders/[id]/page";
 import WarehouseOrdersRoute from "../../pages/(workspace)/warehouse/production-orders/page";
 import { ApiProvider } from "../../shared/api/api-provider";
@@ -66,8 +63,8 @@ function open(address: string, permissions: string[], state?: object) {
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([
-    { path: "/crm/department-orders", element: <CrmOrdersRoute /> }, { path: "/crm/department-orders/new", element: <GenerateRoute /> }, { path: "/crm/department-orders/:id", element: <CrmOrderRoute /> },
-    { path: "/production/orders", element: <ProductionOrdersRoute /> }, { path: "/production/orders/:id", element: <ProductionOrderRoute /> },
+    { path: "/crm/department-orders/:id", element: <CrmOrderRoute /> },
+    { path: "/production/orders/:id", element: <ProductionOrderRoute /> },
     { path: "/warehouse/production-orders", element: <WarehouseOrdersRoute /> }, { path: "/warehouse/production-orders/:id", element: <WarehouseOrderRoute /> },
   ], { initialEntries: [state ? { pathname: address, state } : address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
@@ -82,41 +79,8 @@ it("turns a department order around into each customer's customer orders and lin
   expect([batchText({ full: 3, half: false }), batchText({ full: 2, half: true }), batchText({ full: 0, half: true }), batchText(null)]).toEqual(["3 batches", "2 batches and a half batch", "A half batch", "–"]);
 });
 
-it("generates department orders from the chosen quotations only after a preview", async () => {
-  const user = userEvent.setup();
-  const { calls, router } = open("/crm/department-orders/new", ["CanViewOrder", "ConvertCustomerQuotation"], { quotationId: "q-1" });
-  const asanteChoice = await screen.findByRole("checkbox", { name: "Asante Pharmacy Q-1" });
-  expect(asanteChoice.getAttribute("data-state")).toBe("checked");
-  expect((screen.getByRole("button", { name: "Generate production orders" }) as HTMLButtonElement).disabled).toBe(true);
-  await user.click(screen.getByRole("checkbox", { name: "Coastal Stores Q-2" }));
-  await user.click(screen.getByRole("button", { name: "Preview production orders" }));
-  const preview = await screen.findByRole("region", { name: "Preview" });
-  expect(within(preview).getByText("Tablets")).toBeTruthy();
-  expect(within(within(preview).getByRole("region", { name: "Paracetamol" })).getByText("Asante Pharmacy")).toBeTruthy();
-  expect(writes(calls)).toEqual([]);
-  await user.click(screen.getByRole("button", { name: "Generate 1 production order" }));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/crm/department-orders"));
-  expect(writes(calls)).toEqual([{ method: "POST", path: "/api/v1/department-production-orders", search: "", body: { quotationIds: ["q-1", "q-2"], customerOrderIds: [] } }]);
-}, 20_000);
-
-it("CRM sees every department and generates only with the convert permission", async () => {
-  open("/crm/department-orders", ["CanViewOrder"]);
-  expect(await screen.findByText("PRD-261215-001-TAB")).toBeTruthy();
-  expect(screen.getByRole("combobox", { name: "Department" })).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Generate from quotations" })).toBeNull();
-  cleanup();
-  open("/crm/department-orders", ["CanViewOrder", "ConvertCustomerQuotation"]);
-  expect((await screen.findByRole("link", { name: "Generate from quotations" })).getAttribute("href")).toBe("/crm/department-orders/new");
-});
-
 it("production planning reads its own department's order product first, with every customer underneath, and changes nothing", async () => {
-  const user = userEvent.setup();
-  const { calls, router } = open("/production/orders", ["CanViewOrder", "CanCreateProductSchedule", "CanGeneratePackingList"]);
-  expect(await screen.findByText("PRD-261215-001-TAB")).toBeTruthy();
-  expect(screen.queryByRole("combobox", { name: "Department" })).toBeNull();
-  expect(calls.find((call) => call.path === "/api/v1/department-production-orders")?.search).not.toContain("departmentId");
-  await user.click(screen.getByText("PRD-261215-001-TAB"));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/production/orders/d-1"));
+  const { calls } = open("/production/orders/d-1", ["CanViewOrder", "CanCreateProductSchedule", "CanGeneratePackingList"]);
   const para = await screen.findByRole("region", { name: "Paracetamol" });
   expect(within(para).getByText("Asante Pharmacy")).toBeTruthy();
   expect(within(para).getByText("Coastal Stores")).toBeTruthy();
