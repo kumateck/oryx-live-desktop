@@ -8,7 +8,8 @@ import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/s
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { usePageSearch, usePageSearchInput } from "@/shared/search/page-search";
 import { usePriceListLinesQuery } from "../api/price-list-api";
-import { editablePriceList, priceListAudit, priceListKeys, priceListLineSchema, type PriceListDetail, type PriceListLine } from "../lib/price-lists";
+import { divisionLabel, editablePriceList, priceListAudit, priceListKeys, priceListLineSchema, type PriceListDetail, type PriceListLine,
+  type PriceListScope } from "../lib/price-lists";
 import { priceIn } from "../lib/costing";
 import { PriceListLineDialog } from "./price-list-line-dialog";
 
@@ -16,8 +17,11 @@ const column = dataTableColumns<PriceListLine>();
 export function PriceListLines({ revision, readOnly, onChanged }: { revision: PriceListDetail; readOnly: boolean; onChanged: () => void }) {
   const search = usePageSearch("products and packing styles");
   const { draft, setDraft } = usePageSearchInput();
-  const table = useServerTable({ pageSize: 30, resetKey: `${revision.id}|${search}` });
-  const query = usePriceListLinesQuery({ ...priceListAudit, id: revision.id, page: table.page, pageSize: table.pageSize, searchQuery: search },
+  // Division only narrows what is shown; the master holds every product's price.
+  const [division, setDivision] = useState<PriceListScope>(null);
+  const table = useServerTable({ pageSize: 30, resetKey: `${revision.id}|${search}|${division ?? "all"}` });
+  const query = usePriceListLinesQuery({ ...priceListAudit, id: revision.id, page: table.page, pageSize: table.pageSize, searchQuery: search,
+    ...(division === null ? {} : { division }) },
     { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? priceListLineSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
@@ -28,6 +32,7 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
   const columns = useMemo(() => column.columns([
     column.accessor((row) => row.productCode ?? "", { id: "code", header: "Product code", size: 120 }),
     column.accessor("productName", { header: "Product" }),
+    column.accessor((row) => row.departmentName ?? "", { id: "department", header: "Department", cell: ({ row }) => row.original.departmentName ?? "–" }),
     column.accessor("packingStyle", { header: "Packing style" }),
     column.accessor((row) => row.previousPrice ?? -1, { id: "previous", header: "Previous price", cell: ({ row }) => row.original.previousPrice === null ? "–" : priceIn(row.original.previousPrice, { symbol: row.original.previousCurrencySymbol }) }),
     column.accessor((row) => row.price ?? -1, { id: "price", header: "Price per pack", cell: ({ row }) => row.original.price === null ? "Not priced"
@@ -39,6 +44,10 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-semibold">Product pack prices</h2>
       <div className="flex flex-wrap items-center gap-2">
+        {revision.division === null ? <div role="group" aria-label="Show division" className="flex flex-wrap gap-1">
+          {([null, 0, 1] as const).map((value) => <Button key={value ?? "all"} size="sm" variant={division === value ? "default" : "outline"}
+            aria-pressed={division === value} onClick={() => setDivision(value)}>{value === null ? "All products" : divisionLabel(value)}</Button>)}
+        </div> : null}
         <div className="relative w-full sm:w-80">
           <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" aria-label="Search product pack prices" placeholder="Search name, code or packing style"

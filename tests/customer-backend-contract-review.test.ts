@@ -2177,9 +2177,41 @@ test("packing list revisions add the revise operation and optional packing list 
 });
 
 /** COA output choices add four owned schemas and optional fields on the reported-tests DTOs and worksheet answers; no paths. */
+/** The consolidated Price List Master adds optional read filters and optional department, division and history fields. */
+function beforeConsolidatedPriceList() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const added: Record<string, readonly string[]> = {
+    "/api/v1/costing/price-lists/products": ["departmentId"],
+    "/api/v1/costing/price-lists/{id}/lines": ["departmentId", "division"],
+  };
+  for (const [path, names] of Object.entries(added)) {
+    const get = object(object(paths[path] ?? null).get ?? null);
+    const parameters = (get.parameters as Json[] | undefined) ?? [];
+    for (const name of names) assert.ok(parameters.some((item) => object(item).name === name && object(item).in === "query"), `${path} ${name}`);
+    get.parameters = parameters.filter((item) => !names.includes(String(object(item).name)) || object(item).in !== "query");
+  }
+  const fields: Record<string, readonly string[]> = {
+    "DOMAIN.Entities.Costing.CostingPackingOptionDto": ["departmentId", "departmentName", "division"],
+    "DOMAIN.Entities.Costing.CostingPriceListLineDto": ["departmentId", "departmentName", "productDivision"],
+    "DOMAIN.Entities.Costing.CostingPriceListPageDto": ["hasDivisionHistory", "openDivisionRevisionId"],
+  };
+  for (const [schema, names] of Object.entries(fields)) {
+    const properties = object(object(schemas[schema] ?? null).properties ?? null);
+    for (const name of names) { assert.ok(properties[name], `${schema}.${name}`); delete properties[name]; }
+  }
+  return contract;
+}
+
+test("the consolidated Price List Master adds only optional filters and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeConsolidatedPriceList()), "5b5c9822fa8fd8790c5a74c8d1c542a6aac8b41b6ba11d3492ceae6570690c46");
+});
+
 /** An approver's return of a price list adds one operation, its request and one optional detail field. */
 function beforePriceListApprovalReturn() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeConsolidatedPriceList();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const path = "/api/v1/costing/price-lists/{id}/return";
@@ -2192,7 +2224,7 @@ function beforePriceListApprovalReturn() {
 }
 
 test("price-list return at approval adds only its operation, request and detail field", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeConsolidatedPriceList()));
   assert.equal(contractDigest(beforePriceListApprovalReturn()), "8a6e9f58b19afcdce50e8d7b3ccac453957e94231ed43e496655177f4d75bb6f");
 });
 
