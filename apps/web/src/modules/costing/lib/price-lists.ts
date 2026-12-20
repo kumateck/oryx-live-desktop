@@ -28,7 +28,7 @@ export const priceListSummarySchema = z.object({
   id: z.string(), division: z.union([z.literal(0), z.literal(1)]).nullish().transform((value) => value ?? null), documentNumber: z.string(), revisionNumber: z.number(),
   previousRevisionId: text, supersedesRevision: number, effectiveFrom: z.string(), revisionReason: z.string(),
   status: z.number(), stage: z.string(), reviewStatus: number, version: z.number(), lineCount: z.number(),
-  preparedBy: text, createdAt: text, approvedAt: text,
+  preparedBy: text, createdAt: text, approvedAt: text, approvedByName: text,
 });
 const signatory = z.object({ name: text, designation: text, signature: text, signedAt: text }).nullish().transform((value) => value ?? null);
 export const priceListDetailSchema = priceListSummarySchema.extend({

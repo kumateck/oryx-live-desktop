@@ -2291,7 +2291,7 @@ test("packing investigations and worksheet returns add seven operations and two 
 
 /** Commercial transactions add seven operations on six paths, their owned schemas and the optional packing-list code. */
 function beforeCommercialTransactions() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCommercialDocuments();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const names = Object.keys(paths).filter((name) => name.startsWith("/api/v1/commercial-transactions"));
@@ -2306,6 +2306,46 @@ function beforeCommercialTransactions() {
 }
 
 test("commercial transactions add only their operations, schemas and the packing-list code", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCommercialDocuments()));
   assert.equal(contractDigest(beforeCommercialTransactions()), "3338cb5c1c7d58ba0dcbe193c9ac8a2a966cf092e3e3893f74d00d76c7261be6");
+});
+
+/**
+ * The PFI, invoice, customer PO and approval steps add seven operations, four requests, four later statuses and optional fields,
+ * and the approver's name on price-list rows.
+ */
+function beforeCommercialDocuments() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const root = "/api/v1/commercial-transactions";
+  for (const name of ["/{id}/pfi", "/{id}/invoice", "/{id}/send-pfi", "/{id}/customer-po", "/{id}/approve", "/{id}/reject", "/customer-orders"]) {
+    assert.ok(paths[root + name], name); delete paths[root + name];
+  }
+  const prefix = "DOMAIN.Entities.CommercialTransactions.";
+  for (const name of ["CommercialTransactionStepRequest", "RecordCustomerPoRequest", "CustomerPoLineRequest", "DecideCommercialTransactionRequest"]) {
+    assert.ok(schemas[prefix + name], name); delete schemas[prefix + name];
+  }
+  const status = object(schemas[`${prefix}CommercialTransactionStatus`] ?? null);
+  assert.deepEqual(status.enum, [0, 1, 2, 3, 4, 5]); status.enum = [0, 1];
+  const summary = ["pfiCode", "invoiceCode", "pfiSentAt", "customerPoNumber", "customerPoDate", "approvedAt", "rejectedAt", "rejectionReason"];
+  const fields: Record<string, readonly string[]> = {
+    [`${prefix}CommercialTransactionSummaryDto`]: summary,
+    [`${prefix}CommercialTransactionDetailDto`]: [...summary, "customerAddress", "customerEmail", "customerPhone", "pfiGeneratedAt", "pfiGeneratedBy",
+      "invoiceGeneratedAt", "invoiceGeneratedBy", "pfiSentBy", "customerPoAttachmentId", "customerPoAttachmentName", "customerPoAttachmentLink",
+      "customerPoNotes", "attachments", "customerPoReconciledAt", "customerPoReconciledBy"],
+    [`${prefix}CommercialLineDto`]: ["lineId"],
+    "DOMAIN.Entities.Costing.CostingPriceListSummaryDto": ["approvedByName"],
+    "DOMAIN.Entities.Costing.CostingPriceListDetailDto": ["approvedByName"],
+  };
+  for (const [schema, names] of Object.entries(fields)) {
+    const properties = object(object(schemas[schema] ?? null).properties ?? null);
+    for (const name of names) { assert.ok(properties[name], `${schema}.${name}`); delete properties[name]; }
+  }
+  return contract;
+}
+
+test("the PFI, invoice and customer PO steps add only their operations, requests, statuses and optional fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCommercialDocuments()), "33d472b5910fbe38fd3fb1af46df744a032682e91c6f3d86232a02a10c2a04ae");
 });
