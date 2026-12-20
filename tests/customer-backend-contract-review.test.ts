@@ -2315,7 +2315,7 @@ test("commercial transactions add only their operations, schemas and the packing
  * and the approver's name on price-list rows.
  */
 function beforeCommercialDocuments() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCrmQuotations();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const root = "/api/v1/commercial-transactions";
@@ -2346,6 +2346,28 @@ function beforeCommercialDocuments() {
 }
 
 test("the PFI, invoice and customer PO steps add only their operations, requests, statuses and optional fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCrmQuotations()));
   assert.equal(contractDigest(beforeCommercialDocuments()), "33d472b5910fbe38fd3fb1af46df744a032682e91c6f3d86232a02a10c2a04ae");
+});
+
+/** CRM quotations and production orders add seven /api/v1/crm paths and the eleven CRM schemas with their page. */
+function beforeCrmQuotations() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const names = Object.keys(paths).filter((name) => name.startsWith("/api/v1/crm/"));
+  assert.equal(names.length, 7);
+  for (const name of names) delete paths[name];
+  const owned = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Customers\.(Crm|SaveCrm)/.test(name) && !name.startsWith("APP.Utils."));
+  assert.equal(owned.length, 11);
+  for (const name of owned) delete schemas[name];
+  const page = Object.keys(schemas).filter((name) => name.startsWith("APP.Utils.Paginateable`1") && name.includes("CrmQuotationRowDto"));
+  assert.equal(page.length, 1);
+  for (const name of page) delete schemas[name];
+  return contract;
+}
+
+test("CRM quotations add only their seven paths and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCrmQuotations()), "7f8ecb8e63bd71a858beb547209799e669813ade0092bf1e66fdb8a890a27a91");
 });

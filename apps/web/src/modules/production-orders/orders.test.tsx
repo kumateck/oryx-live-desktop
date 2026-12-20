@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import OrderRoute from "../../pages/(workspace)/crm/production-order/[id]/page";
-import OrdersRoute from "../../pages/(workspace)/crm/production-order/page";
 import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
@@ -71,21 +70,10 @@ function open(address: string, permissions: string[]) {
     if (url.pathname === "/api/v1/production-orders/allocate") return new Response(null, { status: 204 });
     return new Response(null, { status: 404 });
   });
-  const router = createMemoryRouter([{ path: "/crm/production-order", element: <OrdersRoute /> }, { path: "/crm/production-order/:id", element: <OrderRoute /> }], { initialEntries: [address] });
+  const router = createMemoryRouter([{ path: "/crm/production-order/:id", element: <OrderRoute /> }], { initialEntries: [address] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { calls, router };
 }
-
-it("lists customer orders by status and offers generating production orders only with the convert permission", async () => {
-  const user = userEvent.setup();
-  const { calls } = open("/crm/production-order?status=1", ["CanViewOrder"]);
-  expect(await screen.findByText("PO-9")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Customer orders" })).toBeTruthy();
-  expect(calls.find((call) => call.path === "/api/v1/production-orders")?.search).toContain("status=1");
-  expect(screen.queryByRole("link", { name: "Generate production orders" })).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Fully packed" }));
-  await waitFor(() => expect(calls.some((call) => call.search.includes("status=2"))).toBe(true));
-});
 
 it("shows what is packed and builds a packing list only for products still to pack", async () => {
   const user = userEvent.setup();
@@ -102,9 +90,3 @@ it("shows what is packed and builds a packing list only for products still to pa
   expect((within(dialog).getByRole("button", { name: "Create packing list" }) as HTMLButtonElement).disabled).toBe(true);
   expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
 }, 20_000);
-
-it("links to generating production orders with the convert permission", async () => {
-  open("/crm/production-order", ["CanViewOrder", "ConvertCustomerQuotation"]);
-  expect(await screen.findByText("PO-9")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Generate production orders" }).getAttribute("href")).toBe("/crm/department-orders/new");
-});

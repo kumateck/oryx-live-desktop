@@ -1,7 +1,5 @@
 import { useMemo } from "react";
-import { Plus } from "lucide-react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/shared/auth/use-access";
 import { Tabs, useTabParam, type TabItem } from "@/shared/detail/tabs";
@@ -10,30 +8,19 @@ import { formatDate } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { formatMoney } from "@/shared/procurement/price";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
-import { useGetCustomerOrdersQuery, useGetCustomerProfileQuery, useGetCustomerQuotationsQuery } from "../api/customer-api";
-import { createQuotationPath, customerPermissions, customerPricingPath, customersPath, customerTypeLabels, orderStatusLabels, quotationPath, quotationStatusLabels } from "../lib/customers";
-import { ordersSchema, profileSchema, quotationRowsSchema } from "../schemas/customer-schema";
+import { QuotationList, customerQuotationCreatePath } from "@/modules/customer-quotations/public";
+import { useGetCustomerOrdersQuery, useGetCustomerProfileQuery } from "../api/customer-api";
+import { customerPermissions, customerPricingPath, customersPath, customerTypeLabels, orderStatusLabels } from "../lib/customers";
+import { ordersSchema, profileSchema } from "../schemas/customer-schema";
 import { ContactsPanel } from "./contacts-panel";
 import { OverviewPanel } from "./overview-panel";
 import { ProfilePanel } from "./profile-panel";
 
 type TabId = "overview" | "profile" | "contacts" | "quotations" | "orders";
 
+/** The customer's quotations: Customer Quotations & Orders filtered to this customer, created with the customer already chosen. */
 function QuotationsPanel({ customerId }: { customerId: string }) {
-  const { has } = useAccess();
-  const query = useGetCustomerQuotationsQuery({ customerId, page: 1, pageSize: 50 });
-  const rows = useMemo(() => { const parsed = quotationRowsSchema.safeParse(query.data?.data ?? []); return parsed.success ? parsed.data : []; }, [query.data]);
-  return <section className="space-y-3 rounded-lg border bg-card p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">Active quotations</h2><p className="text-xs text-muted-foreground">Drafts and quotations being approved. Converted and expired ones are still reachable by their own address.</p></div>
-      {has(customerPermissions.createQuotation) ? <Button asChild type="button" size="sm"><Link to={createQuotationPath(customerId)}><Plus />New quotation</Link></Button> : null}</div>
-    {query.isLoading ? <div role="status" aria-label="Loading quotations" className="h-20 animate-pulse rounded-md bg-muted" />
-      : query.error ? <p role="alert" className="text-sm text-destructive">{apiErrorMessage(query.error)}</p>
-      : rows.length === 0 ? <p className="text-sm text-muted-foreground">No active quotations.</p>
-      : <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm"><caption className="sr-only">Quotations</caption>
-        <thead><tr className="border-b text-left text-xs text-muted-foreground"><th scope="col" className="py-1.5 font-medium">Quotation</th><th scope="col" className="py-1.5 font-medium">Status</th><th scope="col" className="py-1.5 font-medium">Valid until</th><th scope="col" className="py-1.5 text-right font-medium">Value</th></tr></thead>
-        <tbody>{rows.map((item) => <tr key={item.id} className="border-b last:border-0"><td className="py-1.5"><Link className="font-medium text-primary underline-offset-2 hover:underline" to={quotationPath(item.id)}>{item.code}</Link></td>
-          <td className="py-1.5"><Badge variant="outline">{quotationStatusLabels[item.status] ?? "Unknown"}</Badge></td><td className="py-1.5">{formatDate(item.validUntil) ?? "–"}</td><td className="py-1.5 text-right font-medium">{formatMoney(item.total, item.currency)}</td></tr>)}</tbody></table></div>}
-  </section>;
+  return <QuotationList customerId={customerId} createTo={customerQuotationCreatePath(customerId)} searchLabel="this customer's quotations" />;
 }
 
 function OrdersPanel({ customerId }: { customerId: string }) {

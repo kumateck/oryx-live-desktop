@@ -1,5 +1,5 @@
-import { OrderListPage } from "@/modules/production-orders/components/order-pages";
+import { CustomerOrdersPage } from "@/modules/customer-quotations/components/quotation-pages";
 
-export default function ProductionOrdersRoute() {
-  return <OrderListPage />;
+export default function CustomerOrdersRoute() {
+  return <CustomerOrdersPage />;
 }

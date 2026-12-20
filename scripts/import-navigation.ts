@@ -168,9 +168,9 @@ const takeFromFgWarehouse = (path: string): CatalogItem => {
 };
 const crm = { id: "crm", label: "CRM", items: [
   { ...takeFromFgWarehouse("/crm/customers"), id: "crm.customer-management" },
-  // Each customer's order, at their quotation's prices; packing lists, invoices and waybills follow it.
-  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders" },
-  // One production order per department, generated from approved quotations.
+  // Customer Quotations & Orders: quotations, which become customer orders and department production orders when submitted.
+  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders", permissions: ["ViewCustomerQuotations"] },
+  // Every department's open customer demand by product, with the suggested batches.
   { id: "crm.department-orders", label: "Production Orders", path: "/crm/department-orders", permissions: ["CanViewOrder"] },
 ] };
 const mainIndex = catalog.findIndex((group) => group.id === "main");

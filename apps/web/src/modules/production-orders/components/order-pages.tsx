@@ -1,15 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { PackagePlus, Plus } from "lucide-react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useMemo, useState } from "react";
+import { PackagePlus } from "lucide-react";
+import { Link, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { customerPath, quotationPath } from "@/modules/customers/lib/customers";
-import { generateDepartmentOrdersPath } from "@/modules/department-orders/public";
 import { ApprovalBadge } from "@/shared/approvals/approval-badge";
 import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
 import { RejectionNotice } from "@/shared/approvals/rejection-notice";
 import { useAccess } from "@/shared/auth/use-access";
-import { ClientDataTable, ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
+import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -18,59 +17,16 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { PackQuantity } from "@/shared/packing/pack-quantity";
 import { addSplits, formatShippers, shipperSplit } from "@/shared/packing/packs";
 import { formatMoney } from "@/shared/procurement/price";
-import { usePageSearch } from "@/shared/search/page-search";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
-import { useGetApiV1ProductionOrdersByIdQuery, useGetApiV1ProductionOrdersQuery } from "../api/order-api";
-import { audit, fulfilment, fulfilmentLabels, orderPath, orderPermissions, ordersPath, orderStatusLabels, orderStatuses, readOrderStatus, type OrderStatus } from "../lib/orders";
-import { orderRowsSchema, orderSchema, type OrderLine, type ProductionOrder } from "../schemas/order-schema";
+import { useGetApiV1ProductionOrdersByIdQuery } from "../api/order-api";
+import { audit, fulfilment, fulfilmentLabels, orderPermissions, ordersPath, orderStatusLabels, type OrderStatus } from "../lib/orders";
+import { orderSchema, type OrderLine, type ProductionOrder } from "../schemas/order-schema";
 import { PackingListDialog } from "./packing-list-dialog";
 
 function Standing({ status }: { status: OrderStatus }) {
   return <Badge variant={status === 2 ? "default" : status === 1 ? "secondary" : "outline"}>{orderStatusLabels[status]}</Badge>;
 }
 
-const column = dataTableColumns<ProductionOrder>();
-const orderColumns = column.columns([
-  column.accessor("code", { header: "Order", size: 190, cell: ({ row }) => <span className="break-words font-medium">{row.original.code}</span> }),
-  column.accessor((row) => row.customer.name, { id: "customer", header: "Customer", cell: ({ row }) => <span className="break-words">{row.original.customer.name}</span> }),
-  column.accessor((row) => row.createdAt ?? "", { id: "date", header: "Order date", size: 150, cell: ({ row }) => formatDate(row.original.createdAt) ?? "–" }),
-  column.accessor((row) => row.lines.length, { id: "products", header: "Products", size: 110 }),
-  column.accessor("total", { header: "Total value", size: 170, cell: ({ row }) => formatMoney(row.original.total, null) }),
-  column.accessor("status", { header: "Status", size: 150, cell: ({ row }) => <Standing status={row.original.status} /> }),
-]);
-
-/**
- * Each customer's order, at their quotation's prices, by how far it has been packed. Orders are made by generating
- * department production orders from approved quotations; packing lists, invoices and waybills follow the customer order.
- */
-export function OrderListPage() {
-  const { has } = useAccess();
-  const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const status = readOrderStatus(params.get("status"));
-  const [busy, setBusy] = useState(false);
-  const search = usePageSearch("customer orders", busy);
-  const table = useServerTable({ pageSize: 50, resetKey: `${search}|${status}` });
-  const query = useGetApiV1ProductionOrdersQuery({ ...audit, page: table.page, pageSize: table.pageSize, status, ...(search.trim() ? { searchQuery: search } : {}) });
-  const parsed = useMemo(() => query.data ? orderRowsSchema.safeParse(query.data.data ?? []) : null, [query.data]);
-  const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
-  const meta = pageMeta(query.data, table, rows.length);
-  useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
-  return <section className="page-fill">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><p className="eyebrow">CRM</p><h1 className="text-xl font-semibold">Customer orders</h1></div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Status" className="flex gap-1">{orderStatuses.map((item) => <Button key={item} type="button" size="sm" variant={status === item ? "default" : "outline"} aria-pressed={status === item}
-          onClick={() => setParams((current) => { const next = new URLSearchParams(current); next.set("status", String(item)); return next; }, { replace: true })}>{orderStatusLabels[item]}</Button>)}</div>
-        {has(orderPermissions.convert) ? <Button asChild size="sm"><Link to={generateDepartmentOrdersPath}><Plus />Generate production orders</Link></Button> : null}
-      </div>
-    </div>
-    <ServerDataTable label="Customer orders" columns={orderColumns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
-      loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(orderPath(row.id))}
-      error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned orders the app could not read." : null}
-      emptyTitle={search.trim() ? "No orders match this search" : `No ${orderStatusLabels[status].toLowerCase()} orders`} emptyDescription={search.trim() ? "Search by order number or customer." : "A customer order is made when production orders are generated from the customer's approved quotation."} />
-  </section>;
-}
 
 const lineColumn = dataTableColumns<OrderLine>();
 const lineColumns = lineColumn.columns([

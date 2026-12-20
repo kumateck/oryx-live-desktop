@@ -183,7 +183,7 @@ export const navigationCatalog = [
         "label": "Customer Orders",
         "path": "/crm/production-order",
         "permissions": [
-          "CanViewOrder"
+          "ViewCustomerQuotations"
         ]
       },
       {
