@@ -5,6 +5,7 @@ import { useAccess } from "@/shared/auth/use-access";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { NonBetaDepartmentFilter, useNonBetaDepartment } from "@/shared/departments/non-beta-department-filter";
 import { formatDate } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { usePageSearch } from "@/shared/search/page-search";
@@ -25,10 +26,11 @@ export function ListPricesPage() {
   const { context } = useAccess();
   const chooseDivision = context.state === "authenticated" && context.departmentType !== 0;
   const division = params.get("division") === "1" ? 1 : 0;
+  const [department, setDepartment] = useNonBetaDepartment(chooseDivision ? division : null);
   const search = usePageSearch("products", false);
-  const table = useServerTable({ pageSize: 30, resetKey: `${search}|${chooseDivision ? division : "department"}` });
+  const table = useServerTable({ pageSize: 30, resetKey: `${search}|${chooseDivision ? division : "department"}|${department ?? ""}` });
   const query = useGetApiV1CostingListPricesQuery({ ...costingAudit, page: table.page, pageSize: table.pageSize, searchQuery: search,
-    ...(chooseDivision ? { division } : {}) });
+    ...(chooseDivision ? { division } : {}), ...(department ? { departmentId: department } : {}) });
   const rows = useMemo(() => query.currentData?.data ?? [], [query.currentData]);
   const meta = pageMeta(query.currentData, table, rows.length);
   const currencies = useCurrencyOptions();
@@ -45,8 +47,9 @@ export function ListPricesPage() {
   return <section className="page-fill">
     <PageHeader title="Costing" crumbs={[{ label: "Finance" }, { label: "Costing" }]} />
     <CostingTabs />
-    {chooseDivision ? <KindSwitch tabs={divisionTabs} kind={division} labels={divisionLabels} label="Division"
-      onSelect={(value) => setParams((current) => { const next = new URLSearchParams(current); next.set("division", String(value)); return next; }, { replace: true })} /> : null}
+    {chooseDivision ? <div className="flex flex-wrap items-center gap-2"><KindSwitch tabs={divisionTabs} kind={division} labels={divisionLabels} label="Division"
+      onSelect={(value) => setParams((current) => { const next = new URLSearchParams(current); next.set("division", String(value)); return next; }, { replace: true })} />
+      <NonBetaDepartmentFilter division={division} value={department} onChange={setDepartment} /></div> : null}
     <ServerDataTable label="List prices" columns={columns} rows={rows} getRowId={(row) => row.productId ?? ""} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows}
       onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading}
       error={query.error ? apiErrorMessage(query.error) : null} onRetry={() => void query.refetch()} onRowOpen={(row) => setEditing(row)}

@@ -60,7 +60,7 @@ export function RecordPoDialog({ id, onClose }: { id: string; onClose: () => voi
   return <Dialog open onOpenChange={(next) => { if (!next && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-3xl">
       <DialogHeader><DialogTitle>Record PO{detail ? ` · ${detail.code}` : ""}</DialogTitle>
-        <DialogDescription>Every PFI line must appear on the PO with the same packs, price and currency. Reconciling sends the PFI, invoice, PO and packing lists for approval.</DialogDescription></DialogHeader>
+        <DialogDescription>Every PFI line must appear on the PO with the same packs, price and currency. When it matches the approved PFI, the order goes to loading without another approval.</DialogDescription></DialogHeader>
       <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-4">
           {!detail && !query.error ? <div aria-label="Loading PFI" className="space-y-2"><Skeleton className="h-5 w-1/2" /><Skeleton className="h-24 w-full" /></div> : null}

@@ -18,8 +18,10 @@ export function packingListStatus(list: { cancelledAt: string | null; status: nu
   if (list.commercialTransactionCode) return "Costed";
   return list.submittedAt ? "Submitted" : "Draft";
 }
-/** Edit and Cancel stay open until the list is in a commercial transaction; the server checks the same. */
-export const editable = (status: PackingListStatus) => status === "Draft" || status === "Submitted";
+/** Edit stays open until the customer's PO is matched, even after costing, which then has to be done again; the server checks the same. */
+export const editable = (list: { state: PackingListStatus; poMatched: boolean }) => !list.poMatched && (list.state === "Draft" || list.state === "Submitted" || list.state === "Costed");
+/** Cancel stays open until the list is in a commercial transaction. */
+export const cancellable = (list: { state: PackingListStatus }) => list.state === "Draft" || list.state === "Submitted";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const date = z.string().nullish().transform((value) => value && new Date(value).getFullYear() >= 1900 ? value : null);
@@ -28,7 +30,7 @@ const number = z.number().nullish().transform((value) => typeof value === "numbe
 const listRow = z.object({
   id: z.string().nullish(), code: text, createdAt: date, packingDate: date, departmentId: z.string().nullish(), departmentName: text,
   departmentProductionOrderId: z.string().nullish(), departmentProductionOrderCode: text, notes: text, submittedAt: date, totalPacks: number,
-  commercialTransactionCode: text, cancelledAt: date, deliveredAt: date, dispatchedAt: date, loadedAt: date, status: z.number().nullish(), approved: z.boolean().nullish(),
+  commercialTransactionCode: text, customerPoMatched: z.boolean().nullish(), cancelledAt: date, deliveredAt: date, dispatchedAt: date, loadedAt: date, status: z.number().nullish(), approved: z.boolean().nullish(),
   productionOrder: z.object({ id: z.string().nullish(), code: text, customer: z.object({ id: z.string().nullish(), name: text }).nullish() }).nullish(),
   products: z.array(z.object({ product: z.object({ id: z.string().nullish(), name: text }).nullish(), productPacking: z.object({ id: z.string().nullish() }).nullish(),
     fulfilledQuantities: z.array(z.object({ quantity: number, finishedGoodsTransferNote: z.object({ id: z.string().nullish() }).nullish() })).nullish() })).nullish(),
@@ -40,7 +42,7 @@ const listRow = z.object({
     id: row.id, code: row.code ?? "No PL Ref", customerId: row.productionOrder?.customer?.id ?? null, customer: row.productionOrder?.customer?.name ?? "Unnamed customer",
     orderId: row.productionOrder?.id ?? null, orderCode: row.productionOrder?.code ?? null, date: row.packingDate ?? row.createdAt,
     departmentId: row.departmentId ?? null, department: row.departmentName, requestId: row.departmentProductionOrderId ?? null, requestCode: row.departmentProductionOrderCode,
-    notes: row.notes, totalPacks: row.totalPacks, transaction: row.commercialTransactionCode, state: packingListStatus(base),
+    notes: row.notes, totalPacks: row.totalPacks, transaction: row.commercialTransactionCode, poMatched: row.customerPoMatched === true, state: packingListStatus(base),
     lines: (row.products ?? []).flatMap((product) => (product.fulfilledQuantities ?? []).flatMap((line) => product.product?.id && line.finishedGoodsTransferNote?.id
       ? [{ productId: product.product.id, packingId: product.productPacking?.id ?? null, noteId: line.finishedGoodsTransferNote.id, packs: line.quantity }] : [])),
   };

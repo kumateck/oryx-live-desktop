@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FunctionSquare, Pencil, Plus, Table2, Trash2, Type } from "lucide-react";
+import { Copy, FunctionSquare, Pencil, Plus, Table2, Trash2, Type } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,7 +13,7 @@ import { ExpressionView } from "@/shared/formula/ui/math/expression-view";
 import { QuestionType, questionTypeLabel, FormulaType, type QuestionType as QuestionTypeValue } from "@/shared/questions/question-types";
 import { usePageSearch } from "@/shared/search/page-search";
 import { useDeleteApiV1FormQuestionByQuestionIdMutation, useGetApiV1FormQuestionQuery } from "../api/questions-api";
-import { editRoute, formulaQuestionPath, questionPermissions, questionsAudit, tableQuestionPath, typeFilterOptions } from "../lib/questions";
+import { copyRoute, editRoute, formulaQuestionPath, questionPermissions, questionsAudit, tableQuestionPath, typeFilterOptions } from "../lib/questions";
 import { questionRowsSchema, type QuestionRow } from "../schemas/question-schema";
 import { QuestionDialog } from "./question-dialog";
 import { anyFormulaRepairPermission, formulaRepairPath } from "@/shared/formula/repairs/access";
@@ -39,10 +39,12 @@ export function QuestionsPage() {
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
   const meta = pageMeta(query.data, table, rows.length);
   const [editing, setEditing] = useState<QuestionRow | "new" | null>(null);
+  const [copying, setCopying] = useState<QuestionRow | null>(null);
   const [removing, setRemoving] = useState<QuestionRow | null>(null);
   const [remove] = useDeleteApiV1FormQuestionByQuestionIdMutation();
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
   const columns = useMemo(() => { const open = (row: QuestionRow) => { const route = editRoute(row.type, row.id); if (route) void navigate(route); else setEditing(row); };
+    const duplicate = (row: QuestionRow) => { const route = copyRoute(row.type, row.id); if (route) void navigate(route); else setCopying(row); };
     return column.columns([
     column.accessor("label", { header: "Question", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.label}</div>
       {row.original.reference ? <div className="text-xs text-muted-foreground">Ref: {row.original.reference}</div> : null}</div> }),
@@ -51,6 +53,7 @@ export function QuestionsPage() {
     column.accessor((row) => row.createdAt ?? "", { id: "created", header: "Created", size: 130, cell: ({ row }) => formatDate(row.original.createdAt) ?? "–" }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.label}`} items={[
       { id: "edit", label: "Edit", icon: Pencil, require: questionPermissions.edit, onSelect: () => open(row.original) },
+      { id: "duplicate", label: "Duplicate", icon: Copy, require: questionPermissions.create, onSelect: () => duplicate(row.original) },
       ...(row.original.type === QuestionType.Formula ? [{ id: "repair", label: "Repair formula", icon: FunctionSquare, require: anyFormulaRepairPermission, to: formulaRepairPath(row.original.id) }] : []),
       { id: "remove", label: "Delete", icon: Trash2, destructive: true, separated: true, require: questionPermissions.remove, onSelect: () => setRemoving(row.original) },
     ]} /> }),
@@ -72,6 +75,7 @@ export function QuestionsPage() {
       error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned questions the app could not read." : null}
       emptyTitle={search.trim() || type !== "all" ? "No questions match" : "No questions yet"} emptyDescription={search.trim() ? "Search by question, description or reference." : "Add the first question."} />
     {editing ? <QuestionDialog question={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
+    {copying ? <QuestionDialog question={null} copyOf={copying} onClose={() => setCopying(null)} /> : null}
     {removing ? <ConfirmActionDialog require={questionPermissions.remove} title={`Delete ${removing.label}?`} description="Templates that already use this question keep their copy of it. This cannot be undone."
       confirmLabel="Delete question" busyLabel="Deleting…" onClose={() => setRemoving(null)}
       onConfirm={async () => { const result = await remove({ ...questionsAudit, questionId: removing.id }); if ("error" in result) return apiErrorMessage(result.error); setRemoving(null); return null; }} /> : null}

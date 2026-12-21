@@ -111,9 +111,16 @@ it("lists PFIs yet to send with CT code, PFI, INV, customer and value, and sends
   expect(screen.getByText("INV-261220-001")).toBeTruthy();
   expect(screen.getByText("Mercy Pharmacy")).toBeTruthy();
   await openMenu("Actions for CT-261220-001");
-  await userEvent.click(await screen.findByRole("menuitem", { name: "Send PFI" }));
-  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Mark PFI as sent" }));
-  await waitFor(() => expect(posted(calls, "/send-pfi")?.body).toEqual({ version: 3 }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Send PFI and packing list" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  // The invoice is never sent, and an email needs an address.
+  expect(dialog.getByText(/The invoice is not sent/)).toBeTruthy();
+  await userEvent.click(dialog.getByRole("button", { name: "Send email" }));
+  expect(await dialog.findByText("Enter the customer's email address")).toBeTruthy();
+  expect(posted(calls, "/send-pfi")).toBeUndefined();
+  await userEvent.type(dialog.getByRole("textbox", { name: /Customer's email/ }), "buyer@example.test");
+  await userEvent.click(dialog.getByRole("button", { name: "Send email" }));
+  await waitFor(() => expect(posted(calls, "/send-pfi")?.body).toEqual({ version: 3, byEmail: true, email: "buyer@example.test", message: null }));
   expect(calls.find((call) => call.path.endsWith("/customer-orders"))).toBeTruthy();
 });
 
@@ -122,8 +129,28 @@ it("without the send key offers no Send PFI and sends nothing", async () => {
   await screen.findByText("PFI-261220-001");
   await openMenu("Actions for CT-261220-001");
   expect(await screen.findByRole("menuitem", { name: "View documents" })).toBeTruthy();
-  expect(screen.queryByRole("menuitem", { name: "Send PFI" })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: "Send PFI and packing list" })).toBeNull();
   expect(posted(calls, "/send-pfi")).toBeUndefined();
+});
+
+it("offers no sending before the documents are approved", async () => {
+  open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.sendPfi], transactionStatus.awaitingApproval);
+  await screen.findByText("PFI-261220-001");
+  await openMenu("Actions for CT-261220-001");
+  expect(await screen.findByRole("menuitem", { name: "View documents" })).toBeTruthy();
+  expect(screen.queryByRole("menuitem", { name: "Send PFI and packing list" })).toBeNull();
+});
+
+it("costs again after a packing list was edited, only with the consolidate key", async () => {
+  const calls = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.create], transactionStatus.recostRequired, { customerPoNumber: null });
+  await userEvent.click(await screen.findByRole("button", { name: "Cost again" }));
+  await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cost again" }));
+  await waitFor(() => expect(posted(calls, "/recost")?.body).toEqual({ version: 3 }));
+  cleanup(); forgetSession();
+  open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.cancel], transactionStatus.recostRequired, { customerPoNumber: null });
+  await screen.findByText("CT-261220-001");
+  expect(screen.queryByRole("button", { name: "Cost again" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
 });
 
 it("records the customer PO: attaches the file, then reconciles every PFI line with the file's id", async () => {

@@ -2,9 +2,12 @@ import { canCount, fgCount, yieldOf, type FgLayout } from "@/shared/packing/fg-q
 import type { DomainEntitiesMaterialsBatchCreateFinishedGoodsTransferNoteRequest as TransferRequest } from "@/shared/api/generated/production";
 import type { TransferBatchRecord, TransferNote } from "../schemas/finished-goods-schema";
 
-/** What has been packed, what has already been sent to the finished goods store, and what is left to send. All yield (base units). */
-export function transferTotals(packed: number, notes: readonly Pick<TransferNote, "quantity">[]) {
-  const transferred = notes.reduce((sum, note) => sum + note.quantity, 0);
+/**
+ * What has been packed, what has already been sent to the finished goods store, and what is left to send. All yield (base units).
+ * A returned transfer can be sent again; repackaged packs were counted when they were first sent.
+ */
+export function transferTotals(packed: number, notes: readonly (Pick<TransferNote, "quantity"> & Partial<Pick<TransferNote, "counted">>)[]) {
+  const transferred = notes.filter((note) => note.counted !== false).reduce((sum, note) => sum + note.quantity, 0);
   return { packed, transferred, remaining: Math.max(packed - transferred, 0) };
 }
 

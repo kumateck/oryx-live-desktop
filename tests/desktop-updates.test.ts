@@ -169,3 +169,49 @@ test("installation checks unsaved work and revalidates the installer after async
     assert.equal(installs, 0); assert.equal(preparation, 2); assert.equal(updater.state.phase, "error"); assert.match(updater.state.error, /cached installer changed/);
   } finally { updater.cancel(); await rm(directory, { recursive: true, force: true }); }
 });
+
+/** Sends part of the installer, then fails like a dropped connection. */
+const dropped = (part: Buffer, init: ResponseInit = {}) => new Response(new ReadableStream<Uint8Array>({
+  pull(controller) { if (part.length) { controller.enqueue(new Uint8Array(part)); part = Buffer.alloc(0); } else controller.error(new TypeError("terminated")); },
+}, { highWaterMark: 0 }), init);
+const rangeOf = (init?: RequestInit) => new Headers(init?.headers).get("range");
+const immediately = async () => {};
+
+test("a dropped download continues from the bytes already saved", async () => {
+  const directory = await temp(); const file = join(directory, "installer.exe"); const ranges: (string | null)[] = [];
+  try {
+    await downloadInstaller("http://customer.test/file", file, release, new AbortController().signal, () => {}, async (_input, init) => {
+      const range = rangeOf(init); ranges.push(range);
+      if (!range) return dropped(bytes.subarray(0, 10));
+      return new Response(bytes.subarray(10), { status: 206, headers: { "content-range": `bytes 10-${String(bytes.length - 1)}/${String(bytes.length)}` } });
+    }, immediately);
+    assert.deepEqual(ranges, [null, "bytes=10-"]); assert.deepEqual(await readFile(file), bytes);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("a server that cannot continue a download sends it again from the start", async () => {
+  const directory = await temp(); const file = join(directory, "installer.exe"); let requests = 0;
+  try {
+    await downloadInstaller("http://customer.test/file", file, release, new AbortController().signal, () => {}, async () => ++requests === 1 ? dropped(bytes.subarray(0, 10)) : new Response(bytes), immediately);
+    assert.equal(requests, 2); assert.deepEqual(await readFile(file), bytes);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("a connection that keeps dropping stops with a clear message, and a wrong range is refused", async () => {
+  const directory = await temp(); const file = join(directory, "installer.exe"); let requests = 0;
+  try {
+    await assert.rejects(downloadInstaller("http://customer.test/file", file, release, new AbortController().signal, () => {}, async () => { requests++; throw new TypeError("fetch failed"); }, immediately), /connection dropped/);
+    assert.equal(requests, 5);
+    await assert.rejects(downloadInstaller("http://customer.test/file", file, release, new AbortController().signal, () => {}, async (_input, init) => rangeOf(init)
+      ? new Response(bytes, { status: 206, headers: { "content-range": `bytes 0-${String(bytes.length - 1)}/${String(bytes.length)}` } }) : dropped(bytes.subarray(0, 10)), immediately), /wrong place/);
+    assert.deepEqual(await readdir(directory), []);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test("cancelling while waiting to reconnect ends the download", async () => {
+  const directory = await temp(); const cancellation = new AbortController(); let requests = 0;
+  try {
+    await assert.rejects(downloadInstaller("http://customer.test/file", join(directory, "installer.exe"), release, cancellation.signal, () => {}, async () => { requests++; throw new TypeError("fetch failed"); }, async () => { cancellation.abort(); }));
+    assert.equal(requests, 1); assert.deepEqual(await readdir(directory), []);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

@@ -11,7 +11,7 @@ import { WaybillsTab } from "./waybills-tab";
 
 type ShippingTab = "ready" | "loading" | "waybills" | "substitution";
 const all: readonly (TabItem<ShippingTab> & { key: string })[] = [
-  { id: "ready", label: "Approved Transactions Ready for Loading", key: shippingKeys.view },
+  { id: "ready", label: "Transactions Ready for Loading", key: shippingKeys.view },
   { id: "loading", label: "Loading Records & Container Capacity", key: shippingKeys.view },
   { id: "waybills", label: "Waybills, Dispatch & Delivery Confirmation", key: shippingKeys.view },
   { id: "substitution", label: "Batch Substitution", key: shippingKeys.viewSubstitutions },
@@ -26,7 +26,7 @@ export function ShippingPage() {
   if (tabs.length === 0) return <NoAccess />;
   return <section className="page-fill">
     <div><p className="eyebrow">FG WAREHOUSE</p><h1 className="text-xl font-semibold">Loading, Waybills &amp; Delivery</h1>
-      <p className="text-sm text-muted-foreground">Load approved transactions, issue waybills, dispatch them and confirm delivery.</p></div>
+      <p className="text-sm text-muted-foreground">Load transactions before or after approval; issue waybills and dispatch once the order is approved, then confirm delivery.</p></div>
     <Tabs label="Shipping" tabs={tabs} active={active} onSelect={select}>
       {active === "ready" ? <ReadyForLoadingTab /> : null}
       {active === "loading" ? <LoadingRecordsTab search={search} /> : null}

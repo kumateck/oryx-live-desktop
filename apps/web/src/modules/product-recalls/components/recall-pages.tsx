@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/shared/auth/use-access";
 import { ClientDataTable, ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
+import { NonBetaDepartmentFilter, useNonBetaDepartment } from "@/shared/departments/non-beta-department-filter";
 import { KeyFact, KeyFacts } from "@/shared/detail/key-facts";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { PageHeader } from "@/shared/navigation/page-header";
@@ -78,14 +79,16 @@ function RecallPrint({ id, onClose }: { id: string; onClose: () => void }) {
 }
 export function RecallListPage() {
   const [params, setParams] = useSearchParams(); const division = params.get("division") === "1" ? 1 : 0;
+  const [department, setDepartment] = useNonBetaDepartment(division);
   const navigate = useNavigate(); const { has } = useAccess(); const [creating, setCreating] = useState(false);
-  const search = usePageSearch("product recalls"); const table = useServerTable({ pageSize: 30, resetKey: `${search}|${division}` });
-  const query = useGetApiV1FinishedGoodsRecallsQuery({ ...recallAudit, division, searchQuery: search, page: table.page, pageSize: table.pageSize });
+  const search = usePageSearch("product recalls"); const table = useServerTable({ pageSize: 30, resetKey: `${search}|${division}|${department ?? ""}` });
+  const query = useGetApiV1FinishedGoodsRecallsQuery({ ...recallAudit, division, ...(department ? { departmentId: department } : {}), searchQuery: search, page: table.page, pageSize: table.pageSize });
   const parsed = useMemo(() => query.data ? summarySchema.array().safeParse(query.data.data ?? []) : null, [query.data]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.data, table, rows.length);
   return <section className="page-fill">
     <PageHeader title="Product recalls" crumbs={[{ label: "FG Warehouse" }, { label: "Product recalls" }]} actions={has(recallKeys.create) ? <Button size="sm" onClick={() => setCreating(true)}>Initiate recall</Button> : null} />
-    <KindSwitch tabs={divisionTabs} kind={division} labels={divisionLabels} label="Division" onSelect={(value) => setParams((current) => { const next = new URLSearchParams(current); next.set("division", String(value)); return next; }, { replace: true })} />
+    <div className="flex flex-wrap items-center gap-2"><KindSwitch tabs={divisionTabs} kind={division} labels={divisionLabels} label="Division" onSelect={(value) => setParams((current) => { const next = new URLSearchParams(current); next.set("division", String(value)); return next; }, { replace: true })} />
+      <NonBetaDepartmentFilter division={division} value={department} onChange={setDepartment} /></div>
     <ServerDataTable label="Product recalls" columns={columns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows}
       onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading}
       onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(`${recallPath}/${row.id}`)} error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "Recall records could not be read." : null}

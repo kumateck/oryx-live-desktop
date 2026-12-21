@@ -19,6 +19,8 @@ These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. T
 
 - **Pending packing lists.** Choose a customer; only customers with lists waiting are offered. Each row shows the PL Ref (the packing list's code), its departments, each product with its batches and expiry, and the total packs. Select the lists to combine, from any department. **Cost list** opens the priced summary: the price per pack, the source (customer agreement or Price List Master revision), the order discount, the amount and a total per currency. Add a note, then **Consolidate & price** (`CanCreateCommercialTransaction`). The server creates the commercial transaction (CT) and returns its code, `CT-yyMMdd-nnn`. A line without a price blocks consolidation; the dialog lists the problems and keeps the button disabled.
 - **Commercial transactions.** One collapsible row per CT shows its number, status, customer, packing lists, packs and totals. Opening a row loads its packing lists and priced lines. The row shows its actions as buttons, as the founder's process document draws them: **Generate PFI**, **Generate Invoice**, **Print PFI**, **Print Invoice** and **Cancel**. **Cancel** (`CanCancelCommercialTransaction`) needs a reason and sends the version the user saw; the lists return to Pending packing lists. **Generate PFI** (`CanGenerateProformaInvoice`) and then **Generate Invoice** (`CanCreateInvoice`) produce `PFI-yyMMdd-nnn` and `INV-yyMMdd-nnn` from the stored prices, once each, on a single click with no confirmation step. **Print PFI** and **Print invoice** need `CanViewProformaInvoice` or `CanViewInvoice`, and `CanViewCommercialTransactions`, because they read the transaction's detail. A CT can be cancelled until its customer PO is reconciled.
+- **Cost again** (`CanCreateCommercialTransaction`) appears when a packing list was edited after costing (status *Must be costed again*) or the documents were rejected. It prices the lists as they are now, at today's prices. The PFI and invoice it replaces are listed under **Earlier versions**; the new ones carry `-R1`, `-R2` and need a new approval. An edited list must be submitted and approved first.
+- **List prices**, the price list's product lines, and every other list with a Non-Beta choice have a **Department** filter there (`shared/departments/non-beta-department-filter.tsx`).
 - Packing-list pages and prints now show the PL Ref instead of the order code where one exists.
 
 ## Customer purchase orders (2026-12-20)
@@ -26,15 +28,17 @@ These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. T
 **Finance → Customer Purchase Orders** (`/finance/costing/customer-orders`, `CanViewProformaInvoice`) has the document's two tabs. The server rules are in `oryx-backend/docs/commercial-transactions.md`.
 
 - **Yet to send PFI** lists each CT with its PFI and invoice: CT code, PFI, INV, customer, value and status.
-  - **Send PFI** (`CanSendProformaInvoice`) records that the PFI went to the customer.
+  - The PFI, invoice and packing lists are approved first (since 21 December 2026). Generating the invoice sends them for approval.
+  - **Send PFI and packing list** (`CanSendProformaInvoice`), once approved, emails both as PDFs or records how they were handed over (`components/send-pfi-dialog.tsx`). The invoice is never sent. **Print packing list** prints the customer's copy, without prices.
   - **Record PO** (`CanVerifyFinishedGoodsCustomerPo`, plus `CanViewCommercialTransactions` to read the PFI lines) takes the customer's PO number, date, file and notes, and the PO packs for each PFI line. **Reconcile customer PO** first attaches the file, then checks the permission again, then sends the reconciliation. The server refuses a PO that differs from the PFI.
-  - A rejected CT returns here with its reason, ready for the PO to be recorded again.
+  - A PO that matches the approved PFI moves the CT to Approved to customer orders, with no second approval.
+  - A rejected CT shows its reason. Costing uses **Cost again** or cancels it.
 - **Approved to customer orders** lists the approved CTs, with the customer PO number and date.
 - **The approval document** (`/finance/costing/customer-orders/:id`, `CanViewProformaInvoice` and `CanViewCommercialTransactions`) shows:
   - the PFI, invoice, send and reconciliation details, and the PO file;
   - the packing lists and priced lines.
 
-  **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) apply while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order*. Both keys are granted to nobody. With no workflow set up, the server approves at reconciliation.
+  **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) apply while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order (PFI, invoice and packing lists)*. It always waits for a person.
 
 ## One Price List Master (2026-12-20)
 

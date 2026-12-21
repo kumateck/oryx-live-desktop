@@ -7,18 +7,19 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { usePageSearch } from "@/shared/search/page-search";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { useCommercialTransactionsQuery } from "../api/commercial-transaction-api";
-import { commercialAudit, summarySchema, transactionStatus } from "../lib/commercial-transactions";
+import { commercialAudit, summarySchema, transactionStatus, transactionStatusLabel } from "../lib/commercial-transactions";
 import { CommercialTransactionItem } from "./commercial-transaction-item";
 import { CostingTabs } from "./costing-tabs";
 
 const statuses = [{ value: "all", label: "All statuses" }, { value: String(transactionStatus.priced), label: "Priced" },
-  { value: String(transactionStatus.cancelled), label: "Cancelled" }] as const;
+  ...[transactionStatus.awaitingApproval, transactionStatus.documented, transactionStatus.pfiSent, transactionStatus.approved, transactionStatus.recostRequired, transactionStatus.rejected, transactionStatus.cancelled]
+    .map((value) => ({ value: String(value), label: transactionStatusLabel(value) }))];
 
 /** Costing tab 2: commercial transactions, newest first; each opens to show its packing lists and priced lines. */
 export function CommercialTransactionsPage() {
   const [params, setParams] = useSearchParams();
   const status = params.get("status");
-  const statusValue = status === "0" ? 0 : status === "1" ? 1 : null;
+  const statusValue = Object.values(transactionStatus).find((value) => String(value) === status) ?? null;
   const search = usePageSearch("commercial transactions");
   const table = useServerTable({ pageSize: 20, resetKey: `${status ?? ""}|${search}` });
   const query = useCommercialTransactionsQuery({ ...commercialAudit, ...(statusValue === null ? {} : { status: statusValue }),

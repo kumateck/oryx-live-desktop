@@ -15,7 +15,7 @@ import { usePageSearch } from "@/shared/search/page-search";
 import { useGetApiV1ProductionOrdersAllocateQuery } from "../api/dispatch-api";
 import { useCancelPackingListMutation, useGetApiV1CustomersQuery, useGetApiV1DepartmentQuery } from "../api/packing-list-api";
 import { allocationPath, audit } from "../lib/dispatch";
-import { editable, packingListKeys, packingListRowsSchema, type PackingListRow, type PackingListStatus } from "../lib/packing-lists";
+import { cancellable, editable, packingListKeys, packingListRowsSchema, type PackingListRow, type PackingListStatus } from "../lib/packing-lists";
 import { PackingListDialog } from "./packing-list-dialog";
 import { PrintPackingList } from "./print-packing-list";
 
@@ -61,8 +61,8 @@ export function PackingListsPage() {
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.code}`} items={[
       { id: "print", label: "Print", icon: Printer, require: packingListKeys.view, onSelect: () => setPrinting(row.original.id) },
       { id: "view", label: "View Details", icon: Eye, to: allocationPath(row.original.id) },
-      editable(row.original.state) && { id: "edit", label: "Edit", icon: Pencil, require: packingListKeys.edit, onSelect: () => setEditing(row.original) },
-      editable(row.original.state) && { id: "cancel", label: "Cancel", icon: XCircle, destructive: true, require: packingListKeys.cancel, onSelect: () => setCancelling(row.original) },
+      editable(row.original) && { id: "edit", label: "Edit", icon: Pencil, require: packingListKeys.edit, onSelect: () => setEditing(row.original) },
+      cancellable(row.original) && { id: "cancel", label: "Cancel", icon: XCircle, destructive: true, require: packingListKeys.cancel, onSelect: () => setCancelling(row.original) },
     ]} /> }),
   ]), []);
   if (!allowed) return <NoAccess />;
