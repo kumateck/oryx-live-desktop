@@ -963,6 +963,14 @@
             }
           },
           {
+            "name": "batchManufacturingRecordId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "Module",
             "in": "header",
             "description": "The module this request falls under",
