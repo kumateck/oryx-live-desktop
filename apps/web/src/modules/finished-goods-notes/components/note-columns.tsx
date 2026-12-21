@@ -11,6 +11,22 @@ export function Packs({ value, note }: { value: number; note: Pick<TransferNote,
     {note.perShipper ? <div className="text-xs text-muted-foreground">{formatShippers(shipperSplit(Math.floor(packs), note.perShipper))}</div> : null}</div>;
 }
 
+/** The same quantity for a narrow table column: packs, shippers and loose packs, one per line. */
+export function PackLines({ value, note }: { value: number; note: Pick<TransferNote, "layout" | "perShipper"> }) {
+  const packs = packsOf(value, note.layout);
+  if (packs === null) return <span className="text-muted-foreground">Packing style incomplete</span>;
+  const split = note.perShipper ? shipperSplit(Math.floor(packs), note.perShipper) : null;
+  return <div><div className="font-medium">{formatCount(packs)} {packs === 1 ? "pack" : "packs"}</div>
+    {split ? <><div className="text-xs text-muted-foreground">{formatCount(split.shippers)} {split.shippers === 1 ? "shipper" : "shippers"}</div>
+      <div className="text-xs text-muted-foreground">{formatCount(split.loose)} loose</div></> : null}</div>;
+}
+
+/** The packing style, with its packs per shipper under it. */
+export function PackSize({ packing, perShipper }: { packing: string | null; perShipper: number | null }) {
+  return <div className="min-w-0"><div className="break-words">{packing ?? "–"}</div>
+    {perShipper ? <div className="text-xs text-muted-foreground">{formatCount(perShipper)} per shipper</div> : null}</div>;
+}
+
 /** Manufactured and expiry months, one under the other. */
 export function MadeAndExpires({ note }: { note: Pick<TransferNote, "made" | "expires"> }) {
   return <div><div>Mfg {formatMonthYear(note.made) ?? "–"}</div><div className="text-xs text-muted-foreground">Exp {formatMonthYear(note.expires) ?? "–"}</div></div>;
@@ -18,7 +34,7 @@ export function MadeAndExpires({ note }: { note: Pick<TransferNote, "made" | "ex
 
 /** Quarantined, damaged and rejected packs at receipt. */
 export function SetAside({ note }: { note: TransferNote }) {
-  if (!note.approved) return <span className="text-muted-foreground">–</span>;
-  const pack = (value: number) => formatCount(packsOf(value, note.layout) ?? 0);
-  return <span>{pack(note.quarantined)} / {pack(note.damaged)} / {pack(note.rejected)}</span>;
+  const packs = [note.quarantined, note.damaged, note.rejected].map((value) => packsOf(value, note.layout));
+  if (!note.approved || packs.includes(null)) return <span className="text-muted-foreground">–</span>;
+  return <span className="tabular-nums">{packs.map((value) => formatCount(value ?? 0)).join("/")}</span>;
 }
