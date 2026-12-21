@@ -5,6 +5,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LabelTextField } from "./label-text-field";
 import { cellKey as keyOf, linkSourceColumns, parseCellKey, type ApplyScope, type AsyncSource, type CellConfig, type CellType, type LinkProperty, type TableConfig } from "./table-question";
 
 const cellTypes: { value: CellType; label: string }[] = [{ value: "empty", label: "Empty" }, { value: "label", label: "Label" }, { value: "input", label: "Text input" }, { value: "select", label: "Choice" }, { value: "linked", label: "Linked field" }];
@@ -46,7 +47,7 @@ export function CellConfigDialog({ cellKey, config, onSave, onClose }: { cellKey
           <div className="space-y-1.5"><Label htmlFor="cell-to">To row</Label><Input id="cell-to" type="number" min={1} max={config.rows} value={range.end} onChange={(event) => setRange({ ...range, end: event.target.value })} /></div>
         </div> : null}
         <Choice id="cell-type" label="Cell type" value={cell.type} options={cellTypes} onChange={(type) => setCell({ ...cell, type })} />
-        {cell.type === "label" ? <div className="space-y-1.5"><Label htmlFor="cell-label">Label text</Label><Input id="cell-label" value={cell.label ?? ""} onChange={(event) => setCell({ ...cell, label: event.target.value })} /></div> : null}
+        {cell.type === "label" ? <LabelTextField value={cell.label ?? ""} onChange={(label) => setCell({ ...cell, label })} /> : null}
         {cell.type === "linked" ? sourceColumns.length === 0
           ? <p role="alert" className="text-sm text-destructive">Set a cell in this row to a choice from a record list first; a linked field shows a property of the record chosen there.</p>
           : <>
