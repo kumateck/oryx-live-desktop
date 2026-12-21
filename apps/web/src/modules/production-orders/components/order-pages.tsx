@@ -33,7 +33,7 @@ const lineColumns = lineColumn.columns([
   lineColumn.accessor("productName", { header: "Product", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName}</div><div className="text-xs text-muted-foreground">{[row.original.productCode ?? "No code", row.original.packing].filter(Boolean).join(" · ")}</div></div> }),
   lineColumn.accessor("perShipper", { header: "Packs per shipper", size: 150 }),
   lineColumn.accessor("ordered", { header: "Ordered", size: 190, cell: ({ row }) => <PackQuantity packs={row.original.ordered} split={{ shippers: row.original.shippers, loose: row.original.loose }} /> }),
-  lineColumn.accessor("fulfilled", { header: "Packed", size: 190, cell: ({ row }) => <div><PackQuantity packs={row.original.fulfilled} perShipper={row.original.perShipper} /><div className="text-xs text-muted-foreground">{formatShippers(shipperSplit(row.original.remaining, row.original.perShipper))} still to pack</div></div> }),
+  lineColumn.accessor("fulfilled", { header: "Packed", size: 190, cell: ({ row }) => <div><PackQuantity packs={row.original.fulfilled} perShipper={row.original.perShipper} /><div className="text-xs text-muted-foreground">{row.original.fulfilled > row.original.ordered ? `${(row.original.fulfilled - row.original.ordered).toLocaleString()} more than ordered` : `${formatShippers(shipperSplit(row.original.remaining, row.original.perShipper))} still to pack`}</div></div> }),
   lineColumn.display({ id: "status", header: "Status", size: 150, cell: ({ row }) => { const state = row.original.complete ? "fulfilled" : fulfilment(row.original.ordered, row.original.fulfilled);
     return <Badge variant={state === "fulfilled" ? "default" : state === "part" ? "secondary" : "outline"}>{fulfilmentLabels[state]}</Badge>; } }),
 ]);
@@ -41,12 +41,13 @@ const lineColumns = lineColumn.columns([
 function Detail({ order }: { order: ProductionOrder }) {
   const { has } = useAccess();
   const [packing, setPacking] = useState(false);
-  const open = order.lines.some((line) => !line.complete && line.remaining > 0);
+  // A fully packed order can still take packs the customer agrees to add.
+  const open = order.lines.some((line) => line.ordered > 0);
   const ordered = order.lines.reduce((sum, line) => sum + line.ordered, 0);
   const packed = order.lines.reduce((sum, line) => sum + line.fulfilled, 0);
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`Customer order ${order.code}`} crumbs={[{ label: "Customer orders", to: ordersPath }, { label: order.code }]}
-      actions={order.status !== 2 && has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" disabled={!open} title={open ? undefined : "Every product on this order is packed."} onClick={() => setPacking(true)}><PackagePlus />Generate packing list</Button> : null} />
+      actions={has(orderPermissions.generatePackingList) ? <Button type="button" size="sm" disabled={!open} title={open ? undefined : "This order has no products to pack."} onClick={() => setPacking(true)}><PackagePlus />Generate packing list</Button> : null} />
     <div className="flex flex-wrap items-center gap-2"><Standing status={order.status} />{order.approved || order.rejected ? <ApprovalBadge approved={order.approved} rejected={order.rejected} /> : null}
       {!order.approved && !order.rejected ? <ApprovalAssignee modelType="ProductionOrder" modelId={order.id} /> : null}
       <span className="text-sm text-muted-foreground">Created {formatDate(order.createdAt) ?? "on an unrecorded date"}{order.createdBy ? ` by ${order.createdBy}` : ""}</span></div>

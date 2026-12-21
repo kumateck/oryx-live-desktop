@@ -110,13 +110,15 @@ The founder's process document is the specification for these pages.
   left on the record. **Request extra material** (`CanRequestExtraPacking`) opens the batch's extra material page and keeps
   the request with the record.
 - **New Customer Packing List (Per Department)** (`CanGeneratePackingList`): customer, department, the department's
-  customer request (CPO) and date load the request's products as cards (Available / Requested; no stock disables the
-  card). Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
+  customer request (CPO) and date load the request's products as cards (Available / Requested, or Fully packed; no stock disables the
+  card). The request is no limit: a list can hold more or fewer packs than were requested, up to the stock in each batch. The subtotal
+  shows Requested and the difference, and Costing charges the packs on the list. A fully packed request stays, for extra packs the customer agrees to. Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
   packs per shipper, shippers, loose, total packs). A product subtotal preview and summary follow. **Save as Draft** keeps
   the list and reserves its packs; **Submit to Costing** starts its approval. A FEFO exception reason is asked for only
   when a later-expiring batch is packed before an earlier one, because the server requires it; the document does not
   show this field. Editing sends `packingListId` to the request picker so the list's own packs count as available.
-- The older Generate packing list dialog on a customer order has no draft step, so it always submits.
+- The older Generate packing list dialog on a customer order has no draft step, so it always submits. It has no limit either, and
+  stays available when the order is fully packed.
 - **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Transactions Ready for
   Loading, before or after approval and marked "Order not approved yet" before it (Create Loading Record: vehicle, container, a loading supervisor searched among active users by name, driver name and
   phone, loaded and damaged packs per line, a reason for each shortage; `CanLoadFinishedGoods`. Damaged packs go back for repackaging and can be

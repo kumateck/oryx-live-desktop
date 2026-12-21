@@ -10,7 +10,7 @@ import { PageSearchProvider } from "@/shared/search/page-search";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
 import { openMenu } from "@/test/menu";
 import { PackingListsPage } from "./components/packing-lists-page";
-import { autoAllocate, skipsFefo, subtotals } from "./lib/packing-lines";
+import { againstRequest, autoAllocate, lineProblems, skipsFefo, subtotals } from "./lib/packing-lines";
 import { packingListKeys, packingListStatus, requestsSchema } from "./lib/packing-lists";
 
 HTMLElement.prototype.hasPointerCapture = () => false;
@@ -81,6 +81,14 @@ it("auto-allocates earliest expiry first and asks for a reason only when a later
   expect(subtotals(lines, products).summary.packs).toBe(50);
 });
 
+it("limits a list by batch stock only, so the customer can agree to more than was requested", () => {
+  const products = requestsSchema.parse(requests)[0]?.products ?? [];
+  const lines = [{ key: "a", productId: "p1", noteId: "n1", shippers: 1, loose: 10 }, { key: "b", productId: "p1", noteId: "n2", shippers: 2, loose: 0 }];
+  expect(lineProblems(lines, products)).toEqual([]);
+  expect([againstRequest(70, 50), againstRequest(40, 50), againstRequest(50, 50)]).toEqual(["20 more", "10 fewer", "As requested"]);
+  expect(lineProblems([{ key: "a", productId: "p1", noteId: "n1", shippers: 2, loose: 0 }], products)).toEqual(["Batch B-EARLY: 40 packs is more than the 30 available."]);
+});
+
 it("shows lists with PL Ref, department and status, department tabs with All first, and no actions without their keys", async () => {
   open([packingListKeys.view]);
   expect(await screen.findByText("PL-001")).toBeTruthy();
@@ -113,10 +121,16 @@ it("builds a list from a department's request with Auto-allocate FEFO and saves 
   await userEvent.click(dialog.getByRole("button", { name: "Auto-allocate FEFO" }));
   expect(dialog.getByRole("region", { name: "Product subtotal preview" }).textContent).toContain("50");
   expect(dialog.queryByLabelText("FEFO exception reason")).toBeNull();
+  // Raising a line above the request is allowed, and the dialog says so.
+  expect(dialog.queryByText(/more packs than the customer requested/)).toBeNull();
+  await userEvent.clear(dialog.getByLabelText("Line 2 loose"));
+  await userEvent.type(dialog.getByLabelText("Line 2 loose"), "5");
+  expect(dialog.getByRole("region", { name: "Product subtotal preview" }).textContent).toContain("5 more");
+  expect(dialog.getByText(/more packs than the customer requested/)).toBeTruthy();
   await userEvent.click(dialog.getByRole("button", { name: "Save as Draft" }));
   await waitFor(() => expect(writes(calls)).toHaveLength(1));
   expect(writes(calls)[0]?.body).toMatchObject({ productionOrderId: order, departmentId: beta, departmentProductionOrderId: request, submit: false, fefoExceptionReason: null,
-    products: [{ productId: "p1", productPackingId: "k1", fulfilledQuantities: [{ finishedGoodsTransferNoteId: "n1", quantity: 30 }, { finishedGoodsTransferNoteId: "n2", quantity: 20 }] }] });
+    products: [{ productId: "p1", productPackingId: "k1", fulfilledQuantities: [{ finishedGoodsTransferNoteId: "n1", quantity: 30 }, { finishedGoodsTransferNoteId: "n2", quantity: 25 }] }] });
 }, 20_000);
 
 it("cancels a draft with a reason only with the cancel key", async () => {

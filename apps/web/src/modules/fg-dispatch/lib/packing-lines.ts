@@ -35,13 +35,16 @@ export function subtotals(lines: readonly PackingLine[], products: readonly Requ
     const mine = lines.filter((line) => line.productId === product.productId);
     if (mine.length === 0) return [];
     const packs = mine.reduce((sum, line) => sum + linePacks(line, product.packsPerShipper), 0);
-    return [{ productId: product.productId, product: product.productName ?? "Unnamed product", lines: mine.length, ...split(packs, product.packsPerShipper), packs }];
+    return [{ productId: product.productId, product: product.productName ?? "Unnamed product", lines: mine.length, ...split(packs, product.packsPerShipper), packs, requested: product.requested }];
   });
   return { rows, summary: rows.reduce((sum, row) => ({ products: sum.products + 1, lines: sum.lines + row.lines, shippers: sum.shippers + row.shippers, loose: sum.loose + row.loose, packs: sum.packs + row.packs }),
     { products: 0, lines: 0, shippers: 0, loose: 0, packs: 0 }) };
 }
 
-/** Why the lines cannot be saved: a line without a batch or packs, more than a batch holds, or more than requested. */
+/**
+ * Why the lines cannot be saved: a line without a batch or packs, or more than a batch holds. The request is no limit: the
+ * customer can agree to more packs than were ordered, and the lines show the difference.
+ */
 export function lineProblems(lines: readonly PackingLine[], products: readonly RequestProduct[]): string[] {
   const problems: string[] = [];
   if (lines.length === 0) problems.push("Add at least one line.");
@@ -54,8 +57,6 @@ export function lineProblems(lines: readonly PackingLine[], products: readonly R
   }
   for (const product of products) {
     const mine = lines.filter((line) => line.productId === product.productId);
-    const packs = mine.reduce((sum, line) => sum + linePacks(line, product.packsPerShipper), 0);
-    if (packs > product.requested) problems.push(`${product.productName ?? "A product"}: ${packs} packs is more than the ${product.requested} requested.`);
     for (const batch of product.batches) {
       const used = mine.filter((line) => line.noteId === batch.finishedGoodsTransferNoteId).reduce((sum, line) => sum + linePacks(line, product.packsPerShipper), 0);
       if (used > batch.availablePacks) problems.push(`Batch ${batch.batchNumber ?? ""}: ${used} packs is more than the ${batch.availablePacks} available.`);
@@ -63,6 +64,10 @@ export function lineProblems(lines: readonly PackingLine[], products: readonly R
   }
   return problems;
 }
+
+/** How the packs on the list compare with what is still requested. */
+export const againstRequest = (packs: number, requested: number) => packs > requested ? `${(packs - requested).toLocaleString()} more`
+  : packs < requested ? `${(requested - packs).toLocaleString()} fewer` : "As requested";
 
 /** Whether the chosen batches skip an earlier-expiring batch with packs left over: the server then needs a FEFO exception reason. */
 export function skipsFefo(lines: readonly PackingLine[], products: readonly RequestProduct[]) {
