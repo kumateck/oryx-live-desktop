@@ -1,11 +1,15 @@
 import { useMemo } from "react";
-import { formatDate } from "@/shared/format/dates";
+import { formatDate, formatMonthYear } from "@/shared/format/dates";
 import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
 import { formatQuantityNumber } from "@/shared/units/quantity";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
-import { commercialAudit, detailSchema, type CommercialLine } from "../lib/commercial-transactions";
+import { commercialAudit, detailSchema, type CommercialLine, type TransactionDetail } from "../lib/commercial-transactions";
 import { CurrencyTotals, linePrice } from "./commercial-cells";
+
+/** The packing list here is the customer's copy: batches and packs, never prices. */
+export type CommercialDocument = "pfi" | "invoice" | "packing";
+const titles: Record<CommercialDocument, string> = { pfi: "Proforma Invoice", invoice: "Invoice", packing: "Packing List" };
 
 const columns: readonly PrintColumn<CommercialLine>[] = [
   { id: "no", header: "#", cell: (_row, index) => index + 1, width: "4%" },
@@ -18,16 +22,39 @@ const columns: readonly PrintColumn<CommercialLine>[] = [
   { id: "amount", header: "Amount", cell: (row) => row.amount === null ? "–" : linePrice({ ...row, unitPrice: row.amount }), align: "right", width: "12%" },
 ];
 
-/** The PFI or the invoice of a commercial transaction, from its stored prices. */
-export function CommercialDocumentPrint({ id, kind, onClose }: { id: string; kind: "pfi" | "invoice"; onClose: () => void }) {
+interface BatchRow { key: string; line: CommercialLine; batch: CommercialLine["batches"][number] }
+const batchColumns: readonly PrintColumn<BatchRow>[] = [
+  { id: "no", header: "#", cell: (_row, index) => index + 1, width: "5%" },
+  { id: "product", header: "Product", cell: ({ line }) => <>{line.productName}<br /><small>{line.productCode}</small></>, width: "30%" },
+  { id: "packing", header: "Packing style", cell: ({ line }) => line.packingStyle, width: "20%" },
+  { id: "batch", header: "Batch", cell: ({ batch }) => batch.batchNumber ?? "–", width: "15%" },
+  { id: "made", header: "Mfg date", cell: ({ batch }) => formatMonthYear(batch.manufacturingDate) ?? "–", width: "10%" },
+  { id: "expires", header: "Exp date", cell: ({ batch }) => formatMonthYear(batch.expiryDate) ?? "–", width: "10%" },
+  { id: "packs", header: "Packs", cell: ({ batch }) => formatQuantityNumber(batch.packs, "entered"), align: "right", width: "10%" },
+];
+function PackingLists({ detail }: { detail: TransactionDetail }) {
+  return <>{detail.packingLists.map((list, index) => {
+    const rows = detail.lines.filter((line) => line.packingListId === list.id).flatMap((line) => line.batches.map((batch, at) => ({ key: `${line.lineId ?? line.productPackingId}|${String(at)}`, line, batch })));
+    return <div key={list.id} style={index > 0 ? { breakBefore: "page" } : undefined}>
+      <PrintHeader title={titles.packing} reference={list.reference} />
+      <PrintFacts facts={[{ label: "Customer", value: detail.customerName }, { label: "Address", value: detail.customerAddress ?? "–" }, { label: "PFI", value: detail.pfiCode ?? "–" },
+        { label: "Date", value: formatDate(detail.pfiGeneratedAt) }, { label: "Total packs", value: formatQuantityNumber(list.totalPacks, "entered") }]} />
+      <PrintTable columns={batchColumns} rows={rows} rowKey={(row) => row.key} empty="No lines." />
+      <PrintSignatures signers={[{ role: "Prepared by" }, { role: "Checked by" }]} />
+    </div>;
+  })}</>;
+}
+
+/** The PFI or the invoice of a commercial transaction, from its stored prices, or the packing lists that go to the customer with the PFI. */
+export function CommercialDocumentPrint({ id, kind, onClose }: { id: string; kind: CommercialDocument; onClose: () => void }) {
   const query = useCommercialTransactionQuery({ ...commercialAudit, id });
   const parsed = useMemo(() => query.currentData ? detailSchema.safeParse(query.currentData) : null, [query.currentData]);
   const detail = parsed?.success ? parsed.data : null;
-  const title = kind === "pfi" ? "Proforma Invoice" : "Invoice";
-  const code = kind === "pfi" ? detail?.pfiCode : detail?.invoiceCode;
-  return <PrintPreviewDialog title={`${title} · ${code ?? ""}`} landscape ready={Boolean(detail)} onClose={onClose}
-    note={query.error || parsed?.success === false ? "The document could not be loaded." : detail?.status === 1 ? "This transaction was cancelled; the document is void." : null}>
-    {detail ? <>
+  const title = titles[kind];
+  const code = kind === "invoice" ? detail?.invoiceCode : detail?.pfiCode;
+  return <PrintPreviewDialog title={`${title} · ${code ?? ""}`} landscape={kind !== "packing"} ready={Boolean(detail)} onClose={onClose}
+    note={query.error || parsed?.success === false ? "The document could not be loaded." : detail?.status === 1 ? "This transaction was cancelled; the document is void." : detail?.status === 7 ? "A packing list was edited after costing; this document no longer holds." : null}>
+    {detail && kind === "packing" ? <PackingLists detail={detail} /> : detail ? <>
       <PrintHeader title={title} reference={code} />
       <PrintFacts facts={[{ label: "Customer", value: detail.customerName }, { label: "Address", value: detail.customerAddress ?? "–" },
         { label: "Contact", value: [detail.customerPhone, detail.customerEmail].filter(Boolean).join(" · ") || "–" },

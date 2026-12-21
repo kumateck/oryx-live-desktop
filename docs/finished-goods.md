@@ -98,8 +98,17 @@ The founder's process document is the specification for these pages.
 - **Packing Lists** (`/crm/allocations`, `fg-dispatch/components/packing-lists-page.tsx`; the separate Allocations and Invoice
   pages were removed: this list shows every stage, and Costing and Customer Purchase Orders show and print the invoice). A customer filter, department tabs with All first, and the columns PL Ref, Customer, Date,
   Dept, Total Packs and Status (Draft, Submitted, Costed, Loaded, Dispatched, Delivered, Cancelled). Row actions: Print and
-  View Details (`CanViewPackingList`), and while the list is a draft or submitted, Edit (`CanEditPackingList`) and Cancel
-  (`CanCancelFinishedGoodsAllocation`, with a reason).
+  View Details (`CanViewPackingList`), Edit (`CanEditPackingList`) until the customer's PO is matched, and Cancel
+  (`CanCancelFinishedGoodsAllocation`, with a reason) while the list is a draft or submitted. Editing a costed list warns that Costing must cost it again.
+- **FGTN receipt** (`modules/finished-goods-notes`): the store enters the physical count in packs, and the **Damaged** and
+  **No label** shippers. Quarantine and Rejected appear only when adjusting an older receipt that has them. Damaged and
+  unlabelled shippers are not stock: they go back to the sending department on a repackaging record. **Return to
+  department** (`CanReturnFgtn`) sends back a whole transfer sent by mistake, before receipt, with a reason; it is then
+  listed under Returned and its batch can be transferred again.
+- **Repackaging** (`/warehouse/repackaging`, module `fg-repackaging`, `CanViewFinishedGoodsRepackaging`): production sees its own
+  department's records, the store sees every department by division. **Resend FGTN** (`CanCreateFgtn`) sends only what is
+  left on the record. **Request extra material** (`CanRequestExtraPacking`) opens the batch's extra material page and keeps
+  the request with the record.
 - **New Customer Packing List (Per Department)** (`CanGeneratePackingList`): customer, department, the department's
   customer request (CPO) and date load the request's products as cards (Available / Requested; no stock disables the
   card). Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
@@ -108,10 +117,12 @@ The founder's process document is the specification for these pages.
   when a later-expiring batch is packed before an earlier one, because the server requires it; the document does not
   show this field. Editing sends `packingListId` to the request picker so the list's own packs count as available.
 - The older Generate packing list dialog on a customer order has no draft step, so it always submits.
-- **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Approved Transactions Ready for
-  Loading (Create Loading Record: vehicle, container, a loading supervisor searched among active users by name, driver name and
-  phone, loaded packs per line, a reason for each shortage; `CanLoadFinishedGoods`), Loading Records & Container Capacity
-  (Generate Waybill with the delivery method; `CanCreateWaybillForFgw`), Waybills, Dispatch & Delivery Confirmation
+- **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Transactions Ready for
+  Loading, before or after approval and marked "Order not approved yet" before it (Create Loading Record: vehicle, container, a loading supervisor searched among active users by name, driver name and
+  phone, loaded and damaged packs per line, a reason for each shortage; `CanLoadFinishedGoods`. Damaged packs go back for repackaging and can be
+  replaced from stock, from the same batch or another; what is not replaced stays owed to the packing list), Loading Records & Container Capacity
+  (Generate Waybill with the delivery method, once the order is approved; `CanCreateWaybillForFgw`. Unload vehicle, with a
+  reason, until it is dispatched; `CanUnloadFinishedGoods`), Waybills, Dispatch & Delivery Confirmation
   (Print; Dispatch, `CanDispatchFinishedGoods`; Record POD with one of the five statuses, `CanDeliverFinishedGoods`) and
   Batch Substitution (history with `CanViewBatchSubstitutions`; Record with `CanRequestBatchSubstitution`; Approve and
   Reject with their own keys, which are granted to nobody until an administrator assigns them). The first three tabs

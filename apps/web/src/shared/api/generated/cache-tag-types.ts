@@ -79,6 +79,7 @@ export const generatedTagTypes = [
   "finished-good/recall",
   "finished-good/recall-batch",
   "finished-good/transfer",
+  "finished-goods-repackaging",
   "form",
   "form/assignee",
   "form/field",

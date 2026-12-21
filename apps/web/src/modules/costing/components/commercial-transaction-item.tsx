@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ChevronDown, FilePlus2, Printer, XCircle } from "lucide-react";
+import { ChevronDown, FilePlus2, Printer, RefreshCw, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -9,9 +9,11 @@ import { formatDate } from "@/shared/format/dates";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { cn } from "@/lib/utils";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
-import { cancellable, commercialAudit, commercialKeys, withDetail, detailSchema, transactionStatus, transactionStatusLabel, type TransactionSummary } from "../lib/commercial-transactions";
+import { cancellable, commercialAudit, commercialKeys, recostable, withDetail, detailSchema, transactionStatus, transactionStatusLabel, type TransactionSummary } from "../lib/commercial-transactions";
 import { CancelTransactionDialog } from "./cancel-transaction-dialog";
-import { CommercialDocumentPrint } from "./commercial-document-print";
+import { CommercialDocumentPrint, type CommercialDocument } from "./commercial-document-print";
+import { CommercialStepDialog } from "./commercial-step-dialog";
+import { EarlierVersions } from "./earlier-versions";
 import { useCommercialStep } from "../hooks/use-commercial-step";
 import { CurrencyTotals, linePrice, packs, ProductsAndBatches } from "./commercial-cells";
 
@@ -19,7 +21,8 @@ import { CurrencyTotals, linePrice, packs, ProductsAndBatches } from "./commerci
 export function CommercialTransactionItem({ transaction }: { transaction: TransactionSummary }) {
   const [open, setOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  const [printing, setPrinting] = useState<"pfi" | "invoice" | null>(null);
+  const [printing, setPrinting] = useState<CommercialDocument | null>(null);
+  const [recosting, setRecosting] = useState(false);
   const { has, allows } = useAccess();
   const { busy, run } = useCommercialStep(transaction);
   const priced = transaction.status === transactionStatus.priced;
@@ -27,9 +30,10 @@ export function CommercialTransactionItem({ transaction }: { transaction: Transa
   const buttons = [
     priced && !transaction.pfiCode && has(commercialKeys.generatePfi) ? <Button key="pfi" size="sm" disabled={busy !== null} onClick={() => void run("pfi")}><FilePlus2 />{busy === "pfi" ? "Generating…" : "Generate PFI"}</Button> : null,
     priced && transaction.pfiCode && has(commercialKeys.generateInvoice) ? <Button key="invoice" size="sm" disabled={busy !== null} onClick={() => void run("invoice")}><FilePlus2 />{busy === "invoice" ? "Generating…" : "Generate Invoice"}</Button> : null,
+    recostable(transaction.status) && has(commercialKeys.create) ? <Button key="recost" size="sm" onClick={() => setRecosting(true)}><RefreshCw />Cost again</Button> : null,
     transaction.pfiCode && allows(withDetail(commercialKeys.viewPfi)) ? <Button key="print-pfi" size="sm" variant="outline" onClick={() => setPrinting("pfi")}><Printer />Print PFI</Button> : null,
     transaction.invoiceCode && allows(withDetail(commercialKeys.viewInvoice)) ? <Button key="print-invoice" size="sm" variant="outline" onClick={() => setPrinting("invoice")}><Printer />Print Invoice</Button> : null,
-    cancellable(transaction.status) && has(commercialKeys.cancel) ? <Button key="cancel" size="sm" variant="outline" onClick={() => setCancelling(true)}><XCircle />Cancel</Button> : null,
+    cancellable(transaction) && has(commercialKeys.cancel) ? <Button key="cancel" size="sm" variant="outline" onClick={() => setCancelling(true)}><XCircle />Cancel</Button> : null,
   ].filter(Boolean);
   return <Collapsible open={open} onOpenChange={setOpen} className="rounded-md border">
     <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
@@ -37,7 +41,7 @@ export function CommercialTransactionItem({ transaction }: { transaction: Transa
         <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`${open ? "Hide" : "Show"} ${transaction.code}`}>
           <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", open ? "rotate-0" : "-rotate-90")} />
           <span className="font-medium">{transaction.code}</span>
-          <Badge variant={transaction.status === transactionStatus.cancelled ? "outline" : "default"}>{transactionStatusLabel(transaction.status)}</Badge>
+          <Badge variant={transaction.status === transactionStatus.cancelled ? "outline" : recostable(transaction.status) ? "destructive" : "default"}>{transactionStatusLabel(transaction.status)}</Badge>
           <span className="truncate">{transaction.customerName}</span>
           {transaction.pfiCode ? <span className="text-sm">{transaction.pfiCode}{transaction.invoiceCode ? ` · ${transaction.invoiceCode}` : ""}</span> : null}
           <span className="text-sm text-muted-foreground">{transaction.packingListCount} packing list{transaction.packingListCount === 1 ? "" : "s"} · {packs(transaction.totalPacks)}</span>
@@ -48,6 +52,7 @@ export function CommercialTransactionItem({ transaction }: { transaction: Transa
     </div>
     <CollapsibleContent>{open ? <TransactionLines id={transaction.id} /> : null}</CollapsibleContent>
     {cancelling ? <CancelTransactionDialog transaction={transaction} onClose={() => setCancelling(false)} /> : null}
+    {recosting ? <CommercialStepDialog step="recost" transaction={transaction} onClose={() => setRecosting(false)} /> : null}
     {printing ? <CommercialDocumentPrint id={transaction.id} kind={printing} onClose={() => setPrinting(null)} /> : null}
   </Collapsible>;
 }
@@ -65,6 +70,9 @@ export function TransactionLines({ id }: { id: string }) {
       {detail.cancelledAt ? ` Cancelled ${formatDate(detail.cancelledAt)}: ${detail.cancellationReason ?? ""}` : ""}</p>
     {detail.packingLists.some((list) => list.changed) ? <p role="alert" className="text-destructive">
       A packing list changed after consolidation (cancelled or awaiting revision). Cancel this transaction and consolidate again.</p> : null}
+    {detail.status === transactionStatus.recostRequired ? <p role="alert" className="text-destructive">A packing list was edited after costing, so these prices, the PFI and the invoice no longer hold. {
+      detail.packingLists.some((list) => list.awaitingApproval) ? `${detail.packingLists.filter((list) => list.awaitingApproval).map((list) => list.reference).join(", ")} must be submitted to Costing and approved first.` : "Cost it again."}</p> : null}
+    {detail.status === transactionStatus.rejected ? <p role="alert" className="text-destructive">Rejected {formatDate(detail.rejectedAt)}: {detail.rejectionReason}. Cost it again or cancel it.</p> : null}
     {detail.packingLists.map((list) => {
       const lines = detail.lines.filter((line) => line.packingListId === list.id);
       return <section key={list.id} aria-label={list.reference ?? "Packing list"} className="space-y-1">
@@ -77,5 +85,6 @@ export function TransactionLines({ id }: { id: string }) {
             <td className="text-xs">{line.priceSourceReference}</td><td className="text-right tabular-nums">{line.amount === null ? "–" : linePrice({ ...line, unitPrice: line.amount })}</td></tr>)}</tbody></table>
       </section>;
     })}
+    <EarlierVersions revisions={detail.revisions} />
   </div>;
 }

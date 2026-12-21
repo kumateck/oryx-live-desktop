@@ -777,7 +777,7 @@ const injectedRtkApi = api.injectEndpoints({
       query: (queryArg) => ({
         url: `/api/v1/commercial-transactions/${queryArg.id}/send-pfi`,
         method: "POST",
-        body: queryArg.domainEntitiesCommercialTransactionsCommercialTransactionStepRequest,
+        body: queryArg.domainEntitiesCommercialTransactionsSendCommercialTransactionPfiRequest,
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
@@ -992,6 +992,21 @@ const injectedRtkApi = api.injectEndpoints({
       providesTags: [{ type: "crm/production-order", id: "LIST" }, { type: "crm", id: "LIST" }],
       query: (queryArg) => ({
         url: `/api/v1/crm/production-orders/my-department`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CommercialTransactionsByIdRecost: build.mutation<
+      PostApiV1CommercialTransactionsByIdRecostApiResponse,
+      PostApiV1CommercialTransactionsByIdRecostApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "commercial-transaction", id: "LIST" }, { type: "commercial-transaction", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/commercial-transactions/${queryArg.id}/recost`,
+        method: "POST",
+        body: queryArg.domainEntitiesCommercialTransactionsCommercialTransactionStepRequest,
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
@@ -1492,7 +1507,7 @@ export type PostApiV1CommercialTransactionsByIdSendPfiApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
-  domainEntitiesCommercialTransactionsCommercialTransactionStepRequest: DomainEntitiesCommercialTransactionsCommercialTransactionStepRequest;
+  domainEntitiesCommercialTransactionsSendCommercialTransactionPfiRequest: DomainEntitiesCommercialTransactionsSendCommercialTransactionPfiRequest;
 };
 export type PostApiV1CommercialTransactionsByIdCustomerPoApiResponse =
   /** status 200 OK */ DomainEntitiesCommercialTransactionsCommercialTransactionCreatedDto;
@@ -1626,6 +1641,16 @@ export type GetApiV1CrmProductionOrdersMyDepartmentApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type PostApiV1CommercialTransactionsByIdRecostApiResponse =
+  /** status 200 OK */ DomainEntitiesCommercialTransactionsCommercialTransactionCreatedDto;
+export type PostApiV1CommercialTransactionsByIdRecostApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCommercialTransactionsCommercialTransactionStepRequest: DomainEntitiesCommercialTransactionsCommercialTransactionStepRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -2164,7 +2189,7 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionCreatedDto 
     code?: string | null;
   };
 export type DomainEntitiesCommercialTransactionsCommercialTransactionStatus =
-  0 | 1 | 2 | 3 | 4 | 5;
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto =
   {
     id?: string;
@@ -2183,6 +2208,8 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto 
     pfiCode?: string | null;
     invoiceCode?: string | null;
     pfiSentAt?: string | null;
+    documentsApprovedAt?: string | null;
+    revisionNumber?: number;
     customerPoNumber?: string | null;
     customerPoDate?: string | null;
     approvedAt?: string | null;
@@ -2201,13 +2228,19 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     startPageIndex?: number;
     stopPageIndex?: number;
   };
-export type DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto =
+export type DomainEntitiesCommercialTransactionsCommercialTransactionRevisionDto =
   {
-    id?: string;
-    reference?: string | null;
-    departments?: string[] | null;
+    revisionNumber?: number;
+    pfiCode?: string | null;
+    invoiceCode?: string | null;
+    pricedAt?: string;
+    pfiSentAt?: string | null;
+    pfiSentTo?: string | null;
+    supersededAt?: string;
+    supersededBy?: string | null;
     totalPacks?: number;
-    changed?: boolean;
+    totals?:
+      DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto[] | null;
   };
 export type DomainEntitiesAttachmentsAttachmentDto = {
   link?: string | null;
@@ -2215,6 +2248,15 @@ export type DomainEntitiesAttachmentsAttachmentDto = {
   id?: string;
   reference?: string | null;
 };
+export type DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto =
+  {
+    id?: string;
+    reference?: string | null;
+    departments?: string[] | null;
+    totalPacks?: number;
+    changed?: boolean;
+    awaitingApproval?: boolean;
+  };
 export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
   {
     id?: string;
@@ -2230,21 +2272,17 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
     totals?:
       DomainEntitiesCommercialTransactionsCommercialCurrencyTotalDto[] | null;
     version?: number;
-    notes?: string | null;
-    cancelledAt?: string | null;
-    cancellationReason?: string | null;
-    packingLists?:
-      | DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto[]
-      | null;
-    lines?: DomainEntitiesCommercialTransactionsCommercialLineDto[] | null;
     pfiCode?: string | null;
     invoiceCode?: string | null;
     pfiSentAt?: string | null;
+    documentsApprovedAt?: string | null;
+    revisionNumber?: number;
     customerPoNumber?: string | null;
     customerPoDate?: string | null;
     approvedAt?: string | null;
     rejectedAt?: string | null;
     rejectionReason?: string | null;
+    notes?: string | null;
     customerAddress?: string | null;
     customerEmail?: string | null;
     customerPhone?: string | null;
@@ -2253,6 +2291,10 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
     invoiceGeneratedAt?: string | null;
     invoiceGeneratedBy?: string | null;
     pfiSentBy?: string | null;
+    pfiSentTo?: string | null;
+    revisions?:
+      | DomainEntitiesCommercialTransactionsCommercialTransactionRevisionDto[]
+      | null;
     customerPoAttachmentId?: string | null;
     customerPoAttachmentName?: string | null;
     customerPoAttachmentLink?: string | null;
@@ -2260,6 +2302,12 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
     attachments?: DomainEntitiesAttachmentsAttachmentDto[] | null;
     customerPoReconciledAt?: string | null;
     customerPoReconciledBy?: string | null;
+    cancelledAt?: string | null;
+    cancellationReason?: string | null;
+    packingLists?:
+      | DomainEntitiesCommercialTransactionsCommercialTransactionPackingListDto[]
+      | null;
+    lines?: DomainEntitiesCommercialTransactionsCommercialLineDto[] | null;
   };
 export type DomainEntitiesCommercialTransactionsCancelCommercialTransactionRequest =
   {
@@ -2269,6 +2317,13 @@ export type DomainEntitiesCommercialTransactionsCancelCommercialTransactionReque
 export type DomainEntitiesCommercialTransactionsCommercialTransactionStepRequest =
   {
     version?: number;
+  };
+export type DomainEntitiesCommercialTransactionsSendCommercialTransactionPfiRequest =
+  {
+    version?: number;
+    byEmail?: boolean;
+    email?: string | null;
+    message?: string | null;
   };
 export type DomainEntitiesCommercialTransactionsCustomerPoLineRequest = {
   lineId?: string;
@@ -2488,4 +2543,5 @@ export const {
   useLazyGetApiV1CrmProductionOrdersQuery,
   useGetApiV1CrmProductionOrdersMyDepartmentQuery,
   useLazyGetApiV1CrmProductionOrdersMyDepartmentQuery,
+  usePostApiV1CommercialTransactionsByIdRecostMutation,
 } = injectedRtkApi;

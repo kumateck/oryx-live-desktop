@@ -28,9 +28,9 @@ export function extraMaterialProblem(line: ExtraMaterialLine): string | null {
   return null;
 }
 
-export function extraMaterialRequest(lines: readonly ExtraMaterialLine[]): ExtraMaterialRequest[] {
+export function extraMaterialRequest(lines: readonly ExtraMaterialLine[], repackagingId: string | null = null): ExtraMaterialRequest[] {
   return lines.flatMap((line) => {
     const quantity = requestedQuantity(line);
-    return quantity !== null && line.material.materialId && line.material.unitId ? [{ materialId: line.material.materialId, uoMId: line.material.unitId, quantity }] : [];
+    return quantity !== null && line.material.materialId && line.material.unitId ? [{ materialId: line.material.materialId, uoMId: line.material.unitId, quantity, ...(repackagingId ? { repackagingId } : {}) }] : [];
   });
 }
