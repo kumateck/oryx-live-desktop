@@ -27,8 +27,9 @@ export const quotationLineSchema = z.object({
   product: option.nullable(),
   packing: option.nullable(),
   perShipper: z.number(),
-  shippers: z.number(),
-  loose: z.number(),
+  // A cleared number field holds NaN; shippers and loose packs are each optional and count as 0 when empty.
+  shippers: z.union([z.number(), z.nan()]),
+  loose: z.union([z.number(), z.nan()]),
 }).superRefine((line, context) => {
   if (!line.product) context.addIssue({ code: "custom", path: ["product"], message: "Select the product" });
   if (!line.packing) context.addIssue({ code: "custom", path: ["packing"], message: "Select the packing style" });
