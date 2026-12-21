@@ -99,6 +99,8 @@
 .print-signer-note { color: #666; font-size: var(--document-font-10px); }
 .print-footer { margin-top: var(--document-space-20px); padding-top: var(--document-space-6px); border-top: 1px solid #bbb; color: #666; font-size: var(--document-font-10px); }
 .print-sheet-landscape { width: 273mm; max-width: none; }
+/* A document shown inside a page rather than a print preview fills its panel; the printed copy keeps its print width. */
+.print-sheet-on-page { width: auto; max-width: 100%; }
 @media print {
   @page { margin: 14mm; }
   @page oryx-landscape { size: A4 landscape; margin: 12mm 12mm 14mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); color: #555; font-size: 8pt; } }
