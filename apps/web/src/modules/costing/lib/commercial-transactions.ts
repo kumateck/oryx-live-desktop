@@ -15,8 +15,9 @@ export const customerOrdersPath = `${costingPath}/customer-orders`;
 export const approvedOrdersPath = `${customerOrdersPath}/approved`;
 export const customerOrderPath = (id: string) => `${customerOrdersPath}/${encodeURIComponent(id)}`;
 export const commercialAudit = { module: "Finance", subModule: "Costing" } as const;
-export const transactionStatus = { priced: 0, cancelled: 1, documented: 2, pfiSent: 3, awaitingApproval: 4, approved: 5 } as const;
-const statusLabels: Record<number, string> = { 0: "Priced", 1: "Cancelled", 2: "PFI and invoice generated", 3: "PFI sent", 4: "Awaiting approval", 5: "Approved" };
+export const transactionStatus = { priced: 0, cancelled: 1, documented: 2, pfiSent: 3, awaitingApproval: 4, approved: 5, rejected: 6, recostRequired: 7 } as const;
+const statusLabels: Record<number, string> = { 0: "Priced", 1: "Cancelled", 2: "Approved, yet to send", 3: "PFI sent", 4: "Awaiting approval", 5: "Approved to customer orders",
+  6: "Rejected", 7: "Must be costed again" };
 export const transactionStatusLabel = (status: number) => statusLabels[status] ?? "Unknown";
 /**
  * A step that reads the transaction's detail (`GET commercial-transactions/{id}`, CanViewCommercialTransactions) needs that key as well
@@ -24,7 +25,10 @@ export const transactionStatusLabel = (status: number) => statusLabels[status] ?
  */
 export const withDetail = (key: string) => ({ kind: "all" as const, permissions: [key, commercialKeys.view] });
 /** Until the customer's PO is reconciled the transaction can still be cancelled. */
-export const cancellable = (status: number) => status === transactionStatus.priced || status === transactionStatus.documented || status === transactionStatus.pfiSent;
+export const cancellable = (transaction: { status: number; customerPoNumber: string | null }) => transaction.customerPoNumber === null
+  && transaction.status !== transactionStatus.approved && transaction.status !== transactionStatus.cancelled;
+/** A packing list changed after costing, or the documents were rejected: the transaction is priced again before anything else happens. */
+export const recostable = (status: number) => status === transactionStatus.recostRequired || status === transactionStatus.rejected;
 export const priceSourceLabel = (source: number | null) =>
   source === 0 ? "Customer agreement" : source === 1 ? "Price List Master" : source === 2 ? "Product price" : "Not priced";
 
@@ -51,7 +55,8 @@ export const previewSchema = z.object({
 export const summarySchema = z.object({
   id: z.string(), code: z.string(), status: z.number(), customerId: z.string(), customerName: text, createdAt: z.string(),
   createdBy: text, pricedAt: z.string(), packingListCount: z.number(), totalPacks: z.number(), totals: list(totalSchema), version: z.number(),
-  pfiCode: text, invoiceCode: text, pfiSentAt: text, customerPoNumber: text, customerPoDate: text, approvedAt: text, rejectedAt: text, rejectionReason: text,
+  pfiCode: text, invoiceCode: text, pfiSentAt: text, documentsApprovedAt: text,
+  revisionNumber: z.number().nullish().transform((value) => value ?? 0), customerPoNumber: text, customerPoDate: text, approvedAt: text, rejectedAt: text, rejectionReason: text,
 });
 export const detailSchema = summarySchema.extend({
   notes: text, cancelledAt: text, cancellationReason: text, lines: list(lineSchema),
@@ -60,7 +65,10 @@ export const detailSchema = summarySchema.extend({
   customerPoAttachmentLink: text, customerPoNotes: text, customerPoReconciledAt: text, customerPoReconciledBy: text,
   attachments: list(z.object({ id: z.string(), name: text, reference: text, link: text })),
   packingLists: list(z.object({ id: z.string(), reference: text, departments: list(z.string()), totalPacks: z.number(),
-    changed: z.boolean().nullish().transform((value) => value ?? false) })),
+    changed: z.boolean().nullish().transform((value) => value ?? false), awaitingApproval: z.boolean().nullish().transform((value) => value ?? false) })),
+  pfiSentTo: text,
+  revisions: list(z.object({ revisionNumber: z.number(), pfiCode: text, invoiceCode: text, pricedAt: text, pfiSentAt: text, pfiSentTo: text, supersededAt: text, supersededBy: text,
+    totalPacks: z.number(), totals: list(totalSchema) })),
 });
 export type CommercialLine = z.infer<typeof lineSchema>;
 export type CurrencyTotal = z.infer<typeof totalSchema>;
@@ -91,6 +99,14 @@ export const customerPoSchema = z.object({
 });
 export type CustomerPoValues = z.infer<typeof customerPoSchema>;
 export const rejectSchema = z.object({ comments: z.string().trim().min(1, "Give the reason for rejecting").max(1000, "Keep the reason within 1,000 characters") });
+/** Sending the approved PFI and packing lists: by email, or another way that is written down. The invoice is never sent. */
+export const sendSchema = z.object({
+  method: z.object({ value: z.string(), label: z.string() }), email: z.string(), message: z.string().max(500, "Keep it within 500 characters"),
+}).superRefine((value, context) => {
+  if (value.method.value === "email" && !z.email().safeParse(value.email.trim()).success) context.addIssue({ code: "custom", path: ["email"], message: "Enter the customer's email address" });
+  if (value.method.value !== "email" && !value.message.trim()) context.addIssue({ code: "custom", path: ["message"], message: "Say how they were sent, for example by courier" });
+});
+export type SendValues = z.infer<typeof sendSchema>;
 export const approveSchema = z.object({ comments: z.string().max(1000, "Keep the comment within 1,000 characters") });
 
 /** The PO lines a matching purchase order carries: every PFI line once, with its packs, price and currency. */

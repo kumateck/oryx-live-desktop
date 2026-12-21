@@ -10,7 +10,7 @@ const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
 const stock = z.object({ transferNoteId: z.string(), productPackingId: text, packingStyle: text, baseUnit: text, quantityPerPack: amount, packsPerShipper: z.number().nullish(),
   sent: amount, received: amount, physical: amount, reserved: amount, available: amount });
-const product = z.object({ product: z.object({ id: z.string().nullish(), code: text, name: text, division: z.number().nullish() }).nullish(), stocks: z.array(stock).default([]) });
+const product = z.object({ product: z.object({ id: z.string().nullish(), code: text, name: text, division: z.number().nullish(), department: z.object({ id: z.string().nullish() }).nullish() }).nullish(), stocks: z.array(stock).default([]) });
 
 /** A stock quantity in packs, or null when the packing style does not say how many units fill a pack. */
 export interface PackTotal { packs: number | null; perShipper: number | null }
@@ -34,7 +34,7 @@ export const approvedRowsSchema = z.array(product).nullish().transform((value) =
   return [...groups].map(([key, group]) => {
     const packs = (units: number) => group.unitsPerPack > 0 ? Math.round((units / group.unitsPerPack) * 10_000) / 10_000 : null;
     const totals = Object.fromEntries(quantities.map((part) => [part, { packs: packs(group.totals[part]), perShipper: group.perShipper }])) as Record<Quantity, PackTotal>;
-    return { key: `${id}/${key}`, id, code: entry.product?.code ?? null, name: entry.product?.name ?? "Unnamed product", division: entry.product?.division ?? null, packing: group.packing, perShipper: group.perShipper, ...totals };
+    return { key: `${id}/${key}`, id, code: entry.product?.code ?? null, name: entry.product?.name ?? "Unnamed product", division: entry.product?.division ?? null, departmentId: entry.product?.department?.id ?? null, packing: group.packing, perShipper: group.perShipper, ...totals };
   });
 }));
 export type ApprovedProduct = z.infer<typeof approvedRowsSchema>[number];

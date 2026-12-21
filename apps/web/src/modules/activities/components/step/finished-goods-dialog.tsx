@@ -57,10 +57,12 @@ export function FinishedGoodsDialog({ batchId, stepId, productName, onClose }: {
   const [shippers, loose] = useWatch({ control: form.control, name: ["shippers", "loose"] });
   const entered = layout ? transferYield(shippers, loose, totals.remaining, layout) : null;
   const columns = useMemo(() => column.columns([
-    column.accessor((note) => note.number ?? "–", { id: "number", header: "Note" }),
+    column.accessor((note) => note.number ?? "–", { id: "number", header: "Note", cell: ({ row }) => <div className="min-w-0"><div className="break-words">{row.original.number ?? "–"}</div>
+      {row.original.repackaging ? <div className="text-xs text-muted-foreground">Repackaged, {row.original.repackaging}</div> : null}</div> }),
     column.accessor((note) => formatDateTime(note.createdAt) ?? "–", { id: "when", header: "Raised", size: 190 }),
     column.accessor((note) => layout ? fgText(note.quantity, layout) : "–", { id: "quantity", header: "Quantity", size: 220 }),
-    column.accessor("state", { header: "Status", size: 190 }),
+    column.accessor("state", { header: "Status", size: 190, cell: ({ row }) => <div className="min-w-0"><div>{row.original.state}</div>
+      {row.original.returnReason ? <div className="break-words text-xs text-destructive">{row.original.returnReason}</div> : null}</div> }),
   ]), [layout]);
 
   const send = (signingReason?: string) => form.handleSubmit(async (values) => {

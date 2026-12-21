@@ -6,6 +6,7 @@ export const shippingAudit = { module: "Warehouse", subModule: "Finished Goods S
 export const shippingKeys = {
   view: "CanViewFinishedGoodsShipping",
   load: "CanLoadFinishedGoods",
+  unload: "CanUnloadFinishedGoods",
   waybill: "CanCreateWaybillForFgw",
   dispatch: "CanDispatchFinishedGoods",
   deliver: "CanDeliverFinishedGoods",
@@ -36,22 +37,30 @@ export const shipmentStatusLabel = (value: number | null) => value === null ? nu
 const text = z.string().nullish().transform((value) => value ?? null);
 const count = z.number().finite().nonnegative().nullish().transform((value) => value ?? 0);
 const id = z.string().min(1);
+const flag = z.boolean().nullish().transform((value) => value ?? false);
 
 export const loadableLineSchema = z.object({
-  allocateProductionOrderId: id, packingListCode: text, productName: text, packingStyle: text,
+  allocateProductionOrderId: id, packingListCode: text, productName: text, productPackingId: text, packingStyle: text,
   packsPerShipper: z.number().nullish().transform((value) => value ?? 0), finishedGoodsTransferNoteId: id, batchNumber: text, plannedPacks: count,
 });
+/** Packs damaged in an earlier loading that the packing list is still owed. */
+const owedSchema = z.object({ allocateProductionOrderId: id, packingListCode: text, productName: text, productPackingId: text, packingStyle: text,
+  packsPerShipper: z.number().nullish().transform((value) => value ?? 0), packs: count });
+/** Free packs that can replace damaged ones, earliest expiry first. */
+const stockSchema = z.object({ finishedGoodsTransferNoteId: id, productPackingId: text, batchNumber: text, expiryDate: text, availablePacks: count });
 export const readyForLoadingSchema = z.array(z.object({
-  commercialTransactionId: id, code: text, customerName: text, status: text,
+  commercialTransactionId: id, code: text, customerName: text, status: text, orderApproved: flag,
   packingLists: z.array(z.string()).nullish().transform((value) => value ?? []), lines: z.array(loadableLineSchema).nullish().transform((value) => value ?? []),
+  owed: z.array(owedSchema).nullish().transform((value) => value ?? []), stock: z.array(stockSchema).nullish().transform((value) => value ?? []),
 }));
 export type ReadyForLoading = z.infer<typeof readyForLoadingSchema>[number];
 export type LoadableLine = z.infer<typeof loadableLineSchema>;
 
 export const loadingRecordsSchema = z.array(z.object({
   id, code: text, commercialTransactionCode: text, customerName: text, vehicle: text, containerReference: text, loadingSupervisorName: text,
-  driverName: text, driverPhone: text, completedAt: text, status: text, waybillCode: text, totalLoaded: count,
-  lines: z.array(z.object({ id, packingListCode: text, productName: text, packingStyle: text, batchNumber: text, plannedPacks: count, loadedPacks: count, shortageReason: text }))
+  driverName: text, driverPhone: text, completedAt: text, status: text, waybillCode: text, orderApproved: flag, dispatched: flag, totalLoaded: count,
+  lines: z.array(z.object({ id, packingListCode: text, productName: text, packingStyle: text, batchNumber: text, plannedPacks: count, loadedPacks: count, damagedPacks: count,
+    isReplacement: flag, shortageReason: text }))
     .nullish().transform((value) => value ?? []),
 }));
 export type LoadingRecord = z.infer<typeof loadingRecordsSchema>[number];

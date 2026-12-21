@@ -1,7 +1,7 @@
 import { formatMonthYear } from "@/shared/format/dates";
 import { formatCount, formatShippers, shipperSplit } from "@/shared/packing/packs";
 import type { TransferNote } from "../notes";
-import { packsOf } from "../lib/receipt";
+import { countedIn, packsOf, shippersOf } from "../lib/receipt";
 
 /** A quantity as packs, with shippers and loose packs under it. */
 export function Packs({ value, note }: { value: number; note: Pick<TransferNote, "layout" | "perShipper"> }) {
@@ -32,9 +32,10 @@ export function MadeAndExpires({ note }: { note: Pick<TransferNote, "made" | "ex
   return <div><div>Mfg {formatMonthYear(note.made) ?? "–"}</div><div className="text-xs text-muted-foreground">Exp {formatMonthYear(note.expires) ?? "–"}</div></div>;
 }
 
-/** Quarantined, damaged and rejected packs at receipt. */
+/** Damaged and unlabelled shippers at receipt, which went back to the department. */
 export function SetAside({ note }: { note: TransferNote }) {
-  const packs = [note.quarantined, note.damaged, note.rejected].map((value) => packsOf(value, note.layout));
-  if (!note.approved || packs.includes(null)) return <span className="text-muted-foreground">–</span>;
-  return <span className="tabular-nums">{packs.map((value) => formatCount(value ?? 0)).join("/")}</span>;
+  const counts = [note.damaged, note.noLabel].map((value) => shippersOf(value, note.layout));
+  if (!note.approved || counts.includes(null)) return <span className="text-muted-foreground">–</span>;
+  return <div className="tabular-nums"><div>{counts.map((value) => formatCount(value ?? 0)).join(" / ")}</div>
+    <div className="text-xs text-muted-foreground">{countedIn(note.layout)}</div></div>;
 }

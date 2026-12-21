@@ -26,9 +26,11 @@ export const finalPackingTotalsSchema = z.object({ totalQuantityPacked: amount }
 
 export const transferNotesSchema = z.array(z.object({
   id: z.string().nullish(), transferNoteNumber: text, totalQuantity: amount, createdAt: z.string().nullish(), isPartial: z.boolean().nullish(), isFulfilled: z.boolean().nullish(), isApproved: z.boolean().nullish(),
+  returnedAt: z.string().nullish(), returnReason: text, repackagingId: z.string().nullish(), repackagingCode: text,
 })).nullish().transform((value) => (value ?? []).map((note, index) => ({
   id: note.id ?? `note-${index}`, number: note.transferNoteNumber, quantity: note.totalQuantity, createdAt: note.createdAt ?? null,
-  state: note.isFulfilled ? "Received" : note.isApproved ? "Approved" : "Waiting to be received",
+  counted: !note.returnedAt && !note.repackagingId, returnReason: note.returnedAt ? note.returnReason : null, repackaging: note.repackagingId ? note.repackagingCode : null,
+  state: note.returnedAt ? "Returned" : note.isFulfilled ? "Received" : note.isApproved ? "Approved" : "Waiting to be received",
 })));
 export type TransferNote = z.infer<typeof transferNotesSchema>[number];
 

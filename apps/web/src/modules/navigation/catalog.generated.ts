@@ -882,6 +882,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "production-planning.repackaging",
+        "label": "Repackaging",
+        "path": "/warehouse/repackaging",
+        "permissions": [
+          "CanViewFinishedGoodsRepackaging"
+        ]
+      },
+      {
         "id": "production-planning.shift-handovers",
         "label": "Shift Handovers",
         "path": "/production/shift-handovers",
@@ -1486,6 +1494,14 @@ export const navigationCatalog = [
         "path": "/warehouse/finished-goods-transfer-notes",
         "permissions": [
           "CanViewFgtn"
+        ]
+      },
+      {
+        "id": "fg-warehouse.repackaging",
+        "label": "Repackaging",
+        "path": "/warehouse/repackaging",
+        "permissions": [
+          "CanViewFinishedGoodsRepackaging"
         ]
       },
       {

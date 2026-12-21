@@ -4267,11 +4267,13 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto = {
   previousReceived?: number;
   previousQuarantined?: number;
   previousDamaged?: number;
+  previousNoLabel?: number;
   previousRejected?: number;
   physicalCount?: number;
   received?: number;
   quarantined?: number;
   damaged?: number;
+  noLabel?: number;
   rejected?: number;
   reason?: string | null;
   adjustedBy?: string | null;
@@ -4313,7 +4315,13 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   physicalCount?: number | null;
   quarantinedAtReceipt?: number;
   damagedAtReceipt?: number;
+  noLabelAtReceipt?: number;
   rejectedAtReceipt?: number;
+  repackagingId?: string | null;
+  repackagingCode?: string | null;
+  returnedAt?: string | null;
+  returnedByName?: string | null;
+  returnReason?: string | null;
   acceptedAt?: string | null;
   receivedByName?: string | null;
   departmentName?: string | null;

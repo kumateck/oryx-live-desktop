@@ -194,6 +194,12 @@ fgWarehouse.items.splice(fgListIndex + 1, 0,
   { id: "fg-warehouse.customer-purchase-orders", label: "Customer Purchase Orders", path: "/finance/costing/customer-orders", permissions: ["CanViewProformaInvoice"] },
   { id: "fg-warehouse.shipping", label: "Loading, Waybills & Delivery", path: "/warehouse/shipping", permissions: ["CanViewFinishedGoodsShipping"] });
 
+// Damaged and unlabelled shippers: the store follows them next to its transfer notes, and production repackages and sends them again.
+const fgtnIndex = fgWarehouse.items.findIndex((item) => item.path === "/warehouse/finished-goods-transfer-notes");
+if (fgtnIndex < 0) throw new Error("FGTN navigation entry is missing.");
+fgWarehouse.items.splice(fgtnIndex + 1, 0, { id: "fg-warehouse.repackaging", label: "Repackaging", path: "/warehouse/repackaging", permissions: ["CanViewFinishedGoodsRepackaging"] });
+productionPlanning.items.push({ id: "production-planning.repackaging", label: "Repackaging", path: "/warehouse/repackaging", permissions: ["CanViewFinishedGoodsRepackaging"] });
+
 const qualityAssurance = catalog.find(group => group.id === "quality-assurance");
 if (!qualityAssurance) throw new Error("Quality Assurance navigation group is missing.");
 qualityAssurance.items.unshift({ id: "quality-assurance.products", label: "Products", path: "/qa/products", permissions: ["CanViewQaProducts"] });

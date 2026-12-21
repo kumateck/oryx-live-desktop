@@ -2378,7 +2378,7 @@ test("CRM quotations add only their seven paths and schemas", () => {
  * the packing list request and response, and the edit operation's new description.
  */
 function beforePackingAndShipping() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeRepackaging();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const added = ["/api/v1/production-orders/allocate/requests", ...Object.keys(paths).filter((name) => name.startsWith("/api/v1/shipping/"))];
@@ -2409,7 +2409,7 @@ function beforePackingAndShipping() {
 }
 
 test("packing lists per department and shipping add only their paths, filters and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeRepackaging()));
   assert.equal(contractDigest(beforePackingAndShipping()), "9ff2e3fabbf5c93a7e68f5c93c515b6d700d05772b6926a926086356633e3c7d");
 });
 
@@ -2440,4 +2440,69 @@ function beforeFgtnReceipt() {
 test("the FGTN receipt adds only Adjust, its schemas and optional count fields", () => {
   checkCompatibility(hostConfig, policy, contractDigest(beforePackingAndShipping()));
   assert.equal(contractDigest(beforeFgtnReceipt()), "07e05d2187c2d9c8796df7d9cb6a8bf2261c205002310df4ba78d7b991a5834b");
+});
+
+/**
+ * Repackaging returned shippers, damage at loading, and approving the documents before they go to the customer add four paths,
+ * two transfer note filters, a recall department filter, their schemas and optional fields. Two parts are replaced: sending the PFI takes its own request,
+ * and approving a transfer note takes shippers without a label in place of quarantined and rejected packs.
+ */
+function beforeRepackaging() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const propertiesOf = (name: string) => object(object(schemas[name] ?? null).properties ?? null);
+  for (const name of ["/api/v1/finished-goods-repackaging", "/api/v1/finished-goods-repackaging/{id}",
+    "/api/v1/production-schedule/finished-goods-transfer-note/{id}/return", "/api/v1/commercial-transactions/{id}/recost", "/api/v1/shipping/loading-records/{id}/unload"]) {
+    assert.ok(paths[name], name);
+    delete paths[name];
+  }
+  const notes = object(object(paths["/api/v1/production-schedule/finished-goods-transfer-note"] ?? null).get ?? null);
+  const parameters = (notes.parameters as Json[] | undefined) ?? [];
+  notes.parameters = parameters.filter((parameter) => !["productDepartmentId", "returned"].includes(String(object(parameter).name)));
+  assert.equal((notes.parameters as Json[]).length, parameters.length - 2);
+  const recalls = object(object(paths["/api/v1/finished-goods/recalls"] ?? null).get ?? null);
+  const recallFilters = (recalls.parameters as Json[] | undefined) ?? [];
+  recalls.parameters = recallFilters.filter((parameter) => object(parameter).name !== "departmentId");
+  assert.equal((recalls.parameters as Json[]).length, recallFilters.length - 1);
+  const send = object(object(paths["/api/v1/commercial-transactions/{id}/send-pfi"] ?? null).post ?? null);
+  send.summary = "\"Send PFI\" to the customer.";
+  for (const content of Object.values(object(object(send.requestBody ?? null).content ?? null)))
+    object(content).schema = { $ref: "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest" };
+  const ready = object(object(paths["/api/v1/shipping/ready-for-loading"] ?? null).get ?? null);
+  ready.summary = "Approved commercial transactions with packs still to load.";
+  const names = Object.keys(schemas).filter((name) => /FinishedGoodsRepackaging(Dto|MaterialDto|NoteDto|Source)(,|$)/.test(name)
+    || /\.(ReturnTransferNoteRequest|LoadingReplacementRequest|UnloadRequest|OwedPacksDto|ReplacementStockDto|CommercialTransactionRevisionDto|SendCommercialTransactionPfiRequest)$/.test(name));
+  assert.equal(names.length, 12);
+  for (const name of names) delete schemas[name];
+  object(schemas["DOMAIN.Entities.CommercialTransactions.CommercialTransactionStatus"] ?? null).enum = [0, 1, 2, 3, 4, 5];
+  const fields: Record<string, string[]> = {
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionDetailDto": ["documentsApprovedAt", "revisionNumber", "pfiSentTo", "revisions"],
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionSummaryDto": ["documentsApprovedAt", "revisionNumber"],
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionPackingListDto": ["awaitingApproval"],
+    "DOMAIN.Entities.FinishedGoods.FinishedGoodsReceiptAdjustmentDto": ["previousNoLabel", "noLabel"],
+    "DOMAIN.Entities.Materials.Batch.CreateFinishedGoodsTransferNoteRequest": ["repackagingId"],
+    "DOMAIN.Entities.Materials.Batch.FinishedGoodsTransferNoteDto": ["noLabelAtReceipt", "repackagingId", "repackagingCode", "returnedAt", "returnedByName", "returnReason"],
+    "DOMAIN.Entities.ProductionOrders.AllocateProductionOrderDto": ["customerPoMatched"],
+    "DOMAIN.Entities.ProductionSchedules.AdjustTransferNoteReceiptRequest": ["noLabel"],
+    "DOMAIN.Entities.ProductionSchedules.ApproveTransferNoteRequest": ["noLabel"],
+    "DOMAIN.Entities.ProductionSchedules.CreateProductionExtraPacking": ["repackagingId"],
+    "DOMAIN.Entities.Shipping.CreateLoadingRecordLine": ["damagedPacks", "damageNotes"],
+    "DOMAIN.Entities.Shipping.CreateLoadingRecordRequest": ["replacements"],
+    "DOMAIN.Entities.Shipping.LoadingRecordLineDto": ["damagedPacks", "isReplacement"],
+    "DOMAIN.Entities.Shipping.ReadyForLoadingDto": ["owed", "stock", "orderApproved"],
+    "DOMAIN.Entities.Shipping.LoadingRecordDto": ["orderApproved", "dispatched"],
+  };
+  for (const [name, added] of Object.entries(fields)) {
+    const properties = propertiesOf(name);
+    for (const field of added) { assert.ok(properties[field], `${name}.${field}`); delete properties[field]; }
+  }
+  const approve = propertiesOf("DOMAIN.Entities.ProductionSchedules.ApproveTransferNoteRequest");
+  for (const field of ["quarantined", "rejected"]) { assert.equal(approve[field], undefined); approve[field] = { type: "number", format: "double" }; }
+  return contract;
+}
+
+test("repackaging and document approval change only their paths, requests and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeRepackaging()), "2ebb09c6e5ada722fdb3cdeebaaf14a403a0388dc6e5dc280ba66f9b138b2581");
 });
