@@ -20,7 +20,7 @@ export interface BatchPick { key: string; lineKey: string; noteId: string; shipp
 export interface OrderLineLike { key: string; productName: string; remaining: number }
 export interface BatchLike { noteId: string; batchNumber: string | null; free: number }
 
-/** How many packs a newly chosen batch should start with: all it has free, up to what the line still needs. */
+/** How many packs a newly chosen batch should start with: all it has free, up to what the line still needs. Zero when it needs no more: extra packs are typed in. */
 export function startingPacks(line: OrderLineLike, batch: BatchLike, picks: readonly BatchPick[]): number {
   const taken = picks.filter((pick) => pick.lineKey === line.key).reduce((sum, pick) => sum + pick.packs, 0);
   const fromBatch = picks.filter((pick) => pick.noteId === batch.noteId).reduce((sum, pick) => sum + pick.packs, 0);
@@ -28,10 +28,10 @@ export function startingPacks(line: OrderLineLike, batch: BatchLike, picks: read
 }
 
 /**
- * What stops a packing list, checked before it is sent: every row has packs, no batch gives more than it has
- * free, and no order line is given more than it still needs.
+ * What stops a packing list, checked before it is sent: every row has packs, and no batch gives more than it has
+ * free. The order is no limit: the customer can agree to more packs than were ordered.
  */
-export function packingProblems(picks: readonly BatchPick[], lines: readonly OrderLineLike[], batches: ReadonlyMap<string, BatchLike>): string[] {
+export function packingProblems(picks: readonly BatchPick[], batches: ReadonlyMap<string, BatchLike>): string[] {
   if (picks.length === 0) return ["Add at least one batch to the packing list."];
   const problems: string[] = [];
   for (const pick of picks) {
@@ -42,10 +42,6 @@ export function packingProblems(picks: readonly BatchPick[], lines: readonly Ord
   for (const [noteId, batch] of batches) {
     const total = picks.filter((pick) => pick.noteId === noteId).reduce((sum, pick) => sum + pick.packs, 0);
     if (total > batch.free) problems.push(`Batch ${batch.batchNumber ?? "–"} has ${batch.free.toLocaleString()} packs free; ${total.toLocaleString()} are on the list.`);
-  }
-  for (const line of lines) {
-    const total = picks.filter((pick) => pick.lineKey === line.key).reduce((sum, pick) => sum + pick.packs, 0);
-    if (total > line.remaining) problems.push(`${line.productName} needs ${line.remaining.toLocaleString()} more packs; ${total.toLocaleString()} are on the list.`);
   }
   return problems;
 }

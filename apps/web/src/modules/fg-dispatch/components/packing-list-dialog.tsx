@@ -107,7 +107,7 @@ export function PackingListDialog({ editing, onClose }: { editing?: PackingListR
             {select("customerId", "Customer", (customers.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed customer" }] : []), "Choose a customer")}
             {select("departmentId", "Department", (departments.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed department" }] : []), "Choose a department")}
             {select("requestId", "Customer Request/Orders", options.map((item) => ({ value: item.departmentProductionOrderId, label: `${item.code ?? "Request"} · ${item.orderCode ?? ""}` })),
-              !customerId || !departmentId ? "Choose customer and department" : requests.isFetching ? "Loading requests…" : options.length ? "Choose a request" : "No open requests", !customerId || !departmentId)}
+              !customerId || !departmentId ? "Choose customer and department" : requests.isFetching ? "Loading requests…" : options.length ? "Choose a request" : "No requests", !customerId || !departmentId)}
             <Field data-invalid={Boolean(form.formState.errors.date)}><FieldLabel htmlFor="packing-date">Date</FieldLabel>
               <Input id="packing-date" type="date" {...form.register("date")} /><FieldError errors={[form.formState.errors.date]} /></Field>
           </div>
