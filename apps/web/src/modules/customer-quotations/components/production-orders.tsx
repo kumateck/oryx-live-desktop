@@ -14,24 +14,30 @@ const planningAudit = { module: "Production", subModule: "Production Orders" } a
 const allDepartments = "all";
 const column = dataTableColumns<ProductionRow>();
 
+/** Who asked for the product, largest first, with a bar for each request's share of the demand. */
 function Requests({ row }: { row: ProductionRow }) {
-  return <ul className="space-y-1">{row.customers.map((request) => <li key={`${request.quotationId}-${request.productionOrderCode ?? ""}`} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-    <span className="font-medium">{request.customerName ?? "Customer"}</span>
-    <span>{request.packs.toLocaleString()} packs</span>
-    <span className="text-xs text-muted-foreground">{request.quotationId ? <Link className="text-primary underline-offset-2 hover:underline" to={quotationPath(request.quotationId)}>{request.quotationCode ?? "Quotation"}</Link> : null}{request.productionOrderCode ? ` · ${request.productionOrderCode}` : ""}</span>
-    {request.status === quotationStatuses.hold ? <QuotationStatusBadge status={request.status} /> : null}
+  const total = row.customers.reduce((sum, request) => sum + request.packs, 0);
+  const requests = [...row.customers].sort((a, b) => b.packs - a.packs);
+  return <ul className="max-w-md space-y-2">{requests.map((request) => <li key={`${request.quotationId}-${request.productionOrderCode ?? ""}`}>
+    <div className="flex items-baseline justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5"><span className="break-words">{request.customerName ?? "Customer"}</span>
+        {request.quotationId ? <Link className="whitespace-nowrap text-xs text-muted-foreground underline decoration-muted-foreground/50 underline-offset-2 hover:text-foreground hover:decoration-foreground" to={quotationPath(request.quotationId)}>{request.quotationCode ?? "Quotation"}</Link> : null}
+        {request.status === quotationStatuses.hold ? <QuotationStatusBadge status={request.status} /> : null}</div>
+      <span className="shrink-0 tabular-nums">{request.packs.toLocaleString()}</span>
+    </div>
+    <div aria-hidden="true" className="mt-1 h-1 overflow-hidden rounded-full bg-foreground/10"><div data-share className="h-full rounded-full bg-primary" style={{ width: `${total > 0 ? (request.packs / total) * 100 : 0}%` }} /></div>
   </li>)}</ul>;
 }
 
 function useColumns(withDepartment: boolean) {
   return useMemo(() => column.columns([
-    column.accessor((row) => row.productName ?? "", { id: "product", header: "Product", size: 220, cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName ?? "–"}</div>
+    column.accessor((row) => row.productName ?? "", { id: "product", header: "Product", size: 162, cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName ?? "–"}</div>
       <div className="text-xs text-muted-foreground">{[row.original.productCode, row.original.packingStyle].filter(Boolean).join(" · ") || "No packing style"}</div></div> }),
-    ...(withDepartment ? [column.accessor((row) => row.departmentName ?? "", { id: "department", header: "Department", size: 140 })] : []),
-    column.display({ id: "customers", header: "Customers", cell: ({ row }) => <Requests row={row.original} /> }),
-    column.accessor("totalRequestedPacks", { header: "Total Requested Packs", size: 160, cell: ({ row }) => row.original.totalRequestedPacks.toLocaleString() }),
-    column.accessor((row) => row.standardYieldPerBatch ?? -1, { id: "yield", header: "Std Yield / Batch", size: 140, cell: ({ row }) => row.original.standardYieldPerBatch === null ? "–" : `${row.original.standardYieldPerBatch.toLocaleString()} packs` }),
-    column.display({ id: "batches", header: "Suggested Batches", size: 170, cell: ({ row }) => <span className={row.original.problem ? "text-sm text-destructive" : "font-medium"}>{suggestedBatches(row.original)}</span> }),
+    ...(withDepartment ? [column.accessor((row) => row.departmentName ?? "", { id: "department", header: "Department", size: 120 })] : []),
+    column.display({ id: "customers", header: "Customers", size: 284, cell: ({ row }) => <Requests row={row.original} /> }),
+    column.accessor("totalRequestedPacks", { header: "Demand", size: 100, cell: ({ row }) => <span className="font-medium tabular-nums">{row.original.totalRequestedPacks.toLocaleString()} packs</span> }),
+    column.accessor((row) => row.standardYieldPerBatch ?? -1, { id: "yield", header: "Std Yield / Batch", size: 100, cell: ({ row }) => row.original.standardYieldPerBatch === null ? "–" : `${row.original.standardYieldPerBatch.toLocaleString()} packs` }),
+    column.display({ id: "batches", header: "Suggested Batches", size: 92, cell: ({ row }) => <span className={row.original.problem ? "text-sm text-destructive" : "font-medium"}>{suggestedBatches(row.original)}</span> }),
   ]), [withDepartment]);
 }
 

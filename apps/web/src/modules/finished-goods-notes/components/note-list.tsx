@@ -10,7 +10,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { usePageSearch } from "@/shared/search/page-search";
 import { audit, divisions, notePath, notePermissions, noteRowsSchema, useGetApiV1ProductionScheduleFinishedGoodsTransferNoteQuery, type DivisionId, type TransferNote } from "../notes";
 import type { ReceiptMode } from "../lib/receipt";
-import { MadeAndExpires, Packs, SetAside } from "./note-columns";
+import { MadeAndExpires, PackLines, PackSize, SetAside } from "./note-columns";
 import { NotePrint } from "./note-print";
 import { ReceiptDialog } from "./receipt-dialog";
 
@@ -30,17 +30,16 @@ function DivisionNotes({ division }: { division: (typeof divisions)[number] }) {
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
   const meta = pageMeta(query.data, table, rows.length);
   const columns = useMemo(() => column.columns([
-    column.accessor((row) => row.department ?? "", { id: "department", header: "Department", size: 140, cell: ({ row }) => row.original.department ?? "–" }),
-    column.accessor("productName", { header: "Product", cell: ({ row }) => <span className="break-words font-medium">{row.original.productName}</span> }),
-    column.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch Number", size: 130, cell: ({ row }) => row.original.batchNumber ?? "–" }),
-    column.display({ id: "dates", header: "Mfg & Exp Date", size: 130, cell: ({ row }) => <MadeAndExpires note={row.original} /> }),
-    column.accessor((row) => row.packing ?? "", { id: "packing", header: "Packing Style", size: 150, cell: ({ row }) => row.original.packing ?? "–" }),
-    column.accessor("perShipper", { header: "Pack per Shipper", size: 110, cell: ({ row }) => row.original.perShipper ? row.original.perShipper.toLocaleString() : "–" }),
-    column.accessor("total", { header: "Total Packs Transferred", size: 170, cell: ({ row }) => <Packs value={row.original.total} note={row.original} /> }),
-    column.accessor("received", { header: "Total Packs Received", size: 170, cell: ({ row }) => row.original.approved ? <Packs value={row.original.received} note={row.original} />
+    column.accessor((row) => row.department ?? "", { id: "department", header: "Department", size: 105, cell: ({ row }) => row.original.department ?? "–" }),
+    column.accessor("productName", { header: "Product", size: 180, cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.productName}</div>
+      <div className="break-words text-xs text-muted-foreground">{row.original.productCode ?? "No code"} · <span className="whitespace-nowrap">Batch {row.original.batchNumber ?? "–"}</span></div></div> }),
+    column.display({ id: "dates", header: "Mfg & Exp Date", size: 100, cell: ({ row }) => <MadeAndExpires note={row.original} /> }),
+    column.accessor((row) => row.packing ?? "", { id: "packing", header: "Pack Size", size: 120, cell: ({ row }) => <PackSize packing={row.original.packing} perShipper={row.original.perShipper} /> }),
+    column.accessor("total", { header: "Transferred", size: 100, cell: ({ row }) => <PackLines value={row.original.total} note={row.original} /> }),
+    column.accessor("received", { header: "Received", size: 100, cell: ({ row }) => row.original.approved ? <PackLines value={row.original.received} note={row.original} />
       : row.original.refused ? <Badge variant="destructive">Rejected</Badge> : <span className="text-muted-foreground">Pending</span> }),
-    column.display({ id: "aside", header: "Quarantine / Damaged / Rejected", size: 150, cell: ({ row }) => <SetAside note={row.original} /> }),
-    column.accessor((row) => row.receivedBy ?? "", { id: "receivedBy", header: "Receiving Supervisor", size: 150, cell: ({ row }) => row.original.receivedBy ?? "–" }),
+    column.display({ id: "aside", header: "Quar / Dmg / Rej", size: 85, cell: ({ row }) => <SetAside note={row.original} /> }),
+    column.accessor((row) => row.receivedBy ?? "", { id: "receivedBy", header: "Rec. By", size: 95, cell: ({ row }) => row.original.receivedBy ?? "–" }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for batch ${row.original.batchNumber ?? "without a batch number"}`} items={[
       !row.original.approved && !row.original.refused && { id: "approve", label: "Approve", icon: Check, require: notePermissions.approve, onSelect: () => setAction({ note: row.original, kind: "approve" }) },
       row.original.approved && { id: "adjust", label: "Adjust", icon: Pencil, require: notePermissions.adjust, onSelect: () => setAction({ note: row.original, kind: "adjust" }) },

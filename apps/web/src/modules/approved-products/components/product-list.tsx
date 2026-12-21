@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Eye } from "lucide-react";
 import { useNavigate } from "react-router";
+import { PackSize } from "@/modules/finished-goods-notes/components/note-columns";
 import { divisions, useGetApiV1ProductionScheduleApprovedProductsQuery, type DivisionId } from "@/modules/finished-goods-notes/notes";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
@@ -14,8 +15,7 @@ const column = dataTableColumns<ApprovedProduct>();
 const quantity = (id: Quantity, header: string) => column.display({ id, header, size: 150, cell: ({ row }) => <PackTotalCell total={row.original[id]} /> });
 const columns = column.columns([
   column.accessor("name", { header: "Product", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.name}</div><div className="text-xs text-muted-foreground">{row.original.code ?? "No code"}</div></div> }),
-  column.accessor((row) => row.packing ?? "", { id: "packing", header: "Packing Style", size: 150, cell: ({ row }) => row.original.packing ?? "–" }),
-  column.accessor((row) => row.perShipper ?? 0, { id: "perShipper", header: "Pack per shipper", size: 110, cell: ({ row }) => row.original.perShipper ? row.original.perShipper.toLocaleString() : "–" }),
+  column.accessor((row) => row.packing ?? "", { id: "packing", header: "Pack Size", size: 150, cell: ({ row }) => <PackSize packing={row.original.packing} perShipper={row.original.perShipper} /> }),
   quantity("sent", "Total Transferred to date"), quantity("received", "Total Received to date"), quantity("physical", "Onsite"), quantity("reserved", "Reserved"), quantity("available", "Available"),
   column.display({ id: "actions", header: TableMenuHeader, size: 56, enableHiding: false, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.name}${row.original.packing ? `, ${row.original.packing}` : ""}`} items={[
     { id: "view", label: "View Details", icon: Eye, require: viewPermission, to: approvedProductPath(row.original.id) },
