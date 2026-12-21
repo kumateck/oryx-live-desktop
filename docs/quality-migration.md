@@ -69,6 +69,10 @@ Complex formulas are not ported: Oryx Next no longer dispatches that type.
 
 The list filters by type and searches; the configuration column shows each formula. Standard questions open in a dialog (options for single choice, dropdown and checkboxes; instrument questions always take several answers). Table questions and formula questions have their own pages.
 
+In a table question, a **Label** cell has a **°C** button beside its text. It inserts °C at the cursor, with a space after a number ("35 °C").
+
+**Duplicate** in a question's row menu starts a new question filled from it, named "Copy of …", so the name and anything else can be changed before saving. Standard questions open in the dialog; table and formula questions open their create page with `?copyFrom=<question id>`. A formula copy starts from the original's latest revision and gets its own draft, review and approval, even while the original is in review. If the revisions cannot be loaded, nothing is copied. The original never changes. It needs `CanCreateQuestions`.
+
 The formula page builds the formula, lets each variable come from the formula itself or from another form field, runs the generated checks in the app as a provisional preview, and saves a governed draft revision. On an existing question the revision panel runs the server's validation, then submit for review, record review and approve, each with a reason and its own permission. A revision in review is read-only.
 
 ### Formula reviews and approvals (QA)

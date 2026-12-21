@@ -5,6 +5,7 @@ import { PackageOpen } from "lucide-react";
 import { productsApi } from "@/shared/api/generated/products";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
+import { NonBetaDepartmentFilter, useNonBetaDepartment } from "@/shared/departments/non-beta-department-filter";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { KindSwitch } from "@/shared/reference-data/kind-switch";
 import { usePageSearch } from "@/shared/search/page-search";
@@ -47,16 +48,18 @@ export function FgProductsPage() {
   const [params, setParams] = useSearchParams();
   const division = divisionFrom(params.get("division"));
   const select = (next: Division) => setParams((current) => { const updated = new URLSearchParams(current); updated.set("division", String(next)); return updated; }, { replace: true });
+  const [department, setDepartment] = useNonBetaDepartment(division);
   const search = usePageSearch("products");
-  const table = useServerTable({ pageSize: 30, resetKey: `${division}|${search}` });
-  const query = productsApi.useGetApiV1ProductQuery({ ...fgProductsAudit, division, page: table.page, pageSize: table.pageSize, ...(search.trim() ? { searchQuery: search.trim() } : {}) });
+  const table = useServerTable({ pageSize: 30, resetKey: `${division}|${department ?? ""}|${search}` });
+  const query = productsApi.useGetApiV1ProductQuery({ ...fgProductsAudit, division, ...(department ? { departmentId: department } : {}), page: table.page, pageSize: table.pageSize, ...(search.trim() ? { searchQuery: search.trim() } : {}) });
   const parsed = useMemo(() => query.data ? productRows.safeParse(query.data.data ?? []) : null, [query.data]);
   const rows = parsed?.success ? parsed.data : [];
   const meta = pageMeta(query.data, table, rows.length);
   return <section className="page-fill">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><p className="eyebrow">FG WAREHOUSE</p><h1 className="text-xl font-semibold">Products</h1></div>
-      <KindSwitch tabs={divisionTabs} kind={division} onSelect={select} labels={divisionLabels} label="Division" />
+      <div className="flex flex-wrap items-center gap-2"><NonBetaDepartmentFilter division={division} value={department} onChange={setDepartment} />
+        <KindSwitch tabs={divisionTabs} kind={division} onSelect={select} labels={divisionLabels} label="Division" /></div>
     </div>
     <ServerDataTable label="Products" columns={columns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows}
       onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}

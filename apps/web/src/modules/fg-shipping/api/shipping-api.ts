@@ -8,11 +8,12 @@ const changed = (_result: unknown, error: unknown) => error ? [] : [lists, goods
 
 export const shippingApi = productionApi.enhanceEndpoints({ endpoints: {
   postApiV1ShippingLoadingRecords: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
+  putApiV1ShippingLoadingRecordsByIdUnload: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
   putApiV1ShippingWaybillsByIdDispatch: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
   putApiV1ShippingWaybillsByIdPod: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
   putApiV1ShippingBatchSubstitutionsByIdApprove: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
 } });
-export const { useGetApiV1ShippingReadyForLoadingQuery, useGetApiV1ShippingLoadingRecordsQuery, usePostApiV1ShippingLoadingRecordsMutation,
+export const { useGetApiV1ShippingReadyForLoadingQuery, useGetApiV1ShippingLoadingRecordsQuery, usePostApiV1ShippingLoadingRecordsMutation, usePutApiV1ShippingLoadingRecordsByIdUnloadMutation,
   useGetApiV1ShippingWaybillsQuery, usePostApiV1ShippingWaybillsMutation, usePutApiV1ShippingWaybillsByIdDispatchMutation, usePutApiV1ShippingWaybillsByIdPodMutation,
   useGetApiV1ShippingBatchSubstitutionsQuery, usePostApiV1ShippingBatchSubstitutionsMutation, useGetApiV1ShippingBatchSubstitutionsCandidatesQuery, useLazyGetApiV1ShippingLoadingSupervisorsQuery,
   usePutApiV1ShippingBatchSubstitutionsByIdApproveMutation, usePutApiV1ShippingBatchSubstitutionsByIdRejectMutation } = shippingApi;

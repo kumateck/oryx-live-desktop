@@ -19,6 +19,7 @@ export const {
   usePostApiV1CommercialTransactionsByIdPfiMutation: useGeneratePfiMutation,
   usePostApiV1CommercialTransactionsByIdInvoiceMutation: useGenerateInvoiceMutation,
   usePostApiV1CommercialTransactionsByIdSendPfiMutation: useSendPfiMutation,
+  usePostApiV1CommercialTransactionsByIdRecostMutation: useRecostMutation,
   usePostApiV1CommercialTransactionsByIdCustomerPoMutation: useRecordCustomerPoMutation,
   usePostApiV1CommercialTransactionsByIdApproveMutation: useApproveCustomerOrderMutation,
   usePostApiV1CommercialTransactionsByIdRejectMutation: useRejectCustomerOrderMutation,

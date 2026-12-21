@@ -117,6 +117,18 @@ export class DesktopUpdater {
     this.active?.abort(); this.active = null;
     if (this.state.phase === "downloading") this.update({ phase: "available", received: 0, error: "" });
   }
+  /**
+   * Where to download the release from. The connected server is usually on the same network, so it is used first when its own
+   * signed feed names the identical installer; the origin that offered the release is the fallback.
+   */
+  private async installerOrigins(release: InstallerRelease, origin: string, signal: AbortSignal): Promise<string[]> {
+    if (!this.site || this.site === origin) return [origin];
+    try {
+      const { release: local } = await this.latest([this.site], AbortSignal.any([signal, AbortSignal.timeout(5_000)]));
+      if (local.version === release.version && local.size === release.size && local.sha512 === release.sha512) return [this.site, origin];
+    } catch { signal.throwIfAborted(); }
+    return [origin];
+  }
   async download(): Promise<void> {
     const release = this.release; const origin = this.releaseOrigin;
     if (!release || !origin || this.active || this.state.phase === "installing") return;
@@ -124,9 +136,14 @@ export class DesktopUpdater {
     this.update({ phase: "downloading", received: 0, total: release.size, error: "" });
     let notified = 0;
     try {
-      await downloadInstaller(new URL(installerPath(release.version), origin).href, this.file(release), release, controller.signal, (received) => {
+      const progress = (received: number) => {
         if (generation === this.generation && !controller.signal.aborted && (Date.now() - notified > 150 || received === release.size)) { notified = Date.now(); this.update({ received }); }
-      }, this.options.fetcher);
+      };
+      const origins = await this.installerOrigins(release, origin, controller.signal);
+      for (const [index, from] of origins.entries()) {
+        try { await downloadInstaller(new URL(installerPath(release.version), from).href, this.file(release), release, controller.signal, progress, this.options.fetcher); break; }
+        catch (error) { if (controller.signal.aborted || index === origins.length - 1) throw error; }
+      }
       if (generation === this.generation && !controller.signal.aborted) this.update({ phase: "ready", received: release.size });
     } catch (error) {
       if (generation === this.generation && !controller.signal.aborted) this.update({ phase: "error", error: error instanceof Error ? error.message : "Download failed. Try again." });

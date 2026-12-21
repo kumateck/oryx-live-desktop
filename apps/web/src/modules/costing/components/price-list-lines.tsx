@@ -10,6 +10,7 @@ import { usePageSearch, usePageSearchInput } from "@/shared/search/page-search";
 import { usePriceListLinesQuery } from "../api/price-list-api";
 import { divisionLabel, editablePriceList, priceListAudit, priceListKeys, priceListLineSchema, type PriceListDetail, type PriceListLine,
   type PriceListScope } from "../lib/price-lists";
+import { NonBetaDepartmentFilter } from "@/shared/departments/non-beta-department-filter";
 import { priceIn } from "../lib/costing";
 import { PriceListLineDialog } from "./price-list-line-dialog";
 
@@ -19,9 +20,11 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
   const { draft, setDraft } = usePageSearchInput();
   // Division only narrows what is shown; the master holds every product's price.
   const [division, setDivision] = useState<PriceListScope>(null);
-  const table = useServerTable({ pageSize: 30, resetKey: `${revision.id}|${search}|${division ?? "all"}` });
+  const [chosen, setDepartment] = useState<string | undefined>();
+  const department = division === 1 ? chosen : undefined;
+  const table = useServerTable({ pageSize: 30, resetKey: `${revision.id}|${search}|${division ?? "all"}|${department ?? ""}` });
   const query = usePriceListLinesQuery({ ...priceListAudit, id: revision.id, page: table.page, pageSize: table.pageSize, searchQuery: search,
-    ...(division === null ? {} : { division }) },
+    ...(division === null ? {} : { division }), ...(department ? { departmentId: department } : {}) },
     { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? priceListLineSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = useMemo(() => parsed?.success ? parsed.data : [], [parsed]);
@@ -48,6 +51,7 @@ export function PriceListLines({ revision, readOnly, onChanged }: { revision: Pr
           {([null, 0, 1] as const).map((value) => <Button key={value ?? "all"} size="sm" variant={division === value ? "default" : "outline"}
             aria-pressed={division === value} onClick={() => setDivision(value)}>{value === null ? "All products" : divisionLabel(value)}</Button>)}
         </div> : null}
+        <NonBetaDepartmentFilter division={division} value={department} onChange={setDepartment} />
         <div className="relative w-full sm:w-80">
           <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input type="search" aria-label="Search product pack prices" placeholder="Search name, code or packing style"

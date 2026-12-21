@@ -87,6 +87,28 @@ test("a verified release from the update source wins, and its installer is downl
   assert.equal(requests.at(-1), `${source}/downloads/desktop/windows/0.3.0/OryxLiveDesktop-Setup.exe`);
 }));
 
+const installerAt = (origin: string) => `${origin}/downloads/desktop/windows/0.3.0/OryxLiveDesktop-Setup.exe`;
+test("the connected server provides the installer when it has the same signed release", async () => withCache(async (cache) => {
+  const requests: string[] = [];
+  const instance = await updater({ [feed(source)]: envelope("0.3.0"), [feed(site)]: envelope("0.3.0"), [installerAt(site)]: bytes.toString() }, cache, requests);
+  instance.connect(site); await settled(instance); await instance.download();
+  assert.equal(instance.state.phase, "ready");
+  assert.deepEqual(requests, [feed(source), feed(site), installerAt(site)]);
+}));
+
+for (const [label, table] of [
+  ["is missing the installer", { [feed(site)]: envelope("0.3.0"), [installerAt(site)]: 404 }],
+  ["sends a different file", { [feed(site)]: envelope("0.3.0"), [installerAt(site)]: "x".repeat(bytes.length) }],
+  ["has a feed signed by another key", { [feed(site)]: envelope("0.3.0", pair().privateKey) }],
+] as const) {
+  test(`the update source provides the installer when the connected server ${label}`, async () => withCache(async (cache) => {
+    const requests: string[] = [];
+    const instance = await updater({ [feed(source)]: envelope("0.3.0"), [installerAt(source)]: bytes.toString(), ...table }, cache, requests);
+    instance.connect(site); await settled(instance); await instance.download();
+    assert.equal(instance.state.phase, "ready"); assert.equal(requests.at(-1), installerAt(source));
+  }));
+}
+
 test("an up-to-date answer from the update source is final; the connected server is not asked", async () => withCache(async (cache) => {
   const requests: string[] = [];
   const instance = await updater({ [feed(source)]: envelope("0.2.0"), [feed(site)]: envelope("0.9.0") }, cache, requests);

@@ -22,7 +22,7 @@ The gateway (`apps/gateway`) plays no part in updates.
 ### What stays the same
 
 - Every feed, from either source, must be signed by the Ed25519 key compiled into the app. A feed from `oryx.kumateck.com` gets no extra trust, and a feed from the fallback gets no less checking.
-- The signed feed fixes the version, platform, both architectures, size and SHA-512 of the installer. The installer is downloaded from the same origin whose feed passed, and checked against those values before and after download and again right before it runs.
+- The signed feed fixes the version, platform, both architectures, size and SHA-512 of the installer. The installer is downloaded from the connected server when that server's own signed feed names the identical installer, which keeps the large file on the local network; otherwise from the origin whose feed passed. A dropped connection is retried and continues from the bytes already saved. The file is checked against those values before and after download and again right before it runs.
 - Requests send no credentials and refuse redirects. A release is offered only if it is newer than the installed one.
 - Only a failure moves on to the fallback (no answer, an HTTP error, or a feed that fails verification). If `oryx.kumateck.com` answers with a valid feed that is not newer, the install is up to date and the connected server is not asked.
 

@@ -1,9 +1,10 @@
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { ActivityPageState, CancelledNotice } from "@/modules/activities/components/activity-page-state";
 import { EarlierRequests } from "@/modules/activities/components/extra-material/earlier-requests";
 import { ExtraMaterialForm } from "@/modules/activities/components/extra-material/extra-material-form";
 import { useActivity } from "@/modules/activities/hooks/use-activity";
+import { RepackagingExtraMaterial } from "@/modules/activities/components/extra-material/repackaging-extra-material";
 import { batchBoardPath } from "@/modules/activities/lib/activity-access";
 import { stepPolicy } from "@/modules/activities/lib/step-policy";
 import { useCurrentUser } from "@/shared/auth/session-provider";
@@ -35,5 +36,8 @@ function ExtraMaterial({ id }: { id: string }) {
 
 export default function ExtraMaterialPage() {
   const { id } = useParams();
-  return id ? <ExtraMaterial id={id} /> : null;
+  const [params] = useSearchParams();
+  const repackaging = params.get("repackaging");
+  if (!id) return null;
+  return repackaging ? <RepackagingExtraMaterial activityId={id} repackagingId={repackaging} /> : <ExtraMaterial id={id} />;
 }
