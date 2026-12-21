@@ -27,8 +27,8 @@ const detail = (status: number) => ({ ...row(status), notes: "Deliver to Kumasi"
   lines: [{ productId: "p1", productName: "Amoxicillin 250mg", productCode: "AMX", productPackingId: "k1", packingStyle: "10 x 10", packPerShipper: 10, shippers: 2, loose: 5, totalPacks: 25, departmentName: "Beta" }],
   productionOrders: [{ id: "cpo-1", code: "CPO-001", departmentName: "Beta", products: 3 }, { id: "cpo-2", code: "CPO-002", departmentName: "Tablet", products: 3 }], holds: [] });
 const production = [{ productId: "p1", productName: "Amoxicillin 250mg", productCode: "AMX", productPackingId: "k1", packingStyle: "10 x 10", departmentId: "d-beta", departmentName: "Beta",
-  customers: [{ customerId: "c-1", customerName: "Tobinco", quotationId: "q-1", quotationCode: "QT-0001", productionOrderCode: "CPO-001", packs: 1500, status: 1 },
-    { customerId: "c-2", customerName: "Ernest Chemists", quotationId: "q-2", quotationCode: "QT-0002", productionOrderCode: "CPO-005", packs: 700, status: 2 }],
+  customers: [{ customerId: "c-2", customerName: "Ernest Chemists", quotationId: "q-2", quotationCode: "QT-0002", productionOrderCode: "CPO-005", packs: 700, status: 2 },
+    { customerId: "c-1", customerName: "Tobinco", quotationId: "q-1", quotationCode: "QT-0001", productionOrderCode: "CPO-001", packs: 1500, status: 1 }],
   totalRequestedPacks: 2200, standardYieldPerBatch: 1000, fullBatches: 2, halfBatch: true, problem: null }];
 
 interface Call { method: string; path: string; search: string; body: string }
@@ -120,9 +120,15 @@ it("CRM shows every department with a Department column on All; Production Plann
   const user = userEvent.setup();
   const { calls } = open("/crm/department-orders", ["CanViewOrder"]);
   expect(await screen.findByText("Amoxicillin 250mg")).toBeTruthy();
-  for (const header of ["Product", "Department", "Customers", "Total Requested Packs", "Std Yield / Batch", "Suggested Batches"]) expect(screen.getByRole("columnheader", { name: header })).toBeTruthy();
+  for (const header of ["Product", "Department", "Customers", "Demand", "Std Yield / Batch", "Suggested Batches"]) expect(screen.getByRole("columnheader", { name: header })).toBeTruthy();
   expect(screen.getByText("2 batches + ½")).toBeTruthy();
+  expect(screen.getByText("2,200 packs")).toBeTruthy();
+  const held = within(screen.getByText("Ernest Chemists").closest("li") ?? document.body);
+  for (const text of ["700", "Hold"]) expect(held.getByText(text)).toBeTruthy();
+  expect(held.getByRole("link", { name: "QT-0002" }).getAttribute("href")).toBe("/crm/quotations/q-2");
   expect(screen.getByText("Hold")).toBeTruthy();
+  // Largest request first, each with its share of the 2,200 packs.
+  expect([...document.querySelectorAll<HTMLElement>("[data-share]")].map((bar) => Math.round(Number.parseFloat(bar.style.width)))).toEqual([68, 32]);
   await user.click(await screen.findByRole("tab", { name: "Tablet" }));
   await waitFor(() => expect(calls.some((call) => call.path === "/api/v1/crm/production-orders" && call.search.includes("departmentId=d-tab"))).toBe(true));
   await waitFor(() => expect(screen.queryByRole("columnheader", { name: "Department" })).toBeNull());
