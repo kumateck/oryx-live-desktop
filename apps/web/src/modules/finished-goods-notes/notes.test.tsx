@@ -71,15 +71,26 @@ const writes = (calls: Call[]) => calls.filter((call) => call.method !== "GET");
 it("lists transfers by division and status with the founder's columns", async () => {
   const calls = open("/warehouse/finished-goods-transfer-notes", ["CanViewFgtn"]);
   expect(await screen.findByText("Dicnac 100")).toBeTruthy();
-  for (const header of ["Department", "Product", "Batch Number", "Mfg & Exp Date", "Packing Style", "Pack per Shipper", "Total Packs Transferred", "Total Packs Received", "Quarantine / Damaged / Rejected", "Receiving Supervisor"])
+  for (const header of ["Department", "Product", "Mfg & Exp Date", "Pack Size", "Transferred", "Received", "Quar / Dmg / Rej", "Rec. By"])
     expect(screen.getByRole("columnheader", { name: new RegExp(header.replace(/[&/]/g, ".")) })).toBeTruthy();
-  expect(screen.getByText("2 shippers · 50 loose")).toBeTruthy();
+  for (const header of ["Batch Number", "Pack per Shipper"]) expect(screen.queryByRole("columnheader", { name: header })).toBeNull();
+  for (const line of ["Batch B-1", "10 x 10", "100 per shipper", "250 packs", "2 shippers", "50 loose"]) expect(screen.getByText(line)).toBeTruthy();
+  expect(screen.getByText("Batch B-1").parentElement?.textContent).toBe("FP-1 · Batch B-1");
   expect(lists(calls).at(-1)?.search.get("division")).toBe("0");
   expect(lists(calls).at(-1)?.search.get("onlyApproved")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Approved" }));
   await waitFor(() => expect(lists(calls).at(-1)?.search.get("onlyApproved")).toBe("true"));
   fireEvent.click(screen.getByRole("tab", { name: "Non-Beta" }));
   await waitFor(() => expect(lists(calls).at(-1)?.search.get("division")).toBe("1"));
+});
+
+it("shows what was received and set aside on an approved transfer, and a dash while it is pending", async () => {
+  open("/warehouse/finished-goods-transfer-notes?status=approved", ["CanViewFgtn"], { ...received, damagedAtReceipt: 2, rejectedAtReceipt: 1 });
+  for (const text of ["5/2/1", "235 packs", "35 loose", "Ama Store"]) expect(await screen.findByText(text)).toBeTruthy();
+  cleanup();
+  open("/warehouse/finished-goods-transfer-notes", ["CanViewFgtn"]);
+  expect(await screen.findByText("Pending", { selector: "span" })).toBeTruthy();
+  expect(screen.queryByText("0/0/0")).toBeNull();
 });
 
 it("does not offer Approve without CanApproveFgtn, nor Adjust without CanAdjustFgtnReceipt", async () => {

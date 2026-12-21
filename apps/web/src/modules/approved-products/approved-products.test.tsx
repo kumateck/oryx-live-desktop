@@ -51,13 +51,15 @@ function open(address: string, permissions: string[]) {
 it("lists each product per packing style with the founder's columns, in packs over shippers and loose", async () => {
   open("/warehouse/approved-products", ["CanViewApprovedProducts"]);
   expect((await screen.findAllByText("Amoxicillin 250")).length).toBe(2);
-  for (const header of ["Product", "Packing Style", "Pack per shipper", "Total Transferred to date", "Total Received to date", "Onsite", "Reserved", "Available"])
+  for (const header of ["Product", "Pack Size", "Total Transferred to date", "Total Received to date", "Onsite", "Reserved", "Available"])
     expect(screen.getByRole("columnheader", { name: header })).toBeTruthy();
   // Two transfers of the 10 x 10 style add up: 250 + 30 packs sent.
   expect(screen.getByText("280 packs")).toBeTruthy();
   expect(screen.getByText("2 shippers · 80 loose")).toBeTruthy();
   expect(screen.getByText("48 packs")).toBeTruthy();
   expect(screen.getByText("Shipper of 24")).toBeTruthy();
+  expect(screen.getByText("24 per shipper")).toBeTruthy();
+  expect(screen.queryByRole("columnheader", { name: "Pack per shipper" })).toBeNull();
 });
 
 it("lists beta and non-beta products apart, behind division tabs", async () => {

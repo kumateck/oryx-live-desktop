@@ -54,8 +54,8 @@ Production Planning → Production Orders (`/production/orders`) shows only the 
 Both show these columns:
 
 - Product;
-- Customers: each customer's request, with its quotation and CPO, and Hold when the quotation is held;
-- Total Requested Packs;
+- Customers: each customer's request, largest first, with its quotation, its packs, a bar for its share of the demand, and Hold when the quotation is held;
+- Demand (total requested packs);
 - Std Yield / Batch;
 - Suggested Batches: full batches, plus a half batch when half is enough.
 
