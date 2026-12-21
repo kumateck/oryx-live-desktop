@@ -116,3 +116,31 @@ describe("specification limits", () => {
     expect(inferCompliance("-5 to 5", "-4")).toEqual({ complies: true, isCertain: true });
   });
 });
+
+describe("results without an average", () => {
+  const formula = (id: string, value: unknown) => ({ id: `answer-${id}`, value: JSON.stringify(value), formField: { id, question: { type: QuestionType.Formula } } }) as FormResponseDto;
+  const samples = (...results: number[]) => ({ standardInputs: { weight: "0.02" }, tableData: [["1", "2"]], results: results.map((result, sampleIndex) => ({ sampleIndex, result })) });
+  const test = (description: string, fields: FormSectionDto["fields"] = [{ id: "field-1", question: { type: QuestionType.Formula } }]) => ({ id: "section-1", description, fields }) as FormSectionDto;
+  const check = (section: FormSectionDto, ...answers: FormResponseDto[]) => buildCoaCompliancePayload([section], answers)[0];
+
+  it.each([
+    ["NLT 80% of the label claim", [97.22, 97.45], true],
+    ["not less than 80%(Q) of the labelled amount of amoxicillin should dissolve within 60 minutes", [99.04, 104.15, 98.34, 98.26, 98.56, 98.4], true],
+    ["1.00 to 1.30 GM/ML", [1.04], true],
+    ["NLT 80% of the label claim", [97.22, 79.9], false],
+    ["NMT 120.0% of the label claim", [97.49, 120.4], false],
+  ])("checks the samples shown on the certificate: %s", (specification, results, complies) => {
+    expect(check(test(specification), formula("field-1", samples(...results)))).toMatchObject({ complies, requiresReview: false });
+  });
+
+  it("asks for review when the formula has no result, instead of comparing its inputs", () => {
+    expect(check(test("NLT 1%"), formula("field-1", { standardInputs: { weight: "20" } }))).toMatchObject({ complies: false, requiresReview: true });
+  });
+
+  it("does not compare answers the certificate does not show as results", () => {
+    const section = test("NLT 80% of the label claim", [{ id: "field-1", question: { type: QuestionType.Formula } }, { id: "instrument", question: { type: QuestionType.Instrument } }, { id: "table", question: { type: QuestionType.Table } }]);
+    const other = (id: string, type: number, value: string) => ({ id, value, formField: { id, question: { type } } }) as FormResponseDto;
+    expect(check(section, formula("field-1", samples(97.22)), other("instrument", QuestionType.Instrument, "HPLC-01"), other("table", QuestionType.Table, '[["0.5"]]')))
+      .toMatchObject({ complies: true, requiresReview: false });
+  });
+});
