@@ -14,16 +14,16 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { cfuUnits } from "@/shared/microbial/microbial-values";
 import { isChoiceQuestion, QuestionType } from "@/shared/questions/question-types";
 import { usePostApiV1FormQuestionMutation, usePutApiV1FormQuestionByQuestionIdMutation } from "../api/questions-api";
-import { questionPermissions, questionsAudit, standardTypes, typeOption } from "../lib/questions";
+import { copyLabel, questionPermissions, questionsAudit, standardTypes, typeOption } from "../lib/questions";
 import { newOption, questionDefaults, questionFormSchema, questionRequest, type QuestionFormValues, type QuestionRow } from "../schemas/question-schema";
 
-/** Adds or edits a standard question: its wording, type, reference and, for choice questions, the answers offered. */
-export function QuestionDialog({ question, onClose }: { question: QuestionRow | null; onClose: () => void }) {
+/** Adds, edits or duplicates a standard question: its wording, type, reference and, for choice questions, the answers offered. A copy is filled from `copyOf` and saved as a new question. */
+export function QuestionDialog({ question, copyOf = null, onClose }: { question: QuestionRow | null; copyOf?: QuestionRow | null; onClose: () => void }) {
   const [create, creating] = usePostApiV1FormQuestionMutation();
   const [update, updating] = usePutApiV1FormQuestionByQuestionIdMutation();
   const permission = usePermissionAction(question ? questionPermissions.edit : questionPermissions.create);
   const [message, setMessage] = useState("");
-  const form = useForm<QuestionFormValues>({ resolver: zodResolver(questionFormSchema), defaultValues: questionDefaults(question) });
+  const form = useForm<QuestionFormValues>({ resolver: zodResolver(questionFormSchema), defaultValues: copyOf ? { ...questionDefaults(copyOf), label: copyLabel(copyOf.label) } : questionDefaults(question) });
   const options = useFieldArray({ control: form.control, name: "options", keyName: "key" });
   const typeValue = Number(useWatch({ control: form.control, name: "type" })?.value);
   const choice = isChoiceQuestion(typeValue);
@@ -54,7 +54,7 @@ export function QuestionDialog({ question, onClose }: { question: QuestionRow | 
   });
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
     <DialogContent className="sm:max-w-2xl">
-      <DialogHeader><DialogTitle>{question ? `Edit ${question.label}` : "Add a question"}</DialogTitle><DialogDescription>Questions are reused in form templates and answered by analysts.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{question ? `Edit ${question.label}` : copyOf ? `Duplicate ${copyOf.label}` : "Add a question"}</DialogTitle><DialogDescription>{copyOf ? "Change the name and anything else. This saves a new question; the original does not change." : "Questions are reused in form templates and answered by analysts."}</DialogDescription></DialogHeader>
       <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-4">
           <FormWizard form={form} fields={fields} className="md:grid-cols-2" />

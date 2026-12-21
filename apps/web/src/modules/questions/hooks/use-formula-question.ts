@@ -13,17 +13,21 @@ import { UNIVERSAL_FORMULA_FLUSH_EVENT } from "@/shared/formula/ui/events";
 import { FormulaType, formulaTypeName } from "@/shared/questions/question-types";
 import { useGetApiV1FormQuestionByQuestionIdQuery } from "../api/questions-api";
 import { formulaQuestionRequest, savedMessage, toFormulaValues, universalEditorDefinition } from "../lib/formula-question";
-import { formulaQuestionPath, questionPermissions, questionsAudit, questionsPath } from "../lib/questions";
+import { copyLabel, formulaQuestionPath, questionPermissions, questionsAudit, questionsPath } from "../lib/questions";
 import { getFormulaVariableSyntaxError } from "../lib/variable-syntax";
 import { formulaDefaults, questionFormulaSchema, type QuestionFormulaValues } from "../schemas/formula-question-schema";
 
 const typeOf = (value: string | undefined): FormulaType => { const number = Number(value); return number === FormulaType.Uniformity || number === FormulaType.Universal ? number : FormulaType.Simple; };
 
-/** A formula question being written: its form, the live Universal definition, and saving it as a governed draft revision. */
-export function useFormulaQuestion(questionId: string | null) {
+/**
+ * A formula question being written: its form, the live Universal definition, and saving it as a governed draft revision.
+ * `copyFrom` fills a new question from another one's latest formula. The copy starts its own revisions and approvals.
+ */
+export function useFormulaQuestion(questionId: string | null, copyFrom: string | null = null) {
+  const source = questionId ?? copyFrom;
   const navigate = useNavigate();
-  const question = useGetApiV1FormQuestionByQuestionIdQuery(questionId ? { ...questionsAudit, questionId } : skipToken);
-  const revisions = governanceApi.useGetFormulaRevisionsQuery(questionId ? { ...questionsAudit, questionId } : skipToken);
+  const question = useGetApiV1FormQuestionByQuestionIdQuery(source ? { ...questionsAudit, questionId: source } : skipToken);
+  const revisions = governanceApi.useGetFormulaRevisionsQuery(source ? { ...questionsAudit, questionId: source } : skipToken);
   const [create, creating] = governanceApi.useCreateGovernedQuestionMutation();
   const [update, updating] = governanceApi.useUpdateGovernedQuestionMutation();
   const permission = usePermissionAction(questionId ? questionPermissions.edit : questionPermissions.create);
@@ -36,17 +40,21 @@ export function useFormulaQuestion(questionId: string | null) {
   const [universalPayload, setUniversalPayload] = useState("");
   const loaded = useRef(false);
   const parsedQuestion = useMemo(() => { const parsed = questionSchema.safeParse(question.data ?? null); return parsed.success ? parsed.data : null; }, [question.data]);
+  // A copy must start from the latest formula, so it is not filled from the older stored one when the revisions fail to load.
+  const copyFailed = !questionId && Boolean(revisions.error);
   useEffect(() => {
-    if (!questionId || loaded.current || !parsedQuestion || revisions.isLoading) return;
+    if (!source || loaded.current || !parsedQuestion || revisions.isLoading || copyFailed) return;
     loaded.current = true;
     const latest = revisions.data?.[0];
     const authoring = latest?.authoringPayload || parsedQuestion.options[0] || "";
     loadedOption.current = authoring;
-    const values = toFormulaValues(parsedQuestion, authoring);
+    const original = toFormulaValues(parsedQuestion, authoring);
+    const values = questionId ? original : { ...original, label: copyLabel(original.label) };
     universal.current = values.expression;
-    setStatus(latest?.status ?? null);
+    // The original being in review does not lock its copy.
+    setStatus(questionId ? latest?.status ?? null : null);
     form.reset(values);
-  }, [form, parsedQuestion, questionId, revisions.data, revisions.isLoading]);
+  }, [copyFailed, form, parsedQuestion, questionId, revisions.data, revisions.isLoading, source]);
   const type = typeOf(useWatch({ control: form.control, name: "formulaType" })?.value);
   const expression = useWatch({ control: form.control, name: "expression" });
   const definition = useMemo(() => type === FormulaType.Universal ? universalEditorDefinition(universalPayload || expression) : expression, [expression, type, universalPayload]);
@@ -55,11 +63,11 @@ export function useFormulaQuestion(questionId: string | null) {
   useEffect(() => {
     if (previousType.current === type) return;
     previousType.current = type;
-    if (!loaded.current && questionId) return;
+    if (!loaded.current && source) return;
     universal.current = "";
     setUniversalPayload("");
     form.setValue("expression", "", { shouldValidate: false });
-  }, [form, questionId, type]);
+  }, [form, source, type]);
   const onUniversal = useCallback((value: string) => { universal.current = value; setUniversalPayload(value); }, []);
   const onProblem = useCallback((problem: string) => form.setError("expression", { type: "validate", message: problem }), [form]);
 
@@ -89,7 +97,7 @@ export function useFormulaQuestion(questionId: string | null) {
   const save = (event: FormEvent<HTMLFormElement>) => { if (type === FormulaType.Universal) window.dispatchEvent(new Event(UNIVERSAL_FORMULA_FLUSH_EVENT)); void submit(event); };
   return {
     form, type, definition, preset: formulaTypeName(type), save, saving: creating.isLoading || updating.isLoading, message, saved, onStatus: setStatus, onUniversal, onProblem,
-    locked: status === FormulaRevisionStatus.InReview, loading: Boolean(questionId) && (question.isLoading || revisions.isLoading), loadError: question.error ? apiErrorMessage(question.error) : questionId && question.data && !parsedQuestion ? "The server returned a question the app could not read." : null,
+    locked: status === FormulaRevisionStatus.InReview, loading: Boolean(source) && (question.isLoading || revisions.isLoading), loadError: question.error ? apiErrorMessage(question.error) : copyFailed && revisions.error ? apiErrorMessage(revisions.error) : source && question.data && !parsedQuestion ? "The server returned a question the app could not read." : null,
     retry: () => { void question.refetch(); void revisions.refetch(); }, back: () => void navigate(questionsPath), title: parsedQuestion?.label ?? null,
   };
 }

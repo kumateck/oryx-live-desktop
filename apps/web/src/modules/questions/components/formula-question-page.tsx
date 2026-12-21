@@ -1,5 +1,5 @@
 import { Controller } from "react-hook-form";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -24,15 +24,16 @@ const fields: WizardField<QuestionFormulaValues>[] = [
   { type: InputTypes.TEXTAREA, name: "description", label: "Default answer", rows: 3, placeholder: "Optional default answer" },
 ];
 
-function FormulaQuestion({ questionId }: { questionId: string | null }) {
-  const page = useFormulaQuestion(questionId);
+function FormulaQuestion({ questionId, copyFrom }: { questionId: string | null; copyFrom: string | null }) {
+  const page = useFormulaQuestion(questionId, copyFrom);
   const { form } = page;
   if (page.loading) return <FormPageSkeleton label="Loading formula question" />;
   if (page.loadError) return <div role="alert" className="mx-auto max-w-md space-y-3 py-12 text-center"><h1 className="text-lg font-semibold">Question unavailable</h1>
     <p className="text-sm text-muted-foreground">{page.loadError}</p><div className="flex justify-center gap-2"><Button size="sm" variant="outline" onClick={page.retry}>Retry</Button><Button size="sm" onClick={page.back}>Questions</Button></div></div>;
+  const title = questionId ? `Edit ${page.title ?? "formula question"}` : copyFrom ? `Duplicate ${page.title ?? "formula question"}` : "New formula question";
   const expressionError = form.formState.errors.expression?.message;
   return <article className="min-w-0 space-y-4">
-    <PageHeader title={questionId ? `Edit ${page.title ?? "formula question"}` : "New formula question"} crumbs={[{ label: "Questions", to: questionsPath }, { label: questionId ? page.title ?? "Formula question" : "New formula question" }]}
+    <PageHeader title={title} crumbs={[{ label: "Questions", to: questionsPath }, { label: questionId ? page.title ?? "Formula question" : title }]}
       actions={<PermissionGuard require={questionId ? questionPermissions.edit : questionPermissions.create}>
         {page.locked ? <span className="text-sm text-muted-foreground">This revision is in review and cannot be changed.</span> : null}
         <Button type="button" variant="outline" onClick={page.back}>Cancel</Button>
@@ -56,5 +57,7 @@ function FormulaQuestion({ questionId }: { questionId: string | null }) {
 
 export function FormulaQuestionPage() {
   const { id } = useParams();
-  return <FormulaQuestion key={id ?? "new"} questionId={id ?? null} />;
+  const [params] = useSearchParams();
+  const copyFrom = id ? null : params.get("copyFrom");
+  return <FormulaQuestion key={`${id ?? "new"}:${copyFrom ?? ""}`} questionId={id ?? null} copyFrom={copyFrom} />;
 }
