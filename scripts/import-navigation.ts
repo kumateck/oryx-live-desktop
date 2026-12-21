@@ -175,6 +175,10 @@ const mainIndex = catalog.findIndex((group) => group.id === "main");
 if (mainIndex < 0) throw new Error("Main navigation group is missing.");
 catalog.splice(mainIndex + 1, 0, crm);
 finance.items.push({ ...takeFromFgWarehouse("/crm/proforma-invoice"), id: "finance-and-cashflow.proforma-invoice" });
+// The finished goods warehouse has no invoice or allocation pages: Packing List shows every stage of a list, and
+// Customer Purchase Orders and Costing show and print the invoice.
+takeFromFgWarehouse("/crm/invoices");
+takeFromFgWarehouse("/crm/allocations?type=1");
 // Production planning reads its own department's production orders, next to the schedules made from them.
 const scheduleIndex = productionPlanning.items.findIndex((item) => item.path === "/production/schedules");
 if (scheduleIndex < 0) throw new Error("Product Schedule navigation entry is missing.");

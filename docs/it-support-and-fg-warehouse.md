@@ -25,8 +25,8 @@ Users and roles were already built. A user's role is changed from the users list
 | Production order | `/crm/production-order`, `/:id` | `modules/production-orders` |
 | FGTN | `/warehouse/finished-goods-transfer-notes`, `/:id` | `modules/finished-goods-notes` |
 | Approved products | `/warehouse/approved-products`, `/:id` | `modules/approved-products` |
-| Packing list, Allocations | `/crm/allocations?type=0|1`, `/:id` | `modules/fg-dispatch` |
-| Proforma invoice, Invoice | `/crm/proforma-invoice`, `/crm/invoices`, `/:id` | `modules/fg-dispatch` |
+| Packing list | `/crm/allocations`, `/:id` | `modules/fg-dispatch` |
+| Proforma invoice (Finance menu) | `/crm/proforma-invoice`, `/:id` | `modules/fg-dispatch` |
 
 The flow: a customer's quotation is approved, converted to a production order, packed from approved batches into a packing list, approved into an allocation, invoiced with a proforma invoice, sent to the customer, turned into an invoice by attaching their purchase order, loaded, given a waybill, and delivered.
 
@@ -34,7 +34,7 @@ The flow: a customer's quotation is approved, converted to a production order, p
 
 | oryx-next | Now | Why |
 | --- | --- | --- |
-| The proforma invoice was saved as a side effect of pressing Print. | It is raised only by **Generate proforma invoice**; printing only prints. | Nothing is written by looking at or printing a document. |
+| The proforma invoice was saved as a side effect of pressing Print. | It is raised only in Costing, as a PFI; printing only prints. | Nothing is written by looking at or printing a document. |
 | Loaded, delivered and sent-to-customer ran on one click. | Each is confirmed first, and offered only as the next step (`nextStep`). | They cannot be undone. |
 | Approving an FGTN compared the total against shippers × loose. | Received packs = shippers × packs per shipper + loose, and may not exceed what was sent. | The old check let more be received than was sent. |
 | Packing list quantities were filled in and could not be changed. | Packs are typed, and checked against the batch's free stock and what the line still needs. | Part of a batch has to be usable. |
@@ -49,7 +49,7 @@ The flow: a customer's quotation is approved, converted to a production order, p
 
 ### Not carried across
 
-These exist in `oryx-next` only as empty placeholders ("Page") or are not reachable from any screen: the invoice detail and waybill-create pages under `/crm/invoices/:id`, the manual production order form, and the allocation proforma form. `/crm/invoices/:id` opens the invoice record instead. The CRM job request pages (`/crm/jobs`) are not in the FG Warehouse menu and are not built yet.
+These exist in `oryx-next` only as empty placeholders ("Page") or are not reachable from any screen: the invoice detail and waybill-create pages under `/crm/invoices/:id`, the manual production order form, and the allocation proforma form. The invoice pages (`/crm/invoices`) were removed. The CRM job request pages (`/crm/jobs`) are not in the FG Warehouse menu and are not built yet.
 
 Load and deliver have no permission of their own on the server; they use the permission of the list they are on.
 

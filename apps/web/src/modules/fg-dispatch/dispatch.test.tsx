@@ -9,8 +9,7 @@ import ProformaInvoiceRoute from "../../pages/(workspace)/crm/proforma-invoice/[
 import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
-import { openMenu } from "../../test/menu";
-import { agreementFor, nextStep, packingGroups, packingRows, priceLines, proformaNumber, totalsByCurrency } from "./lib/dispatch";
+import { agreementFor, packingGroups, packingRows, priceLines, totalsByCurrency } from "./lib/dispatch";
 
 HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.setPointerCapture = () => {};
@@ -18,9 +17,7 @@ HTMLElement.prototype.releasePointerCapture = () => {};
 HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 
-it("orders the steps to the customer, groups a packing list and prices lines at the agreement in effect", () => {
-  const at = (approved: boolean, loadedAt: string | null, hasWaybill: boolean, deliveredAt: string | null = null) => ({ approved, loadedAt, hasWaybill, deliveredAt });
-  expect([nextStep(at(false, null, false)), nextStep(at(true, null, false)), nextStep(at(true, "2026-10-01", false)), nextStep(at(true, "2026-10-01", true)), nextStep(at(true, "2026-10-01", true, "2026-10-02"))]).toEqual([null, "load", "waybill", "costing", null]);
+it("groups a packing list and prices lines at the agreement in effect", () => {
   const source = (quantity: number, batch: string, perShipper = 100) => ({ quantity, batch, made: null, expires: null, packing: "10 x 10", perShipper });
   const rows = packingRows([{ name: "Zinc", sources: [source(40, "B-9", 0)] }, { name: "Dicnac", sources: [source(250, "B-10"), source(120, "B-2")] }]);
   expect(rows.map((row) => [row.product, row.batch, row.shippers, row.loose])).toEqual([["Dicnac", "B-2", 1, 20], ["Dicnac", "B-10", 2, 50], ["Zinc", "B-9", 0, 40]]);
@@ -37,7 +34,6 @@ it("orders the steps to the customer, groups a packing list and prices lines at 
   expect(priceLines([line("d", "p2", 1, 4, null)], [], null, new Map())[0]).toMatchObject({ currency: null, currencyKey: "" });
   // One total per currency, never added together.
   expect(totalsByCurrency(priced)).toEqual([{ currency: "USD", amount: 30 }, { currency: "GHS", amount: 20 }]);
-  expect(proformaNumber(7, 2026)).toBe("PFIN/FGP/26/008");
 });
 
 const allocation = (extra: object = {}) => ({ id: "a-1", approved: true, loadedAt: null, deliveredAt: null, createdAt: "2026-10-01T09:00:00Z", hasInvoice: false, hasWayBill: false,
@@ -53,7 +49,7 @@ const batches = { finishedGoodsTransferNotes: [batch("n1", "B-10", 0), batch("n2
 const awaitingApproval = () => allocation({ approved: false, status: 0, products: [{ product: { id: "p1", name: "Dicnac 100", code: "FP-1", price: 9 }, productPacking: { id: "k1", name: "10 x 10", packPerShipper: 100 },
   fulfilledQuantities: [{ quantity: 250, finishedGoodsTransferNote: { id: "n1" }, batchPackagingRecord: { batchNumber: "B-10" } }, { quantity: 120, finishedGoodsTransferNote: { id: "n2" }, batchPackagingRecord: { batchNumber: "B-2" } }] }] });
 interface Call { method: string; path: string; search: string; body?: unknown }
-function open(address: string, permissions: string[], record: object = allocation(), documents = () => Response.json({}), waybillProforma?: object) {
+function open(address: string, permissions: string[], record: object = allocation()) {
   const backend = stubBackend({ permissions });
   rememberSession();
   const calls: Call[] = [];
@@ -63,19 +59,14 @@ function open(address: string, permissions: string[], record: object = allocatio
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const url = new URL(input.url);
     calls.push({ method: input.method, path: url.pathname, search: url.search, ...(input.method !== "GET" ? { body: await input.clone().json().catch(() => null) } : {}) });
-    if (url.pathname === "/api/v1/finished-goods/allocations/a-1/documents") return documents();
-    if (url.pathname === "/api/v1/production-orders/a-1/waybill" && input.method === "POST") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/allocate" && input.method === "GET") return Response.json({ data: [record], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname === "/api/v1/production-orders/allocate/a-1" && input.method === "GET") return Response.json(record);
-    if (url.pathname === "/api/v1/finished-goods/allocations/a-1/load") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/finished-goods/allocations/a-1/revise") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/allocate/a-1" && input.method === "PUT") return new Response(null, { status: 204 });
     if (url.pathname === "/api/v1/production-orders/o-1") return Response.json(productionOrder);
     if (url.pathname === "/api/v1/production-schedule/approved-products/product/p1") return Response.json(batches);
     if (url.pathname === "/api/v1/customers/c-1/pricing-agreements") return Response.json([{ id: "ag", productId: "p1", productName: "Dicnac 100", productPackingId: "k1", productPackingName: "10 x 10", agreedPrice: 3, currency: { id: "cur", name: "Ghana cedi", symbol: "GHS" }, effectiveFrom: "2026-01-01T00:00:00Z" }]);
     if (url.pathname === "/api/v1/collection") return Response.json({ Currency: [{ id: "cur", name: "Ghana cedi", symbol: "GHS" }] });
-    if (url.pathname === "/api/v1/configuration/ProformaInvoice/count") return Response.json(7);
-    if (url.pathname === "/api/v1/production-orders/proforma-invoice" && input.method === "POST") return Response.json("pi-1");
     if (url.pathname === "/api/v1/production-orders/proforma-invoice/pi-1") return Response.json({ id: "pi-1", code: "PFIN/FGP/26/008", status: 0, createdAt: "2026-10-01T10:00:00Z", allocateProductionOrder: record, products: [{ id: "l1", product: { id: "p1", name: "Dicnac 100", code: "FP-1", price: 9 }, quantity: 370 }] });
     if (url.pathname === "/api/v1/file/ProformaInvoice/pi-sent" && input.method === "POST") {
       purchaseOrderAttached = true;
@@ -85,9 +76,6 @@ function open(address: string, permissions: string[], record: object = allocatio
       id: "pi-sent", code: "PFIN/FGP/26/009", status: 1, allocateProductionOrder: record,
       attachments: purchaseOrderAttached ? [{ id: "attachment-1", name: "customer-po.pdf", link: "/api/v1/file/proformainvoice/pi-sent/file-1" }] : [],
     });
-    if (url.pathname === "/api/v1/production-orders/proforma-invoice/pi-waybill" && waybillProforma) {
-      return Response.json({ id: "pi-waybill", ...waybillProforma });
-    }
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/crm/allocations", element: <AllocationsRoute /> }, { path: "/crm/allocations/:id", element: <AllocationRoute /> }, { path: "/crm/proforma-invoice/:id", element: <ProformaInvoiceRoute /> }], { initialEntries: [address] });
@@ -115,109 +103,21 @@ it("shows an uploaded PO as attached and offers the file in Verify customer PO",
   expect(await screen.findByRole("option", { name: "customer-po.pdf" })).toBeTruthy();
 }, 20_000);
 
-it("shows the missing proforma or issued invoice beside the waybill action", async () => {
-  const user = userEvent.setup();
-  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanCreateWaybillForFgw"]);
-  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
-  const dialog = within(await screen.findByRole("dialog"));
-  expect(await dialog.findByText("Generate proforma invoice on the allocation.")).toBeTruthy();
-  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" });
-  expect(submit.disabled).toBe(true);
-  await user.click(submit);
-  expect(writes(calls)).toEqual([]);
+it("opens Packing Lists at the old allocations address, only with the packing list key", async () => {
+  const { calls } = open("/crm/allocations?type=1", ["CanViewInvoice"]);
+  expect(await screen.findByText("You don't have access to this page")).toBeTruthy();
+  expect(calls.some((call) => call.path === "/api/v1/production-orders/allocate")).toBe(false);
 });
 
-it.each([
-  { status: 0, approved: false, attachments: [], verifiedAt: null, next: "Send the proforma to the customer.", remaining: 5 },
-  { status: 1, approved: false, attachments: [], verifiedAt: null, next: "Attach the customer's purchase order.", remaining: 4 },
-  { status: 1, approved: false, attachments: [{ id: "file-1", name: "PO.pdf" }], verifiedAt: null, next: "Verify customer PO on the proforma.", remaining: 3 },
-  { status: 1, approved: false, attachments: [], verifiedAt: "2026-10-02T09:00:00Z", next: "Complete the proforma approval.", remaining: 2 },
-  { status: 1, approved: true, attachments: [], verifiedAt: "2026-10-02T09:00:00Z", next: "Issue the invoice against the verified customer PO.", remaining: 1 },
-])("shows $next and only the steps still outstanding", async ({ status, approved, attachments, verifiedAt, next, remaining }) => {
-  const user = userEvent.setup();
-  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanViewProformaInvoice", "CanCreateWaybillForFgw"], allocation(),
-    () => Response.json({ proformaId: "pi-waybill", customerPoVerifiedAt: verifiedAt }), { status, approved, attachments });
-  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
-  const dialog = within(await screen.findByRole("dialog"));
-  const checklist = within(await dialog.findByRole("region", { name: "Waybill prerequisites" }));
-  const steps = checklist.getAllByRole("listitem");
-  expect(steps).toHaveLength(remaining);
-  expect(steps[0]?.textContent).toBe(next);
-  expect(checklist.getByRole("link", { name: "Open proforma invoice" }).getAttribute("href")).toBe("/crm/proforma-invoice/pi-waybill");
-  expect(dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" }).disabled).toBe(true);
-  expect(writes(calls)).toEqual([]);
-});
-
-it("retries the invoice lookup, shows validation beside Save, and creates one waybill against the issued invoice", async () => {
-  const user = userEvent.setup();
-  const invoiceId = "01a26037-41da-7386-bb71-def6abf7691e";
-  let lookupFails = true;
-  const { calls } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanCreateWaybillForFgw"], allocation({
-    loadedVehicle: "GN-123-25", loadedDriver: "Sample driver", loadedDriverPhone: "0200000000", loadedAt: "2026-10-02T10:00:00Z",
-  }), () => lookupFails ? new Response(null, { status: 500 }) : Response.json({ invoiceId, invoiceCode: "INV-9", customerPoVerifiedAt: "2026-10-02T09:00:00Z" }));
-  await user.click(await screen.findByRole("button", { name: "Create waybill" }));
-  const dialog = within(await screen.findByRole("dialog"));
-  expect(await dialog.findByText(/Could not check the allocation documents/)).toBeTruthy();
-  const submit = dialog.getByRole<HTMLButtonElement>("button", { name: "Create waybill" });
-  expect(submit.disabled).toBe(true);
-  lookupFails = false;
-  await user.click(dialog.getByRole("button", { name: "Retry document lookup" }));
-  expect(await dialog.findByText("Issued invoice INV-9")).toBeTruthy();
-  await user.click(submit);
-  expect(await dialog.findByText("Correct the highlighted fields before creating the waybill.")).toBeTruthy();
-  expect(writes(calls)).toEqual([]);
-  // Transporter, storage conditions and seal are optional; only the waybill number is still missing.
-  await user.type(await dialog.findByRole("textbox", { name: /^Waybill number/ }), "WB-9");
-  await user.click(submit);
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  expect(writes(calls)).toEqual(["POST /api/v1/production-orders/a-1/waybill"]);
-  expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ invoiceId, code: "WB-9", vehicleRegistration: "GN-123-25", deliveryAddress: "Accra", transporter: null, storageConditions: null, sealNumber: null });
-}, 20_000);
-
-it("lists packing lists and allocations behind their own permissions and loads an allocation only after confirming", async () => {
-  const user = userEvent.setup();
-  open("/crm/allocations?type=1", ["CanViewPackingList"]);
-  // Allocations need the invoice permission; the packing list permission does not open them.
-  await waitFor(() => expect(screen.queryByText("Acme Pharmacy")).toBeNull());
-  cleanup();
-  const { calls } = open("/crm/allocations?type=1", ["CanViewInvoice", "CanLoadFinishedGoods"]);
-  expect(await screen.findByText("Acme Pharmacy")).toBeTruthy();
-  expect(calls.find((call) => call.path === "/api/v1/production-orders/allocate")?.search).toContain("approved=true");
-  await openMenu("Actions for order PO-9");
-  await user.click(await screen.findByRole("menuitem", { name: "Record loading" }));
-  expect(writes(calls)).toEqual([]);
-  const loading = within(await screen.findByRole("dialog"));
-  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
-  await user.click(loading.getByRole("checkbox"));
-  await user.click(loading.getByRole("button", { name: "Record loading" }));
-  await waitFor(() => expect(writes(calls)).toEqual(["POST /api/v1/finished-goods/allocations/a-1/load"]));
-}, 20_000);
-
-it("raises a proforma invoice only when Generate is pressed, at the customer's agreed price", async () => {
-  const user = userEvent.setup();
-  const { calls, router } = open("/crm/allocations/a-1", ["CanViewInvoice", "CanGenerateProformaInvoice", "CanViewProformaInvoice"]);
+it("offers no proforma, loading, waybill or dispatch step on an approved packing list, whatever keys are held", async () => {
+  const { calls } = open("/crm/allocations/a-1", ["CanViewPackingList", "CanViewInvoice", "CanGenerateProformaInvoice", "CanLoadFinishedGoods", "CanCreateWaybillForFgw", "CanConfirmFinishedGoodsCosting",
+    "CanClearFinishedGoodsDispatch", "CanDispatchFinishedGoods", "CanDeliverFinishedGoods", "CanCancelFinishedGoodsAllocation"]);
   expect(await screen.findByText("Subtotal · Dicnac 100")).toBeTruthy();
   expect(screen.getByText("3 shippers · 70 loose")).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Generate proforma invoice" }));
-  const dialog = await screen.findByRole("dialog");
-  expect(await within(dialog).findByText("Agreed price")).toBeTruthy();
-  expect(within(dialog).getAllByText("GHS 1,110.00").length).toBeGreaterThan(0);
-  expect(await within(dialog).findByText(/PFIN\/FGP\/\d\d\/008/)).toBeTruthy();
-  expect(writes(calls)).toEqual([]);
-  await user.click(within(dialog).getByRole("button", { name: "Generate proforma invoice" }));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/crm/proforma-invoice/pi-1"));
-  expect(calls.find((call) => call.method === "POST" && call.path === "/api/v1/production-orders/proforma-invoice")?.body).toMatchObject({ allocateProductionOrderId: "a-1", products: [{ productId: "p1", quantity: 370 }] });
-  expect(await screen.findByRole("button", { name: "Send to customer" }).catch(() => null)).toBeNull();
-}, 20_000);
-
-it("will not invoice an allocation that is still waiting for approval", async () => {
-  const user = userEvent.setup();
-  open("/crm/allocations/a-1", ["CanViewPackingList", "CanGenerateProformaInvoice"], allocation({ approved: false }));
-  expect(await screen.findByText(/waiting for approval. It can be invoiced/)).toBeTruthy();
-  await user.click(screen.getByRole("button", { name: "Generate proforma invoice" }));
-  const dialog = await screen.findByRole("dialog");
-  expect(await within(dialog).findByText(/waiting for its own approval/)).toBeTruthy();
-  expect((within(dialog).getByRole("button", { name: "Generate proforma invoice" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByRole("link", { name: "Packing lists" }).getAttribute("href")).toBe("/crm/allocations");
+  for (const name of [/proforma/i, /loading/i, /waybill/i, /costing/i, /clearance/i, /cancel/i]) expect(screen.queryByRole("button", { name })).toBeNull();
+  expect(screen.queryByText(/Proforma missing|Waybill missing|Commercial and transport documents|Invoice history|cost basis/)).toBeNull();
+  expect(calls.some((call) => call.path.endsWith("/documents"))).toBe(false);
 });
 
 it("offers editing a packing list only with the edit key", async () => {
@@ -252,34 +152,10 @@ it("does not offer editing once a packing list is approved", async () => {
   expect(screen.queryByRole("button", { name: "Edit packing list" })).toBeNull();
 });
 
-it("marks the goods as loaded from the proforma invoice, before the purchase order is attached", async () => {
-  const user = userEvent.setup();
-  const { calls } = open("/crm/proforma-invoice/pi-1", ["CanViewProformaInvoice", "CanViewInvoice", "CanLoadFinishedGoods"]);
-  await user.click(await screen.findByRole("button", { name: "Record loading" }));
-  expect(writes(calls)).toEqual([]);
-  const loading = within(await screen.findByRole("dialog"));
-  for (const [name, value] of [["Vehicle registration", "GR-1"], ["Driver", "Driver"], ["Driver contact", "0244"], ["Vehicle inspection reference", "INSP-1"]] as const) await user.type(await loading.findByRole("textbox", { name: new RegExp(`^${name}(?:\\s*\\*)?$`) }), value);
-  await user.click(loading.getByRole("checkbox"));
-  await user.click(loading.getByRole("button", { name: "Record loading" }));
-  await waitFor(() => expect(writes(calls)).toEqual(["POST /api/v1/finished-goods/allocations/a-1/load"]));
-}, 20_000);
-
-it("keeps saved pack price and currency through proforma generation without querying agreements", async () => {
-  const record=allocation({ products: [{ unitPrice:7, priceCurrencyId:"cur", priceListRevisionId:"rev21",
-    product:{id:"p1",name:"Dicnac 100",code:"FP-1",price:99},productPacking:{id:"k1",name:"10 x 10",packPerShipper:100},
-    fulfilledQuantities:[{quantity:370,batchPackagingRecord:{batchNumber:"B-10"}}] }] });
-  const { calls }=open("/crm/allocations/a-1",["CanViewInvoice","CanGenerateProformaInvoice"],record);
-  await screen.findByText("B-10");
-  await userEvent.click(await screen.findByRole("button",{name:"Generate proforma invoice"}));
-  const dialog=await screen.findByRole("dialog");
-  expect(await within(dialog).findByText("GHS 7.00")).toBeTruthy();
-  expect(calls.some(call=>call.path.includes("pricing-agreements"))).toBe(false);
-});
-
 it("shows a rejected packing list as rejected, not as waiting for approval", async () => {
   open("/crm/allocations/a-1", ["CanViewPackingList", "CanEditPackingList"], { ...awaitingApproval(), approvalRejectedAt: "2026-12-01T09:00:00Z" });
   expect(await screen.findByText("This packing list was rejected")).toBeTruthy();
-  expect(screen.queryByText(/waiting for approval. It can be invoiced/)).toBeNull();
+  expect(screen.queryByText(/waiting for approval. Costing can price it/)).toBeNull();
   expect(screen.getByRole("button", { name: "Edit packing list" })).toBeTruthy();
 });
 

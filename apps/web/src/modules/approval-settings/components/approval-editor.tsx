@@ -30,7 +30,7 @@ export function ApprovalEditor({ record, document, onClose, repairing = false }:
   const currentActor = useRef(actor);
   useLayoutEffect(() => { currentActor.current = actor; }, [actor]);
   const [error, setError] = useState("");
-  const fields: WizardField<ApprovalValues>[] = [{ type: InputTypes.SELECT, name: "document", label: "Approval document", source: "sync", mode: "single",
+  const fields: WizardField<ApprovalValues>[] = [{ type: InputTypes.SELECT, name: "document", label: "Approval document", source: "sync", mode: "single", searchable: true, placeholder: "Select a document", searchPlaceholder: "Search documents",
     options: documentOptions(record?.itemType, departments), required: true, disabled: repairing }];
   const permission = usePermissionAction(record ? "CanEditApprovalWorkflow" : "CanCreateNewApproval");
   const save = form.handleSubmit(async (values) => {

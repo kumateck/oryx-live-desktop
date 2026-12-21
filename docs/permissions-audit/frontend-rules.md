@@ -248,13 +248,8 @@ Every manifest root, route and query choice rule from `apps/web/src/modules/*/ma
 
 | Path | Applies to | Kind | Keys | Dept | Finding |
 | --- | --- | --- | --- | --- | --- |
-| `/crm/allocations` | root | some | `CanViewPackingList`, `CanViewInvoice` |  | OR of several keys |
-
-## fg-invoices
-
-| Path | Applies to | Kind | Keys | Dept | Finding |
-| --- | --- | --- | --- | --- | --- |
-| `/crm/invoices` | root | some | `CanViewInvoice`, `CanViewWaybillForFgw` |  | OR of several keys |
+| `/crm/allocations` | root | all | `CanViewPackingList` |  |  |
+| `/crm/allocations/:id` | route | all | `CanViewPackingList` |  |  |
 
 ## fg-products
 

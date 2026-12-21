@@ -10,8 +10,9 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDate } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { usePageSearch } from "@/shared/search/page-search";
 import { useGetApiV1ApprovalMyPendingDocumentCountsQuery, useGetApiV1ApprovalMyPendingQuery, useGetApiV1ApprovalMyPendingStatsQuery } from "../api/approval-api";
-import { approvalListPath, approvalPath, approvalsPath, audit, decidedElsewhere, documentLabel, isReadable, waitingDocuments } from "../lib/approval-documents";
+import { approvalListPath, approvalPath, approvalsPath, audit, decidedElsewhere, documentLabel, isReadable, matchesApprovalSearch, waitingDocuments } from "../lib/approval-documents";
 import { approvalRowsSchema, countsSchema, type PendingApproval } from "../schemas/approval-schema";
 import { directDocument } from "../lib/direct-documents";
 import { DelegationPanel } from "./delegation-panel";
@@ -60,15 +61,15 @@ const columns = column.columns([
 const batchTypes = new Set(["StockRequisition", "RawStockRequisition", "PackageStockRequisition"]);
 const columnsWithoutBatch = columns.filter((item) => item.id !== "batch");
 
-function DocumentList({ type }: { type: string }) {
+function DocumentList({ type, search }: { type: string; search: string }) {
   const navigate = useNavigate();
   const query = useGetApiV1ApprovalMyPendingQuery({ ...audit, modelType: type }, freshQueue);
   const parsed = useMemo(() => query.data ? approvalRowsSchema.safeParse(query.data) : null, [query.data]);
   // The server is asked for one type; anything else it sends back is left out.
-  const rows = useMemo(() => parsed?.success ? parsed.data.filter((row) => row.type === type) : [], [parsed, type]);
+  const rows = useMemo(() => parsed?.success ? parsed.data.filter((row) => row.type === type && matchesApprovalSearch(search, row.code, row.productName, row.productCode, row.materialName, row.materialCode, row.batchNumber, row.requestedBy, row.onBehalfOf, row.department)) : [], [parsed, type, search]);
   return <ClientDataTable label={`${documentLabel(type)} waiting for you`} columns={batchTypes.has(type) ? columns : columnsWithoutBatch} rows={rows} getRowId={(row) => row.id} loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}
     error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned requests the app could not read." : null} onRowOpen={(row) => void navigate(directDocument(row.type)?.page(row.id, row.parentId) ?? approvalPath(row.type, row.id))}
-    emptyTitle="Nothing is waiting" emptyDescription={`No ${documentLabel(type).toLowerCase()} needs your decision.`} />;
+    emptyTitle={search ? "Nothing matches this search" : "Nothing is waiting"} emptyDescription={search ? "Search by document number, product, batch, requester or department." : `No ${documentLabel(type).toLowerCase()} needs your decision.`} />;
 }
 
 /** Everything waiting for the signed-in user's decision: by document type first, then the documents of one type. */
@@ -76,14 +77,16 @@ export function ApprovalsQueuePage() {
   const [params] = useSearchParams();
   const type = params.get("type");
   const state = useCounts();
+  const search = usePageSearch(type ? `${documentLabel(type).toLowerCase()} approvals` : "approval documents");
   const documents = useMemo(() => waitingDocuments(state.counts), [state.counts]);
+  const shown = useMemo(() => documents.filter((item) => matchesApprovalSearch(search, documentLabel(item.type))), [documents, search]);
   const total = documents.reduce((sum, item) => sum + item.count, 0);
   const place = type ? decidedElsewhere(type) : null;
 
   if (type) return <section className="page-fill">
     <PageHeader title={documentLabel(type)} crumbs={[{ label: "My pending approvals", to: approvalsPath }, { label: documentLabel(type) }]} />
     {directDocument(type) ? <p className="text-sm text-muted-foreground">Open one to decide it in {place}.</p> : null}
-    {place && !directDocument(type) ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">These are decided in {place}, not from this list.</p> : <DocumentList type={type} />}
+    {place && !directDocument(type) ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">These are decided in {place}, not from this list.</p> : <DocumentList type={type} search={search} />}
   </section>;
 
   return <section className="min-w-0 space-y-4">
@@ -91,7 +94,7 @@ export function ApprovalsQueuePage() {
       <p className="text-sm text-muted-foreground">{state.loading ? "Counting what is waiting…" : total === 0 ? "Nothing is waiting for your decision." : `${total} ${total === 1 ? "request is" : "requests are"} waiting for your decision.`}</p></div><Button type="button" size="sm" variant="outline" disabled={state.refreshing} onClick={state.retry}><RefreshCw />Refresh approvals</Button></div>
     {state.loading ? <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner />Loading…</p> : null}
     {state.error ? <p role="alert" className="text-sm text-destructive">{state.error} <Button type="button" size="sm" variant="link" onClick={state.retry}>Retry</Button></p> : null}
-    {documents.length > 0 ? <DocumentCards documents={documents} /> : null}
+    {shown.length > 0 ? <DocumentCards documents={shown} /> : documents.length > 0 ? <p role="status" className="text-sm text-muted-foreground">No waiting documents match this search.</p> : null}
     <DelegationPanel />
   </section>;
 }

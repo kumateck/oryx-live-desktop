@@ -44,7 +44,10 @@ function open(tab: string, permissions: string[], { waybillStatus = 0, shipment 
     const path = new URL(input.url).pathname;
     calls.push({ method: input.method, path, body: input.method === "GET" ? null : await input.clone().json().catch(() => null) as object | null });
     if (path === "/api/v1/shipping/ready-for-loading") return Response.json(ready);
-    if (path === "/api/v1/shipping/loading-supervisors") return Response.json([{ id: supervisor, name: "Ama Mensah", departmentName: "FG Warehouse" }]);
+    if (path === "/api/v1/shipping/loading-supervisors") {
+      const term = new URL(input.url).searchParams.get("searchQuery")?.toLowerCase() ?? "";
+      return Response.json([{ id: supervisor, name: "Ama Mensah", departmentName: "FG Warehouse" }, { id: "40000000-0000-4000-8000-000000000002", name: "Yaw Boateng", departmentName: "Production" }].filter((person) => person.name.toLowerCase().includes(term)));
+    }
     if (path === "/api/v1/shipping/loading-records" && input.method === "POST") return Response.json({ id: "lr-2", code: "LR-002" }, { status: 201 });
     if (path === "/api/v1/shipping/loading-records") return Response.json(page([record]));
     if (path === "/api/v1/shipping/waybills" && input.method === "POST") return Response.json({ id: "wb-2", code: "WB-002" }, { status: 201 });
@@ -86,7 +89,12 @@ it("completes loading with the loader key, asking for a reason for each shortage
   const dialog = within(await screen.findByRole("dialog"));
   await userEvent.type(dialog.getByLabelText("Vehicle"), "GT-1234-26");
   await userEvent.type(dialog.getByLabelText("Container"), "C-9");
-  await choose("Loading Supervisor", /Ama Mensah/);
+  // The server sends only the first 50 people, so the search is asked of the server.
+  await userEvent.click(dialog.getByRole("combobox", { name: "Loading Supervisor" }));
+  expect(await screen.findAllByRole("option")).toHaveLength(2);
+  await userEvent.type(screen.getByPlaceholderText("Search by name"), "ama");
+  await waitFor(() => expect(screen.getAllByRole("option").map((item) => item.textContent)).toEqual(["Ama Mensah · FG Warehouse"]));
+  await userEvent.click(screen.getByRole("option", { name: /Ama Mensah/ }));
   await userEvent.type(dialog.getByLabelText("Driver name"), "Kofi");
   await userEvent.type(dialog.getByLabelText("Driver phone"), "0240000000");
   const loaded = dialog.getByLabelText("Loaded packs for B-2");
