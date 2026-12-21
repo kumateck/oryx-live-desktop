@@ -3,34 +3,13 @@ export const allocationsPath = "/crm/allocations";
 export const allocationPath = (id: string) => `${allocationsPath}/${id}`;
 export const proformaPath = "/crm/proforma-invoice";
 export const proformaInvoicePath = (id: string) => `${proformaPath}/${id}`;
-export const invoicesPath = "/crm/invoices";
 export const audit = { module: "Finished Goods Warehouse", subModule: "Allocations" } as const;
 export const invoiceAudit = { module: "Finished Goods Warehouse", subModule: "Proforma Invoices" } as const;
-export const dispatchPermissions = { packingLists: "CanViewPackingList", allocations: "CanViewInvoice", generateProforma: "CanGenerateProformaInvoice", viewProforma: "CanViewProformaInvoice", sendProforma: "CanSendProformaInvoice",
-  viewInvoice: "CanViewInvoice", createWaybill: "CanCreateWaybillForFgw",
-  clear: "CanClearFinishedGoodsDispatch", dispatch: "CanDispatchFinishedGoods", load: "CanLoadFinishedGoods", deliver: "CanDeliverFinishedGoods" } as const;
-/** A packing list is an allocation still waiting for approval (0); once approved it is an allocation ready to be invoiced and shipped (1). */
-export type AllocationKind = 0 | 1;
-export const allocationKinds: Record<AllocationKind, { title: string; permission: string }> = { 0: { title: "Packing lists", permission: dispatchPermissions.packingLists }, 1: { title: "Allocations", permission: dispatchPermissions.allocations } };
+export const dispatchPermissions = { generateProforma: "CanGenerateProformaInvoice", sendProforma: "CanSendProformaInvoice" } as const;
 /** The numbers are the server's. */
 export const invoiceStatus = { pending: 0, sent: 1, invoice: 2 } as const;
 export const invoiceStatusLabels: Record<number, { label: string; note: string }> = { 0: { label: "Pending", note: "Created and ready to send to the customer." }, 1: { label: "Sent to customer", note: "Recorded as sent. Attach and verify the customer PO, then issue its invoice." },
   2: { label: "Invoiced", note: "A separate invoice is linked to the verified customer PO." } };
-
-export interface AllocationLike { costingConfirmedAt?: string | null; dispatchedAt?: string | null; commercialClearedAt?: string | null; status?: number; approved: boolean; loadedAt: string | null; deliveredAt: string | null; hasWaybill: boolean; revisionRequiredAt?: string | null }
-export type DispatchStep = "load" | "waybill" | "costing" | "clear" | "dispatch" | "deliver";
-export const stepLabels: Record<DispatchStep, string> = { load: "Record loading", waybill: "Create waybill", costing: "Confirm costing", clear: "Clear for departure", dispatch: "Record departure", deliver: "Record delivery" };
-/** What comes next for an allocation: it is loaded once approved, given a waybill once loaded, and delivered once it has a waybill. */
-export function nextStep(allocation: AllocationLike): DispatchStep | null {
-  // A list flagged by a change to the customer's order goes no further until it is revised.
-  if (!allocation.approved || allocation.deliveredAt || allocation.status === 5 || allocation.revisionRequiredAt) return null;
-  if (allocation.dispatchedAt) return "deliver";
-  if (!allocation.loadedAt) return "load";
-  if (!allocation.hasWaybill) return "waybill";
-  if (!allocation.costingConfirmedAt) return "costing";
-  if (!allocation.commercialClearedAt) return "clear";
-  return "dispatch";
-}
 
 export interface PackingRow { key: string; product: string; batch: string | null; made: string | null; expires: string | null; packing: string | null; perShipper: number; shippers: number; loose: number; packs: number }
 interface SourceLike { quantity: number; batch: string | null; made: string | null; expires: string | null; packing: string | null; perShipper: number }
@@ -82,9 +61,6 @@ export function totalsByCurrency(lines: readonly PricedLine[]): { currency: stri
   for (const line of lines) totals.set(line.currencyKey, { currency: line.currency, amount: (totals.get(line.currencyKey)?.amount ?? 0) + line.quantity * line.unitPrice });
   return [...totals.values()];
 }
-/** "PFIN/FGP/26/008": the next proforma number for the year, after `count` already issued. */
-export const proformaPrefix = (year: number = new Date().getFullYear()) => `PFIN/FGP/${String(year).slice(-2)}`;
-export const proformaNumber = (count: number, year?: number) => `${proformaPrefix(year)}/${String(count + 1).padStart(3, "0")}`;
 
 /** A packing list flagged by an approved amendment of the customer's quotation, still on site and not yet revised. */
 export const needsRevision = (allocation: { revisionRequiredAt: string | null; cancelledAt: string | null; dispatchedAt: string | null; deliveredAt: string | null }) =>
