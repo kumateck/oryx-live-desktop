@@ -31,6 +31,7 @@ import { atrFormsApi } from "../api/atr-api";
 import { useAtrWorksheet } from "../hooks/use-atr-worksheet";
 import { atrApprovalDocument, atrAudit, atrListPath, atrPermissions, atrPrintsFilled, atrStepPath, stageLabels } from "../lib/atr";
 import { AtrWorksheet, AtrWorksheetPreview } from "./atr-worksheet";
+import { BulkResultsLoader } from "./bulk-results-loader";
 import { TestFormulaActions } from "@/modules/questions/formula-repair";
 import { formFields } from "@/shared/form-response/form-model";
 
@@ -98,6 +99,7 @@ export function AtrTestPage() {
     {!sheet.form || !sheet.context ? <TestEntryEmpty kind="no-form" details={details} onBack={() => void navigate(back(sheet))} />
       : mine.size === 0 ? <>{summary(sheet)}<TestEntryEmpty kind="not-assigned" details={details} onBack={() => void navigate(back(sheet))} /></>
       : <TestEntry progressTo={atrStepPath(sheet.atr?.id ?? "", "progress")} form={sheet.form} mine={mine} stored={sheet.stored} context={sheet.context} audit={atrAudit} require={atrPermissions.start} summary={summary(sheet)} onReload={noReload} onDone={() => void navigate(back(sheet))}
+        prefill={(controls) => sheet.form ? <BulkResultsLoader atr={sheet.atr} form={sheet.form} mine={mine} controls={controls} /> : null}
         formulaActions={(disabled, onRepaired) => <TestFormulaActions testId={sheet.atr?.id ?? ""} fields={sheet.form ? formFields(sheet.form).filter(field => mine.has(field.id)) : []}
           responses={sheet.responses} disabled={disabled} onRepaired={onRepaired} onReload={sheet.reload} />} />}
   </Frame>;
