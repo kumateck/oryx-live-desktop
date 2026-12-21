@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import { Link } from "react-router";
 import { Pencil, Trash2 } from "lucide-react";
-import { ServerDataTable, dataTableColumns, type ServerDataTableProps } from "@/shared/datatable";
+import { ClientDataTable, dataTableColumns, type ClientDataTableProps } from "@/shared/datatable";
 import { TableMenu, TableMenuHeader } from "@/shared/actions/table-menu";
 import { useAccess } from "@/shared/auth/use-access";
 import { delayLabel } from "@/modules/settings-support/forms";
 import { approvalDocumentLabel } from "../lib/documents";
 import { approvalLevels, type ApprovalConfiguration } from "../schemas/approval-settings-schema";
 const column = dataTableColumns<ApprovalConfiguration>();
-export function ApprovalConfigurationsTable({ onEdit, onRemove, ...props }: Omit<ServerDataTableProps<ApprovalConfiguration>, "columns" | "getRowId"> & { onEdit: (id: string) => void; onRemove: (row: ApprovalConfiguration) => void }) {
+export function ApprovalConfigurationsTable({ onEdit, onRemove, ...props }: Omit<ClientDataTableProps<ApprovalConfiguration>, "columns" | "getRowId"> & { onEdit: (id: string) => void; onRemove: (row: ApprovalConfiguration) => void }) {
   const { has } = useAccess();
   const editable = has("CanEditApprovalWorkflow");
   const columns = useMemo(() => column.columns([
@@ -24,5 +24,5 @@ export function ApprovalConfigurationsTable({ onEdit, onRemove, ...props }: Omit
       { id: "remove", label: "Remove workflow", icon: Trash2, require: "CanDeleteApprovals", destructive: true, onSelect: () => onRemove(row.original) },
     ]} /> }),
   ]), [editable, onEdit, onRemove]);
-  return <ServerDataTable {...props} columns={columns} getRowId={(row) => row.id} />;
+  return <ClientDataTable {...props} columns={columns} getRowId={(row) => row.id} />;
 }

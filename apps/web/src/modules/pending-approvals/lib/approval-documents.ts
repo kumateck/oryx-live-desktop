@@ -59,6 +59,12 @@ export function waitingDocuments(counts: Record<string, number> | undefined, ope
   return rows.sort((a, b) => b.count - a.count || documentLabel(a.type).localeCompare(documentLabel(b.type)));
 }
 
+/** Every word typed must appear somewhere in the values shown for the document. */
+export function matchesApprovalSearch(search: string, ...values: readonly (string | null | undefined)[]): boolean {
+  const text = values.filter(Boolean).join(" ").toLocaleLowerCase();
+  return search.toLocaleLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
+
 /** The system approves what Settings has no workflow for, and its log row names nobody. */
 export const systemApproved = (comments: string | null) => comments?.startsWith("SystemAutoApproved") ?? false;
 
