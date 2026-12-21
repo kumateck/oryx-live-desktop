@@ -1535,23 +1535,6 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewFinishedGoodsShipping"
         ]
-      },
-      {
-        "id": "fg-warehouse.invoice",
-        "label": "Invoice",
-        "path": "/crm/invoices",
-        "permissions": [
-          "CanViewInvoice",
-          "CanViewWaybillForFgw"
-        ]
-      },
-      {
-        "id": "fg-warehouse.allocations",
-        "label": "Allocations",
-        "path": "/crm/allocations?type=1",
-        "permissions": [
-          "CanViewInvoice"
-        ]
       }
     ]
   },

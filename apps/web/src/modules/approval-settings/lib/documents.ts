@@ -50,6 +50,11 @@ export const approvalDocumentLabel = (value: string) => {
   if (override) return `${override.label} · department override`;
   return legacy ? `${legacy.label} (legacy)` : approvalDocuments.find((option) => option.value === value)?.label ?? humanize(value);
 };
+/** Every word typed must appear in the document's shown name or in one of its approvers. */
+export function matchesApproval(row: { itemType: string; approvalStages: readonly { role?: { name?: string | null | undefined } | null | undefined; user?: { name?: string | null | undefined } | null | undefined }[] }, search: string): boolean {
+  const text = [approvalDocumentLabel(row.itemType), ...row.approvalStages.map((stage) => stage.role?.name ?? stage.user?.name ?? "")].join(" ").toLocaleLowerCase();
+  return search.toLocaleLowerCase().split(/\s+/).every((word) => text.includes(word));
+}
 export function documentOptions(current?: string, departments: readonly SelectOption[] = []): readonly SelectOption[] {
   const options = [...approvalDocuments, ...departments.flatMap((department) => stockRoutes.map((route) => ({
     value: `${route.value}:${department.value}`, label: `${route.label} · ${department.label}`,

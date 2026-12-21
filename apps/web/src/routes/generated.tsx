@@ -90,12 +90,6 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/department-orders/[id]/page")).default }) }
           ] }
         ] },
-        { path: "invoices", Component: Outlet, children: [
-          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/invoices/page")).default }) },
-          { path: ":id", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/invoices/[id]/page")).default }) }
-          ] }
-        ] },
         { path: "jobs", Component: Outlet, children: [
           { path: "job-request", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/crm/jobs/job-request/page")).default }) }
