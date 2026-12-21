@@ -15,14 +15,14 @@ permissions, migrations and validation log are in the backend's
 - Approved products: compact stock summaries distinguish on-site, reserved and
   available quantities for every batch/packing style. The list reads its summary
   data once, with no per-row requests. Missing/invalid conversions are surfaced.
-- Packing lists/allocations: existing review/approval and packing-list edit components
-  remain. Record loading, prepare waybill, confirm Costing and obtain commercial
-  clearance independently; departure is the gated stock issue. Customer/PO/proforma/
-  actual-invoice/waybill references, transport details and invoice history remain visible.
+- Packing lists: the record page shows the customer, the packed batches, review, approval, revision
+  and edit. The older per-list steps (generate proforma, record loading, waybill, costing confirmation,
+  commercial clearance, departure, delivery) were removed: a proforma raised there kept the list out of
+  Costing. Pricing, the PFI and the invoice are in Costing; loading, waybills and delivery are in
+  Loading, Waybills & Delivery.
 - Proformas keep their own identity after invoice issuance. PO verification is an
-  explicit task and uploading a file is evidence only. Actual invoices have their
-  own list/detail endpoint and print their issued number/date and frozen pack prices.
-  Historical missing line snapshots are reported instead of printing current prices.
+  explicit task and uploading a file is evidence only. The separate
+  issued-invoice pages were removed. The proforma page records no loading.
 - Product recalls have division/search/page controls, stock/quarantine and consignee
   tables, authority-decision history, notifications, recoveries, disposition, Finance
   resolution links and closure/reopening. The printable report includes the traced
@@ -95,8 +95,8 @@ customer API alongside the other quotation calls.
 
 The founder's process document is the specification for these pages.
 
-- **Packing Lists** (`/crm/allocations`, `fg-dispatch/components/packing-lists-page.tsx`; `?type=1` keeps the
-  approved-allocations list). A customer filter, department tabs with All first, and the columns PL Ref, Customer, Date,
+- **Packing Lists** (`/crm/allocations`, `fg-dispatch/components/packing-lists-page.tsx`; the separate Allocations and Invoice
+  pages were removed: this list shows every stage, and Costing and Customer Purchase Orders show and print the invoice). A customer filter, department tabs with All first, and the columns PL Ref, Customer, Date,
   Dept, Total Packs and Status (Draft, Submitted, Costed, Loaded, Dispatched, Delivered, Cancelled). Row actions: Print and
   View Details (`CanViewPackingList`), and while the list is a draft or submitted, Edit (`CanEditPackingList`) and Cancel
   (`CanCancelFinishedGoodsAllocation`, with a reason).
@@ -109,7 +109,7 @@ The founder's process document is the specification for these pages.
   show this field. Editing sends `packingListId` to the request picker so the list's own packs count as available.
 - The older Generate packing list dialog on a customer order has no draft step, so it always submits.
 - **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Approved Transactions Ready for
-  Loading (Create Loading Record: vehicle, container, a loading supervisor chosen from active users, driver name and
+  Loading (Create Loading Record: vehicle, container, a loading supervisor searched among active users by name, driver name and
   phone, loaded packs per line, a reason for each shortage; `CanLoadFinishedGoods`), Loading Records & Container Capacity
   (Generate Waybill with the delivery method; `CanCreateWaybillForFgw`), Waybills, Dispatch & Delivery Confirmation
   (Print; Dispatch, `CanDispatchFinishedGoods`; Record POD with one of the five statuses, `CanDeliverFinishedGoods`) and

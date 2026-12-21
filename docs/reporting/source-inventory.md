@@ -227,8 +227,7 @@ From `apps/web/src/modules/*/manifest.ts`; declaration only, not feature accepta
 | `equipment` | Equipment | `/settings/equipments` |
 | `expired-materials` | Expired materials | `/warehouse/expired-materials` |
 | `extra-material-issue` | Extra material requisitions | `/warehouse/extra-material` |
-| `fg-allocations` | Packing lists and allocations | `/crm/allocations` |
-| `fg-invoices` | Invoices | `/crm/invoices` |
+| `fg-allocations` | Packing lists | `/crm/allocations` |
 | `fg-products` | FG products | `/warehouse/fg-products` |
 | `fg-proforma-invoices` | Proforma invoices | `/crm/proforma-invoice` |
 | `fgtn-dashboard` | FGTN dashboard | `/fgtn-dashbord` |

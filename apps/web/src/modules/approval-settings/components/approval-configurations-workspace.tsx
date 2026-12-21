@@ -31,7 +31,7 @@ export function ApprovalConfigurationsWorkspace() {
       <PermissionGuard require="CanCreateNewApproval"><Button asChild size="sm"><Link to="/settings/approvals/create">Create workflow</Link></Button></PermissionGuard>
     </SettingsHeader>
     <MissingApprovalDocuments />
-    <Input className="w-full sm:w-72" aria-label="Search approval workflows" placeholder="Search workflows…" value={state.search} onChange={(event) => state.setSearch(event.target.value)} />
+    <Input className="w-full sm:w-72" aria-label="Search approval workflows" placeholder="Search by document or approver…" value={state.search} onChange={(event) => state.setSearch(event.target.value)} />
     <p className="text-xs text-muted-foreground">Timed delegation is unavailable: the current server does not persist delegation requests.</p>
     {state.unreadable.length ? <div role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
       <p>{state.unreadable.join(", ")} {state.unreadable.length === 1 ? "has a workflow" : "have workflows"} that cannot be read safely, so {state.unreadable.length === 1 ? "it is" : "they are"} not listed. Review stage assignments, unique stage numbers starting at 1, and the escalation delay before changing routing.</p>
@@ -40,7 +40,7 @@ export function ApprovalConfigurationsWorkspace() {
         {state.repairable.map((record) => <Button key={record.id} asChild size="sm" variant="outline"><Link to={`/settings/approvals/edit/${record.id}`}>Repair {approvalDocumentLabel(record.itemType)} workflow</Link></Button>)}
       </div></PermissionGuard>
     </div> : null}
-    <ApprovalConfigurationsTable label="Approval workflows" rows={state.rows} {...state.paging} loading={state.loading} refreshing={state.refreshing} error={state.error} onRetry={state.retry} onEdit={edit} onRemove={setDeleting} />
+    <ApprovalConfigurationsTable label="Approval workflows" rows={state.rows} {...(state.search.trim() ? { emptyTitle: "No workflows match this search", emptyDescription: "Search by document or approver." } : {})} loading={state.loading} refreshing={state.refreshing} error={state.error} onRetry={state.retry} onEdit={edit} onRemove={setDeleting} />
     {deleting ? <ConfirmActionDialog require={"CanDeleteApprovals"} title="Remove approval workflow" description={`Remove the ${approvalDocumentLabel(deleting.itemType)} workflow? ${withoutWorkflow(deleting.itemType)}`} confirmLabel="Remove workflow" busyLabel="Removing…" onConfirm={confirm} onClose={() => setDeleting(null)} /> : null}
   </section>;
 }

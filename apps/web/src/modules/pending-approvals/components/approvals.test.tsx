@@ -100,6 +100,17 @@ it("shows what is waiting by document, linking only those decided here", async (
   expect(screen.getByText("For Ama Owusu")).toBeTruthy();
 });
 
+it("searches the waiting documents by name, and the requests of one document by number, product or person", async () => {
+  open("/qa/pending-approvals?q=leave");
+  const cards = within(await screen.findByRole("list", { name: "Documents waiting for you" }));
+  expect(cards.getAllByRole("listitem")).toHaveLength(1);
+  expect(cards.getByText("Leave request")).toBeTruthy();
+  cleanup(); forgetSession();
+  open("/qa/pending-approvals?q=lr-2&type=LeaveRequest");
+  expect(await screen.findByText("For Ama Owusu")).toBeTruthy();
+  expect(screen.queryByText("You are first")).toBeNull();
+});
+
 it("lists delegations given and received, and ends one only after confirming", async () => {
   const user = userEvent.setup();
   const { calls } = open("/qa/pending-approvals");

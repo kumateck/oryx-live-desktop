@@ -25,8 +25,10 @@ it("filters approver roles by name and saves the chosen role on creation", async
       : []);
   });
   mountSettings(<ApprovalEditor onClose={close} />);
-  fireEvent.keyDown(await screen.findByRole("combobox", { name: "Approval document" }), { key: "ArrowDown" });
-  fireEvent.keyDown(await screen.findByRole("option", { name: "Purchase Order" }), { key: "Enter" });
+  await user.click(await screen.findByRole("combobox", { name: "Approval document" }));
+  await user.type(await screen.findByPlaceholderText("Search documents"), "purchase");
+  expect((await screen.findAllByRole("option")).map((item) => item.textContent)).toEqual(["Purchase Requisition", "Purchase Order"]);
+  await user.click(screen.getByRole("option", { name: "Purchase Order" }));
 
   const role = await screen.findByRole("combobox", { name: "Approver role" });
   await waitFor(() => expect(role.hasAttribute("disabled")).toBe(false));
@@ -61,6 +63,22 @@ it("saves reordered stages without changing required flags or delay", async () =
     { userId: "user-one", required: false, order: 1 }, { roleId: "role-one", required: true, order: 2 },
   ] });
 }, 10000);
+it("searches workflows by the shown document name or an approver, which the server's internal names would miss", async () => {
+  const user = userEvent.setup();
+  const calls = settingsBackend(["CanViewApprovals"], (request) => Response.json(new URL(request.url).pathname.endsWith("/required-documents") ? []
+    : { data: [record, { ...record, id: "tests", itemType: "Response", approvalStages: [{ role: { id: "gm", name: "General Manager" }, user: null, required: true, order: 1 }] }], totalRecordCount: 2 }));
+  mountSettings(<ApprovalConfigurationsWorkspace />, "/settings/approvals");
+  await screen.findByText("Purchase Order");
+  const search = screen.getByRole("textbox", { name: "Search approval workflows" });
+  await user.type(search, "test results");
+  expect(screen.getByText("Test results (Response)")).toBeTruthy();
+  expect(screen.queryByText("Purchase Order")).toBeNull();
+  await user.clear(search); await user.type(search, "ada");
+  expect(screen.getByText("Purchase Order")).toBeTruthy();
+  await user.clear(search); await user.type(search, "zzz");
+  expect(screen.getByText("No workflows match this search")).toBeTruthy();
+  expect(calls.filter((call) => call.path === "/api/v1/approval")).toHaveLength(1);
+});
 it("hides unauthorized workflow actions and never calls the non-persisting delegation endpoint", async () => {
   const calls = settingsBackend(["CanViewApprovals"], () => Response.json({ data: [record], totalRecordCount: 1 }));
   mountSettings(<ApprovalConfigurationsWorkspace />, "/settings/approvals");

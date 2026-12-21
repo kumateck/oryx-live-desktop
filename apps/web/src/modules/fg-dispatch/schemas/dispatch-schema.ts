@@ -40,8 +40,7 @@ function readAllocation(entry: z.infer<typeof allocation>) {
 }
 /** Packs set aside from approved batches for a customer's order: a packing list until it is approved, an allocation after. */
 export const allocationSchema = allocation.transform(readAllocation);
-export const allocationRowsSchema = z.array(allocation).nullish().transform((value) => (value ?? []).flatMap((entry) => { const row = readAllocation(entry); return row ? [row] : []; }));
-export type Allocation = z.infer<typeof allocationRowsSchema>[number];
+export type Allocation = NonNullable<ReturnType<typeof readAllocation>>;
 
 const invoice = z.object({ approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), issuedInvoiceId: text, issuedInvoiceCode: text, invoiceIssuedAt: date, customerPoNumber: text, customerPoDate: date,
   customerPoVerifiedAt: date, id: z.string().nullish(), code: text, status: z.number().nullish(), createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), allocateProductionOrder: allocation.nullish(),

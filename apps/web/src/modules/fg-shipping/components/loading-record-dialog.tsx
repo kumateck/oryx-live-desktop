@@ -1,13 +1,15 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { useGetApiV1ShippingLoadingSupervisorsQuery, usePostApiV1ShippingLoadingRecordsMutation } from "../api/shipping-api";
+import type { SelectOption } from "@/shared/forms/form-wizard-types";
+import { SearchableSelect } from "@/shared/forms/searchable-select";
+import { usePostApiV1ShippingLoadingRecordsMutation } from "../api/shipping-api";
+import { useLoadingSupervisors } from "../hooks/use-loading-supervisors";
 import { loadingProblems, type LoadingEntry } from "../lib/loading";
 import { shippers, shippingAudit, shippingKeys, type ReadyForLoading } from "../lib/shipping";
 
@@ -17,25 +19,24 @@ const whole = (value: string) => { const number = Number(value); return Number.i
 export function LoadingRecordDialog({ transaction, onClose }: { transaction: ReadyForLoading; onClose: () => void }) {
   const [vehicle, setVehicle] = useState("");
   const [container, setContainer] = useState("");
-  const [supervisor, setSupervisor] = useState("");
+  const [supervisor, setSupervisor] = useState<SelectOption | null>(null);
   const [driver, setDriver] = useState("");
   const [phone, setPhone] = useState("");
   const [entries, setEntries] = useState<LoadingEntry[]>(() => transaction.lines.map((line) => ({ line, loaded: line.plannedPacks, reason: "" })));
   const [problems, setProblems] = useState<string[]>([]);
-  const supervisors = useGetApiV1ShippingLoadingSupervisorsQuery({ ...shippingAudit });
-  const people = useMemo(() => (supervisors.data ?? []).flatMap((item) => item.id ? [{ id: item.id, label: `${item.name ?? "Unnamed"}${item.departmentName ? ` · ${item.departmentName}` : ""}` }] : []), [supervisors.data]);
+  const findSupervisors = useLoadingSupervisors();
   const [save, saving] = usePostApiV1ShippingLoadingRecordsMutation();
   const permission = usePermissionAction(shippingKeys.load);
   const change = (index: number, patch: Partial<LoadingEntry>) => setEntries((current) => current.map((entry, at) => at === index ? { ...entry, ...patch } : entry));
   const submit = async () => {
-    const found = loadingProblems({ vehicle, supervisor, driver, phone }, entries);
+    const found = loadingProblems({ vehicle, supervisor: supervisor?.value ?? "", driver, phone }, entries);
     setProblems(found);
-    if (found.length > 0) return;
+    if (found.length > 0 || !supervisor) return;
     const denied = permission.check();
     if (denied) { setProblems([denied]); return; }
     const result = await save({ ...shippingAudit, domainEntitiesShippingCreateLoadingRecordRequest: {
       commercialTransactionId: transaction.commercialTransactionId, vehicle: vehicle.trim(), containerReference: container.trim() || null,
-      loadingSupervisorId: supervisor, driverName: driver.trim(), driverPhone: phone.trim(),
+      loadingSupervisorId: supervisor.value, driverName: driver.trim(), driverPhone: phone.trim(),
       lines: entries.map((entry) => ({ allocateProductionOrderId: entry.line.allocateProductionOrderId, finishedGoodsTransferNoteId: entry.line.finishedGoodsTransferNoteId,
         loadedPacks: entry.loaded, shortageReason: entry.loaded < entry.line.plannedPacks ? entry.reason.trim() : null })) } });
     if ("error" in result) { setProblems([apiErrorMessage(result.error)]); return; }
@@ -51,9 +52,9 @@ export function LoadingRecordDialog({ transaction, onClose }: { transaction: Rea
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Field><FieldLabel htmlFor="load-vehicle">Vehicle</FieldLabel><Input id="load-vehicle" value={vehicle} maxLength={100} onChange={(event) => setVehicle(event.target.value)} /></Field>
             <Field><FieldLabel htmlFor="load-container">Container</FieldLabel><Input id="load-container" value={container} maxLength={100} onChange={(event) => setContainer(event.target.value)} /></Field>
-            <Field><FieldLabel>Loading Supervisor</FieldLabel>
-              <Select value={supervisor} onValueChange={setSupervisor}><SelectTrigger aria-label="Loading Supervisor"><SelectValue placeholder={supervisors.isLoading ? "Loading…" : "Choose a person"} /></SelectTrigger>
-                <SelectContent>{people.map((person) => <SelectItem key={person.id} value={person.id}>{person.label}</SelectItem>)}</SelectContent></Select></Field>
+            <Field><FieldLabel htmlFor="load-supervisor">Loading Supervisor</FieldLabel>
+              <SearchableSelect id="load-supervisor" label="Loading Supervisor" loadOptions={findSupervisors} value={supervisor} onChange={setSupervisor} clearable={false}
+                placeholder="Choose a person" searchPlaceholder="Search by name" emptyMessage="No one matches this search" /></Field>
             <Field><FieldLabel htmlFor="load-driver">Driver name</FieldLabel><Input id="load-driver" value={driver} maxLength={200} onChange={(event) => setDriver(event.target.value)} /></Field>
             <Field><FieldLabel htmlFor="load-phone">Driver phone</FieldLabel><Input id="load-phone" type="tel" value={phone} maxLength={50} onChange={(event) => setPhone(event.target.value)} /></Field>
           </div>
