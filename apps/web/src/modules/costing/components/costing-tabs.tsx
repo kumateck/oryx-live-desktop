@@ -3,6 +3,7 @@ import { NavLink } from "react-router";
 import { cn } from "@/lib/utils";
 import { commercialKeys, pendingPath, transactionsPath } from "../lib/commercial-transactions";
 import { agreementsPath, costingPath } from "../lib/costing";
+import { creditNoteKeys, creditNotesPath } from "../lib/credit-notes";
 import { batchCostsPath, landedCostKeys, landedCostsPath } from "../lib/landed-costs";
 
 // Price lists, then the Costing activities of the Final Finished Goods Processes document (Pending Packing Lists, Commercial Transactions).
@@ -10,6 +11,7 @@ const views = [
   { to: costingPath, label: "Price lists", end: true, permission: "CanViewCostingPriceList" },
   { to: pendingPath, label: "Pending packing lists", end: false, permission: commercialKeys.view },
   { to: transactionsPath, label: "Commercial transactions", end: false, permission: commercialKeys.view },
+  { to: creditNotesPath, label: "Credit notes", end: false, permission: creditNoteKeys.view },
   { to: landedCostsPath, label: "Landed costs", end: false, permission: landedCostKeys.view },
   { to: batchCostsPath, label: "Batch costs", end: false, permission: landedCostKeys.viewBatches },
   { to: agreementsPath, label: "Customer agreements", end: false, permission: "ManageCosting" },

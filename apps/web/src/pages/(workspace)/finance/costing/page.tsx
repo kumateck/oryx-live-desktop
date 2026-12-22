@@ -1,6 +1,7 @@
 import { Navigate } from "react-router";
 import { PriceListRevisionsPage } from "@/modules/costing/components/price-list-revisions-page";
 import { commercialKeys, pendingPath } from "@/modules/costing/lib/commercial-transactions";
+import { creditNoteKeys, creditNotesPath } from "@/modules/costing/lib/credit-notes";
 import { batchCostsPath, landedCostKeys, landedCostsPath } from "@/modules/costing/lib/landed-costs";
 import { priceListKeys } from "@/modules/costing/lib/price-lists";
 import { useAccess } from "@/shared/auth/use-access";
@@ -9,5 +10,5 @@ import { useAccess } from "@/shared/auth/use-access";
 export default function Page() {
   const { has } = useAccess();
   if (has(priceListKeys.view)) return <PriceListRevisionsPage />;
-  return <Navigate to={has(commercialKeys.view) ? pendingPath : has(landedCostKeys.view) ? landedCostsPath : batchCostsPath} replace />;
+  return <Navigate to={has(commercialKeys.view) ? pendingPath : has(creditNoteKeys.view) ? creditNotesPath : has(landedCostKeys.view) ? landedCostsPath : batchCostsPath} replace />;
 }

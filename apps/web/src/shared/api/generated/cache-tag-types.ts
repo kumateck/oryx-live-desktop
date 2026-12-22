@@ -49,6 +49,7 @@ export const generatedTagTypes = [
   "configuration/naming-type",
   "configuration/threshold",
   "costing",
+  "costing/credit-note",
   "costing/free-zones-rate",
   "costing/landed-cost",
   "costing/list-price",

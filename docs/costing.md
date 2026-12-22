@@ -9,11 +9,23 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Revision and its pack prices | `/finance/costing/revisions/:id` | `CanViewCostingPriceList` |
 | Pending packing lists | `/finance/costing/pending` | `CanViewCommercialTransactions` |
 | Commercial transactions | `/finance/costing/transactions` | `CanViewCommercialTransactions` |
+| Credit notes | `/finance/costing/credit-notes` and `/:id` | `CanViewCreditNotes` |
+| New credit note | `/finance/costing/credit-notes/new` | `CanCreateCreditNote` |
 | Landed costs: invoices to cost and costed (`?view=costed`) | `/finance/costing/landed-costs` and `/:id` | `CanViewLandedCosts` |
 | Batch costs | `/finance/costing/batch-costs` | `CanViewMaterialBatchCosts` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
-The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a landed cost or batch cost key is sent to that view.
+The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a credit note, landed cost or batch cost key is sent to that view.
+
+## Credit notes (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/credit-notes.md`.
+
+- **New credit note** (`CanCreateCreditNote`) asks for the customer, the number of the waybill the goods came back on, and the returned batches. Only batches that were sent to the customer can be chosen. The price is the one on their invoice, after any discount, and is never typed.
+- Each batch is a **Sales return**, which is credited, or **Re-work**, which is not. A batch added twice is split between the two. The two together cannot exceed what the customer received less what is already on another credit note.
+- The page of a credit note shows it as it prints, in the client's layout. Batches of the same product, style, invoice, price and type share one row. **Approve** (`CanApproveCreditNote`) signs it as the manager and gives it its number; **Reject** (`CanRejectCreditNote`) and **Cancel credit note** (`CanCancelCreditNote`) need a reason.
+- The number, such as `001/12/26`, is the count, month and year of approval. There is one count for the company, starting again at 001 each January. A cancelled note keeps its number.
+- Waiting credit notes are listed in My pending approvals and open on this page.
 
 ## Landed costs and batch costs (2026-12-22)
 
