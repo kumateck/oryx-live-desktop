@@ -234,7 +234,8 @@ export const navigationCatalog = [
           "CanViewCommercialTransactions",
           "CanViewCreditNotes",
           "CanViewLandedCosts",
-          "CanViewMaterialBatchCosts"
+          "CanViewMaterialBatchCosts",
+          "CanViewMaterialCostSchedule",
         ]
       },
       {

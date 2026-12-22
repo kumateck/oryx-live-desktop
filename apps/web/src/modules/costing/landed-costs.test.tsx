@@ -40,7 +40,7 @@ function open(address: string, permissions: string[]) {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const path = new URL(input.url).pathname.replace("/api/v1/costing/", "");
     calls.push({ method: input.method, path, body: input.body ? await input.clone().json() : null });
-    if (path === "landed-costs/pending") return page([{ shipmentInvoiceId: invoice, invoiceCode: "SUP-1", supplierName: "Supplier One", clearedAt: cost.clearedAt, materials: 2, suggestedFreight: 400, suggestedInsurance: 100, currency: "$" }]);
+    if (path === "landed-costs/pending") return page([{ shipmentInvoiceId: invoice, invoiceCode: "SUP-1", supplierName: "Supplier One", local: false, clearedAt: cost.clearedAt, materials: 2, suggestedFreight: 400, suggestedInsurance: 100, currency: "$" }]);
     if (path === "landed-costs/preview") return Response.json(cost);
     if (path === "landed-costs" && input.method === "POST") return Response.json(id);
     if (path === "landed-costs") return page([cost]);

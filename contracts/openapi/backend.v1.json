@@ -145759,6 +145759,92 @@
           }
         }
       }
+    },
+    "/api/v1/costing/material-cost-schedule": {
+      "get": {
+        "tags": [
+          "Costing"
+        ],
+        "summary": "The raw and packaging materials costed in a month, by batch, and the top-ups posted in it.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Costing.MaterialCostScheduleDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Costing.MaterialCostScheduleDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Costing.MaterialCostScheduleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -226965,6 +227051,9 @@
             "type": "string",
             "nullable": true
           },
+          "local": {
+            "type": "boolean"
+          },
           "clearedAt": {
             "type": "string",
             "format": "date-time"
@@ -227069,7 +227158,8 @@
       "DOMAIN.Entities.Costing.ConsignmentMode": {
         "enum": [
           0,
-          1
+          1,
+          2
         ],
         "type": "integer",
         "format": "int32"
@@ -227983,6 +228073,195 @@
             "minLength": 0,
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Costing.MaterialCostScheduleDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amountUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "allocationUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "topUpUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "invoicesToCost": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Costing.MaterialCostScheduleLineDto"
+            },
+            "nullable": true
+          },
+          "topUps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Costing.MaterialCostScheduleTopUpDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Costing.MaterialCostScheduleLineDto": {
+        "type": "object",
+        "properties": {
+          "landedCostId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplierName": {
+            "type": "string",
+            "nullable": true
+          },
+          "mode": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Costing.ConsignmentMode"
+          },
+          "costedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "materialId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "materialName": {
+            "type": "string",
+            "nullable": true
+          },
+          "materialCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialKind"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "rateUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "amountUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "allocationUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "allocationPerUnitUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitCostUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalUsd": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Costing.MaterialCostScheduleTopUpDto": {
+        "type": "object",
+        "properties": {
+          "landedCostId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoiceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplierName": {
+            "type": "string",
+            "nullable": true
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "materialName": {
+            "type": "string",
+            "nullable": true
+          },
+          "materialCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Materials.MaterialKind"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "onHandQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "usedQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "perUnitUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "onHandUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "usedUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalUsd": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false

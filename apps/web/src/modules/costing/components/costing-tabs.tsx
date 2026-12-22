@@ -5,6 +5,7 @@ import { commercialKeys, pendingPath, transactionsPath } from "../lib/commercial
 import { agreementsPath, costingPath } from "../lib/costing";
 import { creditNoteKeys, creditNotesPath } from "../lib/credit-notes";
 import { batchCostsPath, landedCostKeys, landedCostsPath } from "../lib/landed-costs";
+import { materialSchedulePath } from "../lib/material-schedule";
 
 // Price lists, then the Costing activities of the Final Finished Goods Processes document (Pending Packing Lists, Commercial Transactions).
 const views = [
@@ -14,6 +15,7 @@ const views = [
   { to: creditNotesPath, label: "Credit notes", end: false, permission: creditNoteKeys.view },
   { to: landedCostsPath, label: "Landed costs", end: false, permission: landedCostKeys.view },
   { to: batchCostsPath, label: "Batch costs", end: false, permission: landedCostKeys.viewBatches },
+  { to: materialSchedulePath, label: "Material cost schedule", end: false, permission: landedCostKeys.viewSchedule },
   { to: agreementsPath, label: "Customer agreements", end: false, permission: "ManageCosting" },
 ] as const;
 

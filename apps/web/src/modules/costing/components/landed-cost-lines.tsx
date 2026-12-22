@@ -1,6 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatQuantityNumber } from "@/shared/units/quantity";
-import { dollars, unitDollars, type CostDetail } from "../lib/landed-costs";
+import { dollars, localMode, unitDollars, type CostDetail } from "../lib/landed-costs";
 
 const headings = ["Material", "Quantity", "Rate", "Amount", "Cost allocation", "Allocation per unit", "New unit price"] as const;
 
@@ -23,10 +23,11 @@ export function LandedCostLines({ cost }: { cost: Pick<CostDetail, "lines" | "fo
 }
 
 /** How the other charges were reached. */
-export function LandedCostCharges({ cost }: { cost: Pick<CostDetail, "billingUsd" | "freeZonesUsd" | "freightInsuranceUsd" | "otherChargesUsd" | "dollarRate"> }) {
-  const facts = [{ label: "Billing sheet", value: dollars(cost.billingUsd) }, { label: "Free zones fee (sea)", value: dollars(cost.freeZonesUsd) },
+export function LandedCostCharges({ cost }: { cost: Pick<CostDetail, "billingUsd" | "freeZonesUsd" | "freightInsuranceUsd" | "otherChargesUsd" | "dollarRate" | "mode"> }) {
+  const rate = (day: string) => ({ label: `Rate for $1 on ${day} date`, value: formatQuantityNumber(cost.dollarRate, "calculated") });
+  const facts = cost.mode === localMode ? [{ label: "Other charges", value: "None. Local goods cost their invoice price." }, rate("arrival")] : [{ label: "Billing sheet", value: dollars(cost.billingUsd) }, { label: "Free zones fee (sea)", value: dollars(cost.freeZonesUsd) },
     { label: "Freight and insurance", value: dollars(cost.freightInsuranceUsd) }, { label: "Other charges", value: dollars(cost.otherChargesUsd) },
-    { label: "Rate for $1 on clearing date", value: formatQuantityNumber(cost.dollarRate, "calculated") }];
+    rate("clearing")];
   return <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">{facts.map((fact) => <div key={fact.label} className="min-w-0">
     <dt className="text-xs text-muted-foreground">{fact.label}</dt><dd className="text-sm font-medium">{fact.value}</dd></div>)}</dl>;
 }
