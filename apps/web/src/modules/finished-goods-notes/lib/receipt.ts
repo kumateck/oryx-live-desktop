@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FgLayout } from "@/shared/packing/fg-quantity";
+import { formatCount, formatShippers, shipperSplit } from "@/shared/packing/packs";
 import type { ReceiptBody, TransferNote } from "../notes";
 
 /** Packs in a yield (tablets, bottles…), or null when the packing style does not say how many units fill a pack. */
@@ -66,6 +67,35 @@ export function receiptBody(note: Sent, values: ReceiptValues): (ReceiptBody & {
   const damaged = shippers(values.damaged), noLabel = shippers(values.noLabel);
   const quarantined = whole(values.quarantined) * perPack, rejected = whole(values.rejected) * perPack;
   return { physicalCount, damaged, noLabel, quarantined, rejected, quantityReceived: physicalCount - quarantined - damaged - noLabel - rejected, notes: values.notes.trim() || null };
+}
+
+/** One figure of a receipt in packs, and as shippers and loose packs. `split` is null when the style has no shipper size, or below zero. */
+export interface ReceiptLine { field: "short" | "physical" | "damaged" | "noLabel" | "quarantined" | "rejected" | "stock"; label: string; kind: "count" | "less" | "stock"; packs: number; split: { shippers: number; loose: number } | null }
+
+/**
+ * The receipt as a sum: the count, less what is damaged, unlabelled or set aside, is what enters stock. It is worked out
+ * from the figures the server will record, so what is shown is what is saved.
+ */
+export function receiptLines(note: Sent, values: Omit<ReceiptValues, "notes">): ReceiptLine[] {
+  const body = receiptBody(note, { ...values, notes: "" });
+  if (!body) return [];
+  const size = shipperSize(note.layout);
+  const line = (field: ReceiptLine["field"], label: string, kind: ReceiptLine["kind"], units: number): ReceiptLine => {
+    const packs = packsOf(units, note.layout) ?? 0;
+    return { field, label, kind, packs, split: size > 1 && packs >= 0 ? shipperSplit(packs, size) : null };
+  };
+  const short = note.total - body.physicalCount;
+  return [...(short > 0 ? [line("short", "Not received", "less", short)] : []), line("physical", "Physical count", "count", body.physicalCount),
+    line("damaged", "Damaged", "less", body.damaged), line("noLabel", "No label", "less", body.noLabel),
+    line("quarantined", "Quarantine", "less", body.quarantined), line("rejected", "Rejected", "less", body.rejected),
+    line("stock", "Goes into stock", "stock", body.quantityReceived)];
+}
+
+/** The text under an input: "2 shippers · 0 loose · 200 packs". Only packs for a style with no shipper size. */
+export function breakdownText(lines: readonly ReceiptLine[], field: ReceiptLine["field"]): string {
+  const line = lines.find((item) => item.field === field);
+  if (!line) return "";
+  return [line.split ? formatShippers(line.split) : null, `${formatCount(line.packs)} ${line.packs === 1 ? "pack" : "packs"}`].filter(Boolean).join(" · ");
 }
 
 /** The dialog opens on everything sent for a receipt, and on the recorded figures for an adjustment. */

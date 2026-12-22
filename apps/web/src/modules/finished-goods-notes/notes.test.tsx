@@ -10,7 +10,7 @@ import { SessionProvider } from "../../shared/auth/session-provider";
 import { fgLayout } from "../../shared/packing/fg-quantity";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
 import { openMenu } from "../../test/menu";
-import { receiptBody, receiptSchema } from "./lib/receipt";
+import { receiptBody, receiptLines, receiptSchema } from "./lib/receipt";
 
 HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.setPointerCapture = () => {};
@@ -46,6 +46,15 @@ it("sends the receipt in base units, with saleable stock as the count less the d
     .toEqual({ physicalCount: 48_000, damaged: 16_000, noLabel: 8_000, quarantined: 0, rejected: 0, quantityReceived: 24_000, notes: "DR-1" });
   // Counting every pack sent records exactly what was sent, including a part pack.
   expect(receiptBody({ total: 50_010, layout: dicnac }, { ...none, physical: 251 })?.physicalCount).toBe(50_010);
+});
+
+it("breaks the receipt down into shippers and loose packs, with damaged and unlabelled shippers taken off the count", () => {
+  const { notes: _notes, ...counts } = none;
+  const rows = receiptLines(sent, { ...counts, physical: 240, damaged: 1, noLabel: 0.5 }).map((line) => [line.label, line.split?.shippers, line.split?.loose, line.packs]);
+  expect(rows).toEqual([["Not received", 0, 10, 10], ["Physical count", 3, 0, 240], ["Damaged", 1, 0, 80], ["No label", 0, 40, 40], ["Quarantine", 0, 0, 0], ["Rejected", 0, 0, 0], ["Goes into stock", 1, 40, 120]]);
+  // An empty field counts as none, and taking off more than was counted is shown as it is.
+  expect(receiptLines(sent, { ...counts, damaged: Number.NaN }).at(-1)).toMatchObject({ packs: 250 });
+  expect(receiptLines(sent, { ...counts, physical: 40, damaged: 1 }).at(-1)).toMatchObject({ packs: -40, split: null });
 });
 
 const pending = { id: "n1", isApproved: false, totalQuantity: 250, quantityPerPack: 1, departmentName: "Tablet", productPacking: { id: "k1", name: "10 x 10", packPerShipper: 100 },
@@ -163,6 +172,14 @@ it("confirms receipt with the count and what was set aside, as the approval", as
   const damaged = within(dialog).getByRole("spinbutton", { name: /Damaged/ });
   await user.clear(damaged);
   await user.type(damaged, "1");
+  // The transfer and each input show their own shippers, loose packs and total packs, and the sum shows what is taken off.
+  expect(within(dialog).getByText("2 shippers · 50 loose")).toBeTruthy();
+  expect(within(dialog).getByText("2 shippers · 40 loose · 240 packs")).toBeTruthy();
+  expect(within(dialog).getByText("1 shipper · 0 loose · 100 packs")).toBeTruthy();
+  expect(within(dialog).getByText("0 shippers · 0 loose · 0 packs")).toBeTruthy();
+  const stock = within(dialog).getByRole("region", { name: "Goes into stock" });
+  expect(stock.textContent).toContain("1 shipper · 40 loose · 140 packs");
+  expect(stock.textContent).toContain("240 counted − 100 damaged = 140 packs");
   await user.click(within(dialog).getByRole("button", { name: "Confirm Receipt" }));
   expect(await within(dialog).findByText("Explain the shortage, damage or missing labels")).toBeTruthy();
   expect(writes(calls)).toEqual([]);
@@ -181,6 +198,7 @@ it("adjusts a received transfer against the figures the user saw", async () => {
   const damaged = within(dialog).getByRole("spinbutton", { name: /Damaged/ });
   await user.clear(damaged);
   await user.type(damaged, "0.02");
+  expect(within(dialog).getByRole("region", { name: "Goes into stock" }).textContent).toContain("240 counted − 2 damaged − 5 quarantine = 233 packs");
   await user.type(within(dialog).getByRole("textbox", { name: /Receipt \/ Discrepancy Notes/ }), "Two crushed boxes found");
   await user.click(within(dialog).getByRole("button", { name: "Confirm Receipt" }));
   await waitFor(() => expect(writes(calls)).toEqual([{ method: "PUT", path: "/api/v1/production-schedule/finished-goods-transfer-note/n1/receipt", search: expect.anything(),
