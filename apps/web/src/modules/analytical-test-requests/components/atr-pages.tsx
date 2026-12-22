@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { certificateSignatories } from "@/shared/ard-view/certificate-signatures";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
 import { AtrRequestSection } from "@/shared/qc/atr-request-section";
-import { buildCoaCompliancePayload, recordedCoaCompliance, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
+import { buildCoaCompliancePayload, recordedCoaCompliance, undecidedMessage, undecidedTests, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
 import { ProductSummary } from "@/shared/ard-view/templates/sumary/product";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { useCurrentUser } from "@/shared/auth/session-provider";
@@ -140,6 +140,8 @@ export function AtrResultsPage() {
     setMessage("");
     const denied = permission.check();
     if (denied) { setMessage(denied); return; }
+    const undecided = undecidedTests(compliance);
+    if (undecided) { setMessage(undecidedMessage(undecided)); return; }
     if (!atr?.bmrId || !atr.stepId) { setMessage("This request has no production step."); return; }
     const result = await generate({ ...atrAudit, batchManufacturingRecordId: atr.bmrId, productionActivityStepId: atr.stepId,
       body: compliance.flatMap((item) => item.formSectionId ? [{ formSectionId: item.formSectionId, complies: item.complies ?? false }] : []) });

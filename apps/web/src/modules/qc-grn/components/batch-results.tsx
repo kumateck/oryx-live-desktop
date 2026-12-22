@@ -14,7 +14,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Spinner } from "@/components/ui/spinner";
 import { certificateSignatories } from "@/shared/ard-view/certificate-signatures";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
-import { buildCoaCompliancePayload, recordedCoaCompliance, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
+import { buildCoaCompliancePayload, recordedCoaCompliance, undecidedMessage, undecidedTests, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -63,6 +63,8 @@ export function BatchResultsPage() {
     const denied = permission.check();
     if (denied) { setMessage(denied); return; }
     if (!canGenerate) return;
+    const undecided = undecidedTests(compliance);
+    if (undecided) { setMessage(undecidedMessage(undecided)); return; }
     const result = await generate({ ...qcGrnAudit, materialBatchId: route.batchId, body: compliance.flatMap((item) => item.formSectionId ? [{ formSectionId: item.formSectionId, complies: item.complies ?? false }] : []) });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Certificate of analysis generated");
