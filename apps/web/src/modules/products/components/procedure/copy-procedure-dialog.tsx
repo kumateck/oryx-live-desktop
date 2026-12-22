@@ -8,10 +8,12 @@ import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
 import { useLazyGetApiV1ProductByProductIdRoutesQuery, useGetApiV1DepartmentQuery } from "../../api/product-api";
+import { useCopyAtrs } from "../../hooks/use-copy-atrs";
 import { useCopyProcedure } from "../../hooks/use-copy-procedure";
 import type { ProcedureStep } from "../../lib/procedure";
 import { fromSavedRoutes } from "../../lib/procedure";
 import { savedRoutesSchema } from "../../schemas/procedure-schema";
+import { CopyAtrReview } from "./copy-atr-review";
 
 export type CopyProcedureAction = "to-products" | "from-product" | "to-other-department" | "from-other-department";
 interface Values { department: SelectOption | null; products: SelectOption[]; product: SelectOption | null }
@@ -27,6 +29,7 @@ export function CopyProcedureDialog({ productId, departmentId, action, steps, on
   productId: string; departmentId: string | null; action: CopyProcedureAction; steps: readonly ProcedureStep[]; onClose: () => void;
 }) {
   const copier = useCopyProcedure(productId);
+  const atrs = useCopyAtrs();
   const form = useForm<Values>({ defaultValues: { department: null, products: [], product: null } });
   const department = useWatch({ control: form.control, name: "department" });
   const products = useWatch({ control: form.control, name: "products" });
@@ -64,7 +67,6 @@ export function CopyProcedureDialog({ productId, departmentId, action, steps, on
   }, [product?.value]);
   const activeSteps = info.mode === "to" ? steps : sourceSteps ?? [];
   const failed = copier.outcomes?.filter((item) => item.error) ?? [];
-  const hasAtr = activeSteps.some((step) => step.parties.some((item) => item.action.value === "7"));
 
   const loadSource = async () => {
     if (!product) return;
@@ -81,8 +83,14 @@ export function CopyProcedureDialog({ productId, departmentId, action, steps, on
     }
   };
 
+  const openReview = async () => {
+    await atrs.check(activeSteps, info.mode === "to" ? products : [{ value: productId, label: "This product" }]);
+    setReview(true);
+  };
+
   const confirm = async () => {
-    const results = info.mode === "to" ? await copier.copy(steps, products) : await copier.copyToCurrent(activeSteps);
+    if (!atrs.plans) return;
+    const results = await copier.copy(atrs.plans);
     const bad = results.filter((item) => item.error).length;
     if (bad === 0) { toast.success(`Procedure copied ${info.mode === "to" ? `to ${results.length} ${results.length === 1 ? "product" : "products"}` : "to this product"}`); onClose(); }
   };
@@ -97,14 +105,14 @@ export function CopyProcedureDialog({ productId, departmentId, action, steps, on
           <ul role="alert" className="space-y-1">{failed.map((item) => <li key={item.product} className="break-words text-destructive">{item.product}: {item.error}</li>)}</ul>
         </div> : review ? <div className="space-y-3 text-sm">
           <p className="rounded-md border border-destructive/40 bg-destructive/5 p-3">This replaces the whole existing procedure {info.mode === "to" ? "on each selected product" : "on this product"}. It cannot be undone.</p>
-          {hasAtr ? <p className="text-muted-foreground">Associated actions and ATR stages are copied. Each ATR selects the target product’s analytical raw data at the same stage and analysis type. A product with a missing or ambiguous stage is reported without replacing its procedure.</p> : null}
           <p className="rounded-md border bg-muted/30 px-3 py-2">{info.mode === "to" ? "Destination department" : "Source department"}: <span className="font-medium">{selectedDepartmentLabel}</span></p>
           <div className="grid gap-3 md:grid-cols-2">
             <div><h3 className="mb-1 font-medium">{info.mode === "to" ? `Target products (${products.length})` : `Source product: ${product?.label ?? ""}`}</h3>
               {info.mode === "to" ? <ul className="max-h-60 space-y-1 overflow-y-auto">{products.map((item) => <li key={item.value} className="break-words rounded-md border px-3 py-2 font-medium">{item.label}</li>)}</ul> : null}</div>
             <div><h3 className="mb-1 font-medium">Procedure steps ({activeSteps.length})</h3>
-              <ol className="max-h-60 list-decimal space-y-1 overflow-y-auto pl-5">{activeSteps.map((step) => <li key={step.key} className="break-words">{step.operation.label}<span className="text-muted-foreground"> · {step.isCritical ? "Critical" : "Automated"}</span><ul className="pl-3 text-xs text-muted-foreground">{step.parties.map((party) => <li key={`${party.kind}:${party.who.value}:${party.action.value}:${party.ard?.value ?? ""}`}>{party.who.label} · {party.action.label}{party.ard ? ` · ${party.ard.label}` : ""}</li>)}</ul></li>)}</ol></div>
+              <ol className="max-h-60 list-decimal space-y-1 overflow-y-auto pl-5">{activeSteps.map((step) => <li key={step.key} className="break-words">{step.operation.label}<span className="text-muted-foreground"> · {step.isCritical ? "Critical" : "Automated"}</span><ul className="pl-3 text-xs text-muted-foreground">{step.parties.map((party) => <li key={`${party.kind}:${party.who.value}:${party.action.value}:${party.ard?.value ?? ""}`}>{party.who.label} · {party.action.label}</li>)}</ul></li>)}</ol></div>
           </div>
+          <CopyAtrReview atrs={atrs} />
         </div> : <>
           {departmentsQuery.isError ? <p role="alert" className="text-sm text-destructive">Departments could not be loaded. Close and reopen this dialog to retry.</p> : null}
           <FormWizard form={form} fields={fields} />
@@ -116,9 +124,10 @@ export function CopyProcedureDialog({ productId, departmentId, action, steps, on
       <DialogFooter>
         {copier.outcomes ? <Button type="button" onClick={onClose}>Close</Button> : <>
           <Button type="button" variant="outline" disabled={copier.copying} onClick={() => review ? setReview(false) : onClose()}>{review ? "Back" : "Cancel"}</Button>
-          {review ? <Button type="button" variant="destructive" disabled={copier.copying} onClick={() => void confirm()}>
+          {review ? <Button type="button" variant="destructive" disabled={copier.copying || atrs.checking || !atrs.plans} onClick={() => void confirm()}>
             {copier.copying ? <><Spinner />Copying…</> : info.mode === "to" ? `Replace procedure on ${products.length} ${products.length === 1 ? "product" : "products"}` : "Replace this procedure"}</Button>
-            : <Button type="button" disabled={info.mode === "to" ? products.length === 0 : !sourceSteps?.length} onClick={() => setReview(true)}>Review</Button>}
+            : <Button type="button" disabled={atrs.checking || (info.mode === "to" ? products.length === 0 : !sourceSteps?.length)} onClick={() => void openReview()}>
+              {atrs.checking ? <><Spinner />Checking ATRs…</> : "Review"}</Button>}
         </>}
       </DialogFooter>
     </DialogContent>
