@@ -9,6 +9,8 @@ import {
 import { getCompactFormulaEvaluations } from "./print/formula-evaluation";
 import { coaOutputs } from "./coa-output-choice";
 import { getBestResponseMap } from "./print/response-pick";
+import { describe as describeMicrobial } from "@/shared/microbial/microbial-values";
+import { compareWithLimits, normalizeText, presence, readLimits, readResult } from "./specification-limits";
 import {
   isGovernedFormulaResponse,
   parseStoredFormulaResults,
@@ -19,74 +21,14 @@ export type CoaComplianceItem = CertificateOfAnalysisComplies & {
   reportingLocked?: boolean | undefined;
 };
 
-const normalizeText = (value?: string | null) =>
-  sanitizeString(value)
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&(?:plusmn|#177|#xb1);/gi, "±")
-    .replace(/−|&(?:minus|#8722|#x2212);/gi, "-")
-    .replace(/\+\s*\/\s*-/g, "±")
-    .replace(/＋/g, "+")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-
-const toNumber = (value: string) => {
-  const numeric = Number(value.replace(/,/g, ""));
-  return Number.isFinite(numeric) ? numeric : null;
-};
-
-// A minus sign only when it does not follow a number: in "1.00-1.300" the dash separates a range.
-const numberPattern = /(?:(?<![\d.])-)?\d[\d,]*(?:\.\d+)?/g;
-
-const extractNumbers = (value: string) =>
-  Array.from(value.matchAll(numberPattern))
-    .map((match) => toNumber(match[0]))
-    .filter((item): item is number => item !== null);
-
-const number = String.raw`(-?\d[\d,]*(?:\.\d+)?)`;
-const upperLimit = new RegExp(String.raw`(?:\bnmt\b|not more than|\bmax(?:imum)?\b\.?|≤|<=|less than or equal to)\s*:?\s*` + number);
-const lowerLimit = new RegExp(String.raw`(?:\bnlt\b|not less than|\bmin(?:imum)?\b\.?|≥|>=|greater than or equal to)\s*:?\s*` + number);
-
 const deviationNumber = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
 const deviationLimit = new RegExp(String.raw`^±\s*(${deviationNumber})\s*%$`);
 // "-2.90 +2.40", "-2.90%, +2.40%", "-2.90 / +2.40" or "-2.90 to +2.40": each reading must be within the tolerance.
 const deviationReadings = new RegExp(String.raw`^([+-]?${deviationNumber})\s*%?(?:\s*(?:,|/|to|and)?\s*([+-]${deviationNumber})\s*%?)?$`);
 
-// "850.0mg ±5.0%" or "250 mg ± 12.5 mg": a nominal value with a tolerance. A percentage tolerance on a
-// nominal that is not itself a percentage is relative ("850 ±5%" is 807.5 to 892.5); otherwise it is absolute.
-const nominalTolerance = new RegExp(String.raw`^\(?\s*${number}\s*([a-zµμ/%]*)\s*\)?\s*±\s*(${deviationNumber})\s*(%?)`);
-
-const getNominalRange = (spec: string) => {
-  const match = nominalTolerance.exec(spec);
-  if (!match) return null;
-  const [, nominalText = "", nominalUnit = "", toleranceText = "", tolerancePercent = ""] = match;
-  const nominal = toNumber(nominalText);
-  const tolerance = Number(toleranceText);
-  if (nominal === null || !Number.isFinite(tolerance)) return null;
-  const relative = tolerancePercent === "%" && !nominalUnit.includes("%");
-  const delta = relative ? Math.abs(nominal) * tolerance / 100 : tolerance;
-  // Allow for floating-point error at the boundary, so 807.5 is within 850 ±5%.
-  const epsilon = 1e-9 * Math.max(1, Math.abs(nominal));
-  return { min: nominal - delta - epsilon, max: nominal + delta + epsilon };
-};
-
-/** The limits a specification states: one-sided ("NMT 120.0%", "NLT 85%"), both, or a plain "2 to 4" range. */
-const getRange = (spec: string) => {
-  const upper = upperLimit.exec(spec)?.[1];
-  const lower = lowerLimit.exec(spec)?.[1];
-  if (upper !== undefined || lower !== undefined) {
-    const max = upper === undefined ? null : toNumber(upper);
-    const min = lower === undefined ? null : toNumber(lower);
-    if ((upper !== undefined && max === null) || (lower !== undefined && min === null)) return null;
-    return { min: min ?? Number.NEGATIVE_INFINITY, max: max ?? Number.POSITIVE_INFINITY };
-  }
-  const numbers = extractNumbers(spec);
-  if (numbers.length < 2) return null;
-  const [first = 0, second = 0] = numbers;
-  return { min: Math.min(first, second), max: Math.max(first, second) };
-};
-
+/**
+ * Reads a result against its specification. `isCertain` is false when the two do not decide it, and the test is then left for a person.
+ */
 export const inferCompliance = (specification: string, result: string) => {
   const normalizedResult = normalizeText(result);
   if (!normalizedResult) return { complies: false, isCertain: false };
@@ -107,13 +49,16 @@ export const inferCompliance = (specification: string, result: string) => {
     return { complies: values.every((value) => Math.abs(value) <= limit), isCertain: true };
   }
 
-  const range = getNominalRange(normalizedSpec) ?? getRange(normalizedSpec);
-  const resultNumber = extractNumbers(normalizedResult)[0];
-  if (range && resultNumber !== undefined) {
-    return {
-      complies: resultNumber >= range.min && resultNumber <= range.max,
-      isCertain: true,
-    };
+  const limits = readLimits(normalizedSpec);
+  const expected = presence(normalizedSpec);
+  const observed = presence(normalizedResult);
+  // A specification that also sets a count is not met by an absence alone.
+  if (!limits && expected && observed) return { complies: expected === observed, isCertain: true };
+
+  const reading = readResult(normalizedResult);
+  if (limits && reading) {
+    const verdict = compareWithLimits(reading, limits);
+    return { complies: verdict === "complies", isCertain: verdict !== "undecided" };
   }
 
   if (normalizedSpec && normalizedResult) {
@@ -129,7 +74,8 @@ export const inferCompliance = (specification: string, result: string) => {
 // Answers that describe how a test was done, not its result. The certificate does not show them as results,
 // so a number in one, such as an instrument reading or a reference, must not be compared with the specification.
 const supportingTypes: readonly number[] = [QuestionType.Datepicker, QuestionType.FileUpload, QuestionType.Signature, QuestionType.Reference,
-  QuestionType.Specification, QuestionType.Equipment, QuestionType.Table, QuestionType.Instrument];
+  QuestionType.Specification, QuestionType.Equipment, QuestionType.Table, QuestionType.Instrument,
+  QuestionType.Organism, QuestionType.Dilution, QuestionType.Incubation, QuestionType.ColonyCount];
 
 const isSupporting = (field: FormFieldDto, response: FormResponseDto) => {
   const type = field.question?.type ?? response.formField?.question?.type;
@@ -138,6 +84,8 @@ const isSupporting = (field: FormFieldDto, response: FormResponseDto) => {
 
 const getFieldResult = (response: FormResponseDto, section: FormSectionDto) => {
   const questionType = sanitizeNumber(response.formField?.question?.type);
+  // The stored count also holds the plate average and dilution factor; only the count itself is the result.
+  if (questionType === sanitizeNumber(QuestionType.CfuCalculation)) return describeMicrobial(questionType, response.value) ?? "";
   if (questionType !== sanitizeNumber(QuestionType.Formula)) {
     return sanitizeString(response.value);
   }
@@ -210,6 +158,10 @@ export const buildCoaCompliancePayload = (
     ];
   });
 };
+
+/** The tests nobody has decided yet. A certificate is not generated while there are any, so none is saved as a failure by default. */
+export const undecidedTests = (items: readonly CoaComplianceItem[]) => items.filter((item) => item.requiresReview).length;
+export const undecidedMessage = (count: number) => `Choose whether ${count === 1 ? "1 test complies" : `${count} tests comply`} before the certificate is generated.`;
 
 /** A submitted certificate shows its saved decisions for tests that can be edited by the preparer. */
 export function recordedCoaCompliance(sections: FormSectionDto[], responses: FormResponseDto[]): CoaComplianceItem[] {
