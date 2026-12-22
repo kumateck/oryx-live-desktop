@@ -6,7 +6,7 @@ import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import type { FormResponseDto, FormSectionDto } from "./dto";
 import CoaComplianceControl from "./raw-data/coa-compliance-control";
 import { testReference } from "./test-reference";
-import type { CoaComplianceItem } from "./raw-data/coa-compliance";
+import { undecidedMessage, undecidedTests, type CoaComplianceItem } from "./raw-data/coa-compliance";
 import { getBestResponseMap } from "./raw-data/print/response-pick";
 import { getResponsesForSection } from "./templates/render";
 
@@ -29,6 +29,7 @@ export function CertificatePreview({ kind, facts, extra = [], sections, response
   const responseMap = useMemo(() => getBestResponseMap([...responses]), [responses]);
   const fact = (label: string, value: string | null) => <div className="min-w-0"><dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words font-medium">{value ?? "–"}</dd></div>;
   const compliantCount = compliance.filter((item) => item.complies).length;
+  const undecided = undecidedTests(compliance);
   return <article aria-label="Certificate document preview" className="mx-auto max-w-5xl overflow-hidden rounded-lg border bg-card text-sm shadow-sm">
     <header className="border-b bg-muted/20 px-5 py-5 text-center sm:px-8">
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Quality control department</p>
@@ -55,15 +56,15 @@ export function CertificatePreview({ kind, facts, extra = [], sections, response
             return <tr key={section.id ?? index} className="align-top [&:not(:last-child)>td]:border-b"><td className="px-3 py-3 text-center text-xs text-muted-foreground">{index + 1}</td>
               <td className="px-3 py-3 font-medium"><RichTextView html={section.name} /></td>
               <td className="px-3 py-3"><div className="break-words">{getResponsesForSection(section.fields ?? [], responseMap, { certificate: true })}</div></td>
-              <td className="px-3 py-3">{section.id ? <div className="min-w-0 space-y-2"><CoaComplianceControl formSectionId={section.id} complies={item?.complies === true} disabled={!editable || item?.reportingLocked} onComplianceChange={onCompliance} />
+              <td className="px-3 py-3">{section.id ? <div className="min-w-0 space-y-2"><CoaComplianceControl formSectionId={section.id} complies={item?.complies === true} undecided={item?.requiresReview} disabled={!editable || item?.reportingLocked} onComplianceChange={onCompliance} />
                 {item?.reportingLocked ? <p className="text-xs text-muted-foreground">Determined by the recorded assay reporting limits.</p> : null}
-                {item?.requiresReview ? <p className="text-xs text-warning">Review required: result cannot be assessed automatically.</p> : null}</div> : "–"}</td>
+                {item?.requiresReview ? <p className="text-xs text-warning">Review required: result cannot be assessed automatically. Choose whether it complies.</p> : null}</div> : "–"}</td>
               <td className="px-3 py-3"><div className="break-words"><CoaReportingSpecification certificate fields={section.fields ?? []} responses={responseMap} original={section.description ?? ""} /></div></td>
               <td className="px-3 py-3 break-words text-xs">{testReference(section.fields, section.value)}</td></tr>; })}</tbody>
         </table></div>
       </section>
       <section className="rounded-md border bg-muted/20 px-4 py-3"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Overall assessment</p>
-        <p className="mt-1 font-medium">{certificateComment(compliance, kind)}</p></section>
+        <p className="mt-1 font-medium">{undecided ? undecidedMessage(undecided) : certificateComment(compliance, kind)}</p></section>
       {notes ? <section className="space-y-1"><h3 className="font-semibold">Certificate notes</h3><p className="whitespace-pre-wrap break-words">{notes}</p></section> : null}
       <CertificateSignatures signatories={signatories} />
     </div>

@@ -4,6 +4,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 interface CoaComplianceControlProps {
   formSectionId: string;
   complies: boolean;
+  /** Nothing is chosen yet: the check could not decide this test. */
+  undecided?: boolean | undefined;
   disabled?: boolean | undefined;
   onComplianceChange?: ((formSectionId: string, complies: boolean) => void) | undefined;
 }
@@ -11,12 +13,13 @@ interface CoaComplianceControlProps {
 const CoaComplianceControl = ({
   formSectionId,
   complies,
+  undecided = false,
   disabled,
   onComplianceChange,
 }: CoaComplianceControlProps) => (
   <RadioGroup
     disabled={disabled}
-    value={complies ? "complies" : "not-complies"}
+    value={undecided ? "" : complies ? "complies" : "not-complies"}
     onValueChange={(value: string) =>
       onComplianceChange?.(formSectionId, value === "complies")
     }
