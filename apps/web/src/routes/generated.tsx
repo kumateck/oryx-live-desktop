@@ -292,8 +292,14 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/landed-costs/[id]/page")).default }) }
             ] }
           ] },
+          { path: "material-cost-schedule", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/material-cost-schedule/page")).default }) }
+          ] },
           { path: "pending", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/pending/page")).default }) }
+          ] },
+          { path: "product-costing-schedule", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/product-costing-schedule/page")).default }) }
           ] },
           { path: "revisions", Component: Outlet, children: [
             { path: ":id", Component: Outlet, children: [

@@ -2643,7 +2643,7 @@ test("landed costs add only their own operations and schemas and the top-up mark
 
 /** Credit notes add their own paths and schemas and change nothing else. */
 function beforeCreditNotes() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeMaterialSchedule();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   for (const name of ["", "/sold-batches", "/{id}", "/{id}/approve", "/{id}/reject", "/{id}/cancel"].map((name) => `/api/v1/costing/credit-notes${name}`)) { assert.ok(paths[name]); delete paths[name]; }
@@ -2653,6 +2653,42 @@ function beforeCreditNotes() {
 }
 
 test("credit notes add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeMaterialSchedule()));
   assert.equal(contractDigest(beforeCreditNotes()), "0d6406ad60ee339747f0e480fca4c96087bc1c8e9e9ce8680179dc42825a9766");
+});
+
+/** The Material Cost Schedule adds one path and its schemas, the Local mode and the local marker of an invoice waiting to be costed. */
+function beforeMaterialSchedule() {
+  const contract = beforeProductSchedule();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const path = "/api/v1/costing/material-cost-schedule"; assert.ok(paths[path]); delete paths[path];
+  const owned = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Costing\.MaterialCostSchedule\w*$/.test(name));
+  assert.equal(owned.length, 3); for (const name of owned) delete schemas[name];
+  const mode = object(schemas["DOMAIN.Entities.Costing.ConsignmentMode"] ?? null);
+  assert.deepEqual(mode.enum, [0, 1, 2]); mode.enum = [0, 1];
+  const pending = object(object(schemas["DOMAIN.Entities.Costing.LandedCostPendingDto"] ?? null).properties ?? null);
+  assert.ok(pending.local); delete pending.local;
+  return contract;
+}
+
+test("the Material Cost Schedule adds only its own operation, its schemas and local costing", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(beforeProductSchedule()));
+  assert.equal(contractDigest(beforeMaterialSchedule()), "1981fd8ed35217c307b4ca56825f83a189403d0a5e771754b78a4dd42c20a2af");
+});
+
+/** The Product Costing Schedule adds one path and its schemas and changes nothing else. */
+function beforeProductSchedule() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const path = "/api/v1/costing/product-costing-schedule"; assert.ok(paths[path]); delete paths[path];
+  const owned = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Costing\.ProductCosting\w+$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete schemas[name];
+  return contract;
+}
+
+test("the Product Costing Schedule adds only its own operation and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeProductSchedule()), "3a05f26008e6795201c590ff68ed302c0700e41c79662e9e9c71d49cf96c33de");
 });
