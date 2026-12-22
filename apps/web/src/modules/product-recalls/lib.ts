@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signersField } from "@/shared/reviews/document-signers";
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const count = z.number().nullish().transform((value) => value ?? 0);
 export const recallPath = "/warehouse/product-recalls";
@@ -10,7 +11,7 @@ export const traceSchema = z.object({ allocationId: z.string(), transferNoteId: 
   notified: z.boolean().default(false), acknowledged: z.boolean().default(false), effectivenessConfirmed: z.boolean().default(false), recoveredYield: count });
 export const summarySchema = z.object({ id: z.string(), code: text, batchManufacturingRecordId: z.string(), batchNumber: text, productName: text, reason: text, regulatoryClassification: text,
   authorityReference: text, closed: z.boolean().default(false), createdAt: text, closedAt: text, closureReport: text, unrecoverableYield: count, unrecoverableReason: text });
-export const detailSchema = summarySchema.extend({ transferVariance: count, history: z.array(z.object({ id: z.string(), event: text, evidence: text, actor: text, at: text })).nullish().transform((v) => v ?? []), settlements: z.array(z.object({ id: z.string(), invoiceCode: text, kind: text, amount: count, currency: text, reference: text, evidence: text, replacementProductionOrderId: text, createdAt: text })).nullish().transform((v) => v ?? []), consignments: z.array(traceSchema).nullish().transform((v) => v ?? []),
+export const detailSchema = summarySchema.extend({ signers: signersField, transferVariance: count, history: z.array(z.object({ id: z.string(), event: text, evidence: text, actor: text, at: text })).nullish().transform((v) => v ?? []), settlements: z.array(z.object({ id: z.string(), invoiceCode: text, kind: text, amount: count, currency: text, reference: text, evidence: text, replacementProductionOrderId: text, createdAt: text })).nullish().transform((v) => v ?? []), consignments: z.array(traceSchema).nullish().transform((v) => v ?? []),
   recoveries: z.array(z.object({ id: z.string(), allocationId: z.string(), finishedGoodsTransferNoteId: z.string(), quantity: count, evidence: text, condition: text,
     disposed: z.boolean().default(false), dispositionEvidence: text })).nullish().transform((v) => v ?? []),
   stocks: z.array(z.object({ transferNoteId: z.string(), transferNoteNumber: text, packingStyle: text, unitsPerPack: count, physical: count, reserved: count, quarantinedReturns: count })).nullish().transform((v) => v ?? []),

@@ -1,4 +1,5 @@
 import type { DepartmentDemand, DepartmentOrder, DepartmentOrderLine } from "../schemas/department-order-schema";
+import { signerRole, type SignerLine } from "@/shared/reviews/document-signers";
 
 export const crmDepartmentOrdersPath = "/crm/department-orders";
 export const generateDepartmentOrdersPath = `${crmDepartmentOrdersPath}/new`;
@@ -9,11 +10,11 @@ export const generateDepartmentOrdersPath = `${crmDepartmentOrdersPath}/new`;
  * makes each customer's packing list from it.
  */
 export type DepartmentOrderView = "crm" | "production" | "warehouse";
-interface ViewSettings { eyebrow: string; list: string; chooseDepartment: boolean; audit: { module: string; subModule: string }; signers: readonly string[] }
+interface ViewSettings { eyebrow: string; list: string; chooseDepartment: boolean; audit: { module: string; subModule: string }; signers: readonly SignerLine[] }
 export const departmentOrderViews: Record<DepartmentOrderView, ViewSettings> = {
-  crm: { eyebrow: "CRM", list: crmDepartmentOrdersPath, chooseDepartment: true, audit: { module: "CRM", subModule: "Production Orders" }, signers: ["Prepared by", "General Manager"] },
-  production: { eyebrow: "PRODUCTION PLANNING", list: "/production/orders", chooseDepartment: false, audit: { module: "Production", subModule: "Production Orders" }, signers: ["Prepared by", "Production Manager"] },
-  warehouse: { eyebrow: "FG WAREHOUSE", list: "/warehouse/production-orders", chooseDepartment: true, audit: { module: "Finished Goods Warehouse", subModule: "Production Orders" }, signers: ["Prepared by", "Warehouse Manager"] },
+  crm: { eyebrow: "CRM", list: crmDepartmentOrdersPath, chooseDepartment: true, audit: { module: "CRM", subModule: "Production Orders" }, signers: [{ label: "Prepared by", role: signerRole.prepared }, { label: "General Manager" }] },
+  production: { eyebrow: "PRODUCTION PLANNING", list: "/production/orders", chooseDepartment: false, audit: { module: "Production", subModule: "Production Orders" }, signers: [{ label: "Prepared by", role: signerRole.prepared }, { label: "Production Manager" }] },
+  warehouse: { eyebrow: "FG WAREHOUSE", list: "/warehouse/production-orders", chooseDepartment: true, audit: { module: "Finished Goods Warehouse", subModule: "Production Orders" }, signers: [{ label: "Prepared by", role: signerRole.prepared }, { label: "Warehouse Manager" }] },
 };
 export const departmentOrderPath = (view: DepartmentOrderView, id: string) => `${departmentOrderViews[view].list}/${id}`;
 export const customerOrderPath = (id: string) => `/crm/production-order/${id}`;

@@ -3165,6 +3165,13 @@ export type DomainEntitiesRndTrialBatchesRndEventDto = {
   actorName?: string | null;
   occurredAt?: string;
 };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesRndDocumentsRndDocumentDto = {
   id?: string;
   rndProjectId?: string;
@@ -3194,6 +3201,7 @@ export type DomainEntitiesRndDocumentsRndDocumentDto = {
   versions?: DomainEntitiesRndDocumentsRndDocumentSummaryDto[] | null;
   signatures?: DomainEntitiesRndTrialBatchesRndSignatureDto[] | null;
   events?: DomainEntitiesRndTrialBatchesRndEventDto[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesRndDocumentsSaveRndDocumentRequest = {
   title: string;

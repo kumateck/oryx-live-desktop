@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { lineCost } from "@/shared/procurement/price";
 import { supplierContactSchema } from "@/shared/procurement/supplier-schema";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -8,7 +9,7 @@ const amount = z.number().nullish().transform((value) => typeof value === "numbe
 const real = (value: string | null) => value && value.toLowerCase() !== "n/a" ? value : null;
 
 const invoice = z.object({
-  id: z.string().nullish(), code: text, createdAt: z.string().nullish(), supplier: supplierContactSchema, isUsed: z.boolean().nullish(), paidAt: z.string().nullish(), dueDate: z.string().nullish(),
+  signers: signersField, id: z.string().nullish(), code: text, createdAt: z.string().nullish(), supplier: supplierContactSchema, isUsed: z.boolean().nullish(), paidAt: z.string().nullish(), dueDate: z.string().nullish(),
   totalCost: z.number().nullish(), amountPaid: z.number().nullish(), outstandingBalance: z.number().nullish(), currency: z.object({ symbol: text }).nullish(),
   items: z.array(z.object({ id: z.string().nullish(), expectedQuantity: amount, receivedQuantity: amount, price: z.number().nullish(), priceUoM: text, reason: text,
     material: z.object({ name: text, code: text, pharmacopoeia: text, specification: z.object({ specificationNumber: text }).nullish() }).nullish(), totalCost: z.number().nullish(), uoM: z.object({ symbol: text }).nullish(), manufacturer: z.object({ name: text }).nullish(), purchaseOrder: z.object({ id: z.string().nullish(), code: text }).nullish() })).nullish(),
@@ -27,7 +28,7 @@ function read(entry: z.infer<typeof invoice>) {
       expectedCost: lineCost({ quantity: item.expectedQuantity, unit, price, priceUnit: item.priceUoM }) };
   });
   const currency = entry.currency?.symbol ?? entry.supplier.currency;
-  return { id: entry.id, code: entry.code ?? "No number", createdAt: entry.createdAt ?? null, supplier: entry.supplier, currency, onShipment: entry.isUsed === true, paidAt: entry.paidAt ?? null, dueDate: entry.dueDate ?? null,
+  return { id: entry.id, signers: entry.signers, code: entry.code ?? "No number", createdAt: entry.createdAt ?? null, supplier: entry.supplier, currency, onShipment: entry.isUsed === true, paidAt: entry.paidAt ?? null, dueDate: entry.dueDate ?? null,
     orders: [...new Set(items.flatMap((item) => item.order ? [item.order] : []))], items,
     // Worked out from the lines; the server's figure is used only when a line cannot be costed.
     total: items.every((item) => item.cost !== null) ? items.reduce((sum, item) => sum + (item.cost ?? 0), 0) : typeof entry.totalCost === "number" && entry.totalCost > 0 ? entry.totalCost : null,

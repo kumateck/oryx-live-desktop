@@ -88,3 +88,13 @@ Sheets with `columnGroups` show every column under shared headings on screen, in
 print key (`CanExportProductSpecification`, `CanExportRawMaterialSpecification`,
 `CanExportPackagingMaterialSpecification`). Choose a specification to preview and print it as on its own page. Reading
 the specification also needs that kind's view key.
+
+## Customer invoices
+
+What one customer was invoiced (`GET report/customer-invoices`, `CanViewCustomerInvoicesReport`): date on the invoice, narration (always SALES), invoice number, amount and department.
+
+- **Yearly**: choose the customer and the year. Invoices are grouped by month, with a total for each month and for the year.
+- **Monthly**: choose the customer and the month. The same figures for that month alone, so both views use one key.
+- An invoice counts once the customer's purchase order has been matched. Earlier invoices made from a proforma count unless they were voided.
+- An invoice covering two departments has a row for each, with that department's amount.
+- Amounts stay in their own currency. When there is more than one, each has its own column and total.

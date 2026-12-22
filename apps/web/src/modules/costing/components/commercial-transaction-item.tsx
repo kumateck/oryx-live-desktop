@@ -9,7 +9,7 @@ import { formatDate } from "@/shared/format/dates";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { cn } from "@/lib/utils";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
-import { cancellable, commercialAudit, commercialKeys, recostable, withDetail, detailSchema, transactionStatus, transactionStatusLabel, type TransactionSummary } from "../lib/commercial-transactions";
+import { sharedNumber, cancellable, commercialAudit, commercialKeys, recostable, withDetail, detailSchema, transactionStatus, transactionStatusLabel, type TransactionSummary } from "../lib/commercial-transactions";
 import { CancelTransactionDialog } from "./cancel-transaction-dialog";
 import { CommercialDocumentPrint, type CommercialDocument } from "./commercial-document-print";
 import { CommercialStepDialog } from "./commercial-step-dialog";
@@ -43,7 +43,7 @@ export function CommercialTransactionItem({ transaction }: { transaction: Transa
           <span className="font-medium">{transaction.code}</span>
           <Badge variant={transaction.status === transactionStatus.cancelled ? "outline" : recostable(transaction.status) ? "destructive" : "default"}>{transactionStatusLabel(transaction.status)}</Badge>
           <span className="truncate">{transaction.customerName}</span>
-          {transaction.pfiCode ? <span className="text-sm">{transaction.pfiCode}{transaction.invoiceCode ? ` · ${transaction.invoiceCode}` : ""}</span> : null}
+          {transaction.pfiCode ? <span className="text-sm">PFI {sharedNumber(transaction.pfiCode)}{transaction.invoiceCode ? ` · INV ${sharedNumber(transaction.invoiceCode)}` : ""}</span> : null}
           <span className="text-sm text-muted-foreground">{transaction.packingListCount} packing list{transaction.packingListCount === 1 ? "" : "s"} · {packs(transaction.totalPacks)}</span>
         </button>
       </CollapsibleTrigger>

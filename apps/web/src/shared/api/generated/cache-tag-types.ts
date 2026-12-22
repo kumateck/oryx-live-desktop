@@ -263,6 +263,7 @@ export const generatedTagTypes = [
   "recoverable-items-report",
   "report",
   "report/bmr-issued",
+  "report/customer-invoice",
   "report/employee-movement",
   "report/expired-material",
   "report/fgtn",

@@ -34,7 +34,7 @@ const line = { lineId: "30000000-0000-4000-8000-000000000010", packingListId: li
 const totals = [{ currencyId: cedi, currencySymbol: "GHS", currencyName: "Cedi", amount: 360 }];
 const summary = (status: number, extra: object = {}) => ({ id: ct, code: "CT-261220-001", status, customerId: "c", customerName: "Mercy Pharmacy",
   createdAt: "2026-12-20T09:00:00Z", createdBy: "Finance Officer", pricedAt: "2026-12-20T09:00:00Z", packingListCount: 1, totalPacks: 30, totals, version: 3,
-  pfiCode: status === 0 ? null : "PFI-261220-001", invoiceCode: status >= 2 ? "INV-261220-001" : null, pfiSentAt: null, customerPoNumber: status >= 4 ? "LPO-77" : null,
+  pfiCode: status === 0 ? null : "ENT/NT/0011226", invoiceCode: status >= 2 ? "ENT/NT/0011226" : null, pfiSentAt: null, customerPoNumber: status >= 4 ? "LPO-77" : null,
   customerPoDate: status >= 4 ? "2026-12-19T00:00:00Z" : null, approvedAt: null, rejectedAt: null, rejectionReason: null, ...extra });
 interface Call { method: string; path: string; body: object | null }
 
@@ -54,7 +54,7 @@ function open(address: string, permissions: string[], status: number, extra: obj
       customerAddress: "Accra", customerEmail: null, customerPhone: null, pfiGeneratedAt: null, pfiGeneratedBy: null, invoiceGeneratedAt: null, invoiceGeneratedBy: null,
       pfiSentBy: null, customerPoAttachmentId: null, customerPoAttachmentName: null, customerPoAttachmentLink: null, customerPoNotes: null, customerPoReconciledAt: null,
       customerPoReconciledBy: null, attachments: attached ? [{ id: file, name: "po.pdf", reference: "po.pdf", link: "/x" }] : [], ...extra });
-    if (path.startsWith(`/api/v1/commercial-transactions/${ct}/`)) return Response.json({ id: ct, code: path.endsWith("/pfi") ? "PFI-261220-001" : "INV-261220-001" });
+    if (path.startsWith(`/api/v1/commercial-transactions/${ct}/`)) return Response.json({ id: ct, code: "ENT/NT/0011226" });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{
@@ -98,7 +98,7 @@ it("generates the PFI from a priced transaction with its version, and offers it 
 });
 
 it("generates the invoice after the PFI, only with the invoice key", async () => {
-  const calls = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.generateInvoice], transactionStatus.priced, { pfiCode: "PFI-261220-001" });
+  const calls = open("/finance/costing/transactions", [commercialKeys.view, commercialKeys.generateInvoice], transactionStatus.priced, { pfiCode: "ENT/NT/0011226" });
   await screen.findByText("CT-261220-001");
   await userEvent.click(await screen.findByRole("button", { name: "Generate Invoice" }));
   expect(screen.queryByRole("button", { name: "Generate PFI" })).toBeNull();
@@ -107,8 +107,8 @@ it("generates the invoice after the PFI, only with the invoice key", async () =>
 
 it("lists PFIs yet to send with CT code, PFI, INV, customer and value, and sends the PFI with the send key", async () => {
   const calls = open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.sendPfi], transactionStatus.documented);
-  expect(await screen.findByText("PFI-261220-001")).toBeTruthy();
-  expect(screen.getByText("INV-261220-001")).toBeTruthy();
+  // The PFI and its invoice share one number, each in its own column.
+  expect(await screen.findAllByText("ENT/NT/0011226")).toHaveLength(2);
   expect(screen.getByText("Mercy Pharmacy")).toBeTruthy();
   await openMenu("Actions for CT-261220-001");
   await userEvent.click(await screen.findByRole("menuitem", { name: "Send PFI and packing list" }));
@@ -126,7 +126,7 @@ it("lists PFIs yet to send with CT code, PFI, INV, customer and value, and sends
 
 it("without the send key offers no Send PFI and sends nothing", async () => {
   const calls = open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.view], transactionStatus.documented);
-  await screen.findByText("PFI-261220-001");
+  await screen.findAllByText("ENT/NT/0011226");
   await openMenu("Actions for CT-261220-001");
   expect(await screen.findByRole("menuitem", { name: "View documents" })).toBeTruthy();
   expect(screen.queryByRole("menuitem", { name: "Send PFI and packing list" })).toBeNull();
@@ -135,7 +135,7 @@ it("without the send key offers no Send PFI and sends nothing", async () => {
 
 it("offers no sending before the documents are approved", async () => {
   open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.sendPfi], transactionStatus.awaitingApproval);
-  await screen.findByText("PFI-261220-001");
+  await screen.findAllByText("ENT/NT/0011226");
   await openMenu("Actions for CT-261220-001");
   expect(await screen.findByRole("menuitem", { name: "View documents" })).toBeTruthy();
   expect(screen.queryByRole("menuitem", { name: "Send PFI and packing list" })).toBeNull();
@@ -155,7 +155,7 @@ it("costs again after a packing list was edited, only with the consolidate key",
 
 it("records the customer PO: attaches the file, then reconciles every PFI line with the file's id", async () => {
   const calls = open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.recordPo], transactionStatus.pfiSent);
-  await screen.findByText("PFI-261220-001");
+  await screen.findAllByText("ENT/NT/0011226");
   await openMenu("Actions for CT-261220-001");
   await userEvent.click(await screen.findByRole("menuitem", { name: "Record PO" }));
   const dialog = await screen.findByRole("dialog");
@@ -171,7 +171,7 @@ it("records the customer PO: attaches the file, then reconciles every PFI line w
 
 it("offers Record PO only with the commercial view key too, since the dialog reads the PFI lines", async () => {
   open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.recordPo, commercialKeys.sendPfi], transactionStatus.pfiSent);
-  await screen.findByText("PFI-261220-001");
+  await screen.findAllByText("ENT/NT/0011226");
   // Every item of this row reads the detail, so the row has no menu at all.
   expect(screen.queryByRole("button", { name: "Actions for CT-261220-001" })).toBeNull();
   expect(screen.queryByRole("menuitem", { name: "Record PO" })).toBeNull();
@@ -179,7 +179,7 @@ it("offers Record PO only with the commercial view key too, since the dialog rea
 
 it("without the PO key offers no Record PO and sends nothing", async () => {
   const calls = open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.view], transactionStatus.pfiSent);
-  await screen.findByText("PFI-261220-001");
+  await screen.findAllByText("ENT/NT/0011226");
   await openMenu("Actions for CT-261220-001");
   await screen.findByRole("menuitem", { name: "View documents" });
   expect(screen.queryByRole("menuitem", { name: "Record PO" })).toBeNull();
@@ -190,7 +190,7 @@ it("approves the customer order on its document with the approve key, and reject
   const calls = open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.approve], transactionStatus.awaitingApproval);
   expect((await screen.findAllByText(/LPO-77/)).length).toBeGreaterThan(0);
   // Without the invoice key the PFI is the document shown; the packing list is a tab away.
-  expect(screen.getByRole("tab", { name: "PFI 261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "PFI ENT/NT/0011226" }).getAttribute("aria-selected")).toBe("true");
   await userEvent.click(screen.getByRole("tab", { name: "Packing list" }));
   expect(screen.getByRole("article", { name: "Packing List" }).textContent).toContain("B-101");
   expect(screen.getByRole("list", { name: "Progress" }).textContent).toContain("Customer PO matched");
@@ -213,7 +213,7 @@ it("without the approve and reject keys the document offers neither and sends no
   const calls = open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.viewInvoice], transactionStatus.awaitingApproval);
   await screen.findAllByText(/LPO-77/);
   // With the invoice key the invoice is on the page, as it prints.
-  expect(screen.getByRole("tab", { name: "Invoice 261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Invoice ENT/NT/0011226" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("article", { name: "Invoice" }).textContent).toContain("Amoxicillin");
   expect(await screen.findByRole("button", { name: "Print invoice" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
@@ -225,14 +225,14 @@ it("shows the PFI and no invoice tab without the invoice key", async () => {
   open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view], transactionStatus.awaitingApproval);
   await screen.findAllByText(/LPO-77/);
   expect(screen.queryByRole("tab", { name: /Invoice/ })).toBeNull();
-  expect(screen.getByRole("tab", { name: "PFI 261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "PFI ENT/NT/0011226" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("article", { name: "Proforma Invoice" }).textContent).toContain("Amoxicillin");
 });
 
 it("draws the PFI and invoice with the client's information only, and the approving manager's signature", async () => {
   const signers = [{ role: 0, name: "Costing Officer", signature: null, signedAt: null }, { role: 2, name: "Ama Manager", signature: "manager.png", signedAt: "2026-12-21T09:00:00Z" }];
   open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.viewInvoice], transactionStatus.documented, {
-    pfiCode: "PFI-ENT/NT/2351126", invoiceCode: "INV-ENT/NT/2351126", customerAddress: "Trade House\nSpintex", customerPhone: "0302000000", customerEmail: "orders@example.test", paymentTerms: "Within 90 days after date of invoice",
+    pfiCode: "ENT/NT/2351126", invoiceCode: "ENT/NT/2351126", customerAddress: "Trade House\nSpintex", customerPhone: "0302000000", customerEmail: "orders@example.test", paymentTerms: "Within 90 days after date of invoice",
     lines: [{ ...line, packs: 50, packsPerShipper: 20 }], pfiSigners: signers, invoiceSigners: signers });
   const invoice = await screen.findByRole("article", { name: "Invoice" });
   const headers = (sheet: HTMLElement) => within(sheet).getAllByRole("columnheader").map((cell) => cell.textContent);
@@ -242,7 +242,7 @@ it("draws the PFI and invoice with the client's information only, and the approv
   await userEvent.click(screen.getByRole("tab", { name: "PFI ENT/NT/2351126" }));
   const pfi = await screen.findByRole("article", { name: "Proforma Invoice" });
   expect(headers(pfi)).not.toContain("No. of batches");
-  for (const text of ["PFI No. ENT/NT/2351126", "Trade House", "Spintex", "0302000000", "orders@example.test", "CT-261220-001", "Total FOB", "Within 90 days after date of invoice", "Ama Manager", "Auditor", "Head of Control"]) expect(pfi.textContent).toContain(text);
+  for (const text of ["PFI NO. ENT/NT/2351126", "Trade House", "Spintex", "0302000000", "orders@example.test", "CT-261220-001", "Total FOB", "Within 90 days after date of invoice", "Ama Manager", "Auditor", "Head of Control"]) expect(pfi.textContent).toContain(text);
   for (const text of ["PL-261220-001", "B-101", "Priced", "Costing Officer"]) expect(pfi.textContent).not.toContain(text);
   expect(pfi.querySelector(".print-signature-image")?.getAttribute("src")).toBe("/api/v1/file/signature/manager.png");
 });

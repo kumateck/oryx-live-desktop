@@ -57,7 +57,10 @@ export const reportViewKeys = {
   49: "CanViewAttendanceHoursReport", // AttendanceHours
   50: "CanViewAttendanceTrendReport", // AttendanceTrend
   51: "CanViewFinishedGoodsTransferByDepartmentReport", // DepartmentTransfers
+  // One task: the month is a part of the year, so both views open with the same key.
+  52: "CanViewCustomerInvoicesReport", // CustomerInvoicesYear
+  53: "CanViewCustomerInvoicesReport", // CustomerInvoicesMonth
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */
-export const anyReportKey: readonly string[] = Object.values(reportViewKeys);
+export const anyReportKey: readonly string[] = [...new Set(Object.values(reportViewKeys))];

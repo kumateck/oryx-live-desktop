@@ -116,3 +116,6 @@ export function matchingPoLines(lines: readonly CommercialLine[], packs: Readonl
   return lines.flatMap((line) => line.lineId && line.unitPrice !== null && line.currencyId
     ? [{ lineId: line.lineId, packs: packs.get(line.lineId) ?? line.packs, unitPrice: line.unitPrice, currencyId: line.currencyId }] : []);
 }
+
+/** The number the PFI and its invoice share, such as ENT/NT/2351126. Servers before December 2026 sent it with a prefix. */
+export const sharedNumber = (code: string | null) => code?.replace(/^(PFI|INV)-/, "") ?? "";

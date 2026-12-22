@@ -1354,6 +1354,13 @@ export type DomainEntitiesRoutesRouteDtoRead = {
   workCenters?: DomainEntitiesRoutesRouteWorkCenterDto[] | null;
   isCritical?: boolean;
 };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesProductsProductDto = {
   id?: string;
   code?: string | null;
@@ -1394,6 +1401,7 @@ export type DomainEntitiesProductsProductDto = {
   packings?: DomainEntitiesProductsProductPackingDto[] | null;
   createdBy?: SharedCollectionItemDto;
   batchStem?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesProductsProductDtoRead = {
   id?: string;
@@ -1435,6 +1443,7 @@ export type DomainEntitiesProductsProductDtoRead = {
   packings?: DomainEntitiesProductsProductPackingDto[] | null;
   createdBy?: SharedCollectionItemDto;
   batchStem?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesProductsUpdateProductRequest = {
   code?: string | null;

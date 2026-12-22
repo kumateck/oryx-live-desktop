@@ -143883,6 +143883,167 @@
           }
         }
       }
+    },
+    "/api/v1/report/customer-invoices": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "One customer's invoices for a year, or for one month of it, with the amount of each department.",
+        "operationId": "GetCustomerInvoicesReport",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maximum": 2200,
+              "minimum": 2000,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.CustomerInvoicesReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.CustomerInvoicesReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.CustomerInvoicesReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -152354,6 +152515,13 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.Materials.Batch.MaterialBatchDto"
             },
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -160574,6 +160742,13 @@
             "minLength": 0,
             "type": "string",
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -167367,6 +167542,13 @@
           },
           "isFulfilled": {
             "type": "boolean"
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -169595,6 +169777,13 @@
           },
           "isFullReturn": {
             "type": "boolean"
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -178395,6 +178584,13 @@
           "batchStem": {
             "type": "string",
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -180597,6 +180793,13 @@
           "approvalRejectedAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
             "nullable": true
           }
         },
@@ -200552,6 +200755,13 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -200713,6 +200923,13 @@
           },
           "kind": {
             "$ref": "#/components/schemas/DOMAIN.Entities.Shipments.ShipmentInvoiceKind"
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -211550,6 +211767,13 @@
           "recoveredYield": {
             "type": "number",
             "format": "double"
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -220460,6 +220684,13 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.RndTrialBatches.RndEventDto"
             },
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -221193,6 +221424,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.ProductionOrders.DepartmentOrderLineDto"
+            },
+            "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
             },
             "nullable": true
           }
@@ -223823,6 +224061,13 @@
               "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.ShipmentWaybillLineDto"
             },
             "nullable": true
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -224822,6 +225067,75 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.CustomerInvoicesReportDto": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.CustomerInvoiceRowDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.CustomerInvoiceRowDto": {
+        "type": "object",
+        "properties": {
+          "invoicedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "invoiceNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "currencyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

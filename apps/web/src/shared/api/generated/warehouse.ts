@@ -2984,6 +2984,13 @@ export type DomainEntitiesShipmentsShipmentInvoiceItemDto = {
   fulfillsDiscrepancyItemId?: string | null;
 };
 export type DomainEntitiesShipmentsShipmentInvoiceKind = 0 | 1;
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -2999,6 +3006,7 @@ export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   outstandingBalance?: number;
   isUsed?: boolean;
   kind?: DomainEntitiesShipmentsShipmentInvoiceKind;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesChecklistsIntactness = 0 | 1;
 export type DomainEntitiesChecklistsConsignmentCarrier = 0 | 1 | 2 | 3 | 4 | 5;
@@ -4332,6 +4340,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesWarehousesDistributedFinishedProductStatus = 0 | 1;
 export type DomainEntitiesWarehousesDistributedFinishedProductDto = {
@@ -4592,6 +4601,7 @@ export type DomainEntitiesChecklistsChecklistDto = {
   intactnessStatus?: DomainEntitiesChecklistsIntactness;
   consignmentCarrierStatus?: DomainEntitiesChecklistsConsignmentCarrier;
   materialBatches?: DomainEntitiesMaterialsBatchMaterialBatchDto[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesChecklistsChecklistDtoRead = {
   distributedRequisitionMaterial?: DomainEntitiesWarehousesDistributedRequisitionMaterialDtoRead;
@@ -4605,6 +4615,7 @@ export type DomainEntitiesChecklistsChecklistDtoRead = {
   intactnessStatus?: DomainEntitiesChecklistsIntactness;
   consignmentCarrierStatus?: DomainEntitiesChecklistsConsignmentCarrier;
   materialBatches?: DomainEntitiesMaterialsBatchMaterialBatchDtoRead[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesWarehousesDistributedRequisitionMaterialListDto = {
   id?: string;
@@ -4665,6 +4676,7 @@ export type DomainEntitiesGrnsGrnDto = {
   checkLists?: DomainEntitiesChecklistsCheckListDto[] | null;
   materialBatches?: DomainEntitiesMaterialsBatchMaterialBatchListDto[] | null;
   declarationNumber?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesGrnsGrnDtoRead = {
   id?: string;
@@ -4677,6 +4689,7 @@ export type DomainEntitiesGrnsGrnDtoRead = {
   materialBatches?:
     DomainEntitiesMaterialsBatchMaterialBatchListDtoRead[] | null;
   declarationNumber?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesGrnsStatus = 0 | 1 | 2;
 export type DomainEntitiesGrnsGrnBatchSummaryDto = {

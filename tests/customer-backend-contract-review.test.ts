@@ -2550,7 +2550,7 @@ test("the finished goods dashboard adds only its two reads, their schemas and on
 
 /** The PFI and invoice print shippers, terms of payment and the people who signed; the customer orders list gives the customer's email. */
 function beforeDocumentSigners() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforePrintedDocumentSigners();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const added: Record<string, readonly string[]> = {
     "DOMAIN.Entities.CommercialTransactions.CommercialLineDto": ["packsPerShipper"],
@@ -2571,6 +2571,28 @@ function beforeDocumentSigners() {
 }
 
 test("the PFI and invoice details add only optional fields and the signer schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforePrintedDocumentSigners()));
   assert.equal(contractDigest(beforeDocumentSigners()), "c3eee5b00efb1d7a9cb2b0a0235a660b04f3f6761153bc0b5cc356f700343237");
+});
+
+/** Every other printed document names the people who signed it, and one customer's invoices can be read for a year or a month. */
+function beforePrintedDocumentSigners() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const name of ["Checklists.ChecklistDto", "FinishedGoods.FinishedGoodsRecallDetailDto", "Grns.GrnDto", "Materials.Batch.FinishedGoodsTransferNoteDto", "Materials.MaterialReturnNoteDto", "ProductionOrders.DepartmentProductionOrderDto",
+    "Products.ProductDto", "ProformaInvoices.ProformaInvoiceDto", "RndDocuments.RndDocumentDto", "Shipments.ShipmentDocumentDto", "Shipments.ShipmentInvoiceDto", "Shipping.ShipmentWaybillDto"]) {
+    const shape = object(object(schemas[`DOMAIN.Entities.${name}`] ?? null).properties ?? null);
+    assert.ok(shape.signers, name); delete shape.signers;
+  }
+  const paths = object(contract.paths ?? null);
+  assert.ok(paths["/api/v1/report/customer-invoices"]); delete paths["/api/v1/report/customer-invoices"];
+  for (const name of ["CustomerInvoicesReportDto", "CustomerInvoiceRowDto"]) {
+    assert.ok(schemas[`DOMAIN.Entities.Reports.${name}`]); delete schemas[`DOMAIN.Entities.Reports.${name}`];
+  }
+  return contract;
+}
+
+test("signers on printed documents and the customer invoice report add only optional fields, one read and its schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforePrintedDocumentSigners()), "e35f84bc7a8149f0ded5122cf6dc5b64030bac33d590355c836bc70d24eb6b30");
 });

@@ -6,7 +6,7 @@ import { shipperSplit } from "@/shared/packing/packs";
 import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 import { formatQuantityNumber } from "@/shared/units/quantity";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
-import { commercialAudit, detailSchema, type CommercialLine, type TransactionDetail } from "../lib/commercial-transactions";
+import { sharedNumber, commercialAudit, detailSchema, type CommercialLine, type TransactionDetail } from "../lib/commercial-transactions";
 import { CurrencyTotals, linePrice } from "./commercial-cells";
 
 /** The packing list here is the customer's copy: batches and packs, never prices. */
@@ -48,7 +48,7 @@ function PackingLists({ detail }: { detail: TransactionDetail }) {
     const rows = detail.lines.filter((line) => line.packingListId === list.id).flatMap((line) => line.batches.map((batch, at) => ({ key: `${line.lineId ?? line.productPackingId}|${String(at)}`, line, batch })));
     return <div key={list.id} style={index > 0 ? { breakBefore: "page" } : undefined}>
       <PrintHeader title={documentTitles.packing} reference={list.reference} />
-      <PrintFacts facts={[{ label: "Customer", value: detail.customerName }, { label: "Address", value: detail.customerAddress ?? "–" }, { label: "PFI No.", value: sharedNumber(detail.pfiCode) || "–" },
+      <PrintFacts facts={[{ label: "Customer", value: detail.customerName }, { label: "Address", value: detail.customerAddress ?? "–" }, { label: "PFI NO.", value: sharedNumber(detail.pfiCode) || "–" },
         { label: "Date", value: formatDate(detail.pfiGeneratedAt) }, { label: "Total packs", value: formatQuantityNumber(list.totalPacks, "entered") }]} />
       <PrintTable columns={batchColumns} rows={rows} rowKey={(row) => row.key} empty="No batches." />
       <PrintSignatures signers={signerLines(packingLines, list.signers)} />
@@ -63,7 +63,7 @@ export function CommercialDocumentPrint({ id, kind, onClose }: { id: string; kin
   const detail = parsed?.success ? parsed.data : null;
   const title = documentTitles[kind];
   const code = documentCode(detail, kind);
-  return <PrintPreviewDialog title={`${title} · ${code ?? ""}`} landscape={kind !== "packing"} ready={Boolean(detail)} onClose={onClose}
+  return <PrintPreviewDialog title={`${title} · ${sharedNumber(code)}`} landscape={kind !== "packing"} ready={Boolean(detail)} onClose={onClose}
     note={query.error || parsed?.success === false ? "The document could not be loaded." : detail?.status === 1 ? "This transaction was cancelled; the document is void." : detail?.status === 7 ? "A packing list was edited after costing; this document no longer holds." : null}>
     {detail ? <CommercialDocumentBody detail={detail} kind={kind} /> : null}
   </PrintPreviewDialog>;
@@ -72,11 +72,8 @@ export function CommercialDocumentPrint({ id, kind, onClose }: { id: string; kin
 /** The document's number: the invoice's, or the PFI's for the PFI and its packing lists. */
 export const documentCode = (detail: TransactionDetail | null, kind: CommercialDocument) => kind === "invoice" ? detail?.invoiceCode ?? null : detail?.pfiCode ?? null;
 
-/** "PFI-ENT/NT/2351126" is written on paper as the client writes it: "PFI No. ENT/NT/2351126". */
-const printedNumber = (code: string | null) => code?.replace(/^(PFI|INV)-/, "$1 No. ") ?? null;
-
-/** The number the PFI and its invoice share, for a place that already says which of the two it is. */
-export const sharedNumber = (code: string | null) => code?.replace(/^(PFI|INV)-/, "") ?? "";
+/** The words printed before the number. They belong to the page and are never part of the number. */
+const printedNumber = (code: string | null, kind: CommercialDocument) => code ? `${kind === "invoice" ? "INV.NO." : "PFI NO."} ${sharedNumber(code)}` : null;
 
 /** The customer with their address underneath. */
 function Addressee({ detail }: { detail: TransactionDetail }) {
@@ -91,7 +88,7 @@ export function CommercialDocumentBody({ detail, kind }: { detail: TransactionDe
   const columns = documentColumns[kind];
   const contact = [detail.customerPhone, detail.customerEmail].filter((line) => line !== null && line !== "");
   return <>
-    <PrintHeader title={title} reference={printedNumber(code)} />
+    <PrintHeader title={title} reference={printedNumber(code, kind)} />
     <PrintFacts facts={[{ label: "To", value: <Addressee detail={detail} /> },
       ...(contact.length > 0 ? [{ label: "Contact", value: contact.map((line) => <span key={line} style={{ display: "block" }}>{line}</span>) }] : []),
       { label: "Date", value: formatDate(kind === "pfi" ? detail.pfiGeneratedAt : detail.invoiceGeneratedAt) },

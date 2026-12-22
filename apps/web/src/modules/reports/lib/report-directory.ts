@@ -62,6 +62,8 @@ export const reportEntries: readonly ReportEntry[] = [
   paired("finished-goods-transfers", "products", "Finished goods transfers", "Transferred quantities and batches, with packing, dates and acceptance.", K.TransferSummary, K.TransferDetail),
   single("monthly-finished-goods", "products", K.DepartmentTransfers),
   single("invoiced-products", "products", K.InvoicedProducts, "Invoiced products"),
+  { slug: "customer-invoices", section: "products", title: "Customer invoices", description: "A customer's invoices with their dates, amounts and departments, for a whole year by month or for one month.",
+    views: [{ id: "yearly", label: "Yearly", key: K.CustomerInvoicesYear }, { id: "monthly", label: "Monthly", key: K.CustomerInvoicesMonth }] },
   single("store-items", "stores", K.StoreItems),
   single("store-stock", "stores", K.StoreStock),
   paired("vendor-item-mapping", "stores", "Vendor item mapping", "Which vendors supply each store item, with categories, units and quantities.", K.VendorSummary, K.VendorItems),

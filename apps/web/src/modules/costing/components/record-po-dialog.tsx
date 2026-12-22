@@ -14,7 +14,7 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { dateOnly } from "../lib/price-lists";
 import { useAttachCustomerPoMutation, useLazyCommercialTransactionQuery, useCommercialTransactionQuery, useRecordCustomerPoMutation } from "../api/commercial-transaction-api";
-import { commercialAudit, commercialKeys, customerPoSchema, detailSchema, matchingPoLines, type CustomerPoValues } from "../lib/commercial-transactions";
+import { sharedNumber, commercialAudit, commercialKeys, customerPoSchema, detailSchema, matchingPoLines, type CustomerPoValues } from "../lib/commercial-transactions";
 import { linePrice, packs } from "./commercial-cells";
 
 const fields: readonly WizardField<CustomerPoValues>[] = [
@@ -68,7 +68,7 @@ export function RecordPoDialog({ id, onClose }: { id: string; onClose: () => voi
           <FormWizard form={form} fields={fields} className="md:grid-cols-2" />
           <div className="space-y-1"><Label htmlFor="customer-po-file">PO attachment</Label>
             <Input id="customer-po-file" type="file" accept=".pdf,image/*" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></div>
-          {detail ? <table className="w-full text-left text-sm"><caption className="text-left font-medium">PFI {detail.pfiCode} products</caption>
+          {detail ? <table className="w-full text-left text-sm"><caption className="text-left font-medium">PFI {sharedNumber(detail.pfiCode)} products</caption>
             <thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-medium">Product</th><th className="font-medium">PFI packs</th>
               <th className="font-medium">Price per pack</th><th className="font-medium">PO packs</th></tr></thead>
             <tbody>{detail.lines.map((line) => <tr key={line.lineId ?? line.productPackingId} className="border-t align-top">
