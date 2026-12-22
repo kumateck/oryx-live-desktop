@@ -13,7 +13,6 @@ import { KindSwitch } from "@/shared/reference-data/kind-switch";
 import { useGetApiV1CostingListPricesQuery, type ListPrice } from "../api/costing-api";
 import { useCurrencyOptions } from "../hooks/use-costing-choices";
 import { costingAudit, costingPermissions, currencyName, priceIn } from "../lib/costing";
-import { CostingTabs } from "./costing-tabs";
 import { ListPriceDialog } from "./list-price-dialog";
 
 const column = dataTableColumns<ListPrice>();
@@ -45,8 +44,7 @@ export function ListPricesPage() {
       items={[{ id: "price", label: "Set price", icon: Pencil, require: costingPermissions.manage, onSelect: () => setEditing(row.original) }]} /> }),
   ]), []);
   return <section className="page-fill">
-    <PageHeader title="Costing" crumbs={[{ label: "Finance" }, { label: "Costing" }]} />
-    <CostingTabs />
+    <PageHeader title="List prices" crumbs={[]} />
     {chooseDivision ? <div className="flex flex-wrap items-center gap-2"><KindSwitch tabs={divisionTabs} kind={division} labels={divisionLabels} label="Division"
       onSelect={(value) => setParams((current) => { const next = new URLSearchParams(current); next.set("division", String(value)); return next; }, { replace: true })} />
       <NonBetaDepartmentFilter division={division} value={department} onChange={setDepartment} /></div> : null}

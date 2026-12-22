@@ -13,7 +13,6 @@ import { useGetApiV1CostingPricingAgreementsQuery, type PricingAgreement } from 
 import { useCurrencyOptions } from "../hooks/use-costing-choices";
 import { agreementPath, agreementState, agreementStateLabels, costingAudit, costingPermissions, priceIn } from "../lib/costing";
 import { AgreementDialog } from "./agreement-dialog";
-import { CostingTabs } from "./costing-tabs";
 
 const column = dataTableColumns<PricingAgreement>();
 const columns = column.columns([
@@ -41,9 +40,8 @@ export function AgreementsPage() {
   const change = (key: string, value: string | null) => setParams((old) => { const next = new URLSearchParams(old); if (value === null) next.delete(key); else next.set(key, value); return next; });
   const customerName = rows.find((row) => row.customerId === customerId)?.customerName ?? "one customer";
   return <section className="page-fill">
-    <PageHeader title="Costing" crumbs={[{ label: "Finance" }, { label: "Costing", to: "/finance/costing" }, { label: "Customer agreements" }]}
+    <PageHeader title="Customer agreements" crumbs={[]}
       actions={has(costingPermissions.manage) ? <Button size="sm" onClick={() => setAdding(true)}><Plus />Add agreement</Button> : null} />
-    <CostingTabs />
     <div className="flex flex-wrap items-center gap-2">
       <div role="group" aria-label="Agreement period" className="flex flex-wrap gap-1">{([["all", "All agreements"], ["active", "In effect today"]] as const).map(([value, label]) => <Button key={value} size="sm" variant={(current ? "active" : "all") === value ? "secondary" : "ghost"}
         aria-pressed={(current ? "active" : "all") === value} onClick={() => change("state", value === "all" ? null : value)}>{label}</Button>)}</div>

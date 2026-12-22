@@ -6,7 +6,6 @@ import { usePageSearch } from "@/shared/search/page-search";
 import { useMaterialBatchCostsQuery } from "../api/landed-cost-api";
 import { costingAudit } from "../lib/costing";
 import { batchCostSchema, unitDollars, type BatchCost } from "../lib/landed-costs";
-import { CostingTabs } from "./costing-tabs";
 
 const column = dataTableColumns<BatchCost>();
 const perUnit = (amount: number | null, unit: string | null) => amount === null ? "–" : `${unitDollars(amount)}${unit ? ` / ${unit}` : ""}`;
@@ -34,7 +33,6 @@ export function BatchCostsPage() {
   return <section className="page-fill">
     <header><h1 className="text-xl font-semibold">Batch costs</h1>
       <p className="text-sm text-muted-foreground">The landed cost of each raw and packaging material batch, in US dollars. Search by batch number or material.</p></header>
-    <CostingTabs />
     <ServerDataTable label="Batch costs" columns={columns} rows={rows} getRowId={(row) => row.materialBatchId}
       page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}

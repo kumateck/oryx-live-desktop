@@ -11,6 +11,7 @@ import { SessionProvider } from "../../shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
 import { openMenu } from "../../test/menu";
 import { navigationCatalog } from "../navigation/catalog.generated";
+import { activeNavigation, visibleNavigation } from "../navigation/navigation-model";
 import { modules } from "../registry";
 import { canAccess, routeAccessRule } from "../registry-model";
 import { agreementState, priceIn } from "./lib/costing";
@@ -61,9 +62,34 @@ it("shows prices in their own currency, knows when an agreement applies, and val
   expect(agreementFormSchema.safeParse(values).error?.issues.map((issue) => issue.message)).toEqual(["Choose the currency the product is priced in", "The end date cannot be before the start date"]);
 });
 
-it("lives under Finance with its own ManageCosting permission, and is closed to roles without it", () => {
-  const finance = navigationCatalog.find((group) => group.id === "finance-and-cashflow");
-  expect(finance?.items.find((item) => item.path === "/finance/costing")?.permissions).toEqual(["CanViewCostingPriceList", "CanViewCommercialTransactions", "CanViewCreditNotes", "CanViewLandedCosts", "CanViewMaterialBatchCosts", "CanViewMaterialCostSchedule", "CanViewProductCostingSchedule"]);
+const costingPages = [["Price Lists", "/finance/costing", "CanViewCostingPriceList"], ["Pending Packing Lists", "/finance/costing/pending", "CanViewCommercialTransactions"],
+  ["Commercial Transactions", "/finance/costing/transactions", "CanViewCommercialTransactions"], ["Credit Notes", "/finance/costing/credit-notes", "CanViewCreditNotes"],
+  ["Landed Costs", "/finance/costing/landed-costs", "CanViewLandedCosts"], ["Batch Costs", "/finance/costing/batch-costs", "CanViewMaterialBatchCosts"],
+  ["Material Cost Schedule", "/finance/costing/material-cost-schedule", "CanViewMaterialCostSchedule"], ["Product Costing Schedule", "/finance/costing/product-costing-schedule", "CanViewProductCostingSchedule"],
+  ["Customer Agreements", "/finance/costing/agreements", "ManageCosting"]] as const;
+
+it("is its own module, with a sidebar entry for each page shown only by that page's key", () => {
+  const costing = navigationCatalog.find((group) => group.id === "costing");
+  expect(costing?.items.map((item) => [item.label, item.path, ...item.permissions])).toEqual(costingPages.map((page) => [...page]));
+  expect(navigationCatalog.find((group) => group.id === "finance-and-cashflow")?.items.some((item) => item.path.startsWith("/finance/costing"))).toBe(false);
+  for (const [label, path, key] of costingPages) {
+    const context = { state: "authenticated" as const, permissions: new Set<string>([key]) };
+    const seen = visibleNavigation(navigationCatalog, context).find((group) => group.id === "costing")?.items.map((item) => item.label);
+    expect(seen).toEqual(costingPages.filter((page) => page[2] === key).map((page) => page[0]));
+    const rule = routeAccessRule(modules, path);
+    expect(rule && canAccess(rule, context)).toBe(true);
+    expect(activeNavigation(navigationCatalog, `${path}/record`)?.itemId).toBe(costing?.items.find((item) => item.label === label)?.id);
+  }
+  expect(visibleNavigation(navigationCatalog, { state: "authenticated", permissions: new Set(["CanViewPayments"]) }).some((group) => group.id === "costing")).toBe(false);
+});
+
+it("sends a saved Costing link to the first page the person may open", async () => {
+  const page = open("/finance/costing");
+  await waitFor(() => expect(page.router.state.location.pathname).toBe("/finance/costing/agreements"));
+  expect(await screen.findByRole("heading", { name: "Customer agreements" })).toBeTruthy();
+});
+
+it("keeps customer agreements to ManageCosting, and is closed to roles without it", () => {
   for (const path of ["/finance/costing/agreements", "/finance/costing/agreements/ag-1"])
     expect(routeAccessRule(modules, path)).toEqual({ kind: "all", permissions: ["ManageCosting"] });
   // Customer contracts alone no longer opens costing.
