@@ -56,6 +56,7 @@ export const reportViewKeys = {
   48: "CanViewAttendanceExceptionsReport", // AttendanceExceptions
   49: "CanViewAttendanceHoursReport", // AttendanceHours
   50: "CanViewAttendanceTrendReport", // AttendanceTrend
+  51: "CanViewFinishedGoodsTransferByDepartmentReport", // DepartmentTransfers
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */

@@ -2721,7 +2721,8 @@ export const navigationCatalog = [
           "CanPrintApprovedVendorList",
           "CanViewAttendanceExceptionsReport",
           "CanViewAttendanceHoursReport",
-          "CanViewAttendanceTrendReport"
+          "CanViewAttendanceTrendReport",
+          "CanViewFinishedGoodsTransferByDepartmentReport"
         ]
       }
     ]
