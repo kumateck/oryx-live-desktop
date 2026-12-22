@@ -32,35 +32,19 @@ export function useCopyProcedure(sourceProductId: string) {
     };
   }, [load, sourceProductId]);
 
-  const copy = async (steps: readonly ProcedureStep[], targets: readonly SelectOption[]) => {
+  /** Saves each product's own steps, with its ATRs already linked by useCopyAtrs. The server refuses any other product's ATR. */
+  const copy = async (plans: readonly { product: SelectOption; steps: readonly ProcedureStep[] }[]) => {
     setCopying(true);
-    const body = toRoutesRequest(steps);
-    const results = await Promise.all(targets.map(async (target): Promise<CopyOutcome> => {
+    const results = await Promise.all(plans.map(async ({ product, steps }): Promise<CopyOutcome> => {
       const denied = permission.check();
-      if (denied) return { product: target.label, error: denied };
-      const result = await save({ ...procedureAudit, ...context, productId: target.value, body });
-      return { product: target.label, error: "error" in result ? apiErrorMessage(result.error) : null };
+      if (denied) return { product: product.label, error: denied };
+      const result = await save({ ...procedureAudit, ...context, productId: product.value, body: toRoutesRequest(steps) });
+      return { product: product.label, error: "error" in result ? apiErrorMessage(result.error) : null };
     }));
     setOutcomes(results);
     setCopying(false);
     return results;
   };
 
-  const copyToCurrent = async (steps: readonly ProcedureStep[]) => {
-    setCopying(true);
-    const denied = permission.check();
-    if (denied) {
-      const result = [{ product: sourceProductId, error: denied }];
-      setOutcomes(result);
-      setCopying(false);
-      return result;
-    }
-    const response = await save({ ...procedureAudit, ...context, productId: sourceProductId, body: toRoutesRequest(steps) });
-    const result = [{ product: sourceProductId, error: "error" in response ? apiErrorMessage(response.error) : null }];
-    setOutcomes(result);
-    setCopying(false);
-    return result;
-  };
-
-  return { loadProducts, copy, copyToCurrent, copying, outcomes, clearOutcomes: () => setOutcomes(null) };
+  return { loadProducts, copy, copying, outcomes };
 }

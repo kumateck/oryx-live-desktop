@@ -26,6 +26,13 @@ export const productApi = productsApi.enhanceEndpoints({
     postApiV1ProductByProductIdRoutes: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, arg) => error ? [] : [
       { type: "ProductRoutes", id: arg.productId }, { type: "Product", id: arg.productId },
     ]); },
+    // The server reads a list as a repeated parameter; the generated query would join the ids with commas.
+    getApiV1ProductByProductIdProcedureAtrMatches: (definition) => {
+      definition.query = ({ productId, sourceArdIds = [], module, subModule }) => ({
+        url: `/api/v1/product/${productId}/procedure-atr-matches?${new URLSearchParams(sourceArdIds.map((id) => ["sourceArdIds", id])).toString()}`,
+        headers: { Module: module, SubModule: subModule },
+      });
+    },
     getApiV1ProductByProductIdPackages: (definition) => { definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "ProductPackages", id: arg.productId }]); },
     postApiV1ProductByProductIdPackages: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, arg) => error ? [] : [packagingRequirementsTag,
       { type: "ProductPackages", id: arg.productId }, { type: "Product", id: arg.productId },
@@ -63,7 +70,7 @@ export const {
   useGetApiV1ProductByProductIdPackingQuery, usePostApiV1ProductByProductIdPackingMutation, usePostApiV1ProductByProductIdPackingApprovedProductMutation,
   useGetApiV1ProductByProductIdPackagesQuery, usePostApiV1ProductByProductIdPackagesMutation,
   usePutApiV1ProductPackageDescriptionByProductIdMutation, usePostApiV1ProductByProductIdRoutesMutation, useLazyGetApiV1ProductQuery,
-  useLazyGetApiV1ProductByProductIdRoutesQuery,
+  useLazyGetApiV1ProductByProductIdRoutesQuery, useLazyGetApiV1ProductByProductIdProcedureAtrMatchesQuery, usePostApiV1ProductByProductIdProcedureAtrRequestsMutation,
   useGetApiV1ProductByProductIdBomQuery, usePutApiV1ProductByProductIdBomArchiveMutation, useDeleteApiV1ProductByProductIdMutation,
 } = productApi;
 export const { usePostApiV1VerificationMutation } = verificationApi;

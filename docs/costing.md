@@ -9,9 +9,21 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Revision and its pack prices | `/finance/costing/revisions/:id` | `CanViewCostingPriceList` |
 | Pending packing lists | `/finance/costing/pending` | `CanViewCommercialTransactions` |
 | Commercial transactions | `/finance/costing/transactions` | `CanViewCommercialTransactions` |
+| Landed costs: invoices to cost and costed (`?view=costed`) | `/finance/costing/landed-costs` and `/:id` | `CanViewLandedCosts` |
+| Batch costs | `/finance/costing/batch-costs` | `CanViewMaterialBatchCosts` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
-The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists.
+The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a landed cost or batch cost key is sent to that view.
+
+## Landed costs and batch costs (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/landed-cost.md`. All costs are in US dollars.
+
+- **To cost** lists supplier invoices whose shipment is cleared and whose billing sheet is approved. **Cost invoice** (`CanPostLandedCost`) asks for sea or air, the containers for sea, freight and insurance. It shows the worked-out cost first; only the figures shown can be posted, and changing an entry asks for them again.
+- **Costed** opens the cost of one invoice, its charges and top-ups. **Share top-up** (`CanPostLandedCostTopUp`) appears when charges were added to the billing sheet later. **Cancel cost** (`CanCancelLandedCost`) needs a reason and works only in the month the cost was posted.
+- **Free zones fee** (`CanSetFreeZonesRate`) sets the fee per sea container from a date on. It must be set before the first sea consignment is costed. An air consignment's fee is a charge on its billing sheet.
+- **Batch costs** finds the unit cost of a material batch by batch number. A batch without one says **Not costed** and why, never zero.
+- On an approved billing sheet, **Add charges** records top-ups: a charge already on the sheet can be added again, and the sheet shows the date it was added.
 
 ## Pending packing lists and commercial transactions (2026-12-20)
 
