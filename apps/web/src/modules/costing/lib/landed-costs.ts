@@ -3,14 +3,16 @@ import { formatMoney } from "@/shared/procurement/price";
 
 export const landedCostKeys = {
   view: "CanViewLandedCosts", post: "CanPostLandedCost", topUp: "CanPostLandedCostTopUp", cancel: "CanCancelLandedCost",
-  viewBatches: "CanViewMaterialBatchCosts", setRate: "CanSetFreeZonesRate",
+  viewBatches: "CanViewMaterialBatchCosts", viewSchedule: "CanViewMaterialCostSchedule", viewProductSchedule: "CanViewProductCostingSchedule", setRate: "CanSetFreeZonesRate",
 } as const;
 export const landedCostsPath = "/finance/costing/landed-costs";
 export const batchCostsPath = "/finance/costing/batch-costs";
 export const landedCostPath = (id: string) => `${landedCostsPath}/${encodeURIComponent(id)}`;
 export const seaMode = 0;
 export const airMode = 1;
-export const modeLabel = (mode: number, containers = 0) => mode === airMode ? "Air" : containers > 0 ? `Sea · ${containers} container${containers === 1 ? "" : "s"}` : "Sea";
+/** Bought in the country: costed at the invoice price alone. */
+export const localMode = 2;
+export const modeLabel = (mode: number, containers = 0) => mode === localMode ? "Local" : mode === airMode ? "Air" : containers > 0 ? `Sea · ${containers} container${containers === 1 ? "" : "s"}` : "Sea";
 /** Costs are kept in US dollars. */
 export const dollars = (amount: number | null | undefined) => formatMoney(amount, "$");
 /** The price of one unit. A piece of packaging can cost a few cents, so prices under a dollar keep up to four decimals. */
@@ -20,7 +22,7 @@ export const unitDollars = (amount: number | null | undefined) => typeof amount 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const money = z.number();
 export const pendingCostSchema = z.object({
-  shipmentInvoiceId: z.string(), invoiceCode: text, supplierName: text, clearedAt: z.string(), materials: z.number(),
+  shipmentInvoiceId: z.string(), invoiceCode: text, supplierName: text, local: z.boolean(), clearedAt: z.string(), materials: z.number(),
   suggestedFreight: money, suggestedInsurance: money, currency: text,
 });
 export const costSummarySchema = z.object({
@@ -54,7 +56,7 @@ export type BatchCost = z.infer<typeof batchCostSchema>;
 
 const amount = (message: string) => z.number({ message }).min(0, "This cannot be negative");
 export const landedCostFormSchema = z.object({
-  mode: z.string().refine((value) => value === String(seaMode) || value === String(airMode), "Choose sea or air"),
+  mode: z.string().refine((value) => [seaMode, airMode, localMode].map(String).includes(value), "Choose sea or air"),
   containers: z.number().nullable(), freight: amount("Enter the freight, or 0"), insurance: amount("Enter the insurance, or 0"),
 }).refine((value) => value.mode !== String(seaMode) || (Number.isInteger(value.containers) && Number(value.containers) > 0),
   { path: ["containers"], message: "Enter the number of containers" });

@@ -22,7 +22,7 @@ const costedColumns = costed.columns([
   costed.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "Supplier invoice", size: 125 }),
   costed.accessor((row) => row.supplierName ?? "", { id: "supplier", header: "Supplier", size: 140 }),
   costed.accessor((row) => modeLabel(row.mode), { id: "mode", header: "Received by", size: 95 }),
-  costed.accessor("clearedAt", { header: "Cleared", size: 105, cell: ({ row }) => formatDate(row.original.clearedAt) }),
+  costed.accessor("clearedAt", { header: "Cleared or arrived", size: 120, cell: ({ row }) => formatDate(row.original.clearedAt) }),
   costed.accessor("fobUsd", { header: "Invoice value", size: 105, cell: ({ row }) => dollars(row.original.fobUsd) }),
   costed.accessor("otherChargesUsd", { header: "Other charges", size: 110, cell: ({ row }) => dollars(row.original.otherChargesUsd) }),
   costed.accessor("costedAt", { header: "Costed", size: 105, cell: ({ row }) => formatDate(row.original.costedAt) }),
@@ -39,8 +39,9 @@ function WaitingInvoices({ onCost }: { onCost: (invoice: PendingCost) => void })
   const columns = useMemo(() => waiting.columns([
     waiting.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "Supplier invoice" }),
     waiting.accessor((row) => row.supplierName ?? "", { id: "supplier", header: "Supplier" }),
+    waiting.accessor((row) => row.local ? "Local" : "Import", { id: "source", header: "Source", size: 95 }),
     waiting.accessor("materials", { header: "Materials", size: 110 }),
-    waiting.accessor("clearedAt", { header: "Cleared", size: 130, cell: ({ row }) => formatDate(row.original.clearedAt) }),
+    waiting.accessor("clearedAt", { header: "Cleared or arrived", size: 150, cell: ({ row }) => formatDate(row.original.clearedAt) }),
     waiting.display({ id: "actions", header: TableMenuHeader, size: 56, enableHiding: false, cell: ({ row }) => <TableMenu label={`Actions for invoice ${row.original.invoiceCode ?? ""}`}
       items={[{ id: "cost", label: "Cost invoice", icon: Calculator, require: landedCostKeys.post, onSelect: () => onCost(row.original) }]} /> }),
   ]), [onCost]);
@@ -48,7 +49,7 @@ function WaitingInvoices({ onCost }: { onCost: (invoice: PendingCost) => void })
     page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
     loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()}
     error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The invoices to cost could not be read." : null}
-    emptyTitle="No invoices to cost" emptyDescription="An invoice appears here once its shipment is cleared and its billing sheet is approved." />;
+    emptyTitle="No invoices to cost" emptyDescription="An import appears here once its shipment is cleared and its billing sheet is approved. A local invoice appears once its goods have arrived." />;
 }
 
 function CostedInvoices() {

@@ -13,7 +13,7 @@ import { formatMoney } from "@/shared/procurement/price";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useCancelLandedCostMutation, useLandedCostQuery, usePostTopUpMutation } from "../api/landed-cost-api";
 import { costingAudit } from "../lib/costing";
-import { costDetailSchema, dollars, landedCostKeys, landedCostsPath, modeLabel, type CostDetail } from "../lib/landed-costs";
+import { costDetailSchema, dollars, landedCostKeys, landedCostsPath, localMode, modeLabel, type CostDetail } from "../lib/landed-costs";
 import { LandedCostCharges, LandedCostLines } from "./landed-cost-lines";
 import { LandedCostTopUps } from "./landed-cost-top-ups";
 
@@ -39,6 +39,7 @@ export function LandedCostDetailPage() {
   if (query.error || !parsed?.success) return <article className="space-y-4"><PageHeader title="Landed cost" crumbs={crumbs} />
     <p role="alert" className="text-sm text-destructive">{query.error ? apiErrorMessage(query.error) : "The landed cost could not be read."}</p></article>;
   const cost = parsed.data;
+  const local = cost.mode === localMode;
   const title = `Invoice ${cost.invoiceCode ?? ""}`;
   const actions: ActionItem[] = cost.cancelledAt ? [] : [
     ...(cost.pendingCharges ? [{ id: "top-up", label: "Share top-up", icon: SplitSquareHorizontal, require: landedCostKeys.topUp, onSelect: () => setAsking("topUp") }] : []),
@@ -55,7 +56,7 @@ export function LandedCostDetailPage() {
     toast.success("Landed cost cancelled"); return null;
   };
   const facts = [{ label: "Supplier", value: cost.supplierName ?? "–" }, { label: "Received by", value: modeLabel(cost.mode, cost.containers) },
-    { label: "Cleared", value: formatDate(cost.clearedAt) }, { label: "Costed", value: formatDate(cost.costedAt) }, { label: "Costed by", value: cost.costedBy ?? "–" }];
+    { label: local ? "Arrived" : "Cleared", value: formatDate(cost.clearedAt) }, { label: "Costed", value: formatDate(cost.costedAt) }, { label: "Costed by", value: cost.costedBy ?? "–" }];
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} {...(actions.length ? { actions: <TableMenu label={`Actions for ${title}`} items={actions} /> } : {})} />
     {cost.cancelledAt ? <p role="status" className="text-sm text-destructive">Cancelled on {formatDate(cost.cancelledAt)}: {cost.cancelReason}</p> : null}
@@ -65,7 +66,7 @@ export function LandedCostDetailPage() {
       <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">{facts.map((fact) => <div key={fact.label} className="min-w-0"><dt className="text-xs text-muted-foreground">{fact.label}</dt><dd className="break-words text-sm">{fact.value}</dd></div>)}</dl>
       <LandedCostCharges cost={cost} /></section>
     <LandedCostLines cost={cost} />
-    <Charges cost={cost} />
+    {local ? null : <Charges cost={cost} />}
     <LandedCostTopUps topUps={cost.topUps} />
     {asking === "topUp" ? <ConfirmActionDialog title="Share the top-up?" destructive={false} confirmLabel="Share top-up" busyLabel="Sharing…" require={landedCostKeys.topUp}
       description="The new charges are shared over every material on this invoice. The part for stock on hand raises its cost; the part for stock already used becomes a cost of this month. Earlier months do not change."
