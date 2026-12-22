@@ -86,7 +86,7 @@ Goods received notes with their batches and each batch's standing with quality c
 
 ## Manufacturing and expiry dates are month and year
 
-A batch's manufacturing and expiry dates are a month and a year everywhere: on the checklist form (month picker), and on every list, detail page and print that shows them (`formatMonthYear` in `shared/format/dates.ts`, "Jun 2028"). `oryx-next` asked for and showed a full date.
+A batch's manufacturing and expiry dates are a month and a year everywhere: on the checklist form (month picker), and on every list, detail page and print that shows them (`formatMonthYear` in `shared/format/dates.ts`, "Jun 2028"). `oryx-next` asked for and showed a full date. Reports use `reportMonth`, and the server writes the same form in the packing list sent to customers, exports, notifications and messages (`DocumentText.MonthYear`). `batch-dates-month-year.test.ts` fails if a screen shows a day on one of these dates.
 
 The server keeps full dates, so a month is saved as its first day for manufacture and its **last day** for expiry: a batch marked 06/2028 can be used until 30 June 2028. Retest dates, certificate validity and free-time dates are unchanged (full dates).
 

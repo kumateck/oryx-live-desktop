@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { PrintFacts, PrintHeader, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
-import { formatDate, formatDateTime } from "@/shared/format/dates";
+import { formatDate, formatDateTime, formatMonthYear } from "@/shared/format/dates";
 import { materialKindLabels } from "@/shared/reference-data/kind-tabs";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { stockTraceStates, type StockTrace, type StockTraceLedgerRow, type StockTraceRow } from "../schemas/stock-trace";
@@ -10,7 +10,7 @@ export type StockReportView = "stock" | "bin-card" | "reserved" | "floor" | "con
 export const stockReportTitles: Record<StockReportView, string> = { stock: "Stock by batch", "bin-card": "Bin card", reserved: "Reserved stock", floor: "Production-floor stock", consumed: "Consumed stock", reconciliation: "Stock reconciliation", details: "Material details" };
 export const traceQuantity = (value: number, unit: string | null) => value === 0 ? `0${unit ? ` ${unit}` : ""}` : toLargestUnit(value, unit, "calculated")?.text ?? String(value);
 const columns: PrintColumn<StockTraceRow>[] = [
-  { id: "lot", header: "Material lot / location", cell: (row) => <>{row.materialBatchNumber ?? "Lot not recorded"}<small>AR {row.arNumber ?? "–"} · {formatDate(row.effectiveExpiryDate) ?? "Validity not recorded"}</small><small>{[row.warehouse, row.shelf].filter(Boolean).join(" · ")}</small></> },
+  { id: "lot", header: "Material lot / location", cell: (row) => <>{row.materialBatchNumber ?? "Lot not recorded"}<small>AR {row.arNumber ?? "–"} · {formatMonthYear(row.effectiveExpiryDate) ?? "Validity not recorded"}</small><small>{[row.warehouse, row.shelf].filter(Boolean).join(" · ")}</small></> },
   { id: "quantity", header: "Quantity", align: "right", cell: (row) => traceQuantity(row.quantity, row.unit) },
   { id: "reference", header: "Reference / production batch", cell: (row) => <>{row.reference || "Reference not recorded"}<small>{row.product}{row.productBatchNumber ? ` · ${row.productBatchNumber}` : ""}</small></> },
   { id: "date", header: "Evidence / date", cell: (row) => <>{row.evidence}<small>{formatDate(row.occurredAt) ?? "Date not recorded"}{row.actor ? ` · ${row.actor}` : ""}</small></> },

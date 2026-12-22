@@ -963,6 +963,14 @@
             }
           },
           {
+            "name": "batchManufacturingRecordId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "Module",
             "in": "header",
             "description": "The module this request falls under",
@@ -60031,6 +60039,21 @@
             "example": "PurchaseOrder",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "productDepartmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "returned",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -121948,6 +121971,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "responses": {
@@ -140722,7 +140753,7 @@
         "tags": [
           "Costing"
         ],
-        "summary": "\"Send PFI\" to the customer.",
+        "summary": "Sends the approved PFI and packing lists to the customer, by email or another way. Never the invoice.",
         "parameters": [
           {
             "name": "id",
@@ -140756,17 +140787,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.SendCommercialTransactionPfiRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.SendCommercialTransactionPfiRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.SendCommercialTransactionPfiRequest"
               }
             }
           }
@@ -142105,7 +142136,7 @@
         "tags": [
           "Shipping"
         ],
-        "summary": "Approved commercial transactions with packs still to load.",
+        "summary": "Commercial transactions with packs still to load, before or after approval.",
         "parameters": [
           {
             "name": "customerId",
@@ -143080,6 +143111,501 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finished-goods-repackaging": {
+      "get": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "The records, newest first. `open` keeps those still to send again (true) or finished (false).",
+        "parameters": [
+          {
+            "name": "open",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Products.Division"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finished-goods-repackaging/{id}": {
+      "get": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/finished-goods-transfer-note/{id}/return": {
+      "put": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "Sends a whole transfer back to the department because it was sent by mistake. Only before it is received.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.ReturnTransferNoteRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.ReturnTransferNoteRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.ReturnTransferNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commercial-transactions/{id}/recost": {
+      "post": {
+        "tags": [
+          "Costing"
+        ],
+        "summary": "\"Cost again\" after a packing list was edited or the documents were rejected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionStepRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionCreatedDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionCreatedDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionCreatedDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipping/loading-records/{id}/unload": {
+      "put": {
+        "tags": [
+          "Shipping"
+        ],
+        "summary": "Unloads a vehicle that has not been dispatched, with the reason.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.UnloadRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.UnloadRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.UnloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "text/plain": {
                 "schema": {
@@ -165885,6 +166411,11 @@
           },
           "isPartial": {
             "type": "boolean"
+          },
+          "repackagingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -166521,9 +167052,35 @@
             "type": "number",
             "format": "double"
           },
+          "noLabelAtReceipt": {
+            "type": "number",
+            "format": "double"
+          },
           "rejectedAtReceipt": {
             "type": "number",
             "format": "double"
+          },
+          "repackagingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "repackagingCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "returnedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnReason": {
+            "type": "string",
+            "nullable": true
           },
           "acceptedAt": {
             "type": "string",
@@ -173780,6 +174337,9 @@
           "commercialTransactionCode": {
             "type": "string",
             "nullable": true
+          },
+          "customerPoMatched": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -174406,15 +174966,11 @@
             "format": "double",
             "nullable": true
           },
-          "quarantined": {
-            "type": "number",
-            "format": "double"
-          },
           "damaged": {
             "type": "number",
             "format": "double"
           },
-          "rejected": {
+          "noLabel": {
             "type": "number",
             "format": "double"
           }
@@ -174443,6 +174999,11 @@
           "quantity": {
             "type": "number",
             "format": "double"
+          },
+          "repackagingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -220857,33 +221418,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          },
-          "cancelledAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "cancellationReason": {
-            "type": "string",
-            "nullable": true
-          },
-          "packingLists": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionPackingListDto"
-            },
-            "nullable": true
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialLineDto"
-            },
-            "nullable": true
-          },
           "pfiCode": {
             "type": "string",
             "nullable": true
@@ -220896,6 +221430,15 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "documentsApprovedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revisionNumber": {
+            "type": "integer",
+            "format": "int32"
           },
           "customerPoNumber": {
             "type": "string",
@@ -220917,6 +221460,10 @@
             "nullable": true
           },
           "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
             "type": "string",
             "nullable": true
           },
@@ -220954,6 +221501,17 @@
             "type": "string",
             "nullable": true
           },
+          "pfiSentTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionRevisionDto"
+            },
+            "nullable": true
+          },
           "customerPoAttachmentId": {
             "type": "string",
             "format": "uuid",
@@ -220985,6 +221543,29 @@
           },
           "customerPoReconciledBy": {
             "type": "string",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancellationReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingLists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialTransactionPackingListDto"
+            },
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialLineDto"
+            },
             "nullable": true
           }
         },
@@ -221139,6 +221720,9 @@
           },
           "changed": {
             "type": "boolean"
+          },
+          "awaitingApproval": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -221172,7 +221756,9 @@
           2,
           3,
           4,
-          5
+          5,
+          6,
+          7
         ],
         "type": "integer",
         "format": "int32"
@@ -221279,6 +221865,15 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "documentsApprovedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revisionNumber": {
+            "type": "integer",
+            "format": "int32"
           },
           "customerPoNumber": {
             "type": "string",
@@ -222015,6 +222610,10 @@
             "type": "number",
             "format": "double"
           },
+          "previousNoLabel": {
+            "type": "number",
+            "format": "double"
+          },
           "previousRejected": {
             "type": "number",
             "format": "double"
@@ -222032,6 +222631,10 @@
             "format": "double"
           },
           "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "noLabel": {
             "type": "number",
             "format": "double"
           },
@@ -222061,11 +222664,15 @@
             "type": "number",
             "format": "double"
           },
-          "quarantined": {
+          "damaged": {
             "type": "number",
             "format": "double"
           },
-          "damaged": {
+          "noLabel": {
+            "type": "number",
+            "format": "double"
+          },
+          "quarantined": {
             "type": "number",
             "format": "double"
           },
@@ -222397,6 +223004,14 @@
             "type": "number",
             "format": "double"
           },
+          "damagedPacks": {
+            "type": "number",
+            "format": "double"
+          },
+          "damageNotes": {
+            "type": "string",
+            "nullable": true
+          },
           "shortageReason": {
             "type": "string",
             "nullable": true
@@ -222435,6 +223050,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.CreateLoadingRecordLine"
+            },
+            "nullable": true
+          },
+          "replacements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.LoadingReplacementRequest"
             },
             "nullable": true
           }
@@ -222564,6 +223186,12 @@
             "type": "string",
             "format": "date-time"
           },
+          "orderApproved": {
+            "type": "boolean"
+          },
+          "dispatched": {
+            "type": "boolean"
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -222622,6 +223250,13 @@
             "type": "number",
             "format": "double"
           },
+          "damagedPacks": {
+            "type": "number",
+            "format": "double"
+          },
+          "isReplacement": {
+            "type": "boolean"
+          },
           "shortageReason": {
             "type": "string",
             "nullable": true
@@ -222666,6 +223301,9 @@
             "type": "string",
             "nullable": true
           },
+          "orderApproved": {
+            "type": "boolean"
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -222681,6 +223319,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.LoadableLineDto"
+            },
+            "nullable": true
+          },
+          "owed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.OwedPacksDto"
+            },
+            "nullable": true
+          },
+          "stock": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.ReplacementStockDto"
             },
             "nullable": true
           }
@@ -223014,6 +223666,427 @@
             "items": {
               "$ref": "#/components/schemas/DOMAIN.Entities.Shipping.SubstitutableBatchDto"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "APP.Utils.Paginateable`1[[System.Collections.Generic.IEnumerable`1[[DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto"
+            },
+            "nullable": true
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberOfPagesToShow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startPageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stopPageIndex": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.CommercialTransactions.CommercialTransactionRevisionDto": {
+        "type": "object",
+        "properties": {
+          "revisionNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pfiCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "invoiceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "pricedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pfiSentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pfiSentTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "supersededAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supersededBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalPacks": {
+            "type": "number",
+            "format": "double"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.CommercialTransactions.CommercialCurrencyTotalDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.CommercialTransactions.SendCommercialTransactionPfiRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "byEmail": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingSource"
+          },
+          "finishedGoodsTransferNoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transferNoteNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "loadingRecordCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingListCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchManufacturingRecordId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productionScheduleProductId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productionActivityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "productionActivityStepId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productPackingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "uoMId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitsPerPack": {
+            "type": "number",
+            "format": "double"
+          },
+          "packsPerShipper": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "damagedQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "noLabelQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "resentQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "remainingQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "resentNotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingNoteDto"
+            },
+            "nullable": true
+          },
+          "extraMaterials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingMaterialDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingMaterialDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "materialName": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transferNoteNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "received": {
+            "type": "boolean"
+          },
+          "returned": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingSource": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.FinishedGoods.ReturnTransferNoteRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Shipping.LoadingReplacementRequest": {
+        "type": "object",
+        "properties": {
+          "allocateProductionOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productPackingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "finishedGoodsTransferNoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packs": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Shipping.OwedPacksDto": {
+        "type": "object",
+        "properties": {
+          "allocateProductionOrderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packingListCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productPackingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "packsPerShipper": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "packs": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Shipping.ReplacementStockDto": {
+        "type": "object",
+        "properties": {
+          "finishedGoodsTransferNoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "availablePacks": {
+            "type": "number",
+            "format": "double"
+          },
+          "productPackingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Shipping.UnloadRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
             "nullable": true
           }
         },

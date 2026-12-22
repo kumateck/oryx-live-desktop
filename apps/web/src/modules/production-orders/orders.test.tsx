@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
@@ -29,7 +29,7 @@ const notes = { finishedGoodsTransferNotes: [{ id: "n1", isApproved: true, total
     packingLists: [{ uom: { name: "Shipper", symbol: "s" }, quantity: 18, order: 0 }, { uom: { name: "Outer Carton", symbol: "Out ctn" }, quantity: 20, order: 0 }, { uom: { name: "Tube", symbol: "Tu" }, quantity: 25, order: 0 }] }, batchManufacturingRecord: { batchNumber: "B-6", expiryDate: "2035-01-31T00:00:00Z" } }] };
 const pick = (key: string, noteId: string, packs: number, perShipper = 100) => ({ key, lineKey: "L", noteId, shippers: Math.floor(packs / perShipper), loose: packs % perShipper, packs });
 
-it("reads an order's lines and checks a packing list against batch stock and what is still to pack", () => {
+it("reads an order's lines and checks a packing list against batch stock, not the ordered quantity", () => {
   const parsed = orderSchema.parse(order)!;
   expect(parsed.lines.map((line) => [line.fulfilled, line.remaining, line.complete])).toEqual([[100, 150, false], [40, 0, true]]);
   expect([fulfilment(250, 0), fulfilment(250, 100), fulfilment(250, 250)]).toEqual(["pending", "part", "fulfilled"]);
@@ -46,16 +46,18 @@ it("reads an order's lines and checks a packing list against batch stock and wha
   expect(startingPacks(line, batch, [])).toBe(100);
   expect(startingPacks(line, { noteId: "n4", batchNumber: "B-4", free: 400 }, [pick("a", "n1", 100)])).toBe(50);
   const batches = new Map([["n1", batch], ["n4", { noteId: "n4", batchNumber: "B-4", free: 400 }]]);
-  expect(packingProblems([], [line], batches)).toEqual(["Add at least one batch to the packing list."]);
-  expect(packingProblems([pick("a", "n1", 120)], [line], batches)).toEqual(["Batch B-1 has 100 packs free; 120 are on the list."]);
-  expect(packingProblems([pick("a", "n1", 100), pick("b", "n4", 60)], [line], batches)).toEqual(["Dicnac 100 needs 150 more packs; 160 are on the list."]);
-  expect(packingProblems([pick("a", "n1", 100), pick("b", "n4", 50)], [line], batches)).toEqual([]);
-  expect(packingProblems([{ ...pick("a", "n1", 0), shippers: Number.NaN, loose: Number.NaN }], [line], batches)).toEqual(["Enter the shippers or loose packs taken from batch B-1."]);
-  expect(packingProblems([{ ...pick("a", "n1", 50), loose: 2.5 }], [line], batches)).toEqual(["Enter whole numbers of shippers and loose packs for batch B-1."]);
+  expect(packingProblems([], batches)).toEqual(["Add at least one batch to the packing list."]);
+  expect(packingProblems([pick("a", "n1", 120)], batches)).toEqual(["Batch B-1 has 100 packs free; 120 are on the list."]);
+  // Ten more than the order still needs: the customer agreed to them.
+  expect(packingProblems([pick("a", "n1", 100), pick("b", "n4", 60)], batches)).toEqual([]);
+  expect(startingPacks(line, { noteId: "n4", batchNumber: "B-4", free: 400 }, [pick("a", "n1", 150)])).toBe(0);
+  expect(packingProblems([pick("a", "n1", 100), pick("b", "n4", 50)], batches)).toEqual([]);
+  expect(packingProblems([{ ...pick("a", "n1", 0), shippers: Number.NaN, loose: Number.NaN }], batches)).toEqual(["Enter the shippers or loose packs taken from batch B-1."]);
+  expect(packingProblems([{ ...pick("a", "n1", 50), loose: 2.5 }], batches)).toEqual(["Enter whole numbers of shippers and loose packs for batch B-1."]);
 });
 
 interface Call { method: string; path: string; search: string; body?: unknown }
-function open(address: string, permissions: string[]) {
+function open(address: string, permissions: string[], shown: object = order) {
   const backend = stubBackend({ permissions });
   rememberSession();
   const calls: Call[] = [];
@@ -65,7 +67,7 @@ function open(address: string, permissions: string[]) {
     const url = new URL(input.url);
     calls.push({ method: input.method, path: url.pathname, search: url.search, ...(input.method !== "GET" ? { body: await input.clone().json().catch(() => null) } : {}) });
     if (url.pathname === "/api/v1/production-orders" && input.method === "GET") return Response.json({ data: [order], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
-    if (url.pathname === "/api/v1/production-orders/o-1") return Response.json(order);
+    if (url.pathname === "/api/v1/production-orders/o-1") return Response.json(shown);
     if (url.pathname === "/api/v1/production-schedule/approved-products/product/p1") return Response.json(notes);
     if (url.pathname === "/api/v1/production-orders/allocate") return new Response(null, { status: 204 });
     return new Response(null, { status: 404 });
@@ -75,7 +77,7 @@ function open(address: string, permissions: string[]) {
   return { calls, router };
 }
 
-it("shows what is packed and builds a packing list only for products still to pack", async () => {
+it("shows what is packed and opens a packing list for every ordered product, also one already fully packed", async () => {
   const user = userEvent.setup();
   open("/crm/production-order/o-1", ["CanViewOrder"]);
   expect(await screen.findByText("1 shipper · 50 loose still to pack")).toBeTruthy();
@@ -85,8 +87,27 @@ it("shows what is packed and builds a packing list only for products still to pa
   const { calls } = open("/crm/production-order/o-1", ["CanViewOrder", "CanGeneratePackingList"]);
   await user.click(await screen.findByRole("button", { name: "Generate packing list" }));
   const dialog = await screen.findByRole("dialog");
-  // The fully packed product is not offered.
-  expect(within(dialog).queryByText("Paracetamol")).toBeNull();
+  // The fully packed product stays, for packs the customer agrees to add.
+  expect(within(dialog).getByText("Paracetamol")).toBeTruthy();
   expect((within(dialog).getByRole("button", { name: "Create packing list" }) as HTMLButtonElement).disabled).toBe(true);
   expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
+}, 20_000);
+
+it("packs more than was ordered and says by how much", async () => {
+  const user = userEvent.setup();
+  // 100 ordered and all packed; the customer agrees to 60 more.
+  const { calls } = open("/crm/production-order/o-1", ["CanViewOrder", "CanGeneratePackingList"], { ...order, status: 2,
+    products: [{ ...order.products[0], totalOrderQuantity: 100, fulfilled: true, remainingQuantity: 0 }] });
+  await user.click(await screen.findByRole("button", { name: "Generate packing list" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("combobox", { name: "Product" }));
+  await user.click(await screen.findByRole("option", { name: /Dicnac 100/ }));
+  await waitFor(() => expect((dialog.getByRole("combobox", { name: "Approved batch" }) as HTMLButtonElement).disabled).toBe(false));
+  await user.click(dialog.getByRole("combobox", { name: "Approved batch" }));
+  await user.click(await screen.findByRole("option", { name: /B-1/ }));
+  fireEvent.change(dialog.getByLabelText("Loose packs from batch B-1 for Dicnac 100"), { target: { value: "60" } });
+  expect(dialog.getByText("60 more than ordered")).toBeTruthy();
+  await user.click(dialog.getByRole("button", { name: "Create packing list" }));
+  await waitFor(() => expect(calls.filter((call) => call.method === "POST")).toHaveLength(1));
+  expect(calls.find((call) => call.method === "POST")?.body).toMatchObject({ products: [{ productId: "p1", fulfilledQuantities: [{ finishedGoodsTransferNoteId: "n1", quantity: 60 }] }] });
 }, 20_000);

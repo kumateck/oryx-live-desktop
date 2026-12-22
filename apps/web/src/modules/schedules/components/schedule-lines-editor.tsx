@@ -16,6 +16,7 @@ export function ScheduleLinesEditor({ lines, title = "Products", planning = fals
   const { has } = useAccess();
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const [added, setAdded] = useState<string[]>([]);
   const canPlan = planning && has(schedulePermissions.create);
   const fromOrders = canPlan && has(schedulePermissions.viewOrders);
   const listError = form.formState.errors.products?.root?.message ?? form.formState.errors.products?.message;
@@ -34,6 +35,7 @@ export function ScheduleLinesEditor({ lines, title = "Products", planning = fals
     <ul className="space-y-2">{fields.fields.map((field, index) => <ScheduleLine key={field.id} form={form} index={index} options={options} planning={canPlan} onAddLines={lines.addPlanned}
       onRemove={fields.fields.length > 1 ? () => fields.remove(index) : null} />)}</ul>
     {listError ? <p role="alert" className="text-sm text-destructive">{listError}</p> : null}
-    {ordersOpen ? <OrdersPlanDialog onClose={() => setOrdersOpen(false)} onAdd={(planned, found) => { lines.addPlanned(planned); setProblems(found); }} /> : null}
+    {ordersOpen ? <OrdersPlanDialog onClose={() => setOrdersOpen(false)} current={() => form.getValues("products")} added={added}
+      onAdd={(planned, found, orderIds) => { lines.addFromOrders(planned); setProblems(found); setAdded((earlier) => [...earlier, ...orderIds]); }} /> : null}
   </section>;
 }

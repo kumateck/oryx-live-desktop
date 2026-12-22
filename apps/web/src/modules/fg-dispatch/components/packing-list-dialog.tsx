@@ -102,11 +102,12 @@ export function PackingListDialog({ editing, onClose }: { editing?: PackingListR
         <DialogDescription>Select customer and department to load that department's available approved products.</DialogDescription></DialogHeader>
       <form className="flex min-h-0 flex-1 flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void save(true); }}>
         <DialogBody className="space-y-4">
+          {editing?.transaction ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">This list is already costed in {editing.transaction}. Saving a change stops its PFI and invoice: Costing must cost it again, and the new documents need a new approval.</p> : null}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {select("customerId", "Customer", (customers.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed customer" }] : []), "Choose a customer")}
             {select("departmentId", "Department", (departments.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed department" }] : []), "Choose a department")}
             {select("requestId", "Customer Request/Orders", options.map((item) => ({ value: item.departmentProductionOrderId, label: `${item.code ?? "Request"} · ${item.orderCode ?? ""}` })),
-              !customerId || !departmentId ? "Choose customer and department" : requests.isFetching ? "Loading requests…" : options.length ? "Choose a request" : "No open requests", !customerId || !departmentId)}
+              !customerId || !departmentId ? "Choose customer and department" : requests.isFetching ? "Loading requests…" : options.length ? "Choose a request" : "No requests", !customerId || !departmentId)}
             <Field data-invalid={Boolean(form.formState.errors.date)}><FieldLabel htmlFor="packing-date">Date</FieldLabel>
               <Input id="packing-date" type="date" {...form.register("date")} /><FieldError errors={[form.formState.errors.date]} /></Field>
           </div>

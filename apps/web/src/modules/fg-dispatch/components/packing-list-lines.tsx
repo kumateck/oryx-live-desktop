@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatMonthYear } from "@/shared/format/dates";
 import { cn } from "@/lib/utils";
-import { autoAllocate, linePacks, newLineKey, subtotals, type PackingLine } from "../lib/packing-lines";
+import { againstRequest, autoAllocate, linePacks, newLineKey, subtotals, type PackingLine } from "../lib/packing-lines";
 import type { RequestProduct } from "../lib/packing-lists";
 
 const whole = (value: string) => { const number = Number(value); return Number.isFinite(number) && number >= 0 ? Math.floor(number) : 0; };
@@ -29,7 +29,7 @@ export function PackingListLines({ products, lines, onChange }: { products: read
           className={cn("min-w-44 rounded-md border px-3 py-2 text-left text-sm transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50",
             chosen.has(product.productId) ? "border-primary bg-primary/5" : "hover:bg-muted/50")}>
           <span className="block font-medium">{product.productName ?? "Unnamed product"}</span>
-          <span className="block text-xs text-muted-foreground">Available {product.available.toLocaleString()} · Requested {product.requested.toLocaleString()}</span>
+          <span className="block text-xs text-muted-foreground">Available {product.available.toLocaleString()} · {product.requested > 0 ? `Requested ${product.requested.toLocaleString()}` : "Fully packed"}</span>
         </button>;
       })}
     </section>
@@ -72,12 +72,14 @@ export function PackingListLines({ products, lines, onChange }: { products: read
         })}</tbody></table></div>}
     {preview.rows.length > 0 ? <section aria-label="Product subtotal preview" className="space-y-1">
       <h3 className="font-semibold">Product subtotal preview</h3>
-      <table className="w-full text-left text-sm"><thead className="text-xs text-muted-foreground"><tr>{["Product", "Lines", "Shippers", "Loose", "Total Packs"].map((label) =>
+      <table className="w-full text-left text-sm"><thead className="text-xs text-muted-foreground"><tr>{["Product", "Lines", "Shippers", "Loose", "Total Packs", "Requested", "Against request"].map((label) =>
         <th key={label} className="py-1 font-medium">{label}</th>)}</tr></thead>
         <tbody>{preview.rows.map((row) => <tr key={row.productId} className="border-t"><td className="py-1">{row.product}</td><td className="tabular-nums">{row.lines}</td>
-          <td className="tabular-nums">{row.shippers.toLocaleString()}</td><td className="tabular-nums">{row.loose.toLocaleString()}</td><td className="tabular-nums">{row.packs.toLocaleString()}</td></tr>)}</tbody>
+          <td className="tabular-nums">{row.shippers.toLocaleString()}</td><td className="tabular-nums">{row.loose.toLocaleString()}</td><td className="tabular-nums">{row.packs.toLocaleString()}</td>
+          <td className="tabular-nums">{row.requested.toLocaleString()}</td><td className="tabular-nums">{againstRequest(row.packs, row.requested)}</td></tr>)}</tbody>
         <tfoot><tr className="border-t font-medium"><td className="py-1">{preview.summary.products} product{preview.summary.products === 1 ? "" : "s"}</td><td className="tabular-nums">{preview.summary.lines}</td>
-          <td className="tabular-nums">{preview.summary.shippers.toLocaleString()}</td><td className="tabular-nums">{preview.summary.loose.toLocaleString()}</td><td className="tabular-nums">{preview.summary.packs.toLocaleString()}</td></tr></tfoot></table>
+          <td className="tabular-nums">{preview.summary.shippers.toLocaleString()}</td><td className="tabular-nums">{preview.summary.loose.toLocaleString()}</td><td className="tabular-nums">{preview.summary.packs.toLocaleString()}</td><td colSpan={2} /></tr></tfoot></table>
+      {preview.rows.some((row) => row.packs > row.requested) ? <p role="status" className="text-sm text-muted-foreground">This list has more packs than the customer requested. Costing charges the packs on this list.</p> : null}
     </section> : null}
   </div>;
 }

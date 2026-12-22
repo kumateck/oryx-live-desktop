@@ -12,6 +12,7 @@ import { openMenu } from "@/test/menu";
 import { modules } from "../registry";
 import { canAccess, routeAccessRule } from "../registry-model";
 import { ShippingPage } from "./components/shipping-page";
+import { loadingProblems, owedPacks, replacementKey } from "./lib/loading";
 import { podProblems } from "./lib/pod";
 import { shippingKeys } from "./lib/shipping";
 
@@ -22,11 +23,12 @@ HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 
 const supervisor = "40000000-0000-4000-8000-000000000001";
-const ready = [{ commercialTransactionId: "ct-1", code: "CT-001", customerName: "Mercy Pharmacy", status: "Ready for Loading", packingLists: ["PL-001"], lines: [
-  { allocateProductionOrderId: "pl-1", packingListCode: "PL-001", productName: "Amoxil", packingStyle: "10 x 10", packsPerShipper: 20, finishedGoodsTransferNoteId: "n1", batchNumber: "B-1", plannedPacks: 40 },
-  { allocateProductionOrderId: "pl-1", packingListCode: "PL-001", productName: "Amoxil", packingStyle: "10 x 10", packsPerShipper: 20, finishedGoodsTransferNoteId: "n2", batchNumber: "B-2", plannedPacks: 10 }] }];
+const ready = [{ commercialTransactionId: "ct-1", code: "CT-001", customerName: "Mercy Pharmacy", status: "Ready for Loading", orderApproved: true, packingLists: ["PL-001"], lines: [
+  { allocateProductionOrderId: "pl-1", packingListCode: "PL-001", productName: "Amoxil", productPackingId: "k1", packingStyle: "10 x 10", packsPerShipper: 20, finishedGoodsTransferNoteId: "n1", batchNumber: "B-1", plannedPacks: 40 },
+  { allocateProductionOrderId: "pl-1", packingListCode: "PL-001", productName: "Amoxil", productPackingId: "k1", packingStyle: "10 x 10", packsPerShipper: 20, finishedGoodsTransferNoteId: "n2", batchNumber: "B-2", plannedPacks: 10 }],
+  owed: [], stock: [{ finishedGoodsTransferNoteId: "n1", productPackingId: "k1", batchNumber: "B-1", expiryDate: "2028-01-01T00:00:00Z", availablePacks: 15 }, { finishedGoodsTransferNoteId: "n3", productPackingId: "k1", batchNumber: "B-3", expiryDate: "2029-01-01T00:00:00Z", availablePacks: 25 }] }];
 const record = { id: "lr-1", code: "LR-001", commercialTransactionCode: "CT-001", customerName: "Mercy Pharmacy", vehicle: "GT-1234-26", containerReference: "C-9",
-  loadingSupervisorName: "Ama Mensah", driverName: "Kofi", driverPhone: "0240000000", completedAt: "2026-12-20T10:00:00Z", status: "Loaded", waybillCode: null, totalLoaded: 50,
+  loadingSupervisorName: "Ama Mensah", driverName: "Kofi", driverPhone: "0240000000", completedAt: "2026-12-20T10:00:00Z", status: "Loaded", waybillCode: null, orderApproved: true, dispatched: false, totalLoaded: 50,
   lines: [{ id: "lrl-1", packingListCode: "PL-001", productName: "Amoxil", batchNumber: "B-1", plannedPacks: 40, loadedPacks: 40 }] };
 const waybill = (status: number, shipmentStatus: number | null) => ({ id: "wb-1", code: "WB-001", loadingRecordCode: "LR-001", customerName: "Mercy Pharmacy", deliveryMethod: 0,
   status, shipmentStatus, totalLoaded: 50, totalDelivered: 0, issuedAt: "2026-12-20T11:00:00Z",
@@ -36,20 +38,20 @@ const substitution = { id: "bs-1", code: "BS-001", packingListCode: "PL-001", pr
 const page = (data: object[]) => ({ data, pageIndex: 1, pageCount: 1, totalRecordCount: data.length });
 interface Call { method: string; path: string; body: object | null }
 
-function open(tab: string, permissions: string[], { waybillStatus = 0, shipment = null as number | null } = {}) {
+function open(tab: string, permissions: string[], { waybillStatus = 0, shipment = null as number | null, approved = true } = {}) {
   const backend = stubBackend({ permissions }); const session = backend.fetcher.getMockImplementation();
   rememberSession(); const calls: Call[] = [];
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const path = new URL(input.url).pathname;
     calls.push({ method: input.method, path, body: input.method === "GET" ? null : await input.clone().json().catch(() => null) as object | null });
-    if (path === "/api/v1/shipping/ready-for-loading") return Response.json(ready);
+    if (path === "/api/v1/shipping/ready-for-loading") return Response.json(ready.map((row) => ({ ...row, orderApproved: approved })));
     if (path === "/api/v1/shipping/loading-supervisors") {
       const term = new URL(input.url).searchParams.get("searchQuery")?.toLowerCase() ?? "";
       return Response.json([{ id: supervisor, name: "Ama Mensah", departmentName: "FG Warehouse" }, { id: "40000000-0000-4000-8000-000000000002", name: "Yaw Boateng", departmentName: "Production" }].filter((person) => person.name.toLowerCase().includes(term)));
     }
     if (path === "/api/v1/shipping/loading-records" && input.method === "POST") return Response.json({ id: "lr-2", code: "LR-002" }, { status: 201 });
-    if (path === "/api/v1/shipping/loading-records") return Response.json(page([record]));
+    if (path === "/api/v1/shipping/loading-records") return Response.json(page([{ ...record, orderApproved: approved }]));
     if (path === "/api/v1/shipping/waybills" && input.method === "POST") return Response.json({ id: "wb-2", code: "WB-002" }, { status: 201 });
     if (path === "/api/v1/shipping/waybills") return Response.json(page([waybill(waybillStatus, shipment)]));
     if (path === "/api/v1/shipping/batch-substitutions/candidates") return Response.json([{ id: "pl-1", code: "PL-001", customerName: "Mercy Pharmacy", batches: [
@@ -106,9 +108,49 @@ it("completes loading with the loader key, asking for a reason for each shortage
   await userEvent.click(dialog.getByRole("button", { name: "Complete Loading" }));
   await waitFor(() => expect(writes(calls)).toHaveLength(1));
   expect(writes(calls)[0]?.body).toEqual({ commercialTransactionId: "ct-1", vehicle: "GT-1234-26", containerReference: "C-9", loadingSupervisorId: supervisor, driverName: "Kofi", driverPhone: "0240000000",
-    lines: [{ allocateProductionOrderId: "pl-1", finishedGoodsTransferNoteId: "n1", loadedPacks: 40, shortageReason: null },
-      { allocateProductionOrderId: "pl-1", finishedGoodsTransferNoteId: "n2", loadedPacks: 6, shortageReason: "Torn shipper" }] });
+    replacements: [],
+    lines: [{ allocateProductionOrderId: "pl-1", finishedGoodsTransferNoteId: "n1", loadedPacks: 40, damagedPacks: 0, damageNotes: null, shortageReason: null },
+      { allocateProductionOrderId: "pl-1", finishedGoodsTransferNoteId: "n2", loadedPacks: 6, damagedPacks: 0, damageNotes: null, shortageReason: "Torn shipper" }] });
 }, 30_000);
+
+it("sends a damaged shipper back for repackaging and replaces it from the same batch and another", async () => {
+  const calls = open("ready", [shippingKeys.view, shippingKeys.load]);
+  await screen.findByText("CT-001");
+  await openMenu("Actions for CT-001");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Create Loading Record" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const fill = async (label: string, value: string) => { const field = dialog.getByLabelText(label); await userEvent.clear(field); await userEvent.type(field, value); };
+  await fill("Vehicle", "GT-1"); await fill("Driver name", "Kofi"); await fill("Driver phone", "0240000000");
+  await userEvent.click(dialog.getByRole("combobox", { name: "Loading Supervisor" }));
+  await userEvent.click(await screen.findByRole("option", { name: /Ama Mensah/ }));
+  expect(dialog.queryByRole("region", { name: "Replace damaged packs" })).toBeNull();
+  await fill("Damaged packs for B-1", "20");
+  // The damaged packs come off the loaded ones; they are not a shortage, so no reason is asked.
+  expect(dialog.getByLabelText("Loaded packs for B-1")).toHaveProperty("value", "20");
+  expect(dialog.queryByLabelText("Shortage reason for B-1")).toBeNull();
+  await fill("Damage notes for B-1", "Crushed by forklift");
+  await fill("Replacement packs from B-1 for PL-001", "15");
+  await fill("Replacement packs from B-3 for PL-001", "6");
+  await userEvent.click(dialog.getByRole("button", { name: "Complete Loading" }));
+  expect(await dialog.findByText("Amoxil on PL-001: only 20 damaged packs can be replaced.")).toBeTruthy();
+  expect(writes(calls)).toEqual([]);
+  await fill("Replacement packs from B-3 for PL-001", "5");
+  await userEvent.click(dialog.getByRole("button", { name: "Complete Loading" }));
+  await waitFor(() => expect(writes(calls)).toHaveLength(1));
+  expect(writes(calls)[0]?.body).toMatchObject({ lines: [{ finishedGoodsTransferNoteId: "n1", loadedPacks: 20, damagedPacks: 20, damageNotes: "Crushed by forklift", shortageReason: null }, { finishedGoodsTransferNoteId: "n2", loadedPacks: 10, damagedPacks: 0 }],
+    replacements: [{ allocateProductionOrderId: "pl-1", productPackingId: "k1", finishedGoodsTransferNoteId: "n1", packs: 15 }, { allocateProductionOrderId: "pl-1", productPackingId: "k1", finishedGoodsTransferNoteId: "n3", packs: 5 }] });
+}, 40_000);
+
+it("replaces packs still owed from an earlier loading, without taking one batch twice over two packing lists", () => {
+  const owedLine = (list: string) => ({ allocateProductionOrderId: list, packingListCode: list, productName: "Amoxil", productPackingId: "k1", packingStyle: null, packsPerShipper: 20, packs: 10 });
+  const stock = [{ finishedGoodsTransferNoteId: "n3", productPackingId: "k1", batchNumber: "B-3", expiryDate: null, availablePacks: 12 }];
+  const owed = owedPacks({ owed: [owedLine("PL-1"), owedLine("PL-2")], stock }, []);
+  const header = { vehicle: "v", supervisor: "s", driver: "d", phone: "p" };
+  const chosen = (first: number, second: number) => new Map(owed.map((group, index) => [replacementKey(group, "n3"), index === 0 ? first : second]));
+  expect(loadingProblems(header, [], owed, chosen(6, 6))).toEqual([]);
+  expect(loadingProblems(header, [], owed, chosen(10, 10))).toEqual(["Batch B-3 has only 12 packs free."]);
+  expect(loadingProblems(header, [], owed, chosen(0, 0))).toEqual(["Load at least one pack."]);
+});
 
 it("offers no loading, waybill, dispatch or POD without their keys", async () => {
   open("ready", [shippingKeys.view]);
@@ -136,6 +178,36 @@ it("generates a waybill with its delivery method", async () => {
   await choose("Delivery method", "Customer pickup");
   await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Generate Waybill" }));
   await waitFor(() => expect(writes(calls).map((call) => [call.path, call.body])).toEqual([["/api/v1/shipping/waybills", { loadingRecordId: "lr-1", deliveryMethod: 1 }]]));
+}, 20_000);
+
+it("loads an order that is not approved yet, but offers no waybill until it is", async () => {
+  open("ready", [shippingKeys.view, shippingKeys.load], { approved: false });
+  expect(await screen.findByText("Order not approved yet")).toBeTruthy();
+  await openMenu("Actions for CT-001");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Create Loading Record" }));
+  expect(within(await screen.findByRole("dialog")).getByText(/the waybill and dispatch wait for the approval/)).toBeTruthy();
+  cleanup(); forgetSession();
+  open("loading", [shippingKeys.view, shippingKeys.waybill], { approved: false });
+  await screen.findByText("LR-001");
+  await openMenu("Actions for LR-001");
+  expect(await screen.findByRole("menuitem", { name: "View lines" })).toBeTruthy();
+  expect(screen.queryByRole("menuitem", { name: "Generate Waybill" })).toBeNull();
+}, 20_000);
+
+it("unloads a vehicle with a reason, only with the unload key", async () => {
+  const calls = open("loading", [shippingKeys.view, shippingKeys.unload], { approved: false });
+  await screen.findByText("LR-001");
+  await openMenu("Actions for LR-001");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Unload vehicle" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await userEvent.type(dialog.getByRole("textbox", { name: /Reason/ }), "Order rejected");
+  await userEvent.click(dialog.getByRole("button", { name: "Unload vehicle" }));
+  await waitFor(() => expect(writes(calls).map((call) => [call.path, call.body])).toEqual([["/api/v1/shipping/loading-records/lr-1/unload", { reason: "Order rejected" }]]));
+  cleanup(); forgetSession();
+  open("loading", [shippingKeys.view, shippingKeys.load]);
+  await screen.findByText("LR-001");
+  await openMenu("Actions for LR-001");
+  expect(screen.queryByRole("menuitem", { name: "Unload vehicle" })).toBeNull();
 }, 20_000);
 
 it("dispatches a waybill after confirmation", async () => {

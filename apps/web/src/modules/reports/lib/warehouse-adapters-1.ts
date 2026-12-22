@@ -1,5 +1,5 @@
 import type { DomainEntitiesReportsWarehouseInventoryValuationDetailDto, DomainEntitiesReportsWarehouseMaterialsStockBatchDetailDto, DomainEntitiesReportsWarehouseMaterialsStockSummaryDto } from "@/shared/api/generated/reports";
-import { reportSheet, reportDate, reportEnum, reportQuantity } from "@/shared/reports/report-data";
+import { reportSheet, reportMonth, reportEnum, reportQuantity } from "@/shared/reports/report-data";
 
 // Optional fields the store-stock rule adds; older servers leave them out, so their cells stay empty.
 type StockSplit = { expiredQuantity?: number | null; unavailableQuantity?: number | null; reservedQuantity?: number | null; freeQuantity?: number | null };
@@ -26,8 +26,8 @@ export const materialStockDetailSheet = (name: string, rows: readonly (DomainEnt
   { label: "Material code", read: (row) => row.materialCode },
   { label: "Material type", read: (row) => row.materialType },
   { label: "Batch no", read: (row) => row.batchNo },
-  { label: "Manufacturing date", read: (row) => reportDate(row.manufacturingDate) },
-  { label: "Expiry date", read: (row) => reportDate(row.expiryDate) },
+  { label: "Manufacturing date", read: (row) => reportMonth(row.manufacturingDate) },
+  { label: "Expiry date", read: (row) => reportMonth(row.expiryDate) },
   { label: "Quantity available", read: (row) => reportQuantity(row.quantityAvailable, row.uom) },
   { label: "Stock state", read: (row) => row.stockState ?? null },
   { label: "Reserved", read: (row) => split(row.reservedQuantity, row.uom) },
@@ -53,7 +53,7 @@ export const inventoryValuationSheet = (name: string, rows: readonly DomainEntit
   { label: "Cost basis", read: (row) => row.uom ? `Per ${row.uom}` : row.costBasis },
   { label: "Total value", read: (row) => row.totalValue },
   { label: "Shelf location", read: (row) => row.shelfLocation },
-  { label: "Expiry date", read: (row) => reportDate(row.expiryDate) },
+  { label: "Expiry date", read: (row) => reportMonth(row.expiryDate) },
   { label: "Days on shelf", read: (row) => row.daysOnShelf },
 ]);
 

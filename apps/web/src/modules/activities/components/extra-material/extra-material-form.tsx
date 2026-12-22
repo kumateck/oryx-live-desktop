@@ -26,8 +26,11 @@ const audit = { module: "Production", subModule: "Extra Stock" } as const;
 type Kind = "all" | "raw" | "packaging";
 const kinds: readonly { id: Kind; label: string }[] = [{ id: "all", label: "All" }, { id: "raw", label: "Raw" }, { id: "packaging", label: "Packaging" }];
 
-/** Asks the warehouse for more of a batch's materials than was planned. The request waits for approval before anything is issued. */
-export function ExtraMaterialForm({ activityId, batchId }: { activityId: string; batchId: string }) {
+/**
+ * Asks the warehouse for more of a batch's materials than was planned. The request waits for approval before anything is issued.
+ * With `repackagingId` the materials are for repackaging shippers that came back, and the request is kept with that record.
+ */
+export function ExtraMaterialForm({ activityId, batchId, repackagingId = null, backTo = batchBoardPath(activityId) }: { activityId: string; batchId: string; repackagingId?: string | null; backTo?: string }) {
   const navigate = useNavigate();
   const arg = { ...audit, productionScheduleProductId: batchId };
   const raw = useGetApiV1ProductionScheduleMaterialStockByProductionScheduleProductIdQuery(arg);
@@ -83,11 +86,11 @@ export function ExtraMaterialForm({ activityId, batchId }: { activityId: string;
     setMessage("");
     if (asked.length === 0) { setMessage("Enter the extra quantity for at least one material."); return; }
     if (problems.length > 0) { setMessage("Fix the quantities marked in the table."); return; }
-    const result = await save({ ...audit, productionScheduleProductId: batchId, body: extraMaterialRequest(all) });
+    const result = await save({ ...audit, productionScheduleProductId: batchId, body: extraMaterialRequest(all, repackagingId) });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Extra material requested. It waits for approval.");
     setSent(true);
-    void navigate(batchBoardPath(activityId));
+    void navigate(backTo);
   };
 
   return <div className="min-w-0 space-y-3">
@@ -102,7 +105,7 @@ export function ExtraMaterialForm({ activityId, batchId }: { activityId: string;
     {unavailable ? <p className="rounded-md border bg-muted/50 p-3 text-sm">{unavailable}</p> : null}
     {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
     <div className="flex justify-end gap-2">
-      <Button type="button" variant="outline" disabled={mutation.isLoading} onClick={() => void navigate(batchBoardPath(activityId))}>Cancel</Button>
+      <Button type="button" variant="outline" disabled={mutation.isLoading} onClick={() => void navigate(backTo)}>Cancel</Button>
       <Button type="button" disabled={mutation.isLoading || !loaded || (!rawOpen && !packagingOpen)} onClick={() => void submit()}>{mutation.isLoading ? <><Spinner />Sending…</> : "Request extra material"}</Button>
     </div>
   </div>;

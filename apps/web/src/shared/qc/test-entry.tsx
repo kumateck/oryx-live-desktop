@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWatch } from "react-hook-form";
 import { Link } from "react-router";
 import { ClipboardX, UserX } from "lucide-react";
@@ -13,6 +13,7 @@ import { useAnswerForm, type StoredAnswers } from "@/shared/form-response/use-an
 import { useResponseWriter, type ResponseContext } from "@/shared/form-response/use-response-writer";
 import { useEquipmentOptions } from "@/shared/questions/use-equipment-options";
 import { answerFingerprint, storedFingerprint } from "@/shared/form-response/answers";
+import { draftStatus } from "@/shared/form-response/draft-status";
 import { QuestionType } from "@/shared/questions/question-types";
 
 export function TestEntryEmpty({ kind, details, onBack }: { kind: "not-assigned" | "no-form"; details: readonly { label: string; value: string | null }[]; onBack: () => void }) {
@@ -27,14 +28,18 @@ export function TestEntryEmpty({ kind, details, onBack }: { kind: "not-assigned"
   </div>;
 }
 
+/** Lets a page put answers into the worksheet. They are only shown: the analyst checks them and saves them. */
+export interface TestEntryPrefill { values: Readonly<Record<string, AnswerValue | undefined>>; disabled: boolean; apply: (answers: readonly { fieldId: string; value: AnswerValue }[]) => void }
+
 /**
  * An analyst saves each assigned answer as a draft before submitting the completed response.
  */
-export function TestEntry({ form, mine, stored, context, audit, require, summary, onReload, onDone, progressTo, formulaActions }: {
+export function TestEntry({ form, mine, stored, context, audit, require, summary, onReload, onDone, progressTo, formulaActions, prefill }: {
   form: AnswerForm; mine: ReadonlySet<string>; stored: StoredAnswers; context: ResponseContext; audit: { module: string; subModule: string }; require: PermissionRequirement;
   summary: ReactNode; onReload: () => void; onDone: () => void;
   progressTo?: string;
   formulaActions?: (hasUnsavedWork: boolean, onRepaired: (fieldId: string, configurationHash: string) => void) => ReactNode;
+  prefill?: (controls: TestEntryPrefill) => ReactNode;
 }) {
   const loadEquipment = useEquipmentOptions();
   const sections = useMemo(() => assignedSections(form, mine), [form, mine]);
@@ -55,6 +60,21 @@ export function TestEntry({ form, mine, stored, context, audit, require, summary
     return value !== (writer.acknowledged.get(field.id) ?? storedFingerprint(stored.get(field.id)?.value, field.question.type));
   });
   void answers.formState.errors;
+  // The answer inputs are mounted again after a prefill, so formula worksheets start from the new readings.
+  const [prefills, setPrefills] = useState(0);
+  const [savingAll, setSavingAll] = useState(false);
+  const latestWriter = useRef(writer);
+  useEffect(() => { latestWriter.current = writer; });
+  const unsaved = prefills > 0 ? myFields.filter((field) => draftStatus(field, current[field.id], true, stored, writer.acknowledged) === "unsaved") : [];
+  const saveAll = async () => {
+    setSavingAll(true);
+    let failures = 0;
+    // One at a time: the first save creates the response the others are added to.
+    for (const field of unsaved) if (await latestWriter.current.saveOne(fieldForSave(field), answers.getValues(field.id) as AnswerValue | undefined)) failures += 1;
+    setSavingAll(false);
+    if (failures) toast.error(`${String(failures)} ${failures === 1 ? "answer was" : "answers were"} not saved. The reason is shown on each.`);
+    else toast.success("Answers saved");
+  };
   const submit = answers.handleSubmit(async (values) => {
     setMessage("");
     const problem = await writer.submit(everyField, mine, values as Record<string, AnswerValue | undefined>);
@@ -72,14 +92,19 @@ export function TestEntry({ form, mine, stored, context, audit, require, summary
     {formulaActions?.(hasUnsavedWork, (fieldId, hash) => {
       setOriginalConfigurations(current => new Map(current).set(fieldId, hash));
     })}
+    {prefill?.({ values: current, disabled: writer.busy || savingAll || writer.saving.size > 0, apply: (loaded) => {
+      for (const { fieldId, value } of loaded) answers.setValue(fieldId, value, { shouldDirty: true });
+      setPrefills((count) => count + 1);
+    } })}
     <form noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
-      <AnswerSheet form={answers} sections={sections} loadEquipment={loadEquipment} disabled={writer.busy}
+      <AnswerSheet key={prefills} form={answers} sections={sections} loadEquipment={loadEquipment} disabled={writer.busy || savingAll}
         drafts={{ acknowledged: (id) => writer.acknowledged.get(id) ?? null, attachments: (id) => stored.get(id)?.attachments ?? [], stored: (id) => stored.get(id)?.value ?? null, saving: writer.saving, failed: writer.failed, save: (field, value) => void writer.saveOne(fieldForSave(field), value) }} />
       {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {blocked ? <span className="min-w-0 flex-1 break-words text-sm text-muted-foreground">{blocked} All analysts' fields must be complete and saved.</span> : null}
         <Button type="button" variant="outline" onClick={onDone}>Back</Button>
-        <Button type="submit" disabled={blocked !== null || writer.busy || writer.saving.size > 0 || !writer.canSubmit} title={writer.canSubmit ? undefined : "You do not have permission to submit test results."}>
+        {unsaved.length || savingAll ? <Button type="button" variant="outline" disabled={savingAll || writer.busy || writer.saving.size > 0} onClick={() => void saveAll()}>{savingAll ? <><Spinner />Saving…</> : `Save all answers (${String(unsaved.length)})`}</Button> : null}
+        <Button type="submit" disabled={savingAll || blocked !== null || writer.busy || writer.saving.size > 0 || !writer.canSubmit} title={writer.canSubmit ? undefined : "You do not have permission to submit test results."}>
           {writer.busy ? <><Spinner />Submitting…</> : "Submit results"}</Button>
       </div>
     </form>
