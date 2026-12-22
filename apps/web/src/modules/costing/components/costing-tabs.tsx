@@ -6,6 +6,7 @@ import { agreementsPath, costingPath } from "../lib/costing";
 import { creditNoteKeys, creditNotesPath } from "../lib/credit-notes";
 import { batchCostsPath, landedCostKeys, landedCostsPath } from "../lib/landed-costs";
 import { materialSchedulePath } from "../lib/material-schedule";
+import { productSchedulePath } from "../lib/product-schedule";
 
 // Price lists, then the Costing activities of the Final Finished Goods Processes document (Pending Packing Lists, Commercial Transactions).
 const views = [
@@ -16,6 +17,7 @@ const views = [
   { to: landedCostsPath, label: "Landed costs", end: false, permission: landedCostKeys.view },
   { to: batchCostsPath, label: "Batch costs", end: false, permission: landedCostKeys.viewBatches },
   { to: materialSchedulePath, label: "Material cost schedule", end: false, permission: landedCostKeys.viewSchedule },
+  { to: productSchedulePath, label: "Product costing schedule", end: false, permission: landedCostKeys.viewProductSchedule },
   { to: agreementsPath, label: "Customer agreements", end: false, permission: "ManageCosting" },
 ] as const;
 

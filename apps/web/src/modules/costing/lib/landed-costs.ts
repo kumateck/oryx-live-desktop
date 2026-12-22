@@ -3,7 +3,7 @@ import { formatMoney } from "@/shared/procurement/price";
 
 export const landedCostKeys = {
   view: "CanViewLandedCosts", post: "CanPostLandedCost", topUp: "CanPostLandedCostTopUp", cancel: "CanCancelLandedCost",
-  viewBatches: "CanViewMaterialBatchCosts", viewSchedule: "CanViewMaterialCostSchedule", setRate: "CanSetFreeZonesRate",
+  viewBatches: "CanViewMaterialBatchCosts", viewSchedule: "CanViewMaterialCostSchedule", viewProductSchedule: "CanViewProductCostingSchedule", setRate: "CanSetFreeZonesRate",
 } as const;
 export const landedCostsPath = "/finance/costing/landed-costs";
 export const batchCostsPath = "/finance/costing/batch-costs";

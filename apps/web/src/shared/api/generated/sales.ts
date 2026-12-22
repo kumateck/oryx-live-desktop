@@ -1297,6 +1297,23 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CostingProductCostingSchedule: build.query<
+      GetApiV1CostingProductCostingScheduleApiResponse,
+      GetApiV1CostingProductCostingScheduleApiArg
+    >({
+      providesTags: [{ type: "costing/product-costing-schedule", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/product-costing-schedule`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -2105,6 +2122,16 @@ export type PostApiV1CostingCreditNotesByIdCancelApiArg = {
 export type GetApiV1CostingMaterialCostScheduleApiResponse =
   /** status 200 OK */ DomainEntitiesCostingMaterialCostScheduleDto;
 export type GetApiV1CostingMaterialCostScheduleApiArg = {
+  year?: number;
+  month?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CostingProductCostingScheduleApiResponse =
+  /** status 200 OK */ DomainEntitiesCostingProductCostingScheduleDto;
+export type GetApiV1CostingProductCostingScheduleApiArg = {
   year?: number;
   month?: number;
   /** The module this request falls under */
@@ -3241,6 +3268,55 @@ export type DomainEntitiesCostingMaterialCostScheduleDto = {
   lines?: DomainEntitiesCostingMaterialCostScheduleLineDto[] | null;
   topUps?: DomainEntitiesCostingMaterialCostScheduleTopUpDto[] | null;
 };
+export type DomainEntitiesCostingProductCostingLineDto = {
+  materialBatchId?: string | null;
+  materialId?: string;
+  materialName?: string | null;
+  materialCode?: string | null;
+  kind?: DomainEntitiesMaterialsMaterialKind;
+  batchNumber?: string | null;
+  usedQuantity?: number;
+  returnedQuantity?: number;
+  quantity?: number;
+  unit?: string | null;
+  unitCostUsd?: number | null;
+  totalUsd?: number | null;
+  notCosted?: string | null;
+  needsCost?: boolean;
+};
+export type DomainEntitiesCostingProductCostingProductDto = {
+  productId?: string | null;
+  productName?: string | null;
+  productCode?: string | null;
+  batchNumbers?: string[] | null;
+  rawUsd?: number;
+  packagingUsd?: number;
+  totalUsd?: number;
+  lines?: DomainEntitiesCostingProductCostingLineDto[] | null;
+};
+export type DomainEntitiesCostingProductCostingTopUpDto = {
+  landedCostId?: string;
+  invoiceCode?: string | null;
+  materialName?: string | null;
+  materialCode?: string | null;
+  kind?: DomainEntitiesMaterialsMaterialKind;
+  batchNumber?: string | null;
+  usedQuantity?: number;
+  unit?: string | null;
+  perUnitUsd?: number;
+  usedUsd?: number;
+};
+export type DomainEntitiesCostingProductCostingScheduleDto = {
+  year?: number;
+  month?: number;
+  rawUsd?: number;
+  packagingUsd?: number;
+  totalUsd?: number;
+  topUpUsd?: number;
+  linesToCost?: number;
+  products?: DomainEntitiesCostingProductCostingProductDto[] | null;
+  topUps?: DomainEntitiesCostingProductCostingTopUpDto[] | null;
+};
 export const {
   usePostApiV1CustomersMutation,
   useGetApiV1CustomersQuery,
@@ -3364,4 +3440,6 @@ export const {
   usePostApiV1CostingCreditNotesByIdCancelMutation,
   useGetApiV1CostingMaterialCostScheduleQuery,
   useLazyGetApiV1CostingMaterialCostScheduleQuery,
+  useGetApiV1CostingProductCostingScheduleQuery,
+  useLazyGetApiV1CostingProductCostingScheduleQuery,
 } = injectedRtkApi;

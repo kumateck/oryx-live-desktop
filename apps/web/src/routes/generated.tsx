@@ -298,6 +298,9 @@ export const routes: RouteObject[] = [
           { path: "pending", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/pending/page")).default }) }
           ] },
+          { path: "product-costing-schedule", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/product-costing-schedule/page")).default }) }
+          ] },
           { path: "revisions", Component: Outlet, children: [
             { path: ":id", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/revisions/[id]/page")).default }) }

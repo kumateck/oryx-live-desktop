@@ -57,6 +57,7 @@ export const generatedTagTypes = [
   "costing/material-cost-schedule",
   "costing/price-list",
   "costing/pricing-agreement",
+  "costing/product-costing-schedule",
   "country",
   "crm",
   "crm/production-order",
