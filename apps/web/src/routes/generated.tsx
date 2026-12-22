@@ -265,6 +265,9 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/agreements/[id]/page")).default }) }
             ] }
           ] },
+          { path: "batch-costs", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/batch-costs/page")).default }) }
+          ] },
           { path: "customer-orders", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/customer-orders/page")).default }) },
             { path: ":id", Component: Outlet, children: [
@@ -272,6 +275,12 @@ export const routes: RouteObject[] = [
             ] },
             { path: "approved", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/customer-orders/approved/page")).default }) }
+            ] }
+          ] },
+          { path: "landed-costs", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/landed-costs/page")).default }) },
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/landed-costs/[id]/page")).default }) }
             ] }
           ] },
           { path: "pending", Component: Outlet, children: [

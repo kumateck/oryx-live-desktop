@@ -231,7 +231,9 @@ export const navigationCatalog = [
         "path": "/finance/costing",
         "permissions": [
           "CanViewCostingPriceList",
-          "CanViewCommercialTransactions"
+          "CanViewCommercialTransactions",
+          "CanViewLandedCosts",
+          "CanViewMaterialBatchCosts"
         ]
       },
       {

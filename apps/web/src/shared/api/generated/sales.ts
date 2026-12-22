@@ -1013,6 +1013,161 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CostingLandedCostsPending: build.query<
+      GetApiV1CostingLandedCostsPendingApiResponse,
+      GetApiV1CostingLandedCostsPendingApiArg
+    >({
+      providesTags: [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs/pending`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1CostingLandedCosts: build.query<
+      GetApiV1CostingLandedCostsApiResponse,
+      GetApiV1CostingLandedCostsApiArg
+    >({
+      providesTags: [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CostingLandedCosts: build.mutation<
+      PostApiV1CostingLandedCostsApiResponse,
+      PostApiV1CostingLandedCostsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingLandedCostRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CostingLandedCostsById: build.query<
+      GetApiV1CostingLandedCostsByIdApiResponse,
+      GetApiV1CostingLandedCostsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "costing/landed-cost", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingLandedCostsPreview: build.mutation<
+      PostApiV1CostingLandedCostsPreviewApiResponse,
+      PostApiV1CostingLandedCostsPreviewApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs/preview`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingLandedCostRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingLandedCostsByIdTopUps: build.mutation<
+      PostApiV1CostingLandedCostsByIdTopUpsApiResponse,
+      PostApiV1CostingLandedCostsByIdTopUpsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/landed-cost", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs/${queryArg.id}/top-ups`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingPostLandedCostTopUpRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingLandedCostsByIdCancel: build.mutation<
+      PostApiV1CostingLandedCostsByIdCancelApiResponse,
+      PostApiV1CostingLandedCostsByIdCancelApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/landed-cost", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/landed-cost", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/landed-costs/${queryArg.id}/cancel`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingCancelLandedCostRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CostingMaterialBatchCosts: build.query<
+      GetApiV1CostingMaterialBatchCostsApiResponse,
+      GetApiV1CostingMaterialBatchCostsApiArg
+    >({
+      providesTags: [{ type: "costing/material-batch-cost", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/material-batch-costs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1CostingFreeZonesRates: build.query<
+      GetApiV1CostingFreeZonesRatesApiResponse,
+      GetApiV1CostingFreeZonesRatesApiArg
+    >({
+      providesTags: [{ type: "costing/free-zones-rate", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/free-zones-rates`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingFreeZonesRates: build.mutation<
+      PostApiV1CostingFreeZonesRatesApiResponse,
+      PostApiV1CostingFreeZonesRatesApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "costing/free-zones-rate", id: "LIST" }, { type: "costing", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/free-zones-rates`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingSetFreeZonesRateRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1651,6 +1806,102 @@ export type PostApiV1CommercialTransactionsByIdRecostApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesCommercialTransactionsCommercialTransactionStepRequest: DomainEntitiesCommercialTransactionsCommercialTransactionStepRequest;
+};
+export type GetApiV1CostingLandedCostsPendingApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingLandedCostPendingDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CostingLandedCostsPendingApiArg = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CostingLandedCostsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingLandedCostSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CostingLandedCostsApiArg = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CostingLandedCostsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1CostingLandedCostsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingLandedCostRequest: DomainEntitiesCostingLandedCostRequest;
+};
+export type GetApiV1CostingLandedCostsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesCostingLandedCostDetailDto;
+export type GetApiV1CostingLandedCostsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CostingLandedCostsPreviewApiResponse =
+  /** status 200 OK */ DomainEntitiesCostingLandedCostDetailDto;
+export type PostApiV1CostingLandedCostsPreviewApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingLandedCostRequest: DomainEntitiesCostingLandedCostRequest;
+};
+export type PostApiV1CostingLandedCostsByIdTopUpsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1CostingLandedCostsByIdTopUpsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingPostLandedCostTopUpRequest: DomainEntitiesCostingPostLandedCostTopUpRequest;
+};
+export type PostApiV1CostingLandedCostsByIdCancelApiResponse = void;
+export type PostApiV1CostingLandedCostsByIdCancelApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingCancelLandedCostRequest: DomainEntitiesCostingCancelLandedCostRequest;
+};
+export type GetApiV1CostingMaterialBatchCostsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingMaterialBatchCostDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CostingMaterialBatchCostsApiArg = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CostingFreeZonesRatesApiResponse =
+  /** status 200 OK */ DomainEntitiesCostingFreeZonesRateDto[];
+export type GetApiV1CostingFreeZonesRatesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CostingFreeZonesRatesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1CostingFreeZonesRatesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingSetFreeZonesRateRequest: DomainEntitiesCostingSetFreeZonesRateRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -2461,6 +2712,165 @@ export type DomainEntitiesCustomersCrmProductionProductDto = {
   halfBatch?: boolean;
   problem?: string | null;
 };
+export type DomainEntitiesCostingLandedCostPendingDto = {
+  shipmentInvoiceId?: string;
+  invoiceCode?: string | null;
+  supplierName?: string | null;
+  clearedAt?: string;
+  materials?: number;
+  suggestedFreight?: number;
+  suggestedInsurance?: number;
+  currency?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingLandedCostPendingDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCostingLandedCostPendingDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCostingConsignmentMode = 0 | 1;
+export type DomainEntitiesCostingLandedCostSummaryDto = {
+  id?: string;
+  invoiceCode?: string | null;
+  supplierName?: string | null;
+  mode?: DomainEntitiesCostingConsignmentMode;
+  clearedAt?: string;
+  costedAt?: string;
+  fobUsd?: number;
+  otherChargesUsd?: number;
+  pendingCharges?: number;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingLandedCostSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCostingLandedCostSummaryDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCostingLandedCostRequest = {
+  shipmentInvoiceId?: string;
+  mode?: DomainEntitiesCostingConsignmentMode;
+  containers?: number;
+  freight?: number;
+  insurance?: number;
+};
+export type DomainEntitiesCostingLandedCostLineDto = {
+  id?: string;
+  materialId?: string;
+  materialName?: string | null;
+  materialCode?: string | null;
+  quantity?: number;
+  unit?: string | null;
+  rateUsd?: number;
+  amountUsd?: number;
+  allocationUsd?: number;
+  allocationPerUnitUsd?: number;
+  unitCostUsd?: number;
+};
+export type DomainEntitiesCostingLandedCostChargeDto = {
+  description?: string | null;
+  amount?: number;
+  currency?: string | null;
+  rate?: number;
+  amountUsd?: number;
+  topUp?: boolean;
+};
+export type DomainEntitiesCostingLandedCostTopUpBatchDto = {
+  materialName?: string | null;
+  batchNumber?: string | null;
+  unit?: string | null;
+  onHandQuantity?: number;
+  usedQuantity?: number;
+  perUnitUsd?: number;
+  onHandUsd?: number;
+  usedUsd?: number;
+};
+export type DomainEntitiesCostingLandedCostTopUpDto = {
+  id?: string;
+  postedAt?: string;
+  month?: string;
+  amountUsd?: number;
+  onHandUsd?: number;
+  usedUsd?: number;
+  batches?: DomainEntitiesCostingLandedCostTopUpBatchDto[] | null;
+};
+export type DomainEntitiesCostingLandedCostDetailDto = {
+  id?: string;
+  invoiceCode?: string | null;
+  supplierName?: string | null;
+  mode?: DomainEntitiesCostingConsignmentMode;
+  clearedAt?: string;
+  costedAt?: string;
+  fobUsd?: number;
+  otherChargesUsd?: number;
+  pendingCharges?: number;
+  shipmentInvoiceId?: string;
+  containers?: number;
+  dollarRate?: number;
+  invoiceCurrency?: string | null;
+  invoiceRate?: number;
+  freight?: number;
+  insurance?: number;
+  freightInsuranceUsd?: number;
+  billingUsd?: number;
+  freeZonesUsd?: number;
+  version?: number;
+  costedBy?: string | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  lines?: DomainEntitiesCostingLandedCostLineDto[] | null;
+  charges?: DomainEntitiesCostingLandedCostChargeDto[] | null;
+  topUps?: DomainEntitiesCostingLandedCostTopUpDto[] | null;
+};
+export type DomainEntitiesCostingPostLandedCostTopUpRequest = {
+  version?: number;
+};
+export type DomainEntitiesCostingCancelLandedCostRequest = {
+  version?: number;
+  reason?: string | null;
+};
+export type DomainEntitiesCostingMaterialBatchCostDto = {
+  materialBatchId?: string;
+  batchNumber?: string | null;
+  materialId?: string;
+  materialName?: string | null;
+  materialCode?: string | null;
+  dateReceived?: string;
+  landedCostId?: string | null;
+  invoiceCode?: string | null;
+  unit?: string | null;
+  invoicePriceUsd?: number | null;
+  unitCostUsd?: number | null;
+  notCosted?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingMaterialBatchCostDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCostingMaterialBatchCostDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCostingFreeZonesRateDto = {
+  id?: string;
+  amountPerContainer?: number;
+  currency?: string | null;
+  effectiveDate?: string;
+};
+export type DomainEntitiesCostingSetFreeZonesRateRequest = {
+  amountPerContainer?: number;
+  currencyId?: string;
+  effectiveDate?: string;
+};
 export const {
   usePostApiV1CustomersMutation,
   useGetApiV1CustomersQuery,
@@ -2557,4 +2967,19 @@ export const {
   useGetApiV1CrmProductionOrdersMyDepartmentQuery,
   useLazyGetApiV1CrmProductionOrdersMyDepartmentQuery,
   usePostApiV1CommercialTransactionsByIdRecostMutation,
+  useGetApiV1CostingLandedCostsPendingQuery,
+  useLazyGetApiV1CostingLandedCostsPendingQuery,
+  useGetApiV1CostingLandedCostsQuery,
+  useLazyGetApiV1CostingLandedCostsQuery,
+  usePostApiV1CostingLandedCostsMutation,
+  useGetApiV1CostingLandedCostsByIdQuery,
+  useLazyGetApiV1CostingLandedCostsByIdQuery,
+  usePostApiV1CostingLandedCostsPreviewMutation,
+  usePostApiV1CostingLandedCostsByIdTopUpsMutation,
+  usePostApiV1CostingLandedCostsByIdCancelMutation,
+  useGetApiV1CostingMaterialBatchCostsQuery,
+  useLazyGetApiV1CostingMaterialBatchCostsQuery,
+  useGetApiV1CostingFreeZonesRatesQuery,
+  useLazyGetApiV1CostingFreeZonesRatesQuery,
+  usePostApiV1CostingFreeZonesRatesMutation,
 } = injectedRtkApi;
