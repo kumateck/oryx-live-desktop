@@ -73,7 +73,7 @@ const actionNumber = (value: string) => Number(value) as DomainEntitiesRoutesOpe
 
 /**
  * The request that replaces a product's procedure. Steps are numbered by position.
- * ATR links are retained so the server can select the destination product's matching stage when copying.
+ * An ATR must hold the receiving product's own analytical raw data; the server refuses any other.
  */
 export function toRoutesRequest(steps: readonly ProcedureStep[]): DomainEntitiesRoutesCreateRouteRequest[] {
   const parties = (step: ProcedureStep, kind: "user" | "role") => step.parties.filter((item) => item.kind === kind)
