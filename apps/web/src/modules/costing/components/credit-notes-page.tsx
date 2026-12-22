@@ -13,7 +13,6 @@ import { formatQuantityNumber } from "@/shared/units/quantity";
 import { useCreditNotesQuery } from "../api/credit-note-api";
 import { costingAudit } from "../lib/costing";
 import { creditNoteKeys, creditNotePath, creditNoteStatus, creditNoteStatusLabel, creditNoteSummarySchema, newCreditNotePath, statusViews, type CreditNoteSummary } from "../lib/credit-notes";
-import { CostingTabs } from "./costing-tabs";
 
 const column = dataTableColumns<CreditNoteSummary>();
 const columns = column.columns([
@@ -47,7 +46,6 @@ export function CreditNotesPage() {
         <p className="text-sm text-muted-foreground">Goods customers sent back, credited at the price they were invoiced.</p></div>
       <PermissionGuard require={creditNoteKeys.create}><Button size="sm" asChild><Link to={newCreditNotePath}><Plus />New credit note</Link></Button></PermissionGuard>
     </header>
-    <CostingTabs />
     <div role="group" aria-label="Status" className="flex flex-wrap gap-1">{statusViews.map((item) => <Button key={item.view} size="sm" variant={item === current ? "default" : "outline"} aria-pressed={item === current}
       onClick={() => setParams(item.status === null ? {} : { view: item.view }, { replace: true })}>{item.label}</Button>)}</div>
     <ServerDataTable label="Credit notes" columns={columns} rows={rows} getRowId={(row) => row.id}

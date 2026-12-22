@@ -40,12 +40,12 @@ function OrdersPanel({ customerId }: { customerId: string }) {
   </section>;
 }
 
-/** Everything about one customer: credit, commercial terms, contacts, quotations and orders. Negotiated prices are in Finance → Costing. */
+/** Everything about one customer: credit, commercial terms, contacts, quotations and orders. Negotiated prices are in Costing → Customer Agreements. */
 export function CustomerWorkspace() {
   const { id = "" } = useParams();
   const { has } = useAccess();
   const [params] = useSearchParams();
-  // The pricing tab moved to Finance → Costing; saved links to it open the customer's agreements there.
+  // The pricing tab moved to Costing → Customer Agreements; saved links to it open the customer's agreements there.
   const movedToCosting = params.get("tab") === "pricing" && Boolean(id);
   const query = useGetCustomerProfileQuery(id, { skip: !id || movedToCosting });
   const profile = useMemo(() => { const parsed = profileSchema.safeParse(query.data ?? null); return parsed.success ? parsed.data : null; }, [query.data]);

@@ -144,11 +144,21 @@ fgWarehouse.items.splice(approvedIndex, 0, { id: "fg-warehouse.products", label:
 const ownPasswordIndex = settings?.items.findIndex((item) => item.path === "/settings/change-password") ?? -1;
 if (!settings || ownPasswordIndex < 0) throw new Error("Change Password navigation entry is missing.");
 settings.items.splice(ownPasswordIndex + 1, 0, { id: "system-settings.change-user-password", label: "Change User Password", path: userPasswordsPath, accounts: [passwordAdminEmail] });
-// Costing (list prices and customer pricing agreements) is a Finance module in the desktop app.
-// It has its own permission, ManageCosting (Finance → Costing on the role permissions page).
 const finance = catalog.find((group) => group.id === "finance-and-cashflow");
 if (!finance) throw new Error("Finance navigation group is missing.");
-finance.items.push({ id: "finance-and-cashflow.costing", label: "Costing", path: "/finance/costing", permissions: ["CanViewCostingPriceList", "CanViewCommercialTransactions", "CanViewCreditNotes", "CanViewLandedCosts", "CanViewMaterialBatchCosts", "CanViewMaterialCostSchedule", "CanViewProductCostingSchedule"] });
+// Costing is its own module next to Finance: one entry per page, each shown by that page's own view key.
+// The pages keep their /finance/costing addresses, so saved links, approvals and notifications still open them.
+catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "costing", label: "Costing", items: [
+  { id: "costing.price-lists", label: "Price Lists", path: "/finance/costing", permissions: ["CanViewCostingPriceList"] },
+  { id: "costing.pending-packing-lists", label: "Pending Packing Lists", path: "/finance/costing/pending", permissions: ["CanViewCommercialTransactions"] },
+  { id: "costing.commercial-transactions", label: "Commercial Transactions", path: "/finance/costing/transactions", permissions: ["CanViewCommercialTransactions"] },
+  { id: "costing.credit-notes", label: "Credit Notes", path: "/finance/costing/credit-notes", permissions: ["CanViewCreditNotes"] },
+  { id: "costing.landed-costs", label: "Landed Costs", path: "/finance/costing/landed-costs", permissions: ["CanViewLandedCosts"] },
+  { id: "costing.batch-costs", label: "Batch Costs", path: "/finance/costing/batch-costs", permissions: ["CanViewMaterialBatchCosts"] },
+  { id: "costing.material-cost-schedule", label: "Material Cost Schedule", path: "/finance/costing/material-cost-schedule", permissions: ["CanViewMaterialCostSchedule"] },
+  { id: "costing.product-costing-schedule", label: "Product Costing Schedule", path: "/finance/costing/product-costing-schedule", permissions: ["CanViewProductCostingSchedule"] },
+  { id: "costing.customer-agreements", label: "Customer Agreements", path: "/finance/costing/agreements", permissions: ["ManageCosting"] },
+] });
 
 const productionPlanning = catalog.find((group) => group.id === "production-planning");
 if (!productionPlanning) throw new Error("Production Planning navigation group is missing.");

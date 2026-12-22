@@ -12,7 +12,6 @@ import { usePageSearch } from "@/shared/search/page-search";
 import { useLandedCostsQuery, usePendingLandedCostsQuery } from "../api/landed-cost-api";
 import { costingAudit } from "../lib/costing";
 import { costSummarySchema, dollars, landedCostKeys, landedCostPath, modeLabel, pendingCostSchema, type CostSummary, type PendingCost } from "../lib/landed-costs";
-import { CostingTabs } from "./costing-tabs";
 import { FreeZonesRateDialog } from "./free-zones-rate-dialog";
 import { PostLandedCostDialog } from "./post-landed-cost-dialog";
 
@@ -80,7 +79,6 @@ export function LandedCostsPage() {
         <p className="text-sm text-muted-foreground">What each material cost once it reached the factory, in US dollars.</p></div>
       <PermissionGuard require={landedCostKeys.setRate}><Button size="sm" variant="outline" onClick={() => setSettingFee(true)}><Settings2 />Free zones fee</Button></PermissionGuard>
     </header>
-    <CostingTabs />
     <div role="group" aria-label="Invoices" className="flex flex-wrap gap-1">
       <Button size="sm" variant={done ? "outline" : "default"} aria-pressed={!done} onClick={() => show("waiting")}>To cost</Button>
       <Button size="sm" variant={done ? "default" : "outline"} aria-pressed={done} onClick={() => show("costed")}>Costed</Button>

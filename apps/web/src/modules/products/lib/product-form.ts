@@ -35,7 +35,7 @@ export function toProductRequest(values: ProductFormValues): DomainEntitiesProdu
     division: values.division.value === "0" ? 0 : 1,
     baseQuantity: values.baseQuantity,
     fullBatchSize: values.fullBatchSize,
-    // No price: list prices are set in Finance → Costing, and the server keeps the current one.
+    // No price: list prices are set in Costing → Price Lists, and the server keeps the current one.
   };
 }
 

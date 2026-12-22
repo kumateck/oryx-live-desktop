@@ -42,7 +42,7 @@ function AgreementDetail({ id }: { id: string }) {
     <p>{query.error ? apiErrorMessage(query.error) : "The server did not return this agreement."}</p><div className="flex gap-2"><Button variant="outline" onClick={() => void query.refetch()}>Retry</Button><Button asChild><Link to={agreementsPath}>Customer agreements</Link></Button></div></section>;
   const title = `${agreement.productName ?? "Product"} for ${agreement.customerName ?? "customer"}`;
   return <article className="space-y-4">
-    <PageHeader title={title} crumbs={[{ label: "Costing", to: "/finance/costing" }, { label: "Customer agreements", to: agreementsPath }, { label: agreement.productName ?? "Agreement" }]}
+    <PageHeader title={title} crumbs={[{ label: "Customer agreements", to: agreementsPath }, { label: agreement.productName ?? "Agreement" }]}
       actions={<DropdownButton label="Actions" items={[
         { id: "edit", label: "Edit agreement", icon: Pencil, require: costingPermissions.manage, onSelect: () => setOpen("edit") },
         { id: "remove", label: "Remove agreement", icon: Trash2, destructive: true, separated: true, require: costingPermissions.manage, onSelect: () => setOpen("remove") },
