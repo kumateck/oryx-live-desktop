@@ -1,6 +1,6 @@
 import type { DomainEntitiesNotificationsNotificationType } from "@/shared/api/generated/settings";
 export const approvalRoutedEvent = 36;
-export const eventValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, approvalRoutedEvent] as const;
+export const eventValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, approvalRoutedEvent, 37] as const;
 export type EventType = DomainEntitiesNotificationsNotificationType;
 export const eventLabels: Record<EventType, string> = {
   0: "Production stage changed", 1: "Shift assigned", 2: "Shipment arrived", 3: "Material above maximum stock",
@@ -11,5 +11,5 @@ export const eventLabels: Record<EventType, string> = {
   23: "Shift roster needs attention", 24: "Shift swap needs a decision",
   25: "Training is running out", 26: "Batch step exception", 27: "Shift handed over", 28: "Contract or probation is ending", 29: "Someone is leaving", 30: "Document rejected", 31: "Record waiting for review", 32: "Record returned for correction",
   33: "R&D test waits for QC", 34: "Draft from R&D", 35: "R&D work",
-  [approvalRoutedEvent]: "Approval assigned",
+  [approvalRoutedEvent]: "Approval assigned", 37: "Product ATR needed",
 };

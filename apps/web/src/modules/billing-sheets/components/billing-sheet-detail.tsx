@@ -31,7 +31,7 @@ import { PayChargesDialog } from "./pay-charges-dialog";
 
 const charge = dataTableColumns<BillingCharge>();
 const chargeColumns = charge.columns([
-  charge.accessor("name", { header: "Charge", cell: ({ row }) => <span className="break-words font-medium">{row.original.name}</span> }),
+  charge.accessor("name", { header: "Charge", cell: ({ row }) => <span className="break-words font-medium">{row.original.name}{row.original.topUpOn ? <span className="block text-xs font-normal text-muted-foreground">Top-up added {formatDate(row.original.topUpOn)}</span> : null}</span> }),
   charge.accessor("amount", { header: "Amount", size: 200, cell: ({ row }) => row.original.currency ? formatMoney(row.original.amount, row.original.currency) : <span>{formatMoney(row.original.amount, null)} <span className="text-xs text-destructive">no currency</span></span> }),
   charge.display({ id: "state", header: "Payment", size: 240, cell: ({ row }) => <ChargeStateBadge charge={row.original} /> }),
 ]);

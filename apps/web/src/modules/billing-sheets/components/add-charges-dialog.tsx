@@ -12,13 +12,13 @@ import { audit } from "../lib/billing-access";
 import { addChargesSchema, type AddChargesValues, type BillingSheet } from "../schemas/billing-schema";
 import { ChargesEditor, emptyCharge } from "./charges-editor";
 
-/** Adds charges that came up after the sheet was approved. Charges already on the sheet are not offered again. */
+/** Adds charges to a sheet. Once it is approved they are top-ups, so a charge already on it can come again; before that it cannot. */
 export function AddChargesDialog({ sheet, onClose }: { sheet: BillingSheet; onClose: () => void }) {
   const collections = useBillingCollections("charges");
   const [add, adding] = usePostApiV1ProcurementBillingSheetChargeByBillingSheetIdMutation();
   const [message, setMessage] = useState("");
   const taken = useMemo(() => new Set(sheet.charges.map((charge) => charge.name.toLowerCase())), [sheet.charges]);
-  const offered = useMemo(() => collections.charges.filter((charge) => !taken.has(charge.label.toLowerCase())), [collections.charges, taken]);
+  const offered = useMemo(() => sheet.approved ? collections.charges : collections.charges.filter((charge) => !taken.has(charge.label.toLowerCase())), [collections.charges, sheet.approved, taken]);
   const currency = useMemo(() => collections.currencies.find((item) => item.value === (sheet.charges[0]?.currencyId ?? sheet.supplier?.currencyId)) ?? null, [collections.currencies, sheet]);
   const form = useForm<AddChargesValues>({ resolver: zodResolver(addChargesSchema), defaultValues: { currency: null, charges: [emptyCharge()] } });
   // Read here so the dialog re-renders, and its fields show their messages, when validation fails.
@@ -35,7 +35,7 @@ export function AddChargesDialog({ sheet, onClose }: { sheet: BillingSheet; onCl
 
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-3xl">
-      <DialogHeader><DialogTitle>Add charges · {sheet.code}</DialogTitle><DialogDescription>The shipment cannot be cleared until every charge on its billing sheet is paid.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Add charges · {sheet.code}</DialogTitle><DialogDescription>{sheet.approved ? "These are recorded as a top-up. Costing shares them over the materials on the invoice. " : ""}The shipment cannot be cleared until every charge on its billing sheet is paid.</DialogDescription></DialogHeader>
       <FormProvider {...form}><form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-3">
           {collections.error ? <p role="alert" className="text-sm text-destructive">{collections.error}</p> : null}
