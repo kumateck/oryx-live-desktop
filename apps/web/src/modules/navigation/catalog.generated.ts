@@ -232,6 +232,7 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewCostingPriceList",
           "CanViewCommercialTransactions",
+          "CanViewCreditNotes",
           "CanViewLandedCosts",
           "CanViewMaterialBatchCosts"
         ]
