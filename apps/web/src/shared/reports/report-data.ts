@@ -1,3 +1,4 @@
+import { formatMonthYear } from "@/shared/format/dates";
 import type { QuantityOrigin } from "@/shared/units/quantity";
 /**
  * A quantity in the unit the server sent it in (usually the smallest of its family, such as mg).
@@ -18,6 +19,8 @@ export const reportDate = (value: string | null | undefined): string | null => {
   if (!value) return null; const date = new Date(value); if (!Number.isFinite(date.getTime())) return value;
   return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(date);
 };
+/** Batch manufacturing and expiry dates are month and year, never a day. */
+export const reportMonth = (value: string | null | undefined): string | null => formatMonthYear(value);
 /** A quantity cell. Report values from the server are calculated unless a person typed them (order quantities, master data). */
 export const reportQuantity = (value: number | null | undefined, unit: string | null | undefined, origin: QuantityOrigin = "calculated"): ReportQuantity | null =>
   value == null || !Number.isFinite(value) ? null : { quantity: value, unit: unit?.trim() ?? "", origin };

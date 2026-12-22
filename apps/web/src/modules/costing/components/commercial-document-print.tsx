@@ -16,7 +16,7 @@ const columns: readonly PrintColumn<CommercialLine>[] = [
   { id: "pl", header: "PL Ref", cell: (row) => row.packingListReference, width: "13%" },
   { id: "product", header: "Product", cell: (row) => <>{row.productName}<br /><small>{row.productCode}</small></>, width: "22%" },
   { id: "packing", header: "Packing style", cell: (row) => row.packingStyle, width: "14%" },
-  { id: "batches", header: "Batches", cell: (row) => row.batches.map((batch) => `${batch.batchNumber ?? ""} (exp. ${formatDate(batch.expiryDate) ?? "–"})`).join(", "), width: "17%" },
+  { id: "batches", header: "Batches", cell: (row) => row.batches.map((batch) => `${batch.batchNumber ?? ""} (exp. ${formatMonthYear(batch.expiryDate) ?? "–"})`).join(", "), width: "17%" },
   { id: "packs", header: "Packs", cell: (row) => formatQuantityNumber(row.packs, "entered"), align: "right", width: "7%" },
   { id: "price", header: "Price per pack", cell: (row) => `${linePrice(row)}${row.discountPercent > 0 ? ` less ${row.discountPercent}%` : ""}`, align: "right", width: "11%" },
   { id: "amount", header: "Amount", cell: (row) => row.amount === null ? "–" : linePrice({ ...row, unitPrice: row.amount }), align: "right", width: "12%" },

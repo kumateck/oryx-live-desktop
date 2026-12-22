@@ -1,4 +1,4 @@
-import { reportDate, reportSheet } from "@/shared/reports/report-data";
+import { reportDate, reportMonth, reportSheet } from "@/shared/reports/report-data";
 import { formatQuantityNumber, toLargestUnit } from "@/shared/units/quantity";
 import type { IssuedBmrReport } from "../schemas/issued-bmr";
 
@@ -7,8 +7,8 @@ export function issuedBmrSheets(report: Pick<IssuedBmrReport, "rows">) {
     { label: "Issued date", read: (item) => reportDate(item.issuedAt) },
     { label: "Issued by", read: (item) => item.issuedByName ?? "Not recorded" },
     { label: "Batch number", read: (item) => item.batchNumber },
-    { label: "Manufacturing date", read: (item) => reportDate(item.manufacturingDate) },
-    { label: "Expiry date", read: (item) => reportDate(item.expiryDate) },
+    { label: "Manufacturing date", read: (item) => reportMonth(item.manufacturingDate) },
+    { label: "Expiry date", read: (item) => reportMonth(item.expiryDate) },
     { label: "Batch size", read: (item) => item.batchUnit ? toLargestUnit(item.batchQuantity, item.batchUnit)?.text
       : `${formatQuantityNumber(item.batchQuantity, "entered")} (unit unavailable)` },
     { label: "Product name", read: (item) => item.productName },
