@@ -12,17 +12,36 @@ export async function createReportWorkbook(book: ReportBook, actor: string | nul
   const names = new Set(["report information"]);
   for (const sheet of book.sheets) {
     const name = worksheetName(sheet.name, names);
-    const page = workbook.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+    const grouped = sheet.columnGroups; const top = grouped ? 2 : 1;
+    const page = workbook.addWorksheet(name, { views: [{ state: "frozen", ySplit: top }] });
     page.columns = sheet.columns.map((header, column) => ({ header, key: String(column), width: Math.min(42, Math.max(16, header.length + 3)) }));
+    if (grouped) {
+      // The first row holds the shared headings, merged over their columns; the second the column names.
+      page.addRow(grouped.flatMap((group) => group.labels));
+      let first = 1;
+      for (const group of grouped) {
+        const last = first + group.labels.length - 1;
+        for (let column = first; column <= last; column++) page.getCell(1, column).value = column === first ? group.label : null;
+        if (group.label && last > first) page.mergeCells(1, first, 1, last);
+        first = last + 1;
+      }
+    }
     for (const row of sheet.rows) {
+      if (row.heading) {
+        const line = page.addRow([row.cells[0]]); page.mergeCells(line.number, 1, line.number, sheet.columns.length);
+        line.font = { bold: row.heading === "section" };
+        continue;
+      }
       // Quantities stay numbers in their largest unit, formatted with that unit as on screen.
       const quantities = row.cells.map((cell) => isReportQuantity(cell) ? reportQuantityExcel(cell) : null);
       const added = page.addRow(row.cells.map((cell, column) => quantities[column]?.value ?? (isReportQuantity(cell) ? null : cell)));
+      // A plain count in a grouped sheet reads as on paper: thousands separated, and a dash for none.
+      if (grouped) row.cells.forEach((cell, column) => { if (typeof cell === "number") added.getCell(column + 1).numFmt = '#,##0.####;-#,##0.####;"-"'; });
       quantities.forEach((quantity, column) => { if (quantity?.numFmt) added.getCell(column + 1).numFmt = quantity.numFmt; });
     }
-    page.getRow(1).font = { bold: true };
-    page.getRow(1).alignment = { vertical: "middle", wrapText: true };
-    page.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: Math.max(1, sheet.columns.length) } };
+    for (let header = 1; header <= top; header++) { page.getRow(header).font = { bold: true }; page.getRow(header).alignment = { vertical: "middle", wrapText: true }; }
+    // Section headings sit between the rows, so filtering a grouped sheet would hide them.
+    if (!grouped) page.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: Math.max(1, sheet.columns.length) } };
     page.eachRow((row) => { row.alignment = { vertical: "top", wrapText: true }; });
   }
   const bytes = await workbook.xlsx.writeBuffer();

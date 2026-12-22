@@ -2024,6 +2024,41 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getFinishedGoodsDashboard: build.query<
+      GetFinishedGoodsDashboardApiResponse,
+      GetFinishedGoodsDashboardApiArg
+    >({
+      providesTags: [{ type: "report/finished-goods-dashboard", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/finished-goods-dashboard`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          startDate: queryArg.startDate,
+          endDate: queryArg.endDate,
+        },
+      }),
+    }),
+    getFinishedGoodsTransfersByDepartment: build.query<
+      GetFinishedGoodsTransfersByDepartmentApiResponse,
+      GetFinishedGoodsTransfersByDepartmentApiArg
+    >({
+      providesTags: [{ type: "report/finished-goods-transfers-by-department", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/finished-goods-transfers-by-department`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+          departmentId: queryArg.departmentId,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3299,6 +3334,27 @@ export type GetSupplierDirectoryReportApiArg = {
 export type GetManufacturerDirectoryReportApiResponse =
   /** status 200 OK */ DomainEntitiesReportsProcurementManufacturerDirectoryRow[];
 export type GetManufacturerDirectoryReportApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetFinishedGoodsDashboardApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDashboardDto;
+export type GetFinishedGoodsDashboardApiArg = {
+  startDate?: string;
+  endDate?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetFinishedGoodsTransfersByDepartmentApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransfersByDepartmentReportDto;
+export type GetFinishedGoodsTransfersByDepartmentApiArg = {
+  year: number;
+  month: number;
+  departmentId?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -5893,6 +5949,126 @@ export type DomainEntitiesReportsProcurementManufacturerDirectoryRow = {
   approvedOn?: string | null;
   validUntil?: string | null;
 };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentTransferDto =
+  {
+    departmentId?: string | null;
+    departmentName?: string | null;
+    productId?: string;
+    productCode?: string | null;
+    productName?: string | null;
+    productPackingId?: string | null;
+    packingStyle?: string | null;
+    packsPerShipper?: number | null;
+    batches?: number;
+    transfers?: number;
+    transferred?: number;
+    received?: number;
+    sentBack?: number;
+    notReceived?: number;
+    awaitingReceipt?: number;
+    resent?: number;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentStockDto =
+  {
+    departmentId?: string | null;
+    departmentName?: string | null;
+    products?: number;
+    batches?: number;
+    onHand?: number;
+    reserved?: number;
+    available?: number;
+    shippers?: number;
+    loose?: number;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDashboardDto =
+  {
+    generatedAt?: string;
+    transfersAwaitingReceipt?: number;
+    packsAwaitingReceipt?: number;
+    oldestAwaitingReceiptDays?: number;
+    repackagingOpen?: number;
+    packsToRepackage?: number;
+    packingListsToCost?: number;
+    ordersToDocument?: number;
+    ordersToCostAgain?: number;
+    ordersAwaitingApproval?: number;
+    ordersToSend?: number;
+    ordersAwaitingCustomerPo?: number;
+    ordersReadyToLoad?: number;
+    waybillsToDispatch?: number;
+    waybillsInTransit?: number;
+    dispatchedPacks?: number;
+    unconvertedTransfers?: number;
+    transfers?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentTransferDto[]
+      | null;
+    stock?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentStockDto[]
+      | null;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsReportCustomerDto =
+  {
+    id?: string;
+    name?: string | null;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsCustomerLoadingDto =
+  {
+    customerId?: string;
+    firstLoadedAt?: string;
+    lastLoadedAt?: string;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsMonthSection =
+  0 | 1 | 2;
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsCustomerPacksDto =
+  {
+    customerId?: string;
+    packs?: number;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsMonthRowDto =
+  {
+    section?: DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsMonthSection;
+    productId?: string;
+    productCode?: string | null;
+    productName?: string | null;
+    productPackingId?: string | null;
+    packingStyle?: string | null;
+    packsPerShipper?: number | null;
+    batches?: number;
+    packs?: number;
+    loaded?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsCustomerPacksDto[]
+      | null;
+    otherChanges?: number;
+    warehouse?: number;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentMonthDto =
+  {
+    departmentId?: string | null;
+    departmentName?: string | null;
+    firstReceivedAt?: string | null;
+    lastReceivedAt?: string | null;
+    loadings?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsCustomerLoadingDto[]
+      | null;
+    rows?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsMonthRowDto[]
+      | null;
+  };
+export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransfersByDepartmentReportDto =
+  {
+    year?: number;
+    month?: number;
+    departmentId?: string | null;
+    departmentName?: string | null;
+    generatedAt?: string;
+    unconvertedTransfers?: number;
+    customers?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsReportCustomerDto[]
+      | null;
+    departments?:
+      | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentMonthDto[]
+      | null;
+  };
 export const {
   useGetProductionReadinessReportQuery,
   useLazyGetProductionReadinessReportQuery,
@@ -6116,4 +6292,8 @@ export const {
   useLazyGetSupplierDirectoryReportQuery,
   useGetManufacturerDirectoryReportQuery,
   useLazyGetManufacturerDirectoryReportQuery,
+  useGetFinishedGoodsDashboardQuery,
+  useLazyGetFinishedGoodsDashboardQuery,
+  useGetFinishedGoodsTransfersByDepartmentQuery,
+  useLazyGetFinishedGoodsTransfersByDepartmentQuery,
 } = injectedRtkApi;

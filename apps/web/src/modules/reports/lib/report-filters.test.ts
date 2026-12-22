@@ -28,7 +28,7 @@ describe("report selection contracts", () => {
   // The server takes one department or product for these reports; every other optional choice is a multiselect.
   const singleOptional = new Set([`${ReportKey.CurrentStock}:department`, `${ReportKey.ExpiredStock}:department`,
     `${ReportKey.StockIssued}:department`, `${ReportKey.StockIssued}:product`, `${ReportKey.ProductionMonthly}:department`,
-    `${ReportKey.ScheduleSummary}:department`, `${ReportKey.BatchValue}:department`]);
+    `${ReportKey.ScheduleSummary}:department`, `${ReportKey.BatchValue}:department`, `${ReportKey.DepartmentTransfers}:department`]);
   it("preserves optional multiselects and explicit stock department single selectors", () => {
     const reportKeys = Object.values(ReportKey).filter((key) => typeof key === "number");
     const catalogKeys = reportCatalog.map(({ key }) => key);
