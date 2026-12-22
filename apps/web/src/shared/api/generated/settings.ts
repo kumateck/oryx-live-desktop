@@ -1389,7 +1389,8 @@ export type DomainEntitiesNotificationsNotificationType =
   | 33
   | 34
   | 35
-  | 36;
+  | 36
+  | 37;
 export type DomainEntitiesAlertsAlertType = 0 | 1;
 export type DomainEntitiesAlertsCreateAlertRequest = {
   title?: string | null;

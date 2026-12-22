@@ -265,6 +265,18 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/agreements/[id]/page")).default }) }
             ] }
           ] },
+          { path: "batch-costs", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/batch-costs/page")).default }) }
+          ] },
+          { path: "credit-notes", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/credit-notes/page")).default }) },
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/credit-notes/[id]/page")).default }) }
+            ] },
+            { path: "new", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/credit-notes/new/page")).default }) }
+            ] }
+          ] },
           { path: "customer-orders", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/customer-orders/page")).default }) },
             { path: ":id", Component: Outlet, children: [
@@ -274,8 +286,20 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/customer-orders/approved/page")).default }) }
             ] }
           ] },
+          { path: "landed-costs", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/landed-costs/page")).default }) },
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/landed-costs/[id]/page")).default }) }
+            ] }
+          ] },
+          { path: "material-cost-schedule", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/material-cost-schedule/page")).default }) }
+          ] },
           { path: "pending", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/pending/page")).default }) }
+          ] },
+          { path: "product-costing-schedule", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance/costing/product-costing-schedule/page")).default }) }
           ] },
           { path: "revisions", Component: Outlet, children: [
             { path: ":id", Component: Outlet, children: [

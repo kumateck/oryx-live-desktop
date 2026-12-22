@@ -504,6 +504,40 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ProductByProductIdProcedureAtrMatches: build.query<
+      GetApiV1ProductByProductIdProcedureAtrMatchesApiResponse,
+      GetApiV1ProductByProductIdProcedureAtrMatchesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "product", id: queryArg.productId }],
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/procedure-atr-matches`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          sourceArdIds: queryArg.sourceArdIds,
+        },
+      }),
+    }),
+    postApiV1ProductByProductIdProcedureAtrRequests: build.mutation<
+      PostApiV1ProductByProductIdProcedureAtrRequestsApiResponse,
+      PostApiV1ProductByProductIdProcedureAtrRequestsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "product", id: "LIST" }, { type: "product", id: queryArg.productId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/procedure-atr-requests`,
+        method: "POST",
+        body: queryArg.domainEntitiesRoutesRequestProcedureAtrRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          context: queryArg.context,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -816,6 +850,26 @@ export type GetApiV1ProductByProductIdPackingHistoryQaApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type GetApiV1ProductByProductIdProcedureAtrMatchesApiResponse =
+  /** status 200 OK */ DomainEntitiesRoutesProcedureAtrMatchDto[];
+export type GetApiV1ProductByProductIdProcedureAtrMatchesApiArg = {
+  productId: string;
+  sourceArdIds?: string[];
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1ProductByProductIdProcedureAtrRequestsApiResponse = void;
+export type PostApiV1ProductByProductIdProcedureAtrRequestsApiArg = {
+  productId: string;
+  context?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesRoutesRequestProcedureAtrRequest: DomainEntitiesRoutesRequestProcedureAtrRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -8718,6 +8772,18 @@ export type DomainEntitiesProductsProductPackingRevisionDto = {
   changedAt?: string;
   reason?: string | null;
 };
+export type DomainEntitiesRoutesProcedureAtrMatchStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesRoutesProcedureAtrMatchDto = {
+  sourceArdId?: string;
+  status?: DomainEntitiesRoutesProcedureAtrMatchStatus;
+  stage?: DomainEntitiesAnalyticalTestRequestsTestStage;
+  analysisType?: DomainEntitiesQualityRoutinesAnalysisType;
+  ardId?: string | null;
+  stpNumber?: string | null;
+};
+export type DomainEntitiesRoutesRequestProcedureAtrRequest = {
+  sourceArdIds?: string[] | null;
+};
 export const {
   usePostApiV1ProductMutation,
   useGetApiV1ProductQuery,
@@ -8767,4 +8833,7 @@ export const {
   useLazyGetApiV1ProductByProductIdPackingHistoryProductionQuery,
   useGetApiV1ProductByProductIdPackingHistoryQaQuery,
   useLazyGetApiV1ProductByProductIdPackingHistoryQaQuery,
+  useGetApiV1ProductByProductIdProcedureAtrMatchesQuery,
+  useLazyGetApiV1ProductByProductIdProcedureAtrMatchesQuery,
+  usePostApiV1ProductByProductIdProcedureAtrRequestsMutation,
 } = injectedRtkApi;

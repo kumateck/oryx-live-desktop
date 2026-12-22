@@ -12,7 +12,7 @@ const sheet = z.object({
   containerNumber: text, numberOfPackages: text, packageDescription: text, containerPackageStyle: z.object({ id: z.string().nullish(), name: text }).nullish(),
   supplier: z.unknown(), invoice: z.unknown(),
   charges: z.array(z.object({ id: z.string().nullish(), charge: z.object({ name: text }).nullish(), currency: z.object({ id: z.string().nullish(), symbol: text, name: text }).nullish(),
-    amount, paid: z.boolean().nullish(), paymentStatus: z.number().nullish() })).nullish(),
+    amount, paid: z.boolean().nullish(), paymentStatus: z.number().nullish(), addedAt: z.string().nullish(), isTopUp: z.boolean().nullish() })).nullish(),
   balances: z.array(z.object({ currencySymbol: text, currencyName: text, documentTotal: amount, amountPaid: amount, outstandingBalance: amount })).nullish(),
   attachments: z.array(z.object({ id: z.string().nullish(), name: text, link: text })).nullish(),
   createdBy: z.object({ firstName: text, lastName: text, department: z.object({ name: text }).nullish() }).nullish(),
@@ -32,7 +32,7 @@ function read(entry: z.infer<typeof sheet>) {
     packageStyle: entry.containerPackageStyle?.id ? { id: entry.containerPackageStyle.id, name: entry.containerPackageStyle.name ?? "Unnamed style" } : null,
     supplier: supplier.success ? supplier.data : null, invoice: invoice.success ? invoice.data : null, invoiceId: reference.success ? reference.data?.id ?? null : null, invoiceCode: reference.success ? reference.data?.code ?? null : null, invoiceDate: reference.success ? reference.data?.createdAt ?? null : null,
     charges: (entry.charges ?? []).flatMap((charge) => charge.id ? [{ id: charge.id, name: charge.charge?.name ?? "Unnamed charge", amount: charge.amount, currencyId: charge.currency?.id ?? null,
-      currency: charge.currency?.symbol ?? charge.currency?.name ?? null, paid: charge.paid === true, paymentStatus: charge.paymentStatus ?? null }] : []),
+      currency: charge.currency?.symbol ?? charge.currency?.name ?? null, paid: charge.paid === true, paymentStatus: charge.paymentStatus ?? null, topUpOn: charge.isTopUp ? charge.addedAt ?? null : null }] : []),
     balances: (entry.balances ?? []).map((balance) => ({ currency: balance.currencySymbol ?? balance.currencyName, total: balance.documentTotal, paid: balance.amountPaid, outstanding: balance.outstandingBalance })),
     preparedBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null, preparedByDepartment: entry.createdBy?.department?.name ?? null,
     attachments: (entry.attachments ?? []).map((file, index) => ({ id: file.id ?? `file-${index}`, name: file.name ?? "Unnamed file", link: file.link })) };

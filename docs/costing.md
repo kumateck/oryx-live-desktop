@@ -9,9 +9,54 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Revision and its pack prices | `/finance/costing/revisions/:id` | `CanViewCostingPriceList` |
 | Pending packing lists | `/finance/costing/pending` | `CanViewCommercialTransactions` |
 | Commercial transactions | `/finance/costing/transactions` | `CanViewCommercialTransactions` |
+| Credit notes | `/finance/costing/credit-notes` and `/:id` | `CanViewCreditNotes` |
+| New credit note | `/finance/costing/credit-notes/new` | `CanCreateCreditNote` |
+| Landed costs: invoices to cost and costed (`?view=costed`) | `/finance/costing/landed-costs` and `/:id` | `CanViewLandedCosts` |
+| Batch costs | `/finance/costing/batch-costs` | `CanViewMaterialBatchCosts` |
+| Material cost schedule (`?month=2026-12`) | `/finance/costing/material-cost-schedule` | `CanViewMaterialCostSchedule` |
+| Product costing schedule (`?month=2026-12`) | `/finance/costing/product-costing-schedule` | `CanViewProductCostingSchedule` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
-The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists.
+The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a credit note, landed cost, batch cost or schedule key is sent to that view.
+
+## Credit notes (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/credit-notes.md`.
+
+- **New credit note** (`CanCreateCreditNote`) asks for the customer, the number of the waybill the goods came back on, and the returned batches. Only batches that were sent to the customer can be chosen. The price is the one on their invoice, after any discount, and is never typed.
+- Each batch is a **Sales return**, which is credited, or **Re-work**, which is not. A batch added twice is split between the two. The two together cannot exceed what the customer received less what is already on another credit note.
+- The page of a credit note shows it as it prints, in the client's layout. Batches of the same product, style, invoice, price and type share one row. **Approve** (`CanApproveCreditNote`) signs it as the manager and gives it its number; **Reject** (`CanRejectCreditNote`) and **Cancel credit note** (`CanCancelCreditNote`) need a reason.
+- The number, such as `001/12/26`, is the count, month and year of approval. There is one count for the company, starting again at 001 each January. A cancelled note keeps its number.
+- Waiting credit notes are listed in My pending approvals and open on this page.
+
+## Material cost schedule (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/material-cost-schedule.md`.
+
+- One month at a time, chosen with the month and year picker and kept in the address. It lists the raw materials costed in the month, then the packaging materials, by batch, in the columns of the costing team's own sheet, with a total for each kind.
+- An invoice belongs to the month Costing costed it. Top-ups are listed apart, in the month they were shared. The amounts of a closed month do not change.
+- A quantity without a batch says **Not in stock records yet**. When invoices cleared or arrived by the end of the month are still to be costed, the page and the print say so.
+- **Print** opens the same schedule in the shared print preview. Viewing and printing use `CanViewMaterialCostSchedule`.
+
+## Product costing schedule (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/product-costing-schedule.md`.
+
+- One month at a time, kept in the address. Each product has its raw material, packaging and total cost; opening it lists the material batches used, the leftovers returned, the net quantity and the cost price. Materials only: no labour or overheads.
+- A material without a cost says **Not costed** and why, never zero, and the page and the print say how many lines the totals leave out.
+- Top-ups for material already used are listed apart, in the month they were shared, and are not split by product.
+- **Print** opens every product with its materials. Viewing and printing use `CanViewProductCostingSchedule`.
+
+## Landed costs and batch costs (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/landed-cost.md`. All costs are in US dollars.
+
+- **To cost** lists supplier invoices whose shipment is cleared and whose billing sheet is approved. **Cost invoice** (`CanPostLandedCost`) asks for sea or air, the containers for sea, freight and insurance. It shows the worked-out cost first; only the figures shown can be posted, and changing an entry asks for them again.
+- A **Local** invoice is listed once its goods have arrived. It costs its invoice price alone, at the rate of the arrival day, so nothing is asked for: no tax, delivery or top-up.
+- **Costed** opens the cost of one invoice, its charges and top-ups. **Share top-up** (`CanPostLandedCostTopUp`) appears when charges were added to the billing sheet later. **Cancel cost** (`CanCancelLandedCost`) needs a reason and works only in the month the cost was posted.
+- **Free zones fee** (`CanSetFreeZonesRate`) sets the fee per sea container from a date on. It must be set before the first sea consignment is costed. An air consignment's fee is a charge on its billing sheet.
+- **Batch costs** finds the unit cost of a material batch by batch number. A batch without one says **Not costed** and why, never zero.
+- On an approved billing sheet, **Add charges** records top-ups: a charge already on the sheet can be added again, and the sheet shows the date it was added.
 
 ## Pending packing lists and commercial transactions (2026-12-20)
 

@@ -2837,6 +2837,8 @@ export type DomainEntitiesPurchaseOrdersBillingSheetChargeDto = {
   amount?: number;
   paid?: boolean;
   paymentStatus?: DomainEntitiesPaymentsPaymentStatus;
+  addedAt?: string | null;
+  isTopUp?: boolean;
 };
 export type DomainEntitiesBasePackageStyleDto = {
   id?: string;
