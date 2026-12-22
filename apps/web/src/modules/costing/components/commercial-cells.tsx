@@ -1,4 +1,4 @@
-import { formatDate } from "@/shared/format/dates";
+import { formatMonthYear } from "@/shared/format/dates";
 import { formatQuantityNumber } from "@/shared/units/quantity";
 import { priceIn } from "../lib/costing";
 import type { CommercialLine, CurrencyTotal } from "../lib/commercial-transactions";
@@ -10,7 +10,7 @@ export function ProductsAndBatches({ lines }: { lines: readonly CommercialLine[]
   return <ul className="space-y-1.5">{lines.map((line) => <li key={`${line.productId}|${line.productPackingId}`}>
     <p className="font-medium">{line.productName}<span className="font-normal text-muted-foreground"> · {line.packingStyle}</span></p>
     <p className="text-xs text-muted-foreground">{line.batches.map((batch) =>
-      `${batch.batchNumber ?? "Batch"} (${formatQuantityNumber(batch.packs, "entered")}${batch.expiryDate ? `, exp. ${formatDate(batch.expiryDate)}` : ""})`).join(" · ")}</p>
+      `${batch.batchNumber ?? "Batch"} (${formatQuantityNumber(batch.packs, "entered")}${batch.expiryDate ? `, exp. ${formatMonthYear(batch.expiryDate)}` : ""})`).join(" · ")}</p>
   </li>)}</ul>;
 }
 
