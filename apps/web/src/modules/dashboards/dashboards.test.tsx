@@ -17,7 +17,8 @@ import { ApiProvider } from "../../shared/api/api-provider";
 import { SessionProvider } from "../../shared/auth/session-provider";
 import { compactNumber, plural } from "../../shared/dashboard/report-values";
 import { forgetSession, rememberSession, stubBackend } from "../../test/backend";
-import { pendingTransfers as fgtnPendingTransfers, totalOr } from "./fgtn-dashboard";
+import { periodDays } from "./lib/finished-goods";
+import { formatShippers } from "@/shared/packing/packs";
 import { expiringSoon, utilisationTone } from "./inventory-command-center";
 import { attendanceRate, attendanceShare, genderTotals, hrDepartments } from "./lib/hr-kpis";
 import { bmrRelease, returnTone, scheduleFulfilment, yieldPerformance } from "./lib/production-kpis";
@@ -45,8 +46,6 @@ it("works out the production, finished goods and HR figures", () => {
   expect(scheduleFulfilment({ newScheduleCount: 1, inProgressScheduleCount: 1, delayedScheduleCount: 1, completedScheduleCount: 6, cancelledScheduleCount: 1 })).toBe(60);
   expect([scheduleFulfilment(null), bmrRelease([{ totalBmrs: 8, issued: 6 }]).rate, yieldPerformance([{ expectedYield: 200, actualQuantityPacked: 190, batchCount: 3 }])]).toEqual([0, 75, { batches: 3, rate: 95 }]);
   expect([returnTone(20), returnTone(6), returnTone(1)]).toEqual(["danger", "warning", "success"]);
-  expect([totalOr(0, 2, 3), totalOr(9, 2, 3)]).toEqual([5, 9]);
-  expect(fgtnPendingTransfers({ stockTransfers: { incoming: { inProgressCount: 1, approvedCount: 2 }, outgoing: { inProgressCount: 3, approvedCount: 4 } } })).toBe(10);
   // No attendance recorded is not the same as nobody present.
   expect([attendanceShare(null), attendanceShare({ numberOfPresentEmployees: 3, numberOfAbsentEmployees: 1 })]).toEqual([null, 75]);
   expect([genderTotals([{ totalMale: 6, totalFemale: 4 }]).femaleShare, attendanceRate([{ present: 9, expectedTotal: 10 }, { present: 0, expectedTotal: 0 }])]).toEqual([40, 90]);
@@ -68,12 +67,10 @@ const reports: Record<string, unknown> = {
   "/api/v1/report/warehouse-kpi/freshness": [{ source: "Warehouse Master", recordCount: 4, lastChangedAt: "2026-09-30T10:00:00Z" }],
   "/api/v1/report/warehouse/inventory-valuation-summary": [{ warehouse: "Raw store", totalValue: "2500000.50" }, { warehouse: "Beta store", totalValue: "1000" }],
   "/api/v1/report/warehouse/slow-moving-inventory": [{ material: "Lactose", materialCode: "RM-2", batchNo: "B-9", warehouse: "Raw store", daysSinceLastMove: 120, estValue: 800 }],
-  "/api/v1/report/fgtn/dashboard-kpi": { totalCustomers: 14, productCount: { totalProducts: 0, betaProducts: 3, nonBetaProducts: 5 }, productionOrders: { totalProductionOrders: 9, pendingProductionOrders: 4, partialPackingReady: 3, fullPackingReady: 2 },
-    finishedGoodsTransferNotes: { totalFgtnTransferNotes: 6, pendingTransferNote: 1, acceptedTransferNote: 5 }, inventorySummary: [{ uom: "packs", availableQuantity: 1200, batchCount: 7 }], dispatchPipeline: { total: 4, awaitingArrival: 3, arrived: 1 } },
-  "/api/v1/report/kpi/fgtn-pending-approval": [{ fromDepartment: "Tablet", pendingApproval: 2, approved: 5, averageAgingDays: 1.5 }],
-  "/api/v1/report/kpi/production-order-delivery-status": [{ statusName: "Open", orderCount: 9, allocatedCount: 4, loaded: 2, delivered: 1 }],
-  "/api/v1/report/warehouse-dashboard": { stockTransfers: { incoming: { inProgressCount: 1, approvedCount: 2 }, outgoing: { inProgressCount: 0, approvedCount: 1 } } },
-  "/api/v1/report/product-stock-summary": [{ productName: "Paracetamol 500", productCode: "P-1", productionDepartment: "Tablet", warehouse: "FG store", numberOfBatches: 3, totalQuantity: 900, uomName: "packs" }],
+  "/api/v1/report/finished-goods-dashboard": { transfersAwaitingReceipt: 2, packsAwaitingReceipt: 5230, oldestAwaitingReceiptDays: 3, repackagingOpen: 1, packsToRepackage: 250, packingListsToCost: 2, ordersReadyToLoad: 1, waybillsToDispatch: 1, dispatchedPacks: 800, unconvertedTransfers: 1,
+    transfers: [{ departmentId: "d1", departmentName: "Tablets", batches: 1, transfers: 1, sentBack: 0, notReceived: 0, resent: 0, productId: "p1", productCode: "P-1", productName: "Paracetamol 500", packsPerShipper: 100, transferred: 5230, received: 0, awaitingReceipt: 5230 },
+      { departmentId: "d1", departmentName: "Tablets", batches: 1, transfers: 1, sentBack: 0, notReceived: 0, resent: 0, productId: "p2", productCode: "P-2", productName: "Ibuprofen 400", packsPerShipper: 24, transferred: 1010, received: 1010, awaitingReceipt: 0 }],
+    stock: [{ departmentId: "d1", departmentName: "Tablets", products: 2, batches: 3, onHand: 5000, reserved: 1000, available: 4000, shippers: 50, loose: 0 }] },
   "/api/v1/report/production-dashboard": { requisitionReport: { newRequisitionsCount: 1, pendingRequisitionsCount: 2, sourcedRequisitionsCount: 3, completedRequisitionsCount: 4 },
     productionScheduleReport: { newScheduleCount: 1, inProgressScheduleCount: 1, delayedScheduleCount: 1, completedScheduleCount: 6, cancelledScheduleCount: 1 }, stockTransferReport: { inProgressCount: 2, approvedCount: 1, issuedCount: 5, rejectedCount: 0 },
     materialsBelowReorderLevel: [{ materialName: "Gelatin", materialCode: "RM-7", currentQuantity: 2_000_000, reOrderLevel: 9_000_000, uomSymbol: "mg" }] },
@@ -156,19 +153,30 @@ it("keeps the cards it could load when one report fails, and says which could no
   expect(card("Reorder alerts").getByRole("button", { name: "Retry" })).toBeTruthy();
 });
 
-it("shows finished goods, making up a total the server left at zero from its parts", async () => {
-  const calls = open("/fgtn-dashbord");
-  expect(await screen.findByText("1,200 packs")).toBeTruthy();
-  const products = screen.getByRole("link", { name: /Products/ });
-  expect([within(products).getByText("8"), products.getAttribute("href")]).toEqual([expect.anything(), "/warehouse/approved-products"]);
-  expect(screen.getByText("3 awaiting arrival · 1 arrived")).toBeTruthy();
-  expect(card("Approvals by department").getByText(/5 approved · 1\.5 days average/)).toBeTruthy();
-  expect(card("Stock by department").getByText("Paracetamol 500")).toBeTruthy();
-  // This month: the report's own filter is 2, and the KPI reports get the month's dates.
-  expect(query(calls, "/api/v1/report/fgtn/dashboard-kpi")[0]?.get("dateFilter")).toBe("2");
-  expect(query(calls, "/api/v1/report/kpi/fgtn-pending-approval")[0]?.get("startDate")).toBeTruthy();
+it("shows finished goods by step, period and department, linking only to pages the user can open", async () => {
+  const calls = open("/fgtn-dashbord", { permissions: ["CanViewFgtnDashboard", "CanViewFgtn"] });
+  expect(await screen.findByText("5,230 packs · oldest 3 days")).toBeTruthy();
+  expect(screen.getByRole("link", { name: /Transfers to receive/ }).getAttribute("href")).toBe("/warehouse/finished-goods-transfer-notes");
+  expect(screen.queryByRole("link", { name: /Orders ready to load/ })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Monthly report/ })).toBeNull();
+  // 5,230 packs of 100 and 1,010 of 24 are added as shippers product by product.
+  const tablets = within(card("Transferred by department").getByRole("row", { name: /Tablets/ }));
+  expect(tablets.getByText("6,240")).toBeTruthy();
+  expect(tablets.getByText(formatShippers({ shippers: 94, loose: 32 }))).toBeTruthy();
+  expect(card("Transferred by department").getByText(/1 left out/)).toBeTruthy();
+  expect(card("Stock by department").getByText("4,000")).toBeTruthy();
+  const last = () => query(calls, "/api/v1/report/finished-goods-dashboard").at(-1);
+  expect(last()?.get("startDate")).toMatch(/^\d{4}-\d{2}-01$/);
   await userEvent.click(screen.getByRole("button", { name: "All" }));
-  await waitFor(() => expect([query(calls, "/api/v1/report/fgtn/dashboard-kpi").at(-1)?.get("dateFilter"), query(calls, "/api/v1/report/warehouse-dashboard").at(-1)?.get("filter"), query(calls, "/api/v1/report/kpi/fgtn-pending-approval").at(-1)?.get("startDate")]).toEqual(["0", "3", null]));
+  await waitFor(() => expect([last()?.get("startDate"), last()?.get("endDate")]).toEqual([null, null]));
+});
+
+it("asks for finished goods periods as plain days", () => {
+  const now = new Date(2027, 0, 3, 23, 30); // a Sunday
+  expect(periodDays("week", now)).toEqual({ startDate: "2026-12-28", endDate: "2027-01-03" });
+  expect(periodDays("month", now)).toEqual({ startDate: "2027-01-01", endDate: "2027-01-03" });
+  expect(periodDays("last", now)).toEqual({ startDate: "2026-12-01", endDate: "2026-12-31" });
+  expect(periodDays("all", now)).toEqual({});
 });
 
 it("shows production health with output ranked and return rates flagged", async () => {

@@ -65,6 +65,23 @@ packed figures, not zero.
 batch against a stock requisition (the bin card lines, with AR number), and extra packing issues. Filters: department,
 product, batch number and optional issue dates.
 
+## Monthly finished goods report
+
+The finished goods department's month, one page per production department (`GET report/finished-goods-transfers-by-department`, `CanViewFinishedGoodsTransferByDepartmentReport`). Choose a month, and a department for that department's page alone. Quantities are packs, also shown as shippers and loose packs.
+
+- **Received:** packs accepted into stock, in the month the store received them. Each customer has its own columns, and Warehouse is what was still in the finished goods stock at the end of the month.
+- **Earlier products in stock or loaded in the month:** stock received before the month. Packs is what the store held when the month started.
+- The Warehouse column of a page adds up to the department's finished goods stock at the end of the month. It is worked back from today's stock.
+- **Repackaged shippers received again:** kept apart, because their batch is already listed.
+- Goods count as gone when they are loaded. A withdrawn loading puts them back in the warehouse.
+- **Corrections** appears only when stock was adjusted or damaged while loading: packs + corrections = loaded + warehouse.
+- Every customer loaded in the last twelve months has columns, so the pages of one month match.
+- A page has only the sections its department needs. Transfers whose packing style does not say how many units fill a pack are left out and counted in a warning.
+
+When every department is shown, each has its own tab with its own Export and Print buttons, and its file carries the department's name. The buttons at the top export or print all of them together, one Excel sheet per department. Sheets become tabs when all of them set `ownReport`.
+
+Sheets with `columnGroups` show every column under shared headings on screen, in print and in Excel (`shared/reports/grouped-report-table.tsx`).
+
 ## Specifications
 
 `/reports/specifications` has Product, Raw material and Packaging material tabs, each shown with that kind's existing

@@ -46,3 +46,7 @@ sidebar shows it for. Nothing was added to the backend.
 - On QC, someone in a production department sees the inspection backlog of their own department; the
   department select is locked and the department list is not requested.
 - Tiles link to the list they count where that list exists in the desktop.
+
+## Finished goods
+
+The finished goods dashboard reads one endpoint, `GET report/finished-goods-dashboard`. "Waiting now", customer orders by step and stock are as of now; the transfer and dispatch figures follow the period. Periods are sent as plain start and end days. A tile links to its page only for people who can open that page.
