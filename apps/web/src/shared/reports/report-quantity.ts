@@ -8,6 +8,9 @@ export function reportQuantityText(cell: ReportQuantity): string {
   return toLargestUnit(cell.quantity, cell.unit, cell.origin)?.text ?? String(cell.quantity);
 }
 
+export const showReportCell = (value: ReportCell | undefined) => value == null ? "–" : typeof value === "boolean" ? value ? "Yes" : "No"
+  : isReportQuantity(value) ? reportQuantityText(value) : String(value);
+
 /**
  * The quantity as an Excel cell: the number in its largest unit, formatted to show exactly what the
  * screen shows ("100 kg") while staying a number. An amount too small to show stays text ("< 0.0001 g").
