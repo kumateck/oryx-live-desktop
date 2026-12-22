@@ -1168,6 +1168,118 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CostingCreditNotes: build.query<
+      GetApiV1CostingCreditNotesApiResponse,
+      GetApiV1CostingCreditNotesApiArg
+    >({
+      providesTags: [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CostingCreditNotes: build.mutation<
+      PostApiV1CostingCreditNotesApiResponse,
+      PostApiV1CostingCreditNotesApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingCreateCreditNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CostingCreditNotesById: build.query<
+      GetApiV1CostingCreditNotesByIdApiResponse,
+      GetApiV1CostingCreditNotesByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "costing/credit-note", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CostingCreditNotesSoldBatches: build.query<
+      GetApiV1CostingCreditNotesSoldBatchesApiResponse,
+      GetApiV1CostingCreditNotesSoldBatchesApiArg
+    >({
+      providesTags: [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes/sold-batches`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CostingCreditNotesByIdApprove: build.mutation<
+      PostApiV1CostingCreditNotesByIdApproveApiResponse,
+      PostApiV1CostingCreditNotesByIdApproveApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/credit-note", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes/${queryArg.id}/approve`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingDecideCreditNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingCreditNotesByIdReject: build.mutation<
+      PostApiV1CostingCreditNotesByIdRejectApiResponse,
+      PostApiV1CostingCreditNotesByIdRejectApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/credit-note", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes/${queryArg.id}/reject`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingDecideCreditNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1CostingCreditNotesByIdCancel: build.mutation<
+      PostApiV1CostingCreditNotesByIdCancelApiResponse,
+      PostApiV1CostingCreditNotesByIdCancelApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "costing/credit-note", id: "LIST" }, { type: "costing", id: "LIST" }, { type: "costing/credit-note", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/costing/credit-notes/${queryArg.id}/cancel`,
+        method: "POST",
+        body: queryArg.domainEntitiesCostingCancelCreditNoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1902,6 +2014,76 @@ export type PostApiV1CostingFreeZonesRatesApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesCostingSetFreeZonesRateRequest: DomainEntitiesCostingSetFreeZonesRateRequest;
+};
+export type GetApiV1CostingCreditNotesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingCreditNoteSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CostingCreditNotesApiArg = {
+  status?: DomainEntitiesCostingCreditNoteStatus;
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CostingCreditNotesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1CostingCreditNotesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingCreateCreditNoteRequest: DomainEntitiesCostingCreateCreditNoteRequest;
+};
+export type GetApiV1CostingCreditNotesByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesCostingCreditNoteDetailDto;
+export type GetApiV1CostingCreditNotesByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CostingCreditNotesSoldBatchesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingSoldBatchDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CostingCreditNotesSoldBatchesApiArg = {
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CostingCreditNotesByIdApproveApiResponse = void;
+export type PostApiV1CostingCreditNotesByIdApproveApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingDecideCreditNoteRequest: DomainEntitiesCostingDecideCreditNoteRequest;
+};
+export type PostApiV1CostingCreditNotesByIdRejectApiResponse = void;
+export type PostApiV1CostingCreditNotesByIdRejectApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingDecideCreditNoteRequest: DomainEntitiesCostingDecideCreditNoteRequest;
+};
+export type PostApiV1CostingCreditNotesByIdCancelApiResponse = void;
+export type PostApiV1CostingCreditNotesByIdCancelApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesCostingCancelCreditNoteRequest: DomainEntitiesCostingCancelCreditNoteRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -2871,6 +3053,117 @@ export type DomainEntitiesCostingSetFreeZonesRateRequest = {
   currencyId?: string;
   effectiveDate?: string;
 };
+export type DomainEntitiesCostingCreditNoteStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesCostingCreditNoteSummaryDto = {
+  id?: string;
+  number?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  waybillNumbers?: string | null;
+  status?: DomainEntitiesCostingCreditNoteStatus;
+  currency?: string | null;
+  totalQuantity?: number;
+  totalAmount?: number;
+  createdAt?: string;
+  createdBy?: string | null;
+  approvedAt?: string | null;
+  version?: number;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingCreditNoteSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCostingCreditNoteSummaryDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCostingCreditNoteType = 0 | 1;
+export type DomainEntitiesCostingCreditNoteUnit = 0 | 1;
+export type DomainEntitiesCostingCreateCreditNoteLineRequest = {
+  packingListId?: string;
+  transferNoteId?: string;
+  type?: DomainEntitiesCostingCreditNoteType;
+  unit?: DomainEntitiesCostingCreditNoteUnit;
+  quantity?: number;
+};
+export type DomainEntitiesCostingCreateCreditNoteRequest = {
+  customerId?: string;
+  waybillNumbers?: string | null;
+  lines?: DomainEntitiesCostingCreateCreditNoteLineRequest[] | null;
+};
+export type DomainEntitiesCostingCreditNoteLineDto = {
+  id?: string;
+  type?: DomainEntitiesCostingCreditNoteType;
+  unit?: DomainEntitiesCostingCreditNoteUnit;
+  productId?: string;
+  productPackingId?: string | null;
+  batchNumber?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  invoiceNumber?: string | null;
+  invoicedAt?: string | null;
+  quantity?: number;
+  unitPrice?: number;
+  amount?: number;
+};
+export type DomainEntitiesCostingCreditNoteDetailDto = {
+  id?: string;
+  number?: string | null;
+  customerId?: string;
+  customerName?: string | null;
+  waybillNumbers?: string | null;
+  status?: DomainEntitiesCostingCreditNoteStatus;
+  currency?: string | null;
+  totalQuantity?: number;
+  totalAmount?: number;
+  createdAt?: string;
+  createdBy?: string | null;
+  approvedAt?: string | null;
+  version?: number;
+  customerAddress?: string | null;
+  rejectedAt?: string | null;
+  rejectionReason?: string | null;
+  cancelledAt?: string | null;
+  cancellationReason?: string | null;
+  lines?: DomainEntitiesCostingCreditNoteLineDto[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
+};
+export type DomainEntitiesCostingSoldBatchDto = {
+  packingListId?: string;
+  transferNoteId?: string;
+  productId?: string;
+  productPackingId?: string | null;
+  batchNumber?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  invoiceNumber?: string | null;
+  invoicedAt?: string | null;
+  unitPrice?: number | null;
+  currencyId?: string | null;
+  currency?: string | null;
+  soldPacks?: number;
+  creditedPacks?: number;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesCostingSoldBatchDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesCostingSoldBatchDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesCostingDecideCreditNoteRequest = {
+  version?: number;
+  comments?: string | null;
+};
+export type DomainEntitiesCostingCancelCreditNoteRequest = {
+  version?: number;
+  reason?: string | null;
+};
 export const {
   usePostApiV1CustomersMutation,
   useGetApiV1CustomersQuery,
@@ -2982,4 +3275,14 @@ export const {
   useGetApiV1CostingFreeZonesRatesQuery,
   useLazyGetApiV1CostingFreeZonesRatesQuery,
   usePostApiV1CostingFreeZonesRatesMutation,
+  useGetApiV1CostingCreditNotesQuery,
+  useLazyGetApiV1CostingCreditNotesQuery,
+  usePostApiV1CostingCreditNotesMutation,
+  useGetApiV1CostingCreditNotesByIdQuery,
+  useLazyGetApiV1CostingCreditNotesByIdQuery,
+  useGetApiV1CostingCreditNotesSoldBatchesQuery,
+  useLazyGetApiV1CostingCreditNotesSoldBatchesQuery,
+  usePostApiV1CostingCreditNotesByIdApproveMutation,
+  usePostApiV1CostingCreditNotesByIdRejectMutation,
+  usePostApiV1CostingCreditNotesByIdCancelMutation,
 } = injectedRtkApi;

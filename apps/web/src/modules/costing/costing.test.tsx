@@ -63,7 +63,7 @@ it("shows prices in their own currency, knows when an agreement applies, and val
 
 it("lives under Finance with its own ManageCosting permission, and is closed to roles without it", () => {
   const finance = navigationCatalog.find((group) => group.id === "finance-and-cashflow");
-  expect(finance?.items.find((item) => item.path === "/finance/costing")?.permissions).toEqual(["CanViewCostingPriceList", "CanViewCommercialTransactions", "CanViewLandedCosts", "CanViewMaterialBatchCosts"]);
+  expect(finance?.items.find((item) => item.path === "/finance/costing")?.permissions).toEqual(["CanViewCostingPriceList", "CanViewCommercialTransactions", "CanViewCreditNotes", "CanViewLandedCosts", "CanViewMaterialBatchCosts"]);
   for (const path of ["/finance/costing/agreements", "/finance/costing/agreements/ag-1"])
     expect(routeAccessRule(modules, path)).toEqual({ kind: "all", permissions: ["ManageCosting"] });
   // Customer contracts alone no longer opens costing.
