@@ -22,8 +22,8 @@ import { audit, orderPermissions, packingProblems, startingPacks, type BatchPick
 import { batchesSchema, type ApprovedBatch, type ProductionOrder } from "../schemas/order-schema";
 
 /**
- * Builds a packing list for an order: for each product still to be packed, the approved batches the packs come
- * from and how many from each. Nothing is taken from stock until the list is saved.
+ * Builds a packing list for an order: for each ordered product, the approved batches the packs come from and how many
+ * from each. It can hold more or fewer packs than were ordered; only the stock limits it. Nothing is taken from stock until the list is saved.
  */
 /** Packs as the store counts them: "12 shippers · 40 loose". Without a shipper size everything is loose. */
 const asCount = (packs: number, perShipper: number) => countText({ ...shipperSplit(packs, perShipper), units: 0 });
@@ -48,7 +48,7 @@ export function PackingListDialog({ order, editing, onClose }: { order: Producti
   const heldByNote = useMemo(() => held(editing?.lines ?? [], (line) => line.noteId), [editing]);
   // When editing, the list's own packs count as still to pack and as free in their batches again.
   const open = useMemo(() => order.lines.flatMap((line) => { const mine = heldByLine.get(`${line.productId}|${line.packingId ?? ""}`) ?? 0;
-    return line.productId && (mine > 0 || (!line.complete && line.remaining > 0)) ? [{ ...line, remaining: line.remaining + mine, fulfilled: line.fulfilled - mine }] : []; }), [order.lines, heldByLine]);
+    return line.productId && (mine > 0 || line.ordered > 0) ? [{ ...line, remaining: line.remaining + mine, fulfilled: line.fulfilled - mine }] : []; }), [order.lines, heldByLine]);
   const [loadBatches, loading] = useLazyGetApiV1ProductionScheduleApprovedProductsProductByProductIdQuery();
   const [create, creating] = usePostApiV1ProductionOrdersAllocateMutation();
   const [update, updating] = usePutApiV1ProductionOrdersAllocateByAllocateProductionOrderIdMutation();
@@ -77,7 +77,7 @@ export function PackingListDialog({ order, editing, onClose }: { order: Producti
     if (!batch || !line) return;
     if (picks.some((pick) => pick.lineKey === line.key && pick.noteId === noteId)) { setProblems([`Batch ${batch.batchNumber ?? "–"} is already on the list for ${line.productName}.`]); return; }
     const packs = startingPacks(line, batch, picks);
-    if (packs <= 0) { setProblems([`${line.productName} already has all the packs it needs on the list, or batch ${batch.batchNumber ?? "–"} has none left.`]); return; }
+    if (batch.free - picks.filter((pick) => pick.noteId === noteId).reduce((sum, pick) => sum + pick.packs, 0) <= 0) { setProblems([`Batch ${batch.batchNumber ?? "–"} has no packs left.`]); return; }
     setKnown((current) => new Map(current).set(noteId, batch));
     setPicks((current) => [...current, { key: `${line.key}|${noteId}`, lineKey: line.key, noteId, ...shipperSplit(packs, batch.perShipper), packs }]);
     setProblems([]);
@@ -109,7 +109,7 @@ export function PackingListDialog({ order, editing, onClose }: { order: Producti
   const submit = async () => {
     if (!await form.trigger()) return;
     const denied = permission.check(); if (denied) { setProblems([denied]); return; }
-    const found = packingProblems(picks, open, known);
+    const found = packingProblems(picks, known);
     setProblems(found);
     if (found.length > 0) return;
     // This dialog has no draft step: what it saves goes for approval and on to Costing, as it always has.
@@ -131,9 +131,9 @@ export function PackingListDialog({ order, editing, onClose }: { order: Producti
       <DialogBody className="space-y-4">
         <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm"><caption className="sr-only">Still to pack</caption>
           <thead><tr className="border-b text-left text-xs text-muted-foreground"><th scope="col" className="py-1.5 font-medium">Product</th><th scope="col" className="py-1.5 font-medium">Packing</th><th scope="col" className="py-1.5 text-right font-medium">Ordered</th><th scope="col" className="py-1.5 text-right font-medium">Packed</th><th scope="col" className="py-1.5 text-right font-medium">Still to pack</th><th scope="col" className="py-1.5 text-right font-medium">On this list</th></tr></thead>
-          <tbody>{open.length === 0 ? <tr><td colSpan={6} className="py-3 text-center text-muted-foreground">Every product on this order is packed.</td></tr> : open.map((item) => { const listed = picks.filter((pick) => pick.lineKey === item.key).reduce((sum, pick) => sum + pick.packs, 0);
+          <tbody>{open.length === 0 ? <tr><td colSpan={6} className="py-3 text-center text-muted-foreground">This order has no products to pack.</td></tr> : open.map((item) => { const listed = picks.filter((pick) => pick.lineKey === item.key).reduce((sum, pick) => sum + pick.packs, 0);
             return <tr key={item.key} className="border-b last:border-0"><td className="py-1.5 break-words">{item.productName}</td><td className="py-1.5">{item.packing ?? "–"}</td><td className="py-1.5 text-right">{asCount(item.ordered, item.perShipper)}</td>
-              <td className="py-1.5 text-right">{asCount(item.fulfilled, item.perShipper)}</td><td className="py-1.5 text-right font-medium">{asCount(item.remaining, item.perShipper)}</td><td className={listed > item.remaining ? "py-1.5 text-right font-medium text-destructive" : "py-1.5 text-right"}>{asCount(listed, item.perShipper)}</td></tr>; })}</tbody></table></div>
+              <td className="py-1.5 text-right">{asCount(item.fulfilled, item.perShipper)}</td><td className="py-1.5 text-right font-medium">{asCount(item.remaining, item.perShipper)}</td><td className="py-1.5 text-right">{asCount(listed, item.perShipper)}{listed > item.remaining ? <span className="block text-xs text-muted-foreground">{(listed - item.remaining).toLocaleString()} more than ordered</span> : null}</td></tr>; })}</tbody></table></div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="space-y-1.5"><Label htmlFor="packing-product">Product</Label>
             <Select value={lineKey} onValueChange={(value) => void chooseLine(value)} disabled={busy || open.length === 0}><SelectTrigger id="packing-product" className="w-full"><SelectValue placeholder="Select a product" /></SelectTrigger>

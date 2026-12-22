@@ -32,6 +32,7 @@ const injectedRtkApi = api.injectEndpoints({
           pageSize: queryArg.pageSize,
           searchQuery: queryArg.searchQuery,
           status: queryArg.status,
+          batchManufacturingRecordId: queryArg.batchManufacturingRecordId,
         },
       }),
     }),
@@ -1862,6 +1863,7 @@ export type GetApiV1QaAnalyticalTestsApiArg = {
   pageSize?: number;
   searchQuery?: string;
   status?: DomainEntitiesAnalyticalTestRequestsAnalyticalTestStatus;
+  batchManufacturingRecordId?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */

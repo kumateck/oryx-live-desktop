@@ -35,10 +35,11 @@ These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. T
   - A rejected CT shows its reason. Costing uses **Cost again** or cancels it.
 - **Approved to customer orders** lists the approved CTs, with the customer PO number and date.
 - **The approval document** (`/finance/costing/customer-orders/:id`, `CanViewProformaInvoice` and `CanViewCommercialTransactions`) shows:
-  - the PFI, invoice, send and reconciliation details, and the PO file;
-  - the packing lists and priced lines.
+  - the status, a progress line (priced, PFI and invoice, documents approved, sent, customer PO matched, approved) with each date and person;
+  - the customer, value, packs, customer PO with its file, and when the documents were sent;
+  - the documents as tabs, drawn as they print: the **invoice** first (`CanViewInvoice`; without it the PFI is first), then the PFI, the packing lists, and the priced lines with earlier versions. Each document tab has its own Print button. The open tab is kept in `?document=`.
 
-  **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) apply while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order (PFI, invoice and packing lists)*. It always waits for a person.
+  **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) are buttons beside the title while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order (PFI, invoice and packing lists)*. It always waits for a person.
 
 ## One Price List Master (2026-12-20)
 

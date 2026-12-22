@@ -48,6 +48,10 @@ export function ScheduleLine({ form, index, options, onRemove, planning = false,
   ], [index, loadProducts, markets, styleOptions, productId, packing.isFetching]);
 
   const facts = options.facts(productId);
+  const { loadFacts } = options;
+  const productLabel = product?.label;
+  const factsMissing = !facts;
+  useEffect(() => { if (productId && productLabel && factsMissing) void loadFacts([{ value: productId, label: productLabel }]); }, [productId, productLabel, factsMissing, loadFacts]);
   const quantity = batchQuantity(facts, sizeType?.value);
   const batches = typeof count === "number" && Number.isInteger(count) && count > 0 ? count : null;
   // The forecast needs to know what is being made and how much of it.
@@ -64,7 +68,9 @@ export function ScheduleLine({ form, index, options, onRemove, planning = false,
     </div>
     <FormWizard form={form} fields={fields} className="md:grid-cols-2 xl:grid-cols-6" />
     {planning && onAddLines ? <BatchPlanControl form={form} index={index} onAddLines={onAddLines} /> : null}
-    {productId ? <p className="text-xs text-muted-foreground">{quantity === null
+    {product ? <p className="text-xs text-muted-foreground">{!facts
+      ? options.unread.has(product.value) ? <span className="text-destructive">This product's batch size could not be read. <Button type="button" size="xs" variant="ghost" onClick={() => void loadFacts([product])}>Retry</Button></span> : "Reading the batch size…"
+      : quantity === null
       ? <span className="text-destructive">This product has no full batch size, so it cannot be scheduled. Set it on the product first.</span>
       : <>Each batch: {toLargestUnit(quantity, facts?.unit, "calculated")?.text ?? quantity}{batches && batches > 1 ? ` · ${batches} batches: ${toLargestUnit(quantity * batches, facts?.unit, "calculated")?.text ?? quantity * batches}` : ""}</>}</p> : null}
     {forecast ? <ForecastDialog request={forecast} onClose={() => setForecast(null)} /> : null}

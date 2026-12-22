@@ -60,6 +60,7 @@ export const reportEntries: readonly ReportEntry[] = [
   single("department-product-list", "products", K.QualityProducts, "Department product list"),
   paired("product-stock", "products", "Product stock", "Finished product quantities by warehouse and department, down to batch and expiry.", K.ProductStockSummary, K.ProductStockDetail),
   paired("finished-goods-transfers", "products", "Finished goods transfers", "Transferred quantities and batches, with packing, dates and acceptance.", K.TransferSummary, K.TransferDetail),
+  single("monthly-finished-goods", "products", K.DepartmentTransfers),
   single("invoiced-products", "products", K.InvoicedProducts, "Invoiced products"),
   single("store-items", "stores", K.StoreItems),
   single("store-stock", "stores", K.StoreStock),

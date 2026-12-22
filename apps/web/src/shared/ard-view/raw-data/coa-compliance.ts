@@ -2,6 +2,7 @@ import { certificateReportedResults, hasCoaReporting } from "./coa-reporting";
 import { QuestionType, sanitizeNumber, sanitizeString } from "@/shared/ard-view/legacy";
 import {
   CertificateOfAnalysisComplies,
+  FormFieldDto,
   FormResponseDto,
   FormSectionDto,
 } from "@/shared/ard-view/dto";
@@ -125,6 +126,16 @@ export const inferCompliance = (specification: string, result: string) => {
   return { complies: false, isCertain: false };
 };
 
+// Answers that describe how a test was done, not its result. The certificate does not show them as results,
+// so a number in one, such as an instrument reading or a reference, must not be compared with the specification.
+const supportingTypes: readonly number[] = [QuestionType.Datepicker, QuestionType.FileUpload, QuestionType.Signature, QuestionType.Reference,
+  QuestionType.Specification, QuestionType.Equipment, QuestionType.Table, QuestionType.Instrument];
+
+const isSupporting = (field: FormFieldDto, response: FormResponseDto) => {
+  const type = field.question?.type ?? response.formField?.question?.type;
+  return type !== null && type !== undefined && supportingTypes.includes(sanitizeNumber(type));
+};
+
 const getFieldResult = (response: FormResponseDto, section: FormSectionDto) => {
   const questionType = sanitizeNumber(response.formField?.question?.type);
   if (questionType !== sanitizeNumber(QuestionType.Formula)) {
@@ -146,9 +157,12 @@ const getFieldResult = (response: FormResponseDto, section: FormSectionDto) => {
   );
   const compact = getCompactFormulaEvaluations(
     response.value,
-    sanitizeString(templateField?.question?.options?.[0]?.name),
+    sanitizeString((response.formField?.formulaConfigurationHash ? response.formField.question?.options?.[0]?.name : templateField?.question?.options?.[0]?.name)),
   );
-  return compact.average !== null ? String(compact.average) : response.value;
+  if (compact.average !== null) return String(compact.average);
+  // Without an average the certificate lists every sample, so every sample is checked. The saved worksheet text is
+  // never compared: its first number is an input, which failed every "not less than" limit.
+  return compact.entries.flatMap((entry) => entry.result === null ? [] : [String(entry.result)]);
 };
 
 export const buildCoaCompliancePayload = (
@@ -162,7 +176,7 @@ export const buildCoaCompliancePayload = (
     if (!formSectionId) return [];
     const fieldResults = (section.fields ?? []).flatMap((field) => {
       const response = field.id ? responseMap.get(field.id) : undefined;
-      if (!response) return [];
+      if (!response || isSupporting(field, response)) return [];
       if (hasCoaReporting(response)) {
         if (response.coaReportingError) return [{ complies: false, isCertain: false }];
         return certificateReportedResults(response.coaReportedResults ?? []).map(result => result.converted
@@ -170,7 +184,8 @@ export const buildCoaCompliancePayload = (
           : inferCompliance(sanitizeString(section.description), result.displayValue ?? ""));
       }
       const result = getFieldResult(response, section);
-      return (Array.isArray(result) ? result : [result]).map((value) =>
+      // A formula with no result cannot be assessed, so it asks for review.
+      return (Array.isArray(result) ? result.length ? result : [""] : [result]).map((value) =>
         inferCompliance(sanitizeString(section.description), sanitizeString(value)));
     });
 

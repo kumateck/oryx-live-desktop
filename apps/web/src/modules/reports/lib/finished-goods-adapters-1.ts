@@ -1,5 +1,5 @@
 import type { DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransferDetailedReportDto, DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransferSummaryReportDto, DomainEntitiesReportsFinishedGoodsTransferNotesInvoicedProductsSummaryReportDtoRead, DomainEntitiesReportsFinishedGoodsTransferNotesProductStockDetailedReportDto, DomainEntitiesReportsFinishedGoodsTransferNotesProductStockSummaryReportDto } from "@/shared/api/generated/reports";
-import { reportSheet, reportDate, reportEnum, reportQuantity } from "@/shared/reports/report-data";
+import { reportSheet, reportDate, reportMonth, reportEnum, reportQuantity } from "@/shared/reports/report-data";
 
 export const transferSummarySheet = (name: string, rows: readonly DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransferSummaryReportDto[]) => reportSheet(name, rows, [
   { label: "No.", read: (row) => row.no },
@@ -19,8 +19,8 @@ export const transferDetailSheet = (name: string, rows: readonly DomainEntitiesR
   { label: "Product code", read: (row) => row.productCode },
   { label: "Batch number", read: (row) => row.batchNumber },
   { label: "Quantity transferred", read: (row) => reportQuantity(row.quantityTransferred, row.uomName) },
-  { label: "Manufacturing date", read: (row) => reportDate(row.manufacturingDate) },
-  { label: "Expiry date", read: (row) => reportDate(row.expiryDate) },
+  { label: "Manufacturing date", read: (row) => reportMonth(row.manufacturingDate) },
+  { label: "Expiry date", read: (row) => reportMonth(row.expiryDate) },
   { label: "Packing style", read: (row) => row.packingStyle },
   { label: "Production department", read: (row) => row.productionDepartment },
   { label: "Destination warehouse", read: (row) => row.destinationWarehouse },
@@ -44,8 +44,8 @@ export const productStockDetailSheet = (name: string, rows: readonly DomainEntit
   { label: "Product name", read: (row) => row.productName },
   { label: "Product code", read: (row) => row.productCode },
   { label: "Batch number", read: (row) => row.batchNumber },
-  { label: "Manufacturing date", read: (row) => reportDate(row.manufacturingDate) },
-  { label: "Expiry date", read: (row) => reportDate(row.expiryDate) },
+  { label: "Manufacturing date", read: (row) => reportMonth(row.manufacturingDate) },
+  { label: "Expiry date", read: (row) => reportMonth(row.expiryDate) },
   { label: "Total quantity", read: (row) => reportQuantity(row.totalQuantity, row.uomName) },
   { label: "Production department", read: (row) => row.productionDepartment },
   { label: "Warehouse", read: (row) => row.warehouse },

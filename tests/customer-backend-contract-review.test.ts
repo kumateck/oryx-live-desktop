@@ -2448,7 +2448,7 @@ test("the FGTN receipt adds only Adjust, its schemas and optional count fields",
  * and approving a transfer note takes shippers without a label in place of quarantined and rejected packs.
  */
 function beforeRepackaging() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeBatchRequests();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const propertiesOf = (name: string) => object(object(schemas[name] ?? null).properties ?? null);
@@ -2503,6 +2503,47 @@ function beforeRepackaging() {
 }
 
 test("repackaging and document approval change only their paths, requests and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeBatchRequests()));
   assert.equal(contractDigest(beforeRepackaging()), "2ebb09c6e5ada722fdb3cdeebaaf14a403a0388dc6e5dc280ba66f9b138b2581");
+});
+
+/** Finding the bulk test of a finished test's batch adds one optional filter to the analytical test request list. */
+function beforeBatchRequests() {
+  const contract = beforeFinishedGoodsDashboard();
+  const list = object(object(object(contract.paths ?? null)["/api/v1/qa/analytical-tests"] ?? null).get ?? null);
+  const parameters = (list.parameters as Json[] | undefined) ?? [];
+  list.parameters = parameters.filter((parameter) => object(parameter).name !== "batchManufacturingRecordId");
+  assert.equal((list.parameters as Json[]).length, parameters.length - 1);
+  return contract;
+}
+
+test("the batch filter adds only one optional parameter to the analytical test request list", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinishedGoodsDashboard()));
+  assert.equal(contractDigest(beforeBatchRequests()), "088aaa372145593c331d78175cfd4f16cb0ba55a30265d4e0d7d6abc4142fa57");
+});
+
+/** The finished goods dashboard and the monthly transfers by department add two reads and their schemas; the bin card gains an optional batch. */
+function beforeFinishedGoodsDashboard() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  for (const name of ["finished-goods-dashboard", "finished-goods-transfers-by-department"]) {
+    assert.ok(paths[`/api/v1/report/${name}`]);
+    delete paths[`/api/v1/report/${name}`];
+  }
+  for (const name of ["FinishedGoodsDashboardDto", "FinishedGoodsDepartmentStockDto", "FinishedGoodsDepartmentTransferDto", "FinishedGoodsTransfersByDepartmentReportDto", "FinishedGoodsReportCustomerDto", "FinishedGoodsDepartmentMonthDto", "FinishedGoodsCustomerLoadingDto", "FinishedGoodsMonthSection", "FinishedGoodsMonthRowDto", "FinishedGoodsCustomerPacksDto"]) {
+    assert.ok(schemas[`DOMAIN.Entities.Reports.FinishedGoodsTransferNotes.${name}`]);
+    delete schemas[`DOMAIN.Entities.Reports.FinishedGoodsTransferNotes.${name}`];
+  }
+  const card = object(object(paths["/api/v1/warehouse/bincardinformation/{productId}/product"] ?? null).get ?? null);
+  const parameters = (card.parameters as Json[] | undefined) ?? [];
+  assert.equal(parameters.filter((parameter) => object(parameter).name === "batchId" && object(parameter).required !== true).length, 1);
+  card.parameters = parameters.filter((parameter) => object(parameter).name !== "batchId");
+  delete card.summary;
+  return contract;
+}
+
+test("the finished goods dashboard adds only its two reads, their schemas and one optional bin card filter", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinishedGoodsDashboard()), "ffd6aadaad3cb29db70ac2d021c2c8b116fe3473eb39ea489a8df29c1a3913c4");
 });

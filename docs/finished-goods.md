@@ -57,7 +57,9 @@ permissions, migrations and validation log are in the backend's
   limited to this department's products.
 - Creating a schedule can start from the department's production orders ("Add from production
   orders", needs `CanViewOrder` and `CanCreateProductSchedule`) or from "Packs needed" on a line.
-  Each approved, unrejected customer part still to make becomes a line with the customer as market. The server
+  What the chosen orders still need of one product, packing style and customer (approved, unrejected parts) is added
+  up into one line with the customer as market, so the batches are worked out once for the total. An order added later joins the
+  line already there, whose batches are worked out again; matching lines with no packs needed were entered by hand and stay. The server
   works out the batches from the packing style's expected yield: full batches, and a half
   batch when what is left needs half a batch or less. Part-packed orders are planned for what
   is still outstanding. Full batches of one product, packing style and market share one line;
@@ -101,7 +103,8 @@ The founder's process document is the specification for these pages.
   View Details (`CanViewPackingList`), Edit (`CanEditPackingList`) until the customer's PO is matched, and Cancel
   (`CanCancelFinishedGoodsAllocation`, with a reason) while the list is a draft or submitted. Editing a costed list warns that Costing must cost it again.
 - **FGTN receipt** (`modules/finished-goods-notes`): the store enters the physical count in packs, and the **Damaged** and
-  **No label** shippers. Quarantine and Rejected appear only when adjusting an older receipt that has them. Damaged and
+  **No label** shippers. Under each input its shippers, loose packs and total packs are shown, and "Goes into stock" shows the count
+  less what goes back, on both Confirm and Adjust. Quarantine and Rejected appear only when adjusting an older receipt that has them. Damaged and
   unlabelled shippers are not stock: they go back to the sending department on a repackaging record. **Return to
   department** (`CanReturnFgtn`) sends back a whole transfer sent by mistake, before receipt, with a reason; it is then
   listed under Returned and its batch can be transferred again.
@@ -110,13 +113,15 @@ The founder's process document is the specification for these pages.
   left on the record. **Request extra material** (`CanRequestExtraPacking`) opens the batch's extra material page and keeps
   the request with the record.
 - **New Customer Packing List (Per Department)** (`CanGeneratePackingList`): customer, department, the department's
-  customer request (CPO) and date load the request's products as cards (Available / Requested; no stock disables the
-  card). Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
+  customer request (CPO) and date load the request's products as cards (Available / Requested, or Fully packed; no stock disables the
+  card). The request is no limit: a list can hold more or fewer packs than were requested, up to the stock in each batch. The subtotal
+  shows Requested and the difference, and Costing charges the packs on the list. A fully packed request stays, for extra packs the customer agrees to. Lines come from **Auto-allocate FEFO** or **Add line** (Series No, product, batch, MFG/EXP, packing style and
   packs per shipper, shippers, loose, total packs). A product subtotal preview and summary follow. **Save as Draft** keeps
   the list and reserves its packs; **Submit to Costing** starts its approval. A FEFO exception reason is asked for only
   when a later-expiring batch is packed before an earlier one, because the server requires it; the document does not
   show this field. Editing sends `packingListId` to the request picker so the list's own packs count as available.
-- The older Generate packing list dialog on a customer order has no draft step, so it always submits.
+- The older Generate packing list dialog on a customer order has no draft step, so it always submits. It has no limit either, and
+  stays available when the order is fully packed.
 - **Loading, Waybills & Delivery** (`/warehouse/shipping`, module `fg-shipping`). Tabs: Transactions Ready for
   Loading, before or after approval and marked "Order not approved yet" before it (Create Loading Record: vehicle, container, a loading supervisor searched among active users by name, driver name and
   phone, loaded and damaged packs per line, a reason for each shortage; `CanLoadFinishedGoods`. Damaged packs go back for repackaging and can be

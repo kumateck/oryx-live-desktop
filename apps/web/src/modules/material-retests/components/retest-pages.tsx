@@ -6,7 +6,7 @@ import { DropdownButton } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
-import { formatDate, formatDateTime } from "@/shared/format/dates";
+import { formatDate, formatDateTime, formatMonthYear } from "@/shared/format/dates";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { ApprovalAssignee } from "@/shared/approvals/approval-assignee";
@@ -39,7 +39,7 @@ const columns = column.columns([
   column.accessor((row) => row.batchNumber ?? "No batch number", { id: "batch", header: "Batch" }),
   column.accessor((row) => row.arNumber ?? "", { id: "ar", header: "AR number", cell: ({ row }) => row.original.arNumber ?? "–" }),
   column.accessor("status", { header: "Stage", cell: ({ row }) => retestStatuses[row.original.status] }),
-  column.accessor((row) => row.originalExpiryDate ?? "", { id: "expiry", header: "Expired", cell: ({ row }) => formatDate(row.original.originalExpiryDate) ?? "–" }),
+  column.accessor((row) => row.originalExpiryDate ?? "", { id: "expiry", header: "Expired", cell: ({ row }) => formatMonthYear(row.original.originalExpiryDate) ?? "–" }),
   column.accessor((row) => row.reason ?? "", { id: "reason", header: "Reason" }),
 ]);
 
@@ -103,8 +103,8 @@ export function MaterialRetestDetailPage() {
       <DetailGroup title="Batch and request"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber ?? "No batch number"} />
         <DetailItem label="Material kind" value={record.materialKind === 0 ? "Raw" : "Packaging"} /><DetailItem label="Origin" value={record.origin === 0 ? "Scheduled" : "Manual"} />
         <DetailItem label="Reason" value={record.reason} /><DetailItem label="Scheduled for" value={formatDate(record.scheduledFor)} /></DetailGroup>
-      <DetailGroup title="Sample and expiry"><DetailItem label="AR number" value={record.arNumber} /><DetailItem label="Original expiry" value={formatDate(record.originalExpiryDate)} />
-        <DetailItem label="Proposed expiry" value={formatDate(record.proposedExpiryDate)} /><DetailItem label="Sample quantity (base unit)" value={record.sampleQuantity == null ? null : formatQuantityNumber(record.sampleQuantity, "entered")} />
+      <DetailGroup title="Sample and expiry"><DetailItem label="AR number" value={record.arNumber} /><DetailItem label="Original expiry" value={formatMonthYear(record.originalExpiryDate)} />
+        <DetailItem label="Proposed expiry" value={formatMonthYear(record.proposedExpiryDate)} /><DetailItem label="Sample quantity (base unit)" value={record.sampleQuantity == null ? null : formatQuantityNumber(record.sampleQuantity, "entered")} />
         <DetailItem label="Containers" value={record.sampledContainers} /><DetailItem label="Sample taken" value={formatDateTime(record.sampleTakenAt)} />
         <DetailItem label="Acknowledged" value={formatDateTime(record.acknowledgedAt)} /><DetailItem label="Released" value={formatDateTime(record.completedAt)} /></DetailGroup>
       <section className="space-y-2"><h2 className="font-semibold">History</h2><ol className="divide-y">{record.events.map((entry, index) => <li key={`${entry.occurredAt}:${index}`} className="space-y-1 py-2 text-sm"><p>{entry.action} · {formatDateTime(entry.occurredAt)}</p><p className="break-words text-muted-foreground">{entry.detail}</p></li>)}</ol></section>
