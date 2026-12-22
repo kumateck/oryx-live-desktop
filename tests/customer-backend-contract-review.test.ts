@@ -2617,7 +2617,7 @@ test("a procedure copy adds only the ATR read, the request to QC, their schemas 
 
 /** Landed costs add their own paths and schemas, and when a billing sheet charge was added and whether it is a top-up. */
 function beforeLandedCosts() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCreditNotes();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const root = "/api/v1/costing/";
@@ -2637,6 +2637,22 @@ function beforeLandedCosts() {
 }
 
 test("landed costs add only their own operations and schemas and the top-up marker on billing sheet charges", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCreditNotes()));
   assert.equal(contractDigest(beforeLandedCosts()), "772240efd1cf65bee403569c36337b4b190ae59acf9bb8343983ae9fe7f40e3d");
+});
+
+/** Credit notes add their own paths and schemas and change nothing else. */
+function beforeCreditNotes() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  for (const name of ["", "/sold-batches", "/{id}", "/{id}/approve", "/{id}/reject", "/{id}/cancel"].map((name) => `/api/v1/costing/credit-notes${name}`)) { assert.ok(paths[name]); delete paths[name]; }
+  const owned = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Costing\.(\w*CreditNote\w*|SoldBatchDto)\b/.test(name));
+  assert.equal(owned.length, 13); for (const name of owned) delete schemas[name];
+  return contract;
+}
+
+test("credit notes add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCreditNotes()), "0d6406ad60ee339747f0e480fca4c96087bc1c8e9e9ce8680179dc42825a9766");
 });
