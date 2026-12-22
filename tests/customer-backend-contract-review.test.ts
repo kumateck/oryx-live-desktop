@@ -2599,7 +2599,7 @@ test("signers on printed documents and the customer invoice report add only opti
 
 /** Copying a procedure reads the receiving product's own ATRs and can ask QC for a missing one, which has its own notification kind. */
 function beforeProcedureAtrs() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeLandedCosts();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   for (const name of ["procedure-atr-matches", "procedure-atr-requests"].map((name) => `/api/v1/product/{productId}/${name}`)) { assert.ok(paths[name]); delete paths[name]; }
@@ -2611,6 +2611,32 @@ function beforeProcedureAtrs() {
 }
 
 test("a procedure copy adds only the ATR read, the request to QC, their schemas and one notification kind", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeLandedCosts()));
   assert.equal(contractDigest(beforeProcedureAtrs()), "5acd6af5954bd63846a97cfcfb7a78fb729e8c9fbf4945ac88f35c1154dcef12");
+});
+
+/** Landed costs add their own paths and schemas, and when a billing sheet charge was added and whether it is a top-up. */
+function beforeLandedCosts() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const root = "/api/v1/costing/";
+  for (const name of ["landed-costs", "landed-costs/pending", "landed-costs/preview", "landed-costs/{id}", "landed-costs/{id}/top-ups", "landed-costs/{id}/cancel", "material-batch-costs", "free-zones-rates"]) {
+    assert.ok(paths[root + name]); delete paths[root + name];
+  }
+  const owned = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Costing\.(\w*LandedCost\w*|MaterialBatchCostDto|\w*FreeZonesRate\w*|ConsignmentMode)\b/.test(name));
+  assert.equal(owned.length, 17); for (const name of owned) delete schemas[name];
+  let charges = 0;
+  for (const [name, schema] of Object.entries(schemas)) {
+    if (!/\.BillingSheetCharge(Dto)?$/.test(name)) continue;
+    const fields = object(object(schema).properties ?? null);
+    assert.ok(fields.addedAt && fields.isTopUp); delete fields.addedAt; delete fields.isTopUp; charges += 1;
+  }
+  assert.ok(charges > 0);
+  return contract;
+}
+
+test("landed costs add only their own operations and schemas and the top-up marker on billing sheet charges", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeLandedCosts()), "772240efd1cf65bee403569c36337b4b190ae59acf9bb8343983ae9fe7f40e3d");
 });

@@ -1,10 +1,13 @@
 import { Navigate } from "react-router";
 import { PriceListRevisionsPage } from "@/modules/costing/components/price-list-revisions-page";
-import { pendingPath } from "@/modules/costing/lib/commercial-transactions";
+import { commercialKeys, pendingPath } from "@/modules/costing/lib/commercial-transactions";
+import { batchCostsPath, landedCostKeys, landedCostsPath } from "@/modules/costing/lib/landed-costs";
 import { priceListKeys } from "@/modules/costing/lib/price-lists";
 import { useAccess } from "@/shared/auth/use-access";
 
+/** Opens the first Costing view the user may see. */
 export default function Page() {
   const { has } = useAccess();
-  return has(priceListKeys.view) ? <PriceListRevisionsPage /> : <Navigate to={pendingPath} replace />;
+  if (has(priceListKeys.view)) return <PriceListRevisionsPage />;
+  return <Navigate to={has(commercialKeys.view) ? pendingPath : has(landedCostKeys.view) ? landedCostsPath : batchCostsPath} replace />;
 }
