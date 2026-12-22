@@ -1,6 +1,8 @@
-# Finance costing
+# Costing
 
-Finance & Cashflow → Costing opens the one **Price List Master**: every product's price per packing style, whatever its department or division, following the Approved Vendor List document pattern. Each row is a whole master revision. The earlier Beta-lactam and Non-beta-lactam lists are kept as read-only pricing history behind "Earlier … list" (shown only when they exist). On the revision page, the search above Product pack prices matches product name, code or packing style across all pages. Forms use FormDialog/FormWizard, Select and DatePicker. Printing uses PrintPreviewDialog and the shared print sheet.
+Costing is its own module, next to Finance in the module rail. Every page below is an entry in its sidebar, shown by that page's own view key. The pages keep their `/finance/costing` addresses, so saved links, approvals and notifications still open them. The permission keys stay under Finance → Costing on the role page.
+
+**Price Lists** opens the one **Price List Master**: every product's price per packing style, whatever its department or division, following the Approved Vendor List document pattern. Each row is a whole master revision. The earlier Beta-lactam and Non-beta-lactam lists are kept as read-only pricing history behind "Earlier … list" (shown only when they exist). On the revision page, the search above Product pack prices matches product name, code or packing style across all pages. Forms use FormDialog/FormWizard, Select and DatePicker. Printing uses PrintPreviewDialog and the shared print sheet.
 
 | Page | Route | Access |
 | --- | --- | --- |
@@ -17,7 +19,7 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Product costing schedule (`?month=2026-12`) | `/finance/costing/product-costing-schedule` | `CanViewProductCostingSchedule` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
-The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a credit note, landed cost, batch cost or schedule key is sent to that view.
+`/finance/costing` opens Price Lists. Someone without `CanViewCostingPriceList` who follows a saved link there is sent to the first Costing page they may open.
 
 ## Credit notes (2026-12-22)
 
@@ -60,7 +62,7 @@ The rules are on the server, in `oryx-backend/docs/landed-cost.md`. All costs ar
 
 ## Pending packing lists and commercial transactions (2026-12-20)
 
-These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. The backend rules are in `oryx-backend/docs/commercial-transactions.md`.
+Pending Packing Lists and Commercial Transactions are Costing tabs 1 and 2 of the Final Finished Goods Processes document. The backend rules are in `oryx-backend/docs/commercial-transactions.md`.
 
 - **Pending packing lists.** Choose a customer; only customers with lists waiting are offered. Each row shows the PL Ref (the packing list's code), its departments, each product with its batches and expiry, and the total packs. Select the lists to combine, from any department. **Cost list** opens the priced summary: the price per pack, the source (customer agreement or Price List Master revision), the order discount, the amount and a total per currency. Add a note, then **Consolidate & price** (`CanCreateCommercialTransaction`). The server creates the commercial transaction (CT) and returns its code, `CT-yyMMdd-nnn`. A line without a price blocks consolidation; the dialog lists the problems and keeps the button disabled.
 - **Commercial transactions.** One collapsible row per CT shows its number, status, customer, packing lists, packs and totals. Opening a row loads its packing lists and priced lines. The row shows its actions as buttons, as the founder's process document draws them: **Generate PFI**, **Generate Invoice**, **Print PFI**, **Print Invoice** and **Cancel**. **Cancel** (`CanCancelCommercialTransaction`) needs a reason and sends the version the user saw; the lists return to Pending packing lists. **Generate PFI** (`CanGenerateProformaInvoice`) and then **Generate Invoice** (`CanCreateInvoice`) produce `PFI-yyMMdd-nnn` and `INV-yyMMdd-nnn` from the stored prices, once each, on a single click with no confirmation step. **Print PFI** and **Print invoice** need `CanViewProformaInvoice` or `CanViewInvoice`, and `CanViewCommercialTransactions`, because they read the transaction's detail. A CT can be cancelled until its customer PO is reconciled.

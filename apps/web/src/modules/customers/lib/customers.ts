@@ -4,7 +4,7 @@ export const customerPath = (id: string) => `${customersPath}/${id}`;
 export const createQuotationPath = (customerId: string) => `${customersPath}/${customerId}/quotations/create`;
 export const quotationPath = (id: string) => `/crm/quotations/${id}`;
 export const amendQuotationPath = (id: string) => `/crm/quotations/${id}/amend`;
-/** Pricing agreements live in Finance → Costing; this opens them filtered to one customer. */
+/** Pricing agreements live in Costing → Customer Agreements; this opens them filtered to one customer. */
 export const customerPricingPath = (customerId: string) => `/finance/costing/agreements?customer=${encodeURIComponent(customerId)}`;
 export const audit = { module: "Customer relationship management", subModule: "Customers" } as const;
 export const auditFor = (subModule: string) => ({ module: audit.module, subModule });

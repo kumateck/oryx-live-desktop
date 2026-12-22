@@ -78,7 +78,7 @@ it("edits a product's information from its saved values and saves only when aske
   const body = JSON.parse(calls.find((call) => call.method === "PUT")?.body ?? "{}");
   expect(body).toMatchObject({ name: "Wormee 4 Suspension", code: "NL-047", categoryId: "c1", departmentId: "d1", baseUomId: "u1",
     division: 1, baseQuantity: 5, fullBatchSize: 1_500_000, equipmentId: null, batchStem: "LJK" });
-  // The list price is set in Finance → Costing, not here.
+  // The list price is set in Costing → Price Lists, not here.
   expect(body).not.toHaveProperty("price");
   expect(screen.queryByRole("spinbutton", { name: /^Price/ })).toBeNull();
 });
