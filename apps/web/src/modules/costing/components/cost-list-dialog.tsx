@@ -50,7 +50,7 @@ export function CostListDialog({ packingListIds, onClose, onDone }: { packingLis
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-3xl">
       <DialogHeader><DialogTitle>Cost list</DialogTitle>
-        <DialogDescription>Each line is priced today: the customer's agreement first, otherwise the Price List Master. Prices are not converted between currencies.</DialogDescription></DialogHeader>
+        <DialogDescription>Each product is priced today: the customer's agreement first, otherwise the Price List Master. Prices are not converted between currencies.</DialogDescription></DialogHeader>
       <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-4">
           {loading.isLoading || (!preview && !message) ? <div aria-label="Loading cost list" className="space-y-2"><Skeleton className="h-5 w-1/2" /><Skeleton className="h-24 w-full" /></div> : null}
@@ -75,9 +75,9 @@ function CostSummary({ preview }: { preview: Preview }) {
       <div><dt className="text-muted-foreground">Value</dt><dd className="font-medium"><CurrencyTotals totals={preview.totals} /></dd></div>
     </dl>
     {preview.problems.length > 0 ? <div role="alert" className="rounded-md border border-destructive/40 p-2 text-destructive">
-      <p className="font-medium">These lines cannot be priced, so the lists cannot be consolidated yet:</p>
+      <p className="font-medium">These products cannot be priced, so the lists cannot be consolidated yet:</p>
       <ul className="list-disc pl-5">{preview.problems.map((problem) => <li key={problem}>{problem}</li>)}</ul></div> : null}
-    <table className="w-full text-left"><caption className="sr-only">Priced lines</caption>
+    <table className="w-full text-left"><caption className="sr-only">Priced products</caption>
       <thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-medium">PL Ref</th><th className="font-medium">Product</th>
         <th className="font-medium">Packs</th><th className="font-medium">Price per pack</th><th className="font-medium">Source</th><th className="text-right font-medium">Amount</th></tr></thead>
       <tbody>{preview.lines.map((line) => <tr key={`${line.packingListId}|${line.productPackingId}`} className="border-t align-top">

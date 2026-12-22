@@ -2524,7 +2524,7 @@ test("the batch filter adds only one optional parameter to the analytical test r
 
 /** The finished goods dashboard and the monthly transfers by department add two reads and their schemas; the bin card gains an optional batch. */
 function beforeFinishedGoodsDashboard() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeDocumentSigners();
   const paths = object(contract.paths ?? null);
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   for (const name of ["finished-goods-dashboard", "finished-goods-transfers-by-department"]) {
@@ -2544,6 +2544,33 @@ function beforeFinishedGoodsDashboard() {
 }
 
 test("the finished goods dashboard adds only its two reads, their schemas and one optional bin card filter", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeDocumentSigners()));
   assert.equal(contractDigest(beforeFinishedGoodsDashboard()), "ffd6aadaad3cb29db70ac2d021c2c8b116fe3473eb39ea489a8df29c1a3913c4");
+});
+
+/** The PFI and invoice print shippers, terms of payment and the people who signed; the customer orders list gives the customer's email. */
+function beforeDocumentSigners() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const added: Record<string, readonly string[]> = {
+    "DOMAIN.Entities.CommercialTransactions.CommercialLineDto": ["packsPerShipper"],
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionSummaryDto": ["customerEmail"],
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionDetailDto": ["paymentTerms", "pfiSigners", "invoiceSigners"],
+    "DOMAIN.Entities.CommercialTransactions.CommercialTransactionPackingListDto": ["signers"],
+    "DOMAIN.Entities.RndTrialBatches.RndSignatureDto": ["signature"],
+  };
+  for (const [name, properties] of Object.entries(added)) {
+    const shape = object(object(schemas[name] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(shape[property]); delete shape[property]; }
+  }
+  for (const name of ["DocumentSignerDto", "DocumentSignerRole"]) {
+    assert.ok(schemas[`DOMAIN.Entities.Reviews.${name}`]);
+    delete schemas[`DOMAIN.Entities.Reviews.${name}`];
+  }
+  return contract;
+}
+
+test("the PFI and invoice details add only optional fields and the signer schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeDocumentSigners()), "c3eee5b00efb1d7a9cb2b0a0235a660b04f3f6761153bc0b5cc356f700343237");
 });

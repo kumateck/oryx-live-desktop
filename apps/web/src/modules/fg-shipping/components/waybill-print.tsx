@@ -12,7 +12,7 @@ export function WaybillPrint({ waybill, onClose }: { waybill: Waybill; onClose: 
       { label: "Delivery method", value: deliveryMethodLabel(waybill.deliveryMethod) }, { label: "Issued", value: formatDate(waybill.issuedAt) ?? "–" },
       { label: "Vehicle", value: waybill.vehicle ?? "–" }, { label: "Container", value: waybill.containerReference ?? "–" },
       { label: "Driver", value: `${waybill.driverName ?? "–"} ${waybill.driverPhone ?? ""}` }]} />
-    <PrintTable rows={waybill.lines} rowKey={(line) => line.id} empty="No lines." columns={[
+    <PrintTable rows={waybill.lines} rowKey={(line) => line.id} empty="No batches." columns={[
       { id: "list", header: "Packing list", cell: (line) => line.packingListCode ?? "–" },
       { id: "product", header: "Product", cell: (line) => `${line.productName ?? "–"}${line.packingStyle ? ` (${line.packingStyle})` : ""}` },
       { id: "batch", header: "Batch", cell: (line) => line.batchNumber ?? "–" },

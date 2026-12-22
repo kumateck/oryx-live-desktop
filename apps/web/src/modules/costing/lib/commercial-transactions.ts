@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { documentSignersSchema } from "@/shared/reviews/document-signers";
 import { costingPath } from "./costing";
 
 /** Costing tabs 1 and 2 of the Final Finished Goods Processes document. */
@@ -36,9 +37,10 @@ const text = z.string().nullish().transform((value) => value?.trim() || null);
 const number = z.number().nullish().transform((value) => value ?? null);
 const list = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
 export const batchSchema = z.object({ batchNumber: text, manufacturingDate: text, expiryDate: text, packs: z.number() });
+const signers = documentSignersSchema.nullish().transform((value) => value ?? []);
 export const lineSchema = z.object({
   lineId: text, packingListId: z.string(), packingListReference: text, productId: z.string(), productCode: text, productName: text,
-  productPackingId: z.string(), packingStyle: text, departmentName: text, packs: z.number(), batches: list(batchSchema),
+  productPackingId: z.string(), packingStyle: text, packsPerShipper: number, departmentName: text, packs: z.number(), batches: list(batchSchema),
   unitPrice: number, discountPercent: z.number().nullish().transform((value) => value ?? 0), amount: number, currencyId: text,
   currencySymbol: text, currencyName: text, priceSource: number, priceSourceReference: text, problem: text,
 });
@@ -53,19 +55,19 @@ export const previewSchema = z.object({
   totals: list(totalSchema), canConsolidate: z.boolean(), problems: list(z.string()),
 });
 export const summarySchema = z.object({
-  id: z.string(), code: z.string(), status: z.number(), customerId: z.string(), customerName: text, createdAt: z.string(),
+  id: z.string(), code: z.string(), status: z.number(), customerId: z.string(), customerName: text, customerEmail: text, createdAt: z.string(),
   createdBy: text, pricedAt: z.string(), packingListCount: z.number(), totalPacks: z.number(), totals: list(totalSchema), version: z.number(),
   pfiCode: text, invoiceCode: text, pfiSentAt: text, documentsApprovedAt: text,
   revisionNumber: z.number().nullish().transform((value) => value ?? 0), customerPoNumber: text, customerPoDate: text, approvedAt: text, rejectedAt: text, rejectionReason: text,
 });
 export const detailSchema = summarySchema.extend({
   notes: text, cancelledAt: text, cancellationReason: text, lines: list(lineSchema),
-  customerAddress: text, customerEmail: text, customerPhone: text, pfiGeneratedAt: text, pfiGeneratedBy: text,
+  customerAddress: text, customerPhone: text, paymentTerms: text, pfiSigners: signers, invoiceSigners: signers, pfiGeneratedAt: text, pfiGeneratedBy: text,
   invoiceGeneratedAt: text, invoiceGeneratedBy: text, pfiSentBy: text, customerPoAttachmentId: text, customerPoAttachmentName: text,
   customerPoAttachmentLink: text, customerPoNotes: text, customerPoReconciledAt: text, customerPoReconciledBy: text,
   attachments: list(z.object({ id: z.string(), name: text, reference: text, link: text })),
   packingLists: list(z.object({ id: z.string(), reference: text, departments: list(z.string()), totalPacks: z.number(),
-    changed: z.boolean().nullish().transform((value) => value ?? false), awaitingApproval: z.boolean().nullish().transform((value) => value ?? false) })),
+    changed: z.boolean().nullish().transform((value) => value ?? false), awaitingApproval: z.boolean().nullish().transform((value) => value ?? false), signers })),
   pfiSentTo: text,
   revisions: list(z.object({ revisionNumber: z.number(), pfiCode: text, invoiceCode: text, pricedAt: text, pfiSentAt: text, pfiSentTo: text, supersededAt: text, supersededBy: text,
     totalPacks: z.number(), totals: list(totalSchema) })),

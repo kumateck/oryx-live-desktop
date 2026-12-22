@@ -47,13 +47,13 @@ export function subtotals(lines: readonly PackingLine[], products: readonly Requ
  */
 export function lineProblems(lines: readonly PackingLine[], products: readonly RequestProduct[]): string[] {
   const problems: string[] = [];
-  if (lines.length === 0) problems.push("Add at least one line.");
+  if (lines.length === 0) problems.push("Add at least one batch.");
   for (const [index, line] of lines.entries()) {
     const product = products.find((item) => item.productId === line.productId);
-    if (!product) { problems.push(`Line ${index + 1}: choose a requested product.`); continue; }
-    if (!line.noteId) problems.push(`Line ${index + 1}: choose a batch.`);
+    if (!product) { problems.push(`Batch ${index + 1}: choose a requested product.`); continue; }
+    if (!line.noteId) problems.push(`Batch ${index + 1}: choose the batch number.`);
     if (!Number.isInteger(line.shippers) || !Number.isInteger(line.loose) || line.shippers < 0 || line.loose < 0 || linePacks(line, product.packsPerShipper) <= 0)
-      problems.push(`Line ${index + 1}: enter whole shippers and loose packs.`);
+      problems.push(`Batch ${index + 1}: enter whole shippers and loose packs.`);
   }
   for (const product of products) {
     const mine = lines.filter((line) => line.productId === product.productId);

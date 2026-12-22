@@ -216882,6 +216882,10 @@
             "type": "string",
             "nullable": true
           },
+          "signature": {
+            "type": "string",
+            "nullable": true
+          },
           "signedAt": {
             "type": "string",
             "format": "date-time"
@@ -221644,6 +221648,10 @@
             "type": "string",
             "nullable": true
           },
+          "customerEmail": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -221728,10 +221736,6 @@
             "type": "string",
             "nullable": true
           },
-          "customerEmail": {
-            "type": "string",
-            "nullable": true
-          },
           "customerPhone": {
             "type": "string",
             "nullable": true
@@ -221752,6 +221756,24 @@
           },
           "invoiceGeneratedBy": {
             "type": "string",
+            "nullable": true
+          },
+          "paymentTerms": {
+            "type": "string",
+            "nullable": true
+          },
+          "pfiSigners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
+          },
+          "invoiceSigners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
             "nullable": true
           },
           "pfiSentBy": {
@@ -221831,6 +221853,11 @@
       "DOMAIN.Entities.CommercialTransactions.CommercialLineDto": {
         "type": "object",
         "properties": {
+          "lineId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "packingListId": {
             "type": "string",
             "format": "uuid"
@@ -221857,6 +221884,11 @@
           },
           "packingStyle": {
             "type": "string",
+            "nullable": true
+          },
+          "packsPerShipper": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           },
           "departmentName": {
@@ -221910,11 +221942,6 @@
           },
           "problem": {
             "type": "string",
-            "nullable": true
-          },
-          "lineId": {
-            "type": "string",
-            "format": "uuid",
             "nullable": true
           }
         },
@@ -221980,6 +222007,13 @@
           },
           "awaitingApproval": {
             "type": "boolean"
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -222076,6 +222110,10 @@
             "format": "uuid"
           },
           "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerEmail": {
             "type": "string",
             "nullable": true
           },
@@ -224749,6 +224787,41 @@
           }
         },
         "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reviews.DocumentSignerDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reviews.DocumentSignerRole"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "signature": {
+            "type": "string",
+            "nullable": true
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reviews.DocumentSignerRole": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
       }
     },
     "securitySchemes": {
