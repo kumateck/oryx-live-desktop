@@ -4,6 +4,7 @@ export { batchRowsSchema, type ReceivedBatch } from "@/shared/material-batches/r
 import { batchDatesIssue } from "@/shared/batch-dates/batch-dates";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
 import type { ReceivingStatus } from "../lib/receiving";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -39,9 +40,9 @@ export type DeliveredMaterial = z.infer<typeof deliveredRowsSchema>[number];
 
 const date = z.string().nullish().transform((value) => value && new Date(value).getFullYear() >= 1900 ? value : null);
 /** The record of how a delivery looked when it was checked in, and the batches it came in. */
-export const checklistSchema = z.object({ checkedAt: date, certificateOfAnalysisDelivered: z.boolean().nullish(), visibleLabelling: z.boolean().nullish(), intactnessStatus: z.number().nullish(), consignmentCarrierStatus: z.number().nullish(),
+export const checklistSchema = z.object({ signers: signersField, checkedAt: date, certificateOfAnalysisDelivered: z.boolean().nullish(), visibleLabelling: z.boolean().nullish(), intactnessStatus: z.number().nullish(), consignmentCarrierStatus: z.number().nullish(),
   material: z.object({ name: text, code: text }).nullish(), supplier: z.object({ name: text }).nullish(), manufacturer: z.object({ name: text }).nullish(), shipmentInvoice: z.object({ code: text }).nullish(), materialBatches: batchRowsSchema,
-}).transform((value) => ({ checkedAt: value.checkedAt, certificate: value.certificateOfAnalysisDelivered === true, labelled: value.visibleLabelling === true, intactness: value.intactnessStatus ?? null, carrier: value.consignmentCarrierStatus ?? null,
+}).transform((value) => ({ signers: value.signers, checkedAt: value.checkedAt, certificate: value.certificateOfAnalysisDelivered === true, labelled: value.visibleLabelling === true, intactness: value.intactnessStatus ?? null, carrier: value.consignmentCarrierStatus ?? null,
   materialName: value.material?.name ?? "Unnamed material", materialCode: value.material?.code ?? null, supplier: value.supplier?.name ?? null, manufacturer: real(value.manufacturer?.name ?? null), invoice: value.shipmentInvoice?.code ?? null, batches: value.materialBatches }));
 export type Checklist = z.infer<typeof checklistSchema>;
 

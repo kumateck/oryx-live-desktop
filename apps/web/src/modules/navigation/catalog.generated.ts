@@ -2722,7 +2722,8 @@ export const navigationCatalog = [
           "CanViewAttendanceExceptionsReport",
           "CanViewAttendanceHoursReport",
           "CanViewAttendanceTrendReport",
-          "CanViewFinishedGoodsTransferByDepartmentReport"
+          "CanViewFinishedGoodsTransferByDepartmentReport",
+          "CanViewCustomerInvoicesReport"
         ]
       }
     ]

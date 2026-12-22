@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { batchRowsSchema } from "@/shared/material-batches/received-batch";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const item = z.object({
@@ -12,7 +13,7 @@ const checklist = z.object({
   material: z.object({ id: text, kind: z.number().nullish() }).nullish(),
   distributedRequisitionMaterial: z.object({ distributedRequisitionItems: z.array(item).nullish() }).nullish(),
 });
-const grn = z.object({ id: z.string().nullish(), grnNumber: text, createdAt: z.string().nullish(), carrierName: text, vehicleNumber: text, remarks: text, declarationNumber: text, status: z.number().nullish(), materialBatches: batchRowsSchema, checkLists: z.array(checklist).nullish() });
+const grn = z.object({ signers: signersField, id: z.string().nullish(), grnNumber: text, createdAt: z.string().nullish(), carrierName: text, vehicleNumber: text, remarks: text, declarationNumber: text, status: z.number().nullish(), materialBatches: batchRowsSchema, checkLists: z.array(checklist).nullish() });
 
 /** Batch Material is CollectionItemDto; the full material type lives on the GRN checklist. */
 function resolvedBatches(entry: z.infer<typeof grn>) {
@@ -35,7 +36,7 @@ function resolvedBatches(entry: z.infer<typeof grn>) {
 
 function read(entry: z.infer<typeof grn>) {
   if (!entry.id) return null;
-  return { id: entry.id, number: entry.grnNumber ?? "No number", createdAt: entry.createdAt ?? null, carrier: entry.carrierName, vehicle: entry.vehicleNumber, remarks: entry.remarks, declaration: entry.declarationNumber,
+  return { id: entry.id, signers: entry.signers, number: entry.grnNumber ?? "No number", createdAt: entry.createdAt ?? null, carrier: entry.carrierName, vehicle: entry.vehicleNumber, remarks: entry.remarks, declaration: entry.declarationNumber,
     status: entry.status ?? null, batches: resolvedBatches(entry), requests: (entry.checkLists ?? []).flatMap((list) =>
       (list.distributedRequisitionMaterial?.distributedRequisitionItems ?? []).map((request) => ({
         id: request.id, materialId: request.requisitionItem?.material?.id ?? list.material?.id ?? null,

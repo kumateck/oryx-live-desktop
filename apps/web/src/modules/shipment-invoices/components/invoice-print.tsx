@@ -6,6 +6,7 @@ import { supplierTypeLabels } from "@/shared/procurement/supplier-type";
 import { linesQuantity } from "../lib/invoice-totals";
 import type { ShipmentInvoice, ShipmentInvoiceLine } from "../schemas/invoice-schema";
 import { invoiceLinePrintColumns } from "./invoice-lines-table";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const specifications: PrintColumn<ShipmentInvoiceLine>[] = [
   { id: "code", header: "Code", cell: (row) => row.materialCode ?? "–", width: "15%" },
@@ -28,6 +29,6 @@ export function InvoicePrint({ invoice, onClose }: { invoice: ShipmentInvoice; o
         <td style={{ textAlign: "right" }}>{invoice.total === null ? "–" : formatMoney(invoice.total, invoice.currency)}</td></tr>} />
     <PrintTable caption="Material specifications" columns={specifications} rows={invoice.items} rowKey={(row) => row.id} empty="No lines on this invoice" />
     {reasons.length > 0 ? <div className="print-note"><strong>Notes and reasons</strong>{reasons.map((line) => <div key={line.id}>{line.materialCode ?? line.materialName}: {line.reason}</div>)}</div> : null}
-    <PrintSignatures roles={["Prepared by", "Approved by"]} />
+    <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "Approved by" }], invoice.signers)} />
   </PrintPreviewDialog>;
 }

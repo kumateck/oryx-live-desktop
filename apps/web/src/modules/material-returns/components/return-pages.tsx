@@ -24,6 +24,7 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { audit, restocked, restockedLabels, returnNoteRowsSchema, returnNoteSchema, returnPath, returnsPath, type ReturnLine, type ReturnNote } from "../returns";
 import { addTags } from "@/shared/api/add-tags";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const tag = { type: "MaterialReturns" as const, id: "all" };
 const { useGetApiV1ProductionScheduleMaterialReturnNoteQuery, useGetApiV1ProductionScheduleMaterialReturnNoteByMaterialReturnNoteIdQuery } = productionApi.enhanceEndpoints({ endpoints: {
@@ -100,7 +101,7 @@ function Detail({ id }: { id: string }) {
       <PrintFacts facts={[{ label: "Product", value: [note.product, note.productCode].filter(Boolean).join(" · ") }, { label: "Schedule", value: note.schedule }, { label: "Batch", value: note.batchNumber }, { label: "Returned on", value: formatDate(note.returnDate) },
         { label: "Returned by", value: note.returnedBy }, { label: "Department", value: note.department }, { label: "Return", value: note.full ? "Everything unused" : "Part of what was issued" }]} />
       <PrintTable columns={printColumns} rows={note.lines} rowKey={(row) => row.key} empty="No materials on this note" />
-      <PrintSignatures roles={["Returned by", "Received by", "Checked by"]} />
+      <PrintSignatures signers={signerLines([{ label: "Returned by", role: signerRole.prepared }, { label: "Received by" }, { label: "Checked by" }], note.signers)} />
     </PrintPreviewDialog>} />} />
     <Standing note={note} />
     <KeyFacts>

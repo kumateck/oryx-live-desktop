@@ -13,6 +13,7 @@ import { filterSupplierMappings } from "./lookup-choices";
 import { supplierMappingSheets } from "../lib/supplier-mappings";
 import { approvedManufacturerSheet, approvedManufacturerTitle } from "../lib/approved-manufacturers";
 import { loadDepartmentMonth } from "./department-month";
+import { loadCustomerInvoices } from "./customer-invoices";
 import { reportContractApi } from "./contract-adapters";
 import { allReportPages } from "./all-pages";
 import { reportRequest } from "./request";
@@ -31,6 +32,7 @@ export async function loadCommercialReport(dispatch: ApiDispatch, key: ReportKey
       return { sheets: [supplierDirectorySheet(await request(dispatch(reportsApi.endpoints.getSupplierDirectoryReport.initiate(reportsAudit, options)), signal))] };
     case ReportKey.ManufacturerDirectory:
       return { sheets: [manufacturerDirectorySheet(await request(dispatch(reportsApi.endpoints.getManufacturerDirectoryReport.initiate(reportsAudit, options)), signal))] };
+    case ReportKey.CustomerInvoicesYear: case ReportKey.CustomerInvoicesMonth: return loadCustomerInvoices(dispatch, key, filters, signal);
     case ReportKey.DepartmentTransfers: return loadDepartmentMonth(dispatch, filters, signal);
     case ReportKey.TransferSummary: return { sheets: [transferSummarySheet("Finished goods transfers", productRows(await request(dispatch(reportsApi.endpoints.getApiV1ReportFinishedGoodsTransferSummary.initiate(transferArgs, options)), signal)))] };
     case ReportKey.TransferDetail: return { sheets: [transferDetailSheet("Transfer batch details", productRows(await request(dispatch(reportsApi.endpoints.getApiV1ReportFinishedGoodsTransferDetailed.initiate(transferArgs, options)), signal)))] };

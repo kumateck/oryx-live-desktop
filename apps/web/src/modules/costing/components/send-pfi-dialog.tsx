@@ -11,7 +11,7 @@ import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
 import { DetailItem } from "@/shared/detail/detail-list";
 import { useSendPfiMutation } from "../api/commercial-transaction-api";
-import { commercialAudit, commercialKeys, sendSchema, type SendValues, type TransactionSummary } from "../lib/commercial-transactions";
+import { sharedNumber, commercialAudit, commercialKeys, sendSchema, type SendValues, type TransactionSummary } from "../lib/commercial-transactions";
 
 const byEmail = { value: "email", label: "Email both as PDFs" };
 const methods = [byEmail, { value: "other", label: "Sent another way" }];
@@ -38,12 +38,12 @@ export function SendPfiDialog({ transaction, onClose }: { transaction: Transacti
       version: transaction.version, byEmail: values.method.value === "email", email: values.method.value === "email" ? values.email.trim() : null, message: values.message.trim() || null } });
     setBusy(false);
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success(values.method.value === "email" ? `${transaction.pfiCode ?? "PFI"} and packing list emailed to ${values.email.trim()}` : `${transaction.pfiCode ?? "PFI"} recorded as sent`);
+    toast.success(values.method.value === "email" ? `PFI ${sharedNumber(transaction.pfiCode)} and packing list emailed to ${values.email.trim()}` : `PFI ${sharedNumber(transaction.pfiCode)} recorded as sent`);
     onClose();
   });
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-lg">
-      <DialogHeader><DialogTitle>Send {transaction.pfiCode ?? "PFI"} to {transaction.customerName ?? "the customer"}</DialogTitle>
+      <DialogHeader><DialogTitle>Send PFI {sharedNumber(transaction.pfiCode)} to {transaction.customerName ?? "the customer"}</DialogTitle>
         <DialogDescription>The customer gets the PFI and the packing list. The invoice is not sent. Their purchase order can then be recorded against the PFI.</DialogDescription></DialogHeader>
       <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-3">{email && saved ? <dl><DetailItem label="Goes to" value={saved} /></dl> : null}<FormWizard form={form} fields={fields} />

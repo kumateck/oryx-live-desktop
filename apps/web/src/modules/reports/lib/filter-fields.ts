@@ -9,9 +9,11 @@ export const reportFieldLabels: Record<ReportFieldName, string> = {
   department: "Department", material: "Material", materialKind: "Material type", category: "Category", product: "Product", warehouse: "Warehouse", warehouseType: "Warehouse type",
   supplier: "Supplier", manufacturer: "Manufacturer", vendor: "Vendor", item: "Item", customer: "Customer", store: "Store type", classification: "Classification",
   employeeType: "Employment type", grade: "Grade", status: "Employee status", division: "Division", supplierType: "Supplier type", valuationType: "Valuation type",
-  asOfDate: "As of date (UTC)", supplierIds: "Suppliers", statuses: "Shipment statuses", startDate: "From date", endDate: "To date", expiryDateFrom: "Expiry from", expiryDateTo: "Expiry to", validityDateFrom: "Validity from", validityDateTo: "Validity to", date: "Date", month: "Month", poNumber: "Purchase order number", batchNumber: "Batch number", materialName: "Material name", supplierName: "Supplier name", manufacturerName: "Manufacturer name",
+  asOfDate: "As of date (UTC)", supplierIds: "Suppliers", statuses: "Shipment statuses", startDate: "From date", endDate: "To date", expiryDateFrom: "Expiry from", expiryDateTo: "Expiry to", validityDateFrom: "Validity from", validityDateTo: "Validity to", date: "Date", month: "Month", year: "Year", poNumber: "Purchase order number", batchNumber: "Batch number", materialName: "Material name", supplierName: "Supplier name", manufacturerName: "Manufacturer name",
 };
 const options = (labels: readonly string[]) => labels.map((label, value) => ({ value: String(value), label }));
+/** This year and the nine before it. */
+const reportYears = () => Array.from({ length: 10 }, (_, index) => { const year = String(new Date().getFullYear() - index); return { value: year, label: year }; });
 const choices = {
   materialKind: options(["Raw material", "Packaging material"]), warehouseType: options(["Raw", "Packaging", "Finished goods", "Production"]),
   store: options(stores), classification: options(["Recoverable", "Non-recoverable"]),
@@ -35,6 +37,7 @@ export function reportFilterFields(definition: ReportDefinition, load: (entity: 
       case "asOfDate": return { type: InputTypes.DATE, name, label, required, maxDate: new Date() };
       case "startDate": case "endDate": case "validityDateFrom": case "validityDateTo": case "date": return { type: InputTypes.DATE, name, label, required };
       case "expiryDateFrom": case "expiryDateTo": case "month": return { type: InputTypes.MONTH, name, label, required };
+      case "year": return { type: InputTypes.SELECT, name, label, required, mode: "single", source: "sync", options: reportYears(), placeholder: "Choose year" };
       case "poNumber": case "batchNumber": case "materialName": case "supplierName": case "manufacturerName": return { type: InputTypes.TEXT, name, label, required };
       case "materialKind": case "warehouseType": case "store": case "classification": case "employeeType": case "grade": case "status": case "division": case "supplierType": case "valuationType": return { type: InputTypes.SELECT, name: `selections.${name}`, label, required, mode: "multiple", source: "sync", options: name === "warehouseType" && definition.group === "warehouse" ? choices.warehouseType.slice(0, 2) : name === "valuationType" && definition.group === "warehouse" ? choices.valuationType.slice(0, 1) : choices[name], placeholder: "All" };
       default: throw new Error(`No report field renderer for ${name}`);

@@ -7,6 +7,7 @@ import { audit } from "../../lib/product-access";
 import { batchQuantity, packageTotal } from "../../lib/product-detail";
 import { routeListSchema, type BomItem, type ProductDetail, type ProductPackage, type ProductRoute } from "../../schemas/product-detail-schema";
 import { MaterialSpecRef } from "../material-spec-ref";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const dash = "–";
 const names = (values: readonly (string | null)[]) => values.filter(Boolean).join(", ") || dash;
@@ -78,6 +79,6 @@ export function ProductPrint({ product, onClose }: { product: ProductDetail; onC
       rowKey={(row, index) => row.id ?? String(index)} empty="No packaging materials" />
     {routes.error ? null : <PrintTable caption="Procedure" columns={routeColumns} rows={routes.rows ?? []}
       rowKey={(row) => row.id} empty={routes.loading ? "Loading the procedure…" : "No procedure steps"} />}
-    <PrintSignatures roles={["Prepared by", "Checked by", "Approved by"]} />
+    <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "Checked by", role: signerRole.checked }, { label: "Approved by" }], product.signers)} />
   </PrintPreviewDialog>;
 }
