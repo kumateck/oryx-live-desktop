@@ -10,7 +10,6 @@ import { useMaterialCostScheduleQuery } from "../api/landed-cost-api";
 import { costingAudit } from "../lib/costing";
 import { dollars } from "../lib/landed-costs";
 import { materialScheduleSchema, scheduleMonth } from "../lib/material-schedule";
-import { CostingTabs } from "./costing-tabs";
 import { MaterialSchedulePrint } from "./material-schedule-print";
 import { ScheduleLines, ScheduleTopUps } from "./material-schedule-tables";
 
@@ -37,7 +36,6 @@ export function MaterialSchedulePage() {
         <Button size="sm" variant="outline" disabled={!schedule || empty} onClick={() => setPrinting(true)}><Printer />Print</Button>
       </div>
     </header>
-    <CostingTabs />
     {error ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{error}</p><Button size="sm" variant="outline" onClick={() => void query.refetch()}>Try again</Button></div> : null}
     {!schedule && !error ? <PageSkeleton label="Loading schedule" /> : null}
     {schedule ? <>

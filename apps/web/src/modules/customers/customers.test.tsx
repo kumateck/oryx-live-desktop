@@ -68,7 +68,7 @@ it("shows only the workspace tabs the user may use", async () => {
   expect(screen.getByText("75.0%")).toBeTruthy();
 });
 
-it("sends pricing to Finance → Costing, including saved links to the old pricing tab", async () => {
+it("sends pricing to Costing → Customer Agreements, including saved links to the old pricing tab", async () => {
   const user = userEvent.setup();
   const { router } = open("/crm/customers/c-1", ["CanViewCustomers", "ManageCustomerContracts", "ManageCosting"]);
   expect(await screen.findByRole("tab", { name: "Contacts" })).toBeTruthy();

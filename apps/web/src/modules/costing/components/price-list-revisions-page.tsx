@@ -12,7 +12,6 @@ import { usePageSearch } from "@/shared/search/page-search";
 import { usePriceListsQuery } from "../api/price-list-api";
 import { priceListAudit, priceListDetailPath, priceListKeys, priceListSummarySchema, priceListTone, scopeFromParam,
   type PriceListSummary } from "../lib/price-lists";
-import { CostingTabs } from "./costing-tabs";
 import { PriceListDeleteDialog } from "./price-list-delete-dialog";
 import { PriceListHeaderDialog } from "./price-list-header-dialog";
 import { PriceListScopes } from "./price-list-scopes";
@@ -74,7 +73,6 @@ export function PriceListRevisionsPage() {
           : "Kept as pricing history for the dates it applied. New prices are prepared in the Price List Master."}</p></div>
       {canPrepare ? <Button size="sm" onClick={() => setPreparing(true)}>{source ? <GitBranchPlus /> : <FilePlus2 />}{source ? "New revision" : "Prepare Price List Master"}</Button> : null}
     </header>
-    <CostingTabs />
     <PriceListScopes division={division} history={query.currentData?.hasDivisionHistory === true || !master} />
     {open ? <p className="text-sm text-muted-foreground">A revision or correction is in progress.{" "}
       <Link className="text-primary underline underline-offset-2" to={priceListDetailPath(open)}>Open work in progress</Link>

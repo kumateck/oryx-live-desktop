@@ -11,7 +11,6 @@ import { costingAudit } from "../lib/costing";
 import { dollars } from "../lib/landed-costs";
 import { scheduleMonth } from "../lib/material-schedule";
 import { missingCosts, productScheduleSchema } from "../lib/product-schedule";
-import { CostingTabs } from "./costing-tabs";
 import { ProductSchedulePrint } from "./product-schedule-print";
 import { ScheduleProducts, UsedTopUps } from "./product-schedule-tables";
 
@@ -38,7 +37,6 @@ export function ProductSchedulePage() {
         <Button size="sm" variant="outline" disabled={!schedule || empty} onClick={() => setPrinting(true)}><Printer />Print</Button>
       </div>
     </header>
-    <CostingTabs />
     {error ? <div role="alert" className="space-y-2 text-sm text-destructive"><p>{error}</p><Button size="sm" variant="outline" onClick={() => void query.refetch()}>Try again</Button></div> : null}
     {!schedule && !error ? <PageSkeleton label="Loading schedule" /> : null}
     {schedule ? <>

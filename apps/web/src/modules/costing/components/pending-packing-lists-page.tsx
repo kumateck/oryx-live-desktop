@@ -10,7 +10,6 @@ import { formatDate } from "@/shared/format/dates";
 import { usePageSearch } from "@/shared/search/page-search";
 import { usePendingCustomersQuery, usePendingPackingListsQuery } from "../api/commercial-transaction-api";
 import { commercialAudit, commercialKeys, pendingCustomerSchema, pendingListSchema, type PendingList } from "../lib/commercial-transactions";
-import { CostingTabs } from "./costing-tabs";
 import { CostListDialog } from "./cost-list-dialog";
 import { packs, ProductsAndBatches } from "./commercial-cells";
 
@@ -23,7 +22,7 @@ const columns = column.columns([
   column.accessor("totalPacks", { header: "Total packs", size: 120, cell: ({ row }) => packs(row.original.totalPacks) }),
 ]);
 
-/** Costing tab 1: choose a customer, then the packing lists to consolidate and price into one commercial transaction. */
+/** Choose a customer, then the packing lists to consolidate and price into one commercial transaction. */
 export function PendingPackingListsPage() {
   const [params, setParams] = useSearchParams();
   const customerId = params.get("customer");
@@ -43,9 +42,8 @@ export function PendingPackingListsPage() {
   const selectedIds = useMemo(() => [...selected], [selected]);
   const choose = (value: string) => { setSelected(new Set()); setParams((current) => { const next = new URLSearchParams(current); next.set("customer", value); return next; }, { replace: true }); };
   return <section className="page-fill">
-    <header><h1 className="text-xl font-semibold">Costing</h1>
+    <header><h1 className="text-xl font-semibold">Pending packing lists</h1>
       <p className="text-sm text-muted-foreground">Packing lists submitted to Costing. Choose a customer, select their lists and consolidate them into one priced commercial transaction.</p></header>
-    <CostingTabs />
     <div className="flex flex-wrap items-center gap-2">
       <Select value={customerId ?? ""} onValueChange={choose}>
         <SelectTrigger aria-label="Customer" className="w-72"><SelectValue placeholder={customers.isLoading ? "Loading customers…" : "Choose a customer"} /></SelectTrigger>

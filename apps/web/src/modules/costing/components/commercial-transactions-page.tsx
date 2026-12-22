@@ -9,13 +9,12 @@ import { Skeleton } from "@/shared/skeleton/skeleton";
 import { useCommercialTransactionsQuery } from "../api/commercial-transaction-api";
 import { commercialAudit, summarySchema, transactionStatus, transactionStatusLabel } from "../lib/commercial-transactions";
 import { CommercialTransactionItem } from "./commercial-transaction-item";
-import { CostingTabs } from "./costing-tabs";
 
 const statuses = [{ value: "all", label: "All statuses" }, { value: String(transactionStatus.priced), label: "Priced" },
   ...[transactionStatus.awaitingApproval, transactionStatus.documented, transactionStatus.pfiSent, transactionStatus.approved, transactionStatus.recostRequired, transactionStatus.rejected, transactionStatus.cancelled]
     .map((value) => ({ value: String(value), label: transactionStatusLabel(value) }))];
 
-/** Costing tab 2: commercial transactions, newest first; each opens to show its packing lists and priced lines. */
+/** Commercial transactions, newest first; each opens to show its packing lists and priced lines. */
 export function CommercialTransactionsPage() {
   const [params, setParams] = useSearchParams();
   const status = params.get("status");
@@ -29,9 +28,8 @@ export function CommercialTransactionsPage() {
   const meta = pageMeta(query.currentData, table, rows.length);
   const lastPage = Math.max(1, Math.ceil(meta.totalRows / table.pageSize));
   return <section className="page-fill">
-    <header><h1 className="text-xl font-semibold">Costing</h1>
+    <header><h1 className="text-xl font-semibold">Commercial transactions</h1>
       <p className="text-sm text-muted-foreground">Commercial transactions consolidated from customers' packing lists, each with its prices and their source.</p></header>
-    <CostingTabs />
     <Select value={status ?? "all"} onValueChange={(value) => setParams((current) => { const next = new URLSearchParams(current);
       if (value === "all") next.delete("status"); else next.set("status", value); return next; }, { replace: true })}>
       <SelectTrigger aria-label="Status" className="w-48"><SelectValue /></SelectTrigger>
