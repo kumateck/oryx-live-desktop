@@ -33,6 +33,7 @@ function open(permissions: string[]) {
     if (path === "/api/v1/production-schedule/batch-plan") return Response.json([
       { productId: "p1", productPackingId: "k1", packs: 1200, unitsPerPack: 100, expectedYieldPerBatch: 50_000, fullBatches: 3, expectedPacks: 1500 },
       { productId: "p2", productPackingId: "k2", packs: 50, problem: "Set the expected yield per batch on the packing style 10 x 10." }]);
+    if (path === "/api/v1/product") return Response.json({ data: [{ id: "p1", name: "Wormee", code: "WOR", fullBatchSize: 1500, baseUoM: { symbol: "L" } }, { id: "p2", name: "Dicnac", code: "DIC", fullBatchSize: null }], pageIndex: 1, pageCount: 1 });
     if (path === "/api/v1/customers") return Response.json({ data: [{ id: "c1", name: "Hospital" }], pageIndex: 1, pageCount: 1 });
     return new Response(null, { status: 404 });
   });
@@ -59,6 +60,12 @@ it("plans lines from the department's production orders: each approved customer 
   expect(screen.getAllByText("Hospital").length).toBeGreaterThan(1);
   expect(screen.getByRole("alert").textContent).toContain("PO-Q-7, DIC - Dicnac: Set the expected yield per batch");
   expect(calls.filter((call) => call.path === "/api/v1/production-schedule")).toEqual([]);
+  // A product that came from an order still shows its own batch size; only one really without a size is refused.
+  expect(await screen.findByText(/Each batch: 1,500 L/)).toBeTruthy();
+  expect(screen.getAllByText(/has no full batch size/)).toHaveLength(1);
+  // Adding the order again would count its packs twice, so the dialog says it is already there.
+  fireEvent.click(screen.getByRole("button", { name: "Add from production orders" }));
+  expect(await within(await screen.findByRole("dialog")).findByText(/Already added to this schedule/)).toBeTruthy();
 });
 
 it("offers planning only to users who may create schedules and read production orders", async () => {
