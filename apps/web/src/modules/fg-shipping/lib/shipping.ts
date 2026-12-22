@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signersField } from "@/shared/reviews/document-signers";
 
 export const shippingAudit = { module: "Warehouse", subModule: "Finished Goods Shipping" } as const;
 
@@ -66,7 +67,7 @@ export const loadingRecordsSchema = z.array(z.object({
 export type LoadingRecord = z.infer<typeof loadingRecordsSchema>[number];
 
 export const waybillsSchema = z.array(z.object({
-  id, code: text, loadingRecordCode: text, commercialTransactionCode: text, customerName: text, customerAddress: text,
+  id, signers: signersField, code: text, loadingRecordCode: text, commercialTransactionCode: text, customerName: text, customerAddress: text,
   deliveryMethod: z.number().int().nullish().transform((value) => value ?? 0), status: z.number().int().nullish().transform((value) => value ?? 0),
   shipmentStatus: z.number().int().nullish().transform((value) => value ?? null), vehicle: text, containerReference: text, driverName: text, driverPhone: text,
   issuedAt: text, dispatchedAt: text, podReference: text, receivedBy: text, deliveryNotes: text, totalLoaded: count, totalDelivered: count,

@@ -11,6 +11,7 @@ import { toLargestUnit } from "@/shared/units/quantity";
 import { carrierLabel, intactnessLabel, receivingListPath, receivingStatus } from "../lib/receiving";
 import type { Checklist, DeliveredMaterial, ReceivedBatch } from "../schemas/receiving-schema";
 import { ReceivingStatusBadge } from "./receiving-status-badge";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const show = (value: number, unit: string | null) => toLargestUnit(value, unit, "calculated")?.text ?? String(value);
 const weights = (batch: ReceivedBatch) => batch.weights.length ? batch.weights.map((weight) => weight.gross).join(", ") : "–";
@@ -42,7 +43,7 @@ function ChecklistPrint({ checklist, onClose }: { checklist: Checklist; onClose:
       { label: "Date checked", value: formatDate(checklist.checkedAt) }, { label: "Certificate of analysis delivered", value: yesNo(checklist.certificate) }, { label: "Containers properly labelled", value: yesNo(checklist.labelled) },
       { label: "Intactness of containers", value: intactnessLabel(checklist.intactness) }, { label: "Condition of carrier", value: carrierLabel(checklist.carrier) }]} />
     <PrintTable caption="Batches" columns={printColumns} rows={checklist.batches} rowKey={(row) => row.id} empty="No batches recorded" />
-    <PrintSignatures roles={["Checked by", "Verified by"]} />
+    <PrintSignatures signers={signerLines([{ label: "Checked by", role: signerRole.checked }, { label: "Verified by" }], checklist.signers)} />
   </PrintPreviewDialog>;
 }
 

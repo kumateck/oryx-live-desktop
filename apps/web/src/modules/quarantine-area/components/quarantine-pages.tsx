@@ -24,6 +24,7 @@ import { DistributionAction } from "./distribution-action";
 import { GrnBatchTable } from "./grn-batch-table";
 import { audit, grnPath, grnStatusLabels, quarantinePath, quarantinePermissions } from "../lib/quarantine";
 import { grnRowsSchema, grnSchema, type Grn } from "../schemas/grn-schema";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const show = stockQuantity;
 const grnColumn = dataTableColumns<Grn>();
@@ -85,7 +86,7 @@ function GrnDetail({ id }: { id: string }) {
       <PrintHeader title="Goods received note" reference={grn.number} />
       <PrintFacts facts={[{ label: "Received", value: formatDateTime(grn.createdAt) }, { label: "Supplier", value: suppliers }, { label: "Carrier", value: grn.carrier }, { label: "Vehicle", value: grn.vehicle }, { label: "Declaration number", value: grn.declaration }, { label: "Remarks", value: grn.remarks }]} />
       <PrintTable columns={printColumns} rows={grn.batches} rowKey={(row) => row.id} empty="No batches on this note" />
-      <PrintSignatures roles={["Received by", "Checked by", "Quality control"]} />
+      <PrintSignatures signers={signerLines([{ label: "Received by", role: signerRole.received }, { label: "Checked by", role: signerRole.checked }, { label: "Quality control" }], grn.signers)} />
     </PrintPreviewDialog>} /></>} />
     <KeyFacts>
       <KeyFact label="Received" value={formatDateTime(grn.createdAt) ?? "–"} />

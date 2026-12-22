@@ -26,3 +26,7 @@ if (typeof Element !== "undefined" && typeof Element.prototype.scrollIntoView !=
 afterAll(async () => {
   if (typeof window !== "undefined") await settleTimers(120);
 });
+
+// An update that arrives during that wait starts another fallback, which can still fire after jsdom is gone when the
+// machine is busy. Removing jsdom's own function then uncovers this one, so the late callback has nothing to trip on.
+Object.defineProperty(Object.getPrototypeOf(globalThis), "cancelAnimationFrame", { configurable: true, writable: true, value: (): void => {} });

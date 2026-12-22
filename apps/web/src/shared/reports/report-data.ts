@@ -7,13 +7,13 @@ import type { QuantityOrigin } from "@/shared/units/quantity";
 export interface ReportQuantity { readonly quantity: number; readonly unit: string; readonly origin: QuantityOrigin }
 export type ReportCell = string | number | boolean | null | ReportQuantity;
 /** A heading row carries one line of text across the table, such as the title of a section. */
-export interface ReportRow { id: string; cells: readonly ReportCell[]; heading?: "section" | "note" }
+export interface ReportRow { id: string; cells: readonly ReportCell[]; heading?: "section" | "note"; total?: true }
 /** Columns under a shared heading. Labels are what each column shows under it; the sheet's own columns keep their full names. An empty label groups nothing. */
 export interface ReportColumnGroup { label: string; labels: readonly string[] }
 export interface ReportPrintColumn { label: string; fields: readonly { column: number; label?: string }[]; width?: string }
 /** A sheet that is a report of its own, such as one department's: its title, and the filter that would have chosen it alone. */
 export interface ReportSheetIdentity { title: string; filter: { label: string; value: string } }
-export interface ReportSheet { id?: string; name: string; columns: readonly string[]; rows: readonly ReportRow[]; printColumns?: readonly ReportPrintColumn[]; columnGroups?: readonly ReportColumnGroup[]; ownReport?: ReportSheetIdentity; printLayout?: { orientation: "landscape"; rowHeightMm?: number; signatures?: readonly string[] } }
+export interface ReportSheet { id?: string; name: string; columns: readonly string[]; rows: readonly ReportRow[]; printColumns?: readonly ReportPrintColumn[]; columnGroups?: readonly ReportColumnGroup[]; /** Columns of a grouped sheet that hold money, shown with two decimals. */ moneyColumns?: readonly number[]; ownReport?: ReportSheetIdentity; printLayout?: { orientation: "landscape"; rowHeightMm?: number; signatures?: readonly string[] } }
 export interface ReportBook { title: string; generatedAt: string; filters: readonly { label: string; value: string }[]; sheets: readonly ReportSheet[]; warnings: readonly string[] }
 export interface ReportColumn<T> { label: string; read: (row: T) => ReportCell | undefined }
 /** A missing number stays missing; a real zero remains a zero in preview and export. */

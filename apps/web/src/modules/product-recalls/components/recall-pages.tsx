@@ -20,6 +20,7 @@ import { useGetApiV1FinishedGoodsRecallsQuery, useGetApiV1FinishedGoodsRecallsBy
 import { detailSchema, summarySchema, recallPath, recallAudit, recallKeys, type Recall, type RecallSummary, type Trace } from "../lib";
 import { FinancialResolutionDialog } from "./financial-resolution-dialog";
 import { RecallActionDialog, type RecallAction } from "./recall-action-dialog";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const divisionTabs = [{ value: 0 }, { value: 1 }] as const;
 const divisionLabels = { 0: "Beta-lactam", 1: "Non-beta-lactam" } as const;
@@ -73,7 +74,7 @@ function RecallPrint({ id, onClose }: { id: string; onClose: () => void }) {
       <PrintFacts facts={[{ label: "Transfer shortages", value: parsed.data.transferVariance }, { label: "Unrecoverable outcome", value: parsed.data.unrecoverableReason },
         ...parsed.data.history.map((row, index) => ({ label: `Decision / closure ${index + 1}`, value: `${formatDateTime(row.at) ?? ""} · ${row.actor ?? ""} · ${row.evidence ?? ""}` })),
         ...parsed.data.settlements.map((row, index) => ({ label: `Finance resolution ${index + 1}`, value: `${row.kind ?? ""} · ${row.reference ?? ""} · ${row.currency ?? ""} ${row.amount} · ${row.evidence ?? ""}` }))]} />
-      <PrintSignatures roles={["Prepared by", "QA disposition", "Recall closure authorised by"]} />
+      <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "QA disposition", role: signerRole.disposition }, { label: "Recall closure authorised by", role: signerRole.closed }], parsed.data.signers)} />
     </>}
   </PrintPreviewDialog>;
 }

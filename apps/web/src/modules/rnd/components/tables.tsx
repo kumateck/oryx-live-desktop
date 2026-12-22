@@ -8,6 +8,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDateTime } from "@/shared/format/dates";
 import type { Signature } from "../lib/api";
 import { signatureMeanings, word } from "../lib/labels";
+import { signaturePath } from "@/shared/images/signature-path";
 
 export interface Col<T> { id: string; header: string; size?: number; text: (row: T) => string | number | null | undefined; cell?: (row: T) => ReactNode }
 
@@ -83,5 +84,10 @@ export function PrintRows<T>({ title, rows, defs, empty }: { title: string; rows
 
 /** Every signature on a record. A table, because the same meaning can be signed several times. */
 export function PrintSigned({ signatures }: { signatures: readonly Signature[] | null | undefined }) {
-  return <PrintRows title="Signatures" rows={signatures ?? []} empty="Nobody has signed yet." defs={[{ id: "meaning", header: "Meaning", text: (row) => word(signatureMeanings, row.meaning) }, { id: "name", header: "Signed by", text: (row) => row.signerName }, { id: "when", header: "Signed at", text: (row) => formatDateTime(row.signedAt) }]} />;
+  return <PrintTable caption="Signatures" rows={signatures ?? []} rowKey={(row, index) => row.id ?? String(index)} empty="Nobody has signed yet." columns={[
+    { id: "meaning", header: "Meaning", cell: (row) => word(signatureMeanings, row.meaning) },
+    { id: "name", header: "Signed by", cell: (row) => row.signerName },
+    { id: "signature", header: "Signature", cell: (row) => { const image = signaturePath(row.signature); return image ? <img className="print-signature-image" src={image} alt={`Signature of ${row.signerName ?? "signer"}`} /> : null; } },
+    { id: "when", header: "Signed at", cell: (row) => formatDateTime(row.signedAt) },
+  ]} />;
 }

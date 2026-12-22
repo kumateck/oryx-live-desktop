@@ -4,6 +4,7 @@ import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
 import { departmentOrderViews, type DepartmentOrderView } from "../lib/department-orders";
 import type { DepartmentDemand, DepartmentOrder } from "../schemas/department-order-schema";
+import { signerLines } from "@/shared/reviews/document-signers";
 
 const columns = (perShipper: number): readonly PrintColumn<DepartmentDemand>[] => [
   { id: "no", header: "#", cell: (_row, index) => index + 1, width: "4%" },
@@ -25,6 +26,6 @@ export function DepartmentOrderPrint({ order, view, onClose }: { order: Departme
       <PrintTable caption={`Total ordered ${formatShippers(shipperSplit(line.ordered, line.product.perShipper))} (${line.ordered.toLocaleString()} packs) · still to make ${formatShippers(shipperSplit(line.remaining, line.product.perShipper))} (${line.remaining.toLocaleString()} packs)`}
         columns={columns(line.product.perShipper)} rows={line.customers} rowKey={(row, index) => `${row.orderCode}-${index}`} empty="No customer demand." />
     </section>)}
-    <PrintSignatures roles={departmentOrderViews[view].signers} />
+    <PrintSignatures signers={signerLines(departmentOrderViews[view].signers, order.signers)} />
   </PrintPreviewDialog>;
 }

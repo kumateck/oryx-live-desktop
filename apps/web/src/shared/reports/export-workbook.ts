@@ -12,14 +12,14 @@ export async function createReportWorkbook(book: ReportBook, actor: string | nul
   const names = new Set(["report information"]);
   for (const sheet of book.sheets) {
     const name = worksheetName(sheet.name, names);
-    const grouped = sheet.columnGroups; const top = grouped ? 2 : 1;
+    const grouped = sheet.columnGroups; const shared = grouped?.some((group) => group.label) ? grouped : null; const top = shared ? 2 : 1;
     const page = workbook.addWorksheet(name, { views: [{ state: "frozen", ySplit: top }] });
     page.columns = sheet.columns.map((header, column) => ({ header, key: String(column), width: Math.min(42, Math.max(16, header.length + 3)) }));
-    if (grouped) {
+    if (shared) {
       // The first row holds the shared headings, merged over their columns; the second the column names.
-      page.addRow(grouped.flatMap((group) => group.labels));
+      page.addRow(shared.flatMap((group) => group.labels));
       let first = 1;
-      for (const group of grouped) {
+      for (const group of shared) {
         const last = first + group.labels.length - 1;
         for (let column = first; column <= last; column++) page.getCell(1, column).value = column === first ? group.label : null;
         if (group.label && last > first) page.mergeCells(1, first, 1, last);
@@ -36,7 +36,8 @@ export async function createReportWorkbook(book: ReportBook, actor: string | nul
       const quantities = row.cells.map((cell) => isReportQuantity(cell) ? reportQuantityExcel(cell) : null);
       const added = page.addRow(row.cells.map((cell, column) => quantities[column]?.value ?? (isReportQuantity(cell) ? null : cell)));
       // A plain count in a grouped sheet reads as on paper: thousands separated, and a dash for none.
-      if (grouped) row.cells.forEach((cell, column) => { if (typeof cell === "number") added.getCell(column + 1).numFmt = '#,##0.####;-#,##0.####;"-"'; });
+      if (grouped) row.cells.forEach((cell, column) => { if (typeof cell === "number") added.getCell(column + 1).numFmt = sheet.moneyColumns?.includes(column) ? "#,##0.00" : '#,##0.####;-#,##0.####;"-"'; });
+      if (row.total) added.font = { bold: true };
       quantities.forEach((quantity, column) => { if (quantity?.numFmt) added.getCell(column + 1).numFmt = quantity.numFmt; });
     }
     for (let header = 1; header <= top; header++) { page.getRow(header).font = { bold: true }; page.getRow(header).alignment = { vertical: "middle", wrapText: true }; }

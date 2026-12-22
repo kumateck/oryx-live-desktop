@@ -5,6 +5,7 @@ import { formatDate, formatMonthYear } from "@/shared/format/dates";
 import { formatCount } from "@/shared/packing/packs";
 import type { TransferNote } from "../notes";
 import { countedIn, packsOf, shippersOf } from "../lib/receipt";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const packs = (value: number, note: TransferNote) => { const count = packsOf(value, note.layout); return count === null ? "–" : formatCount(count); };
 const shippers = (value: number, note: TransferNote) => { const count = shippersOf(value, note.layout); return count === null ? "–" : formatCount(count); };
@@ -28,6 +29,6 @@ export function NotePrint({ note, onClose }: { note: TransferNote; onClose: () =
       { id: "received", header: "Received (packs)", align: "right", cell: (row) => row.approved ? packs(row.received, row) : "" },
     ]} />
     {note.notes ? <PrintFacts facts={[{ label: "Receipt / Discrepancy Notes", value: <RichTextView html={note.notes} /> }]} /> : null}
-    <PrintSignatures signers={[{ role: "Transferred by", name: note.createdBy, signedOn: formatDate(note.createdAt) }, { role: "Receiving Supervisor", name: note.receivedBy, signedOn: note.approved ? formatDate(note.receivedAt) : null }]} />
+    <PrintSignatures signers={signerLines([{ label: "Transferred by", role: signerRole.prepared }, { label: "Receiving Supervisor", role: signerRole.received }], note.signers)} />
   </PrintPreviewDialog>;
 }

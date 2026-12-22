@@ -5399,6 +5399,13 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsReceiptAdjustmentDto = {
   adjustedBy?: string | null;
   adjustedAt?: string;
 };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -5450,6 +5457,7 @@ export type DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto = {
   approved?: boolean;
   isPartial?: boolean;
   isFulfilled?: boolean;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesProductsProductionBatchPackagingRecordDto = {
   id?: string;
@@ -5558,6 +5566,7 @@ export type DomainEntitiesProformaInvoicesProformaInvoiceDto = {
   status?: DomainEntitiesProformaInvoicesProformaInvoiceStatus;
   products?: DomainEntitiesProformaInvoicesProformaInvoiceProductDto[] | null;
   approvalRejectedAt?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesProformaInvoicesProformaInvoiceDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -5903,6 +5912,7 @@ export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   outstandingBalance?: number;
   isUsed?: boolean;
   kind?: DomainEntitiesShipmentsShipmentInvoiceKind;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesChecklistsIntactness = 0 | 1;
 export type DomainEntitiesChecklistsConsignmentCarrier = 0 | 1 | 2 | 3 | 4 | 5;
@@ -6338,6 +6348,7 @@ export type DomainEntitiesMaterialsMaterialReturnNoteDto = {
   partialReturns?:
     DomainEntitiesMaterialsMaterialReturnNotePartialReturnDto[] | null;
   isFullReturn?: boolean;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesMaterialsMaterialReturnNoteDtoRead = {
   id?: string;
@@ -6352,6 +6363,7 @@ export type DomainEntitiesMaterialsMaterialReturnNoteDtoRead = {
   partialReturns?:
     DomainEntitiesMaterialsMaterialReturnNotePartialReturnDtoRead[] | null;
   isFullReturn?: boolean;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesProductsProductionProductionStepRecordsDto = {
   stepId?: string;
@@ -7563,6 +7575,7 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsRecallDetailDto = {
   onSiteYield?: number;
   dispatchedYield?: number;
   recoveredYield?: number;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesFinishedGoodsRecordRecallContactRequest = {
   allocationId?: string;
@@ -7811,6 +7824,7 @@ export type DomainEntitiesProductionOrdersDepartmentProductionOrderDto = {
   remaining?: number;
   fulfilled?: boolean;
   lines?: DomainEntitiesProductionOrdersDepartmentOrderLineDto[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesProductionOrdersGenerateDepartmentProductionOrdersRequest =
   {
@@ -8056,6 +8070,7 @@ export type DomainEntitiesShippingShipmentWaybillDto = {
   totalLoaded?: number;
   totalDelivered?: number;
   lines?: DomainEntitiesShippingShipmentWaybillLineDto[] | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShippingShipmentWaybillDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
