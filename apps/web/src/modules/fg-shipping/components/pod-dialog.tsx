@@ -56,7 +56,7 @@ export function PodDialog({ waybill, onClose }: { waybill: Waybill; onClose: () 
             <tbody>{waybill.lines.map((line) => <tr key={line.id} className="border-t">
               <td className="px-1 py-1">{line.productName ?? "–"}<span className="block text-xs text-muted-foreground">{line.packingListCode ?? ""}</span></td>
               <td className="px-1">{line.batchNumber ?? "–"}</td><td className="px-1 tabular-nums">{line.loadedPacks.toLocaleString()}</td>
-              <td className="px-1"><Input type="number" min={0} max={line.loadedPacks} step={1} className="h-8 w-24" aria-label={`Delivered packs for ${line.batchNumber ?? "line"}`}
+              <td className="px-1"><Input type="number" min={0} max={line.loadedPacks} step={1} className="h-8 w-24" aria-label={`Delivered packs for ${line.batchNumber ?? "batch"}`}
                 value={delivered[line.id] ?? 0} onChange={(event) => setDelivered((current) => ({ ...current, [line.id]: whole(event.target.value) }))} /></td>
             </tr>)}</tbody></table></div>
           <p className="text-sm text-muted-foreground">Delivered: <span className="font-medium tabular-nums text-foreground">{total.toLocaleString()}</span> of {waybill.totalLoaded.toLocaleString()} packs</p>

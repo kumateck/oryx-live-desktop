@@ -38,7 +38,7 @@ export function LoadingRecordsTab({ search }: { search: string }) {
       {row.original.waybillCode ? `Waybill ${row.original.waybillCode}` : row.original.status ?? "Loaded"}</Badge>
       {row.original.orderApproved ? null : <span className="text-xs text-muted-foreground">Order not approved yet</span>}</span> }),
     column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.code ?? "loading record"}`} items={[
-      { id: "view", label: "View lines", icon: Eye, onSelect: () => setViewing(row.original) },
+      { id: "view", label: "View batches", icon: Eye, onSelect: () => setViewing(row.original) },
       // The waybill waits for the order's approval; a record that only sent damaged packs back has nothing to put on one.
       row.original.orderApproved && !row.original.waybillCode && row.original.totalLoaded > 0 && { id: "waybill", label: "Generate Waybill", icon: FileText, require: shippingKeys.waybill, onSelect: () => setIssuing(row.original) },
       !row.original.dispatched && row.original.totalLoaded > 0 && { id: "unload", label: "Unload vehicle", icon: Undo2, destructive: true, require: shippingKeys.unload, onSelect: () => setUnloading(row.original) },

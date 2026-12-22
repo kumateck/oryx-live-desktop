@@ -31,8 +31,8 @@ export function CustomerOrdersPage({ approved }: { approved: boolean }) {
   const [open, setOpen] = useState<Open>(null);
   const columns = useMemo(() => column.columns([
     column.accessor("code", { header: "CT code", size: 120, cell: ({ row }) => <span className="font-medium">{row.original.code}</span> }),
-    column.accessor((row) => row.pfiCode ?? "", { id: "pfi", header: "PFI", size: 105 }),
-    column.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "INV", size: 105 }),
+    column.accessor((row) => row.pfiCode ?? "", { id: "pfi", header: "PFI", size: 160 }),
+    column.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "INV", size: 160 }),
     column.accessor((row) => row.customerName ?? "", { id: "customer", header: "Customer", size: 150 }),
     column.display({ id: "value", header: "Value", size: 110, cell: ({ row }) => <CurrencyTotals totals={row.original.totals} /> }),
     ...(approved ? [column.accessor((row) => row.customerPoNumber ?? "", { id: "po", header: "Customer PO",

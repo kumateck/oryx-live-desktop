@@ -190,7 +190,7 @@ it("loads an order that is not approved yet, but offers no waybill until it is",
   open("loading", [shippingKeys.view, shippingKeys.waybill], { approved: false });
   await screen.findByText("LR-001");
   await openMenu("Actions for LR-001");
-  expect(await screen.findByRole("menuitem", { name: "View lines" })).toBeTruthy();
+  expect(await screen.findByRole("menuitem", { name: "View batches" })).toBeTruthy();
   expect(screen.queryByRole("menuitem", { name: "Generate Waybill" })).toBeNull();
 }, 20_000);
 

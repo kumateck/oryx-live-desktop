@@ -32,8 +32,8 @@ export function CustomerPoDialog({ invoice, action, onClose }: { invoice: Profor
     : [{ type: InputTypes.TEXTAREA, name: "evidence", label: "Finance-authorised reason and evidence", required: true }];
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    if (action === "verify" && (!values.checked || !values.attachment || !values.number.trim())) { setMessage("Choose the attached PO, enter its number and confirm the line-by-line check."); return; }
-    if (action === "verify" && invoice.products.some((p) => !p.id || p.savedUnitPrice === null || !p.savedCurrencyId)) { setMessage("Every proforma line needs its saved pack price and currency before the customer PO can be verified."); return; }
+    if (action === "verify" && (!values.checked || !values.attachment || !values.number.trim())) { setMessage("Choose the attached PO, enter its number and confirm the product-by-product check."); return; }
+    if (action === "verify" && invoice.products.some((p) => !p.id || p.savedUnitPrice === null || !p.savedCurrencyId)) { setMessage("Every proforma product needs its saved pack price and currency before the customer PO can be verified."); return; }
     const customerId = invoice.allocation?.customer.id;
     if (action === "issue" && (!customerId || !invoice.customerPoVerifiedAt)) { setMessage("Verify the customer PO before issuing its invoice."); return; }
     if (action === "void" && !invoice.issuedInvoiceId) { setMessage("No separately issued invoice is linked to this record."); return; }
@@ -47,7 +47,7 @@ export function CustomerPoDialog({ invoice, action, onClose }: { invoice: Profor
     onClose();
   });
   const verifyInstructions = invoice.attachments.length === 0 ? "Attach the customer's purchase order on the proforma first."
-    : "Enter the number and date from the customer's PO. Select the attached file and confirm that every line agrees with the proforma.";
+    : "Enter the number and date from the customer's PO. Select the attached file and confirm that every product agrees with the proforma.";
   return <FormDialog allowed={permission.allowed} title={`${titles[action]} · ${invoice.code}`} description={action === "verify" ? verifyInstructions : "Invoice issuance and voiding are explicit finance tasks, recorded separately from physical stock movements."}
     form={form} fields={fields} submitLabel={titles[action]} busy={verifying.isLoading || issuing.isLoading || voiding.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }

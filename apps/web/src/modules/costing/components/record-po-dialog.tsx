@@ -60,7 +60,7 @@ export function RecordPoDialog({ id, onClose }: { id: string; onClose: () => voi
   return <Dialog open onOpenChange={(next) => { if (!next && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-3xl">
       <DialogHeader><DialogTitle>Record PO{detail ? ` · ${detail.code}` : ""}</DialogTitle>
-        <DialogDescription>Every PFI line must appear on the PO with the same packs, price and currency. When it matches the approved PFI, the order goes to loading without another approval.</DialogDescription></DialogHeader>
+        <DialogDescription>Every PFI product must appear on the PO with the same packs, price and currency. When it matches the approved PFI, the order goes to loading without another approval.</DialogDescription></DialogHeader>
       <form noValidate onSubmit={(event) => { event.stopPropagation(); void submit(event); }} className="flex min-h-0 flex-1 flex-col gap-4">
         <DialogBody className="space-y-4">
           {!detail && !query.error ? <div aria-label="Loading PFI" className="space-y-2"><Skeleton className="h-5 w-1/2" /><Skeleton className="h-24 w-full" /></div> : null}
@@ -68,7 +68,7 @@ export function RecordPoDialog({ id, onClose }: { id: string; onClose: () => voi
           <FormWizard form={form} fields={fields} className="md:grid-cols-2" />
           <div className="space-y-1"><Label htmlFor="customer-po-file">PO attachment</Label>
             <Input id="customer-po-file" type="file" accept=".pdf,image/*" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></div>
-          {detail ? <table className="w-full text-left text-sm"><caption className="text-left font-medium">PFI {detail.pfiCode} product lines</caption>
+          {detail ? <table className="w-full text-left text-sm"><caption className="text-left font-medium">PFI {detail.pfiCode} products</caption>
             <thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-medium">Product</th><th className="font-medium">PFI packs</th>
               <th className="font-medium">Price per pack</th><th className="font-medium">PO packs</th></tr></thead>
             <tbody>{detail.lines.map((line) => <tr key={line.lineId ?? line.productPackingId} className="border-t align-top">

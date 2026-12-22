@@ -73,15 +73,15 @@ export function LoadingRecordDialog({ transaction, onClose }: { transaction: Rea
               <td className="px-1">{entry.line.batchNumber ?? "–"}</td>
               <td className="px-1 tabular-nums"><span className="block">{entry.line.plannedPacks.toLocaleString()}</span>
                 <span className="block text-xs text-muted-foreground">{shippers(entry.line.plannedPacks, entry.line.packsPerShipper)}</span></td>
-              <td className="px-1"><Input type="number" min={0} max={entry.line.plannedPacks} step={1} aria-label={`Loaded packs for ${entry.line.batchNumber ?? "line"}`} className="h-8 w-24"
+              <td className="px-1"><Input type="number" min={0} max={entry.line.plannedPacks} step={1} aria-label={`Loaded packs for ${entry.line.batchNumber ?? "batch"}`} className="h-8 w-24"
                 value={entry.loaded} onChange={(event) => change(index, { loaded: whole(event.target.value) })} /></td>
-              <td className="px-1"><Input type="number" min={0} max={entry.line.plannedPacks} step={1} aria-label={`Damaged packs for ${entry.line.batchNumber ?? "line"}`} className="h-8 w-24"
+              <td className="px-1"><Input type="number" min={0} max={entry.line.plannedPacks} step={1} aria-label={`Damaged packs for ${entry.line.batchNumber ?? "batch"}`} className="h-8 w-24"
                 value={entry.damaged} onChange={(event) => { const damaged = whole(event.target.value); change(index, { damaged, loaded: Math.min(entry.loaded, Math.max(0, entry.line.plannedPacks - damaged)) }); }} />
                 {entry.damaged > 0 ? <span className="block text-xs text-muted-foreground">{shippers(entry.damaged, entry.line.packsPerShipper)}</span> : null}</td>
               <td className="space-y-1 px-1">
-                {entry.damaged > 0 ? <Input aria-label={`Damage notes for ${entry.line.batchNumber ?? "line"}`} placeholder="What is damaged" className="h-8" maxLength={500}
+                {entry.damaged > 0 ? <Input aria-label={`Damage notes for ${entry.line.batchNumber ?? "batch"}`} placeholder="What is damaged" className="h-8" maxLength={500}
                   value={entry.damageNotes} onChange={(event) => change(index, { damageNotes: event.target.value })} /> : null}
-                {entry.loaded + entry.damaged < entry.line.plannedPacks ? <Input aria-label={`Shortage reason for ${entry.line.batchNumber ?? "line"}`} placeholder="Shortage reason" className="h-8" maxLength={500}
+                {entry.loaded + entry.damaged < entry.line.plannedPacks ? <Input aria-label={`Shortage reason for ${entry.line.batchNumber ?? "batch"}`} placeholder="Shortage reason" className="h-8" maxLength={500}
                   value={entry.reason} onChange={(event) => change(index, { reason: event.target.value })} /> : entry.damaged === 0 ? <span className="text-muted-foreground">–</span> : null}</td>
             </tr>)}</tbody></table></div> : null}
           <ReplacementStock owed={owed} chosen={chosen} onChange={(key, packs) => setChosen((current) => new Map(current).set(key, packs))} />

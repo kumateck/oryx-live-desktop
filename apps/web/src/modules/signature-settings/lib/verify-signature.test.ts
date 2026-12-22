@@ -8,6 +8,9 @@ const path = "/api/v1/file/signature/user-one.png";
 afterEach(() => { vi.unstubAllGlobals(); tokenStore.clear(); });
 it("maps legacy server URLs to a same-origin signature path and rejects other routes", () => {
   expect(signaturePath(`http://customer.invalid${path}`)).toBe(path);
+  // Reviews, price lists and signers give the stored file name alone.
+  expect(signaturePath("user-one.png")).toBe(path);
+  expect(signaturePath("../user-one.png")).toBeNull(); expect(signaturePath("user-one.svg")).toBeNull();
   expect(signaturePath("https://external.invalid/avatar.svg")).toBeNull();
   expect(signaturePath("/api/v1/file/signature/../../secret.png")).toBeNull();
   expect(signaturePath("/api/v1/file/signature/file.svg")).toBeNull();

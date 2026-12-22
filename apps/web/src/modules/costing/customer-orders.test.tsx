@@ -53,7 +53,7 @@ function open(address: string, permissions: string[], status: number, extra: obj
       packingLists: [{ id: list, reference: "PL-261220-001", departments: ["Beta"], totalPacks: 30, changed: false }],
       customerAddress: "Accra", customerEmail: null, customerPhone: null, pfiGeneratedAt: null, pfiGeneratedBy: null, invoiceGeneratedAt: null, invoiceGeneratedBy: null,
       pfiSentBy: null, customerPoAttachmentId: null, customerPoAttachmentName: null, customerPoAttachmentLink: null, customerPoNotes: null, customerPoReconciledAt: null,
-      customerPoReconciledBy: null, attachments: attached ? [{ id: file, name: "po.pdf", reference: "po.pdf", link: "/x" }] : [] });
+      customerPoReconciledBy: null, attachments: attached ? [{ id: file, name: "po.pdf", reference: "po.pdf", link: "/x" }] : [], ...extra });
     if (path.startsWith(`/api/v1/commercial-transactions/${ct}/`)) return Response.json({ id: ct, code: path.endsWith("/pfi") ? "PFI-261220-001" : "INV-261220-001" });
     return new Response(null, { status: 404 });
   });
@@ -190,7 +190,7 @@ it("approves the customer order on its document with the approve key, and reject
   const calls = open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.approve], transactionStatus.awaitingApproval);
   expect((await screen.findAllByText(/LPO-77/)).length).toBeGreaterThan(0);
   // Without the invoice key the PFI is the document shown; the packing list is a tab away.
-  expect(screen.getByRole("tab", { name: "PFI PFI-261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "PFI 261220-001" }).getAttribute("aria-selected")).toBe("true");
   await userEvent.click(screen.getByRole("tab", { name: "Packing list" }));
   expect(screen.getByRole("article", { name: "Packing List" }).textContent).toContain("B-101");
   expect(screen.getByRole("list", { name: "Progress" }).textContent).toContain("Customer PO matched");
@@ -213,7 +213,7 @@ it("without the approve and reject keys the document offers neither and sends no
   const calls = open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.viewInvoice], transactionStatus.awaitingApproval);
   await screen.findAllByText(/LPO-77/);
   // With the invoice key the invoice is on the page, as it prints.
-  expect(screen.getByRole("tab", { name: "Invoice INV-261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Invoice 261220-001" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("article", { name: "Invoice" }).textContent).toContain("Amoxicillin");
   expect(await screen.findByRole("button", { name: "Print invoice" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
@@ -225,6 +225,35 @@ it("shows the PFI and no invoice tab without the invoice key", async () => {
   open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view], transactionStatus.awaitingApproval);
   await screen.findAllByText(/LPO-77/);
   expect(screen.queryByRole("tab", { name: /Invoice/ })).toBeNull();
-  expect(screen.getByRole("tab", { name: "PFI PFI-261220-001" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "PFI 261220-001" }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("article", { name: "Proforma Invoice" }).textContent).toContain("Amoxicillin");
+});
+
+it("draws the PFI and invoice with the client's information only, and the approving manager's signature", async () => {
+  const signers = [{ role: 0, name: "Costing Officer", signature: null, signedAt: null }, { role: 2, name: "Ama Manager", signature: "manager.png", signedAt: "2026-12-21T09:00:00Z" }];
+  open(`/finance/costing/customer-orders/${ct}`, [commercialKeys.viewPfi, commercialKeys.view, commercialKeys.viewInvoice], transactionStatus.documented, {
+    pfiCode: "PFI-ENT/NT/2351126", invoiceCode: "INV-ENT/NT/2351126", customerAddress: "Trade House\nSpintex", customerPhone: "0302000000", customerEmail: "orders@example.test", paymentTerms: "Within 90 days after date of invoice",
+    lines: [{ ...line, packs: 50, packsPerShipper: 20 }], pfiSigners: signers, invoiceSigners: signers });
+  const invoice = await screen.findByRole("article", { name: "Invoice" });
+  const headers = (sheet: HTMLElement) => within(sheet).getAllByRole("columnheader").map((cell) => cell.textContent);
+  expect(headers(invoice)).toEqual(["Shippers", "Loose", "No. of batches", "Pack size", "Packs / bottles", "Description", "Unit price", "Amount"]);
+  // 50 packs at 20 a shipper, from one batch.
+  expect(within(invoice).getAllByRole("cell").slice(0, 6).map((cell) => cell.textContent)).toEqual(["2", "10", "1", "10 x 10 tablets", "50", "Amoxicillin"]);
+  await userEvent.click(screen.getByRole("tab", { name: "PFI ENT/NT/2351126" }));
+  const pfi = await screen.findByRole("article", { name: "Proforma Invoice" });
+  expect(headers(pfi)).not.toContain("No. of batches");
+  for (const text of ["PFI No. ENT/NT/2351126", "Trade House", "Spintex", "0302000000", "orders@example.test", "CT-261220-001", "Total FOB", "Within 90 days after date of invoice", "Ama Manager", "Auditor", "Head of Control"]) expect(pfi.textContent).toContain(text);
+  for (const text of ["PL-261220-001", "B-101", "Priced", "Costing Officer"]) expect(pfi.textContent).not.toContain(text);
+  expect(pfi.querySelector(".print-signature-image")?.getAttribute("src")).toBe("/api/v1/file/signature/manager.png");
+});
+
+it("emails the PFI to the address saved in Customer Management without asking for it", async () => {
+  const calls = open("/finance/costing/customer-orders", [commercialKeys.viewPfi, commercialKeys.sendPfi], transactionStatus.documented, { customerEmail: "orders@example.test" });
+  await openMenu("Actions for CT-261220-001");
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Send PFI and packing list" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getByText("orders@example.test")).toBeTruthy();
+  expect(dialog.queryByRole("textbox", { name: /Customer's email/ })).toBeNull();
+  await userEvent.click(dialog.getByRole("button", { name: "Send email" }));
+  await waitFor(() => expect(posted(calls, "/send-pfi")?.body).toEqual({ version: 3, byEmail: true, email: "orders@example.test", message: null }));
 });

@@ -3090,6 +3090,7 @@ export type DomainEntitiesRndTrialBatchesRndSignatureDto = {
   rndTestRequestId?: string | null;
   meaning?: DomainEntitiesRndTrialBatchesRndSignatureMeaning;
   signerName?: string | null;
+  signature?: string | null;
   signedAt?: string;
 };
 export type DomainEntitiesRndTrialBatchesRndAction =
