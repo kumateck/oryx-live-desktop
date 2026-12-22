@@ -28,7 +28,7 @@ const summaryColumns = column.columns([
     cell: ({ row }) => stacked(row.original.preparedBy, row.original.createdAt, "–") }),
   column.accessor((row) => row.approvedByName ?? "", { id: "approved", header: "Approved by & date",
     cell: ({ row }) => stacked(row.original.approvedByName, row.original.approvedAt, "Not approved") }),
-  column.accessor("lineCount", { header: "Product pack price lines", size: 120 }),
+  column.accessor("lineCount", { header: "Product pack prices", size: 120 }),
   column.accessor("revisionNumber", { header: "Revision Number", size: 130, cell: ({ row }) => `Rev. ${row.original.revisionNumber}` }),
   column.accessor((row) => row.supersedesRevision ?? -1, { id: "supersedes", header: "Supersedes", size: 110, cell: ({ row }) => row.original.supersedesRevision ?? "–" }),
   column.accessor("stage", { header: "Status", cell: ({ row }) => <Badge variant={priceListTone(row.original.stage)}>{row.original.stage}</Badge> }),

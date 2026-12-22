@@ -8,6 +8,7 @@ export function appliedReportFilters(definition: ReportDefinition, values: Repor
     const value = values[name];
     const display = value instanceof Date ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`
       : Array.isArray(value) ? value.map((option) => option.label).join(", ") || "All"
+      : typeof value === "object" && value ? value.label
       // Months are stored as "2026-11" and shown as the picker shows them.
       : name === "month" && value ? new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${String(value)}-01T00:00:00Z`))
       : value || "All";

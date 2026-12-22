@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const num = z.number().nullish().transform((value) => value !== null && value !== undefined && Number.isFinite(value) ? value : null);
@@ -43,7 +44,7 @@ export const productDetailSchema = z.object({
   revisionNumber: num, category: named, department: named, division: num, baseQuantity: num, fullBatchSize: num,
   baseUoM: z.object({ name: text, symbol: text, description: text }).nullish().transform((value) => value ?? null),
   equipment: z.object({ name: text, equipmentNumber: text, capacityQuantity: num, uoM: symbol, location: text }).nullish().transform((value) => value ?? null),
-  price: num, priceUoM: text, isVerified: flag, createdAt: text, createdBy: named,
+  signers: signersField, price: num, priceUoM: text, isVerified: flag, createdAt: text, createdBy: named,
   currentBillOfMaterial: bom.nullish().transform((value) => value ?? null),
   outdatedBillOfMaterials: list(bom), packages: list(productPackage), packings: list(packing),
 });

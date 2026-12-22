@@ -155,3 +155,14 @@ it("opens each attendance analysis only with its own key", async () => {
   expect(screen.queryByRole("link", { name: "Attendance exceptions" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Attendance trend" })).toBeNull();
 });
+
+it("opens a customer's invoices, yearly and monthly, only with their own key", async () => {
+  renderAt("/reports/customer-invoices", ["CanViewInvoicedProductsReport"]);
+  await screen.findByText("Session ready");
+  expect(await screen.findByText("You don't have access to this page")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Choose filters" })).toBeNull();
+  cleanup(); forgetSession();
+  renderAt("/reports/customer-invoices", ["CanViewCustomerInvoicesReport"]);
+  expect(await screen.findByRole("button", { name: "Choose filters" })).toBeTruthy();
+  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Yearly", "Monthly"]);
+});

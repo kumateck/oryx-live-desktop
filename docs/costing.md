@@ -37,7 +37,7 @@ These are Costing tabs 1 and 2 of the Final Finished Goods Processes document. T
 - **The approval document** (`/finance/costing/customer-orders/:id`, `CanViewProformaInvoice` and `CanViewCommercialTransactions`) shows:
   - the status, a progress line (priced, PFI and invoice, documents approved, sent, customer PO matched, approved) with each date and person;
   - the customer, value, packs, customer PO with its file, and when the documents were sent;
-  - the documents as tabs, drawn as they print: the **invoice** first (`CanViewInvoice`; without it the PFI is first), then the PFI, the packing lists, and the priced lines with earlier versions. Each document tab has its own Print button. The open tab is kept in `?document=`.
+  - the documents as tabs, drawn as they print: the **invoice** first (`CanViewInvoice`; without it the PFI is first), then the PFI, the packing lists, and the priced lines with earlier versions. Each document tab has its own Print button. The PFI and invoice carry what the client asked for: number, customer and address, contact, date, commercial transaction, shippers, loose, pack size, packs, description, unit price, amount, total FOB and the terms of payment (the invoice also counts the batches). The manager's name and saved signature come from the approval; the auditor and head of control sign by hand. The open tab is kept in `?document=`.
 
   **Approve** (`CanApproveCommercialTransaction`) and **Reject** with a reason (`CanRejectCommercialTransaction`) are buttons beside the title while the CT awaits approval. The document is listed in My Pending Approvals as *Customer order (PFI, invoice and packing lists)*. It always waits for a person.
 

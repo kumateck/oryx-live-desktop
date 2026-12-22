@@ -2059,6 +2059,24 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getCustomerInvoicesReport: build.query<
+      GetCustomerInvoicesReportApiResponse,
+      GetCustomerInvoicesReportApiArg
+    >({
+      providesTags: [{ type: "report/customer-invoice", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/customer-invoices`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          year: queryArg.year,
+          month: queryArg.month,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3360,6 +3378,17 @@ export type GetFinishedGoodsTransfersByDepartmentApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type GetCustomerInvoicesReportApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsCustomerInvoicesReportDto;
+export type GetCustomerInvoicesReportApiArg = {
+  customerId: string;
+  year: number;
+  month?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type DomainEntitiesReportsReadinessMarketDto = {
   id?: string | null;
   name?: string | null;
@@ -4134,6 +4163,13 @@ export type DomainEntitiesProcurementSuppliersSupplierDto = {
   associatedManufacturers?:
     DomainEntitiesProcurementSuppliersSupplierManufacturerDto[] | null;
 };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -4149,6 +4185,7 @@ export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   outstandingBalance?: number;
   isUsed?: boolean;
   kind?: DomainEntitiesShipmentsShipmentInvoiceKind;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesChecklistsIntactness = 0 | 1;
 export type DomainEntitiesChecklistsConsignmentCarrier = 0 | 1 | 2 | 3 | 4 | 5;
@@ -6069,6 +6106,23 @@ export type DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsTransfer
       | DomainEntitiesReportsFinishedGoodsTransferNotesFinishedGoodsDepartmentMonthDto[]
       | null;
   };
+export type DomainEntitiesReportsCustomerInvoiceRowDto = {
+  invoicedAt?: string;
+  invoiceNumber?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  currencyId?: string;
+  currency?: string | null;
+  amount?: number;
+};
+export type DomainEntitiesReportsCustomerInvoicesReportDto = {
+  customerId?: string;
+  customerName?: string | null;
+  year?: number;
+  month?: number | null;
+  generatedAt?: string;
+  rows?: DomainEntitiesReportsCustomerInvoiceRowDto[] | null;
+};
 export const {
   useGetProductionReadinessReportQuery,
   useLazyGetProductionReadinessReportQuery,
@@ -6296,4 +6350,6 @@ export const {
   useLazyGetFinishedGoodsDashboardQuery,
   useGetFinishedGoodsTransfersByDepartmentQuery,
   useLazyGetFinishedGoodsTransfersByDepartmentQuery,
+  useGetCustomerInvoicesReportQuery,
+  useLazyGetCustomerInvoicesReportQuery,
 } = injectedRtkApi;

@@ -2118,6 +2118,7 @@ export type DomainEntitiesCommercialTransactionsCommercialBatchDto = {
 export type DomainEntitiesCommercialTransactionsCommercialPriceSource =
   0 | 1 | 2;
 export type DomainEntitiesCommercialTransactionsCommercialLineDto = {
+  lineId?: string | null;
   packingListId?: string;
   packingListReference?: string | null;
   productId?: string;
@@ -2125,6 +2126,7 @@ export type DomainEntitiesCommercialTransactionsCommercialLineDto = {
   productName?: string | null;
   productPackingId?: string;
   packingStyle?: string | null;
+  packsPerShipper?: number | null;
   departmentName?: string | null;
   packs?: number;
   batches?: DomainEntitiesCommercialTransactionsCommercialBatchDto[] | null;
@@ -2137,7 +2139,6 @@ export type DomainEntitiesCommercialTransactionsCommercialLineDto = {
   priceSource?: DomainEntitiesCommercialTransactionsCommercialPriceSource;
   priceSourceReference?: string | null;
   problem?: string | null;
-  lineId?: string | null;
 };
 export type DomainEntitiesCommercialTransactionsPendingPackingListDto = {
   id?: string;
@@ -2197,6 +2198,7 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionSummaryDto 
     status?: DomainEntitiesCommercialTransactionsCommercialTransactionStatus;
     customerId?: string;
     customerName?: string | null;
+    customerEmail?: string | null;
     createdAt?: string;
     createdBy?: string | null;
     pricedAt?: string;
@@ -2228,6 +2230,13 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     startPageIndex?: number;
     stopPageIndex?: number;
   };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesCommercialTransactionsCommercialTransactionRevisionDto =
   {
     revisionNumber?: number;
@@ -2256,6 +2265,7 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionPackingList
     totalPacks?: number;
     changed?: boolean;
     awaitingApproval?: boolean;
+    signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
   };
 export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
   {
@@ -2264,6 +2274,7 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
     status?: DomainEntitiesCommercialTransactionsCommercialTransactionStatus;
     customerId?: string;
     customerName?: string | null;
+    customerEmail?: string | null;
     createdAt?: string;
     createdBy?: string | null;
     pricedAt?: string;
@@ -2284,12 +2295,14 @@ export type DomainEntitiesCommercialTransactionsCommercialTransactionDetailDto =
     rejectionReason?: string | null;
     notes?: string | null;
     customerAddress?: string | null;
-    customerEmail?: string | null;
     customerPhone?: string | null;
     pfiGeneratedAt?: string | null;
     pfiGeneratedBy?: string | null;
     invoiceGeneratedAt?: string | null;
     invoiceGeneratedBy?: string | null;
+    paymentTerms?: string | null;
+    pfiSigners?: DomainEntitiesReviewsDocumentSignerDto[] | null;
+    invoiceSigners?: DomainEntitiesReviewsDocumentSignerDto[] | null;
     pfiSentBy?: string | null;
     pfiSentTo?: string | null;
     revisions?:

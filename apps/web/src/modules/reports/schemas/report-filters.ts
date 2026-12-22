@@ -16,7 +16,7 @@ export const reportFiltersSchema = z.object({
   employeeType: option, grade: option, status: option, division: option, supplierType: option, valuationType: option,
   supplierIds: z.array(z.object({ value: z.string().min(1), label: z.string() })), statuses: z.array(z.object({ value: z.string().min(1), label: z.string() })),
   asOfDate: date, asOfInstant: z.string().nullable(), startDate: date, endDate: date, expiryDateFrom: month, expiryDateTo: month, validityDateFrom: date, validityDateTo: date, date,
-  month, poNumber: z.string().trim().max(100), batchNumber: z.string().trim().max(100), materialName: z.string().trim().max(200), supplierName: z.string().trim().max(200), manufacturerName: z.string().trim().max(200),
+  month, year: option, poNumber: z.string().trim().max(100), batchNumber: z.string().trim().max(100), materialName: z.string().trim().max(200), supplierName: z.string().trim().max(200), manufacturerName: z.string().trim().max(200),
 }).superRefine((values, context) => {
   for (const [from, to] of [["startDate", "endDate"], ["validityDateFrom", "validityDateTo"]] as const) {
     if (values[from] && values[to] && values[from] > values[to]) context.addIssue({ code: "custom", path: [to], message: "End date must be on or after the start date." });
@@ -31,5 +31,5 @@ export const emptyReportFilters = (): ReportFilters => ({
   selections: emptySelections(),
   warehouseType: null, department: null, material: null, materialKind: null, category: null, product: null, warehouse: null, supplier: null, manufacturer: null, vendor: null, item: null, customer: null, store: null, classification: null, employeeType: null, grade: null, status: null, division: null, supplierType: null, valuationType: null,
   supplierIds: [], statuses: [], asOfDate: null, asOfInstant: null, startDate: null, endDate: null, expiryDateFrom: null, expiryDateTo: null, validityDateFrom: null, validityDateTo: null,
-  date: new Date(), month: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`, poNumber: "", batchNumber: "", materialName: "", supplierName: "", manufacturerName: "",
+  date: new Date(), month: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`, year: { value: String(new Date().getFullYear()), label: String(new Date().getFullYear()) }, poNumber: "", batchNumber: "", materialName: "", supplierName: "", manufacturerName: "",
 });

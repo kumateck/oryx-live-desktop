@@ -2800,6 +2800,13 @@ export type DomainEntitiesShipmentsShipmentInvoiceItemDto = {
   fulfillsDiscrepancyItemId?: string | null;
 };
 export type DomainEntitiesShipmentsShipmentInvoiceKind = 0 | 1;
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -2815,6 +2822,7 @@ export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   outstandingBalance?: number;
   isUsed?: boolean;
   kind?: DomainEntitiesShipmentsShipmentInvoiceKind;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesPurchaseOrdersBillingSheetStatus = 0 | 1 | 2;
 export type DomainEntitiesChargesChargeDto = {
@@ -2947,6 +2955,7 @@ export type DomainEntitiesShipmentsShipmentDocumentDto = {
   hasApprovedBillingSheet?: boolean;
   approved?: boolean;
   approvalRejectedAt?: string | null;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesShipmentsShipmentDocumentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {

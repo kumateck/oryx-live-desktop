@@ -1,7 +1,8 @@
 import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
-import { PrintFacts, PrintHeader, PrintTable } from "@/shared/print/print-sheet";
+import { PrintFacts, PrintHeader, PrintSignatures, PrintTable } from "@/shared/print/print-sheet";
 import { formatDate, formatMonthYear } from "@/shared/format/dates";
 import { deliveryMethodLabel, shippers, type Waybill } from "../lib/shipping";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 /** The waybill as printed for the driver and the customer's signature. */
 export function WaybillPrint({ waybill, onClose }: { waybill: Waybill; onClose: () => void }) {
@@ -12,7 +13,7 @@ export function WaybillPrint({ waybill, onClose }: { waybill: Waybill; onClose: 
       { label: "Delivery method", value: deliveryMethodLabel(waybill.deliveryMethod) }, { label: "Issued", value: formatDate(waybill.issuedAt) ?? "–" },
       { label: "Vehicle", value: waybill.vehicle ?? "–" }, { label: "Container", value: waybill.containerReference ?? "–" },
       { label: "Driver", value: `${waybill.driverName ?? "–"} ${waybill.driverPhone ?? ""}` }]} />
-    <PrintTable rows={waybill.lines} rowKey={(line) => line.id} empty="No lines." columns={[
+    <PrintTable rows={waybill.lines} rowKey={(line) => line.id} empty="No batches." columns={[
       { id: "list", header: "Packing list", cell: (line) => line.packingListCode ?? "–" },
       { id: "product", header: "Product", cell: (line) => `${line.productName ?? "–"}${line.packingStyle ? ` (${line.packingStyle})` : ""}` },
       { id: "batch", header: "Batch", cell: (line) => line.batchNumber ?? "–" },
@@ -21,6 +22,6 @@ export function WaybillPrint({ waybill, onClose }: { waybill: Waybill; onClose: 
       { id: "shippers", header: "Shippers", cell: (line) => shippers(line.loadedPacks, line.packsPerShipper) },
       { id: "packs", header: "Packs", align: "right", cell: (line) => line.loadedPacks.toLocaleString() },
     ]} footer={<tr><td colSpan={6}>Total packs</td><td style={{ textAlign: "right" }}>{waybill.totalLoaded.toLocaleString()}</td></tr>} />
-    <PrintFacts facts={[{ label: "Dispatched by", value: "" }, { label: "Driver signature", value: "" }, { label: "Received by (name, signature, date)", value: "" }]} />
+    <PrintSignatures signers={signerLines([{ label: "Dispatched by", role: signerRole.dispatched }, { label: "Driver" }, { label: "Received by", role: signerRole.received }], waybill.signers)} />
   </PrintPreviewDialog>;
 }
