@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -42,12 +43,12 @@ function readAllocation(entry: z.infer<typeof allocation>) {
 export const allocationSchema = allocation.transform(readAllocation);
 export type Allocation = NonNullable<ReturnType<typeof readAllocation>>;
 
-const invoice = z.object({ approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), issuedInvoiceId: text, issuedInvoiceCode: text, invoiceIssuedAt: date, customerPoNumber: text, customerPoDate: date,
+const invoice = z.object({ signers: signersField, approved: z.boolean().nullish(), approvalRejectedAt: z.string().nullish(), issuedInvoiceId: text, issuedInvoiceCode: text, invoiceIssuedAt: date, customerPoNumber: text, customerPoDate: date,
   customerPoVerifiedAt: date, id: z.string().nullish(), code: text, status: z.number().nullish(), createdAt: z.string().nullish(), createdBy: z.object({ firstName: text, lastName: text }).nullish(), allocateProductionOrder: allocation.nullish(),
   products: z.array(z.object({ id: z.string().nullish(), productPackingId: text, unitPrice: z.number().nullish(), priceCurrencyId: text, priceListRevisionId: text, product: productRef, quantity: amount })).nullish(), attachments: z.array(z.object({ id: z.string().nullish(), name: text, link: text })).nullish() });
 function readInvoice(entry: z.infer<typeof invoice>) {
   if (!entry.id) return null;
-  return { id: entry.id, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, issuedInvoiceId: entry.issuedInvoiceId, issuedInvoiceCode: entry.issuedInvoiceCode, invoiceIssuedAt: entry.invoiceIssuedAt,
+  return { id: entry.id, signers: entry.signers, approved: entry.approved === true, rejected: entry.approvalRejectedAt != null, issuedInvoiceId: entry.issuedInvoiceId, issuedInvoiceCode: entry.issuedInvoiceCode, invoiceIssuedAt: entry.invoiceIssuedAt,
     customerPoNumber: entry.customerPoNumber, customerPoDate: entry.customerPoDate, customerPoVerifiedAt: entry.customerPoVerifiedAt,
     code: entry.code ?? "No number", status: entry.status ?? 0, createdAt: entry.createdAt ?? null, createdBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null,
     allocation: entry.allocateProductionOrder ? readAllocation(entry.allocateProductionOrder) : null,

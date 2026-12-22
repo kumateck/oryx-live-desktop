@@ -123,8 +123,8 @@ it("builds a list from a department's request with Auto-allocate FEFO and saves 
   expect(dialog.queryByLabelText("FEFO exception reason")).toBeNull();
   // Raising a line above the request is allowed, and the dialog says so.
   expect(dialog.queryByText(/more packs than the customer requested/)).toBeNull();
-  await userEvent.clear(dialog.getByLabelText("Line 2 loose"));
-  await userEvent.type(dialog.getByLabelText("Line 2 loose"), "5");
+  await userEvent.clear(dialog.getByLabelText("Batch 2 loose"));
+  await userEvent.type(dialog.getByLabelText("Batch 2 loose"), "5");
   expect(dialog.getByRole("region", { name: "Product subtotal preview" }).textContent).toContain("5 more");
   expect(dialog.getByText(/more packs than the customer requested/)).toBeTruthy();
   await userEvent.click(dialog.getByRole("button", { name: "Save as Draft" }));

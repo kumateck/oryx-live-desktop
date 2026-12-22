@@ -43,7 +43,7 @@ export function loadingProblems(header: { vehicle: string; supervisor: string; d
   const replacements = replacementLines(owed, chosen);
   if (replacements.length === 0 && entries.every((entry) => entry.loaded === 0 && entry.damaged === 0)) problems.push("Load at least one pack.");
   for (const entry of entries) {
-    const name = entry.line.batchNumber ?? "a line";
+    const name = entry.line.batchNumber ?? "a batch";
     const planned = entry.line.plannedPacks;
     if (!Number.isInteger(entry.loaded) || entry.loaded < 0) problems.push(`Loaded packs for ${name} must be whole packs.`);
     else if (!Number.isInteger(entry.damaged) || entry.damaged < 0) problems.push(`Damaged packs for ${name} must be whole packs.`);

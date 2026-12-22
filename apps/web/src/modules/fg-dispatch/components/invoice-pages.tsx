@@ -36,6 +36,7 @@ import { CustomerPoDialog } from "./customer-po-dialog";
 import { InvoiceLines } from "./invoice-lines";
 import { PackingListTable } from "./packing-list-view";
 import { usePricedLines } from "./use-priced-lines";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 function Standing({ status }: { status: number }) {
   return <Badge variant={status === 2 ? "default" : status === 1 ? "secondary" : "outline"}>{invoiceStatusLabels[status]?.label ?? "Unknown"}</Badge>;
@@ -134,7 +135,7 @@ function Detail({ invoice }: { invoice: ProformaInvoice }) {
         <PrintFacts facts={[{ label: "Bill to", value: customer?.name }, { label: "Address", value: customer?.address }, { label: "Email", value: customer?.email }, { label: "Phone", value: customer?.phone },
           { label: "Invoice date", value: formatDate(invoice.createdAt) }, { label: "Production order", value: allocation?.orderCode }]} />
         <InvoiceLines lines={priced.lines} loading={loading} unavailable={unavailable} print />
-        <PrintSignatures roles={["Prepared by", "Approved by"]} />
+        <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "Approved by", role: signerRole.approved }], invoice.signers)} />
       </PrintPreviewDialog>} />
       {invoice.status === invoiceStatus.sent && has(dispatchPermissions.sendProforma) ? <Button type="button" size="sm" variant="outline" onClick={() => setOpen("attach")}><Paperclip />Attach purchase order</Button> : null}
       {invoice.status === invoiceStatus.pending && has(dispatchPermissions.sendProforma) ? <Button type="button" size="sm" disabled={loading || unavailable} title={unavailable ? "Prices could not be checked." : undefined} onClick={() => setOpen("send")}><Send />Send to customer</Button> : null}

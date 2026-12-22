@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { signersField } from "@/shared/reviews/document-signers";
 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const amount = z.number().nullish().transform((value) => typeof value === "number" && Number.isFinite(value) ? value : 0);
@@ -29,7 +30,7 @@ const readSummary = (value: SummaryInput): DepartmentOrderRow => ({ id: value.id
 
 export const departmentOrderRowsSchema = z.array(z.object(summaryShape).transform(readSummary)).nullish().transform((rows) => (rows ?? []).filter((row) => row.id));
 
-const detail = z.object({ ...summaryShape, lines: z.array(line).nullish() }).transform((value) => ({ ...readSummary(value), lines: value.lines ?? [] }));
+const detail = z.object({ ...summaryShape, signers: signersField, lines: z.array(line).nullish() }).transform((value) => ({ ...readSummary(value), signers: value.signers, lines: value.lines ?? [] }));
 /** A department order: product first, every customer's demand underneath. */
 export const departmentOrderSchema = detail;
 export type DepartmentOrder = z.infer<typeof departmentOrderSchema>;

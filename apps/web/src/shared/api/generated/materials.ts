@@ -2886,6 +2886,13 @@ export type DomainEntitiesProcurementSuppliersSupplierDto = {
   associatedManufacturers?:
     DomainEntitiesProcurementSuppliersSupplierManufacturerDto[] | null;
 };
+export type DomainEntitiesReviewsDocumentSignerRole = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReviewsDocumentSignerDto = {
+  role?: DomainEntitiesReviewsDocumentSignerRole;
+  name?: string | null;
+  signature?: string | null;
+  signedAt?: string | null;
+};
 export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -2901,6 +2908,7 @@ export type DomainEntitiesShipmentsShipmentInvoiceDto = {
   outstandingBalance?: number;
   isUsed?: boolean;
   kind?: DomainEntitiesShipmentsShipmentInvoiceKind;
+  signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
 export type DomainEntitiesChecklistsIntactness = 0 | 1;
 export type DomainEntitiesChecklistsConsignmentCarrier = 0 | 1 | 2 | 3 | 4 | 5;

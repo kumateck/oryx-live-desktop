@@ -11,7 +11,7 @@ import { formatDate } from "@/shared/format/dates";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
-import { approvedOrdersPath, commercialAudit, commercialKeys, withDetail, customerOrdersPath, detailSchema, recostable, transactionStatus, transactionStatusLabel, type TransactionDetail } from "../lib/commercial-transactions";
+import { sharedNumber, approvedOrdersPath, commercialAudit, commercialKeys, withDetail, customerOrdersPath, detailSchema, recostable, transactionStatus, transactionStatusLabel, type TransactionDetail } from "../lib/commercial-transactions";
 import { CommercialDocumentBody, CommercialDocumentPrint, documentCode, documentTitles, type CommercialDocument } from "./commercial-document-print";
 import { CommercialStepDialog, type CommercialStep } from "./commercial-step-dialog";
 import { CurrencyTotals, packs } from "./commercial-cells";
@@ -50,8 +50,8 @@ function OrderDocument({ detail }: { detail: TransactionDetail }) {
   const waiting = detail.status === transactionStatus.awaitingApproval;
   const back = detail.status === transactionStatus.approved ? approvedOrdersPath : customerOrdersPath;
   const tabs: TabItem<View>[] = [
-    ...(detail.invoiceCode && allows(withDetail(commercialKeys.viewInvoice)) ? [{ id: "invoice" as const, label: `Invoice ${detail.invoiceCode}` }] : []),
-    ...(detail.pfiCode ? [{ id: "pfi" as const, label: `PFI ${detail.pfiCode}` }, { id: "packing" as const, label: `Packing list${detail.packingLists.length === 1 ? "" : "s"}` }] : []),
+    ...(detail.invoiceCode && allows(withDetail(commercialKeys.viewInvoice)) ? [{ id: "invoice" as const, label: `Invoice ${sharedNumber(detail.invoiceCode)}` }] : []),
+    ...(detail.pfiCode ? [{ id: "pfi" as const, label: `PFI ${sharedNumber(detail.pfiCode)}` }, { id: "packing" as const, label: `Packing list${detail.packingLists.length === 1 ? "" : "s"}` }] : []),
     { id: "pricing", label: "Pricing and history" },
   ];
   const [view, setView] = useTabParam(tabs, tabs[0]?.id ?? "pricing", "document");
@@ -83,7 +83,7 @@ function OrderDocument({ detail }: { detail: TransactionDetail }) {
     <Tabs label="Documents" tabs={tabs} active={view} onSelect={setView}>
       {shown ? <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground">{shown === "packing" ? `${detail.packingListCount === 1 ? "The packing list" : `${detail.packingListCount} packing lists`}` : `${documentTitles[shown]} ${documentCode(detail, shown) ?? ""}`}, as it prints.{detail.pfiSentTo && shown !== "invoice" ? ` Sent to ${detail.pfiSentTo}.` : ""}</p>
+          <p className="text-sm text-muted-foreground">{shown === "packing" ? `${detail.packingListCount === 1 ? "The packing list" : `${detail.packingListCount} packing lists`}` : `${documentTitles[shown]} ${sharedNumber(documentCode(detail, shown))}`}, as it prints.{detail.pfiSentTo && shown !== "invoice" ? ` Sent to ${detail.pfiSentTo}.` : ""}</p>
           <Button size="sm" variant="outline" onClick={() => setPrinting(shown)}><Printer />Print {documentTitles[shown].toLowerCase()}</Button>
         </div>
         <div className="overflow-x-auto rounded-md bg-muted/60 p-3">

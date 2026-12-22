@@ -9,6 +9,7 @@ import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn 
 import { formatMoney } from "@/shared/procurement/price";
 import { shipmentStatusLabels } from "../lib/shipment-kinds";
 import type { Shipment } from "../schemas/shipment-schema";
+import { signerLines, signerRole } from "@/shared/reviews/document-signers";
 
 const chargeColumns: PrintColumn<BillingCharge>[] = [
   { id: "charge", header: "Charge", cell: (row) => row.name },
@@ -48,7 +49,7 @@ export function ShipmentBillingPrint({ shipment, sheet, onClose }: { shipment: S
       footer={chargeTotals(charges).map((item) => <tr key={item.currency ?? "none"}><td style={{ textAlign: "right" }}>Charges total{item.currency ? ` (${item.currency})` : ""}</td><td style={{ textAlign: "right" }}>{formatMoney(item.total, item.currency)}</td><td /></tr>)} /> : null}
     <p className="print-note"><strong>Grand total (invoice and charges): </strong>{grand ? formatMoney(grand.total, grand.currency) : total === null ? "not available" : "not added, because the charges are in another currency than the invoice"}</p>
     {preparedBy(shipment)}
-    <PrintSignatures roles={["Prepared by", "Approved by"]} />
+    <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "Approved by", role: signerRole.approved }], shipment.signers)} />
   </PrintPreviewDialog>;
 }
 
@@ -63,6 +64,6 @@ export function WaybillPrint({ shipment, onClose }: { shipment: Shipment; onClos
     <PrintTable caption="Materials" columns={waybillColumns} rows={lines} rowKey={(row) => row.id} empty="No materials recorded" />
     <PrintTable caption="Material specifications" columns={specificationColumns} rows={lines} rowKey={(row) => row.id} empty="No materials recorded" />
     {preparedBy(shipment)}
-    <PrintSignatures roles={["Prepared by", "Approved by"]} />
+    <PrintSignatures signers={signerLines([{ label: "Prepared by", role: signerRole.prepared }, { label: "Approved by", role: signerRole.approved }], shipment.signers)} />
   </PrintPreviewDialog>;
 }

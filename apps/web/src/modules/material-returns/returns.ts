@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
+import { signersField } from "@/shared/reviews/document-signers";
 
 export const returnsPath = "/warehouse/material-returns";
 export const returnPath = (id: string) => `${returnsPath}/${id}/details`;
@@ -11,7 +12,7 @@ const unit = z.object({ id: z.string().nullish(), symbol: text }).nullish();
 const material = z.object({ name: text, code: text, kind: z.number().nullish() }).nullish();
 const batch = z.object({ id: z.string().nullish(), batchNumber: text, arNumber: text, material, uoM: unit }).nullish();
 
-const note = z.object({ id: z.string().nullish(), returnDate: z.string().nullish(), batchNumber: text, isFullReturn: z.boolean().nullish(), status: z.number().nullish(),
+const note = z.object({ signers: signersField, id: z.string().nullish(), returnDate: z.string().nullish(), batchNumber: text, isFullReturn: z.boolean().nullish(), status: z.number().nullish(),
   createdBy: z.object({ firstName: text, lastName: text, department: z.object({ name: text }).nullish() }).nullish(),
   productionScheduleProduct: z.object({ product: z.object({ name: text, code: text }).nullish(), productionSchedule: z.object({ code: text }).nullish() }).nullish(),
   fullReturns: z.array(z.object({ returned: z.boolean().nullish(), materialBatchReservedQuantity: z.object({ quantity: amount, materialBatch: batch }).nullish() })).nullish(),
@@ -30,7 +31,7 @@ function read(entry: z.infer<typeof note>) {
     groups.set(key, previous ? { ...previous, quantity: previous.quantity + line.quantity } : line);
   }
   const lines = [...groups.values()];
-  return { id: entry.id, returnDate: entry.returnDate ?? null, batchNumber: entry.batchNumber, full, product: entry.productionScheduleProduct?.product?.name ?? null, productCode: entry.productionScheduleProduct?.product?.code ?? null,
+  return { id: entry.id, signers: entry.signers, returnDate: entry.returnDate ?? null, batchNumber: entry.batchNumber, full, product: entry.productionScheduleProduct?.product?.name ?? null, productCode: entry.productionScheduleProduct?.product?.code ?? null,
     schedule: entry.productionScheduleProduct?.productionSchedule?.code ?? null, returnedBy: [entry.createdBy?.firstName, entry.createdBy?.lastName].filter(Boolean).join(" ") || null, department: entry.createdBy?.department?.name ?? null,
     lines: lines.map((line, index) => ({ key: `${line.batch?.id ?? "line"}-${index}`, batchId: line.batch?.id ?? null, batchNumber: line.batch?.batchNumber ?? null, arNumber: line.batch?.arNumber ?? null, materialName: line.material?.name ?? "Unnamed material", materialCode: line.material?.code ?? null,
       kind: (line.material?.kind === 1 ? 1 : 0) as MaterialKind, quantity: line.quantity, unit: line.unit?.symbol ?? null, unitId: line.unit?.id ?? null, returned: line.returned })) };
