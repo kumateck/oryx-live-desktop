@@ -7,10 +7,10 @@ import { priceListKeys } from "./lib/price-lists";
 // Product list prices and customer pricing agreements, each in the currency it is priced in.
 export const manifest = {
   id: "costing", label: "Costing", root: "/finance/costing", order: 11,
-  // Costing holds price lists, Pending Packing Lists / Commercial Transactions, Customer Purchase Orders, credit notes, landed costs, batch costs, the Material Cost Schedule and customer agreements, each with its own view key.
-  access: { kind: "some", permissions: [priceListKeys.view, commercialKeys.view, commercialKeys.viewPfi, creditNoteKeys.view, creditNoteKeys.create, landedCostKeys.view, landedCostKeys.viewBatches, landedCostKeys.viewSchedule, p.manage] }, routes: [
+  // Costing holds price lists, Pending Packing Lists / Commercial Transactions, Customer Purchase Orders, credit notes, landed costs, batch costs, the Material Cost and Product Costing Schedules and customer agreements, each with its own view key.
+  access: { kind: "some", permissions: [priceListKeys.view, commercialKeys.view, commercialKeys.viewPfi, creditNoteKeys.view, creditNoteKeys.create, landedCostKeys.view, landedCostKeys.viewBatches, landedCostKeys.viewSchedule, landedCostKeys.viewProductSchedule, p.manage] }, routes: [
     // The Costing entry opens price lists, or the commercial tabs for someone who only works there (the page redirects).
-    { pattern: "/finance/costing", access: { kind: "some", permissions: [priceListKeys.view, commercialKeys.view, creditNoteKeys.view, landedCostKeys.view, landedCostKeys.viewBatches, landedCostKeys.viewSchedule] } },
+    { pattern: "/finance/costing", access: { kind: "some", permissions: [priceListKeys.view, commercialKeys.view, creditNoteKeys.view, landedCostKeys.view, landedCostKeys.viewBatches, landedCostKeys.viewSchedule, landedCostKeys.viewProductSchedule] } },
     { pattern: "/finance/costing/pending", access: { kind: "all", permissions: [commercialKeys.view] } },
     { pattern: "/finance/costing/transactions", access: { kind: "all", permissions: [commercialKeys.view] } },
     // Customer Purchase Order: both tabs and the approval document need the PFI view key; each action carries its own key.
@@ -26,6 +26,7 @@ export const manifest = {
     { pattern: "/finance/costing/landed-costs/:id", access: { kind: "all", permissions: [landedCostKeys.view] } },
     { pattern: "/finance/costing/batch-costs", access: { kind: "all", permissions: [landedCostKeys.viewBatches] } },
     { pattern: "/finance/costing/material-cost-schedule", access: { kind: "all", permissions: [landedCostKeys.viewSchedule] } },
+    { pattern: "/finance/costing/product-costing-schedule", access: { kind: "all", permissions: [landedCostKeys.viewProductSchedule] } },
     { pattern: "/finance/costing/agreements", access: { kind: "all", permissions: [p.manage] } },
     { pattern: "/finance/costing/agreements/:id", access: { kind: "all", permissions: [p.manage] } },
   ],

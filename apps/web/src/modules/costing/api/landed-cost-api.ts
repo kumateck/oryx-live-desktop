@@ -7,6 +7,7 @@ export const {
   useGetApiV1CostingLandedCostsByIdQuery: useLandedCostQuery,
   useGetApiV1CostingMaterialBatchCostsQuery: useMaterialBatchCostsQuery,
   useGetApiV1CostingMaterialCostScheduleQuery: useMaterialCostScheduleQuery,
+  useGetApiV1CostingProductCostingScheduleQuery: useProductCostingScheduleQuery,
   useGetApiV1CostingFreeZonesRatesQuery: useFreeZonesRatesQuery,
   usePostApiV1CostingLandedCostsPreviewMutation: usePreviewLandedCostMutation,
   usePostApiV1CostingLandedCostsMutation: usePostLandedCostMutation,

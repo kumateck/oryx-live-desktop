@@ -14,9 +14,10 @@ Finance & Cashflow → Costing opens the one **Price List Master**: every produc
 | Landed costs: invoices to cost and costed (`?view=costed`) | `/finance/costing/landed-costs` and `/:id` | `CanViewLandedCosts` |
 | Batch costs | `/finance/costing/batch-costs` | `CanViewMaterialBatchCosts` |
 | Material cost schedule (`?month=2026-12`) | `/finance/costing/material-cost-schedule` | `CanViewMaterialCostSchedule` |
+| Product costing schedule (`?month=2026-12`) | `/finance/costing/product-costing-schedule` | `CanViewProductCostingSchedule` |
 | Customer agreements | `/finance/costing/agreements` and `/:id` | `ManageCosting` |
 
-The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a credit note, landed cost, batch cost or material cost schedule key is sent to that view.
+The Costing entry opens price lists. A user with only `CanViewCommercialTransactions` is sent to Pending packing lists; one with only a credit note, landed cost, batch cost or schedule key is sent to that view.
 
 ## Credit notes (2026-12-22)
 
@@ -36,6 +37,15 @@ The rules are on the server, in `oryx-backend/docs/material-cost-schedule.md`.
 - An invoice belongs to the month Costing costed it. Top-ups are listed apart, in the month they were shared. The amounts of a closed month do not change.
 - A quantity without a batch says **Not in stock records yet**. When invoices cleared or arrived by the end of the month are still to be costed, the page and the print say so.
 - **Print** opens the same schedule in the shared print preview. Viewing and printing use `CanViewMaterialCostSchedule`.
+
+## Product costing schedule (2026-12-22)
+
+The rules are on the server, in `oryx-backend/docs/product-costing-schedule.md`.
+
+- One month at a time, kept in the address. Each product has its raw material, packaging and total cost; opening it lists the material batches used, the leftovers returned, the net quantity and the cost price. Materials only: no labour or overheads.
+- A material without a cost says **Not costed** and why, never zero, and the page and the print say how many lines the totals leave out.
+- Top-ups for material already used are listed apart, in the month they were shared, and are not split by product.
+- **Print** opens every product with its materials. Viewing and printing use `CanViewProductCostingSchedule`.
 
 ## Landed costs and batch costs (2026-12-22)
 
