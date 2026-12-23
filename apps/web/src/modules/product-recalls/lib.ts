@@ -15,6 +15,8 @@ export const detailSchema = summarySchema.extend({ signers: signersField, transf
   recoveries: z.array(z.object({ id: z.string(), allocationId: z.string(), finishedGoodsTransferNoteId: z.string(), quantity: count, evidence: text, condition: text,
     disposed: z.boolean().default(false), dispositionEvidence: text })).nullish().transform((v) => v ?? []),
   stocks: z.array(z.object({ transferNoteId: z.string(), transferNoteNumber: text, packingStyle: text, unitsPerPack: count, physical: count, reserved: count, quarantinedReturns: count })).nullish().transform((v) => v ?? []),
+  customerTransfers: z.array(z.object({ id: z.string(), code: text, fromCustomerName: text, toCustomerName: text, toCustomerContact: text, packs: count, packsPerShipper: z.number().nullish().transform((v) => v ?? null), transferredAt: text }))
+    .nullish().transform((v) => v ?? []),
   onSiteYield: count, dispatchedYield: count, recoveredYield: count });
 export type Recall = z.infer<typeof detailSchema>;
 export type RecallSummary = z.infer<typeof summarySchema>;

@@ -134,6 +134,29 @@ The founder's process document is the specification for these pages.
   need `CanViewFinishedGoodsShipping`. Container capacity is the vehicle and container reference only; nothing is
   calculated.
 
+## Returns, rework and customer transfers (23 December 2026)
+
+The rules are in the backend's `docs/returns-and-customer-transfers.md`.
+
+- **Returns & Exceptions** (`/warehouse/returns`, module `fg-exceptions`, `CanViewFinishedGoodsExceptions`). Tabs:
+  - *Returns & Exceptions*: records by type, Open or Closed. **Log Return, Recall, or Rework** (`CanLogFinishedGoodsException`)
+    takes one of seven types (Customer Return, Transport Damage, Product Rejection, Batch Recall, Repackaging, Authorized
+    Rework, Destruction), a batch found by its number, who has the packs, the original waybill, packs, reason and notes. The
+    packs wait in restricted stock. Row actions: Send for repackaging (`CanSendExceptionForRepackaging`), Authorise rework
+    (`CanAuthorizeExceptionRework`), Record destruction (`CanDestroyExceptionGoods`), Cancel record
+    (`CanCancelFinishedGoodsException`) and Load for customer (`CanLoadFinishedGoods`). A recalled batch can only be destroyed.
+  - *Batch Search*: a batch number shows who has the batch now, its waybills and invoices, our stock, exceptions and
+    customer transfers.
+  - *Sent Back to Customers*: print the waybill, Dispatch (`CanDispatchFinishedGoods`), Unload vehicle
+    (`CanUnloadFinishedGoods`) and Record delivery (`CanDeliverFinishedGoods`). These goods never enter saleable stock and are not
+    invoiced again.
+- **Repackaging** also lists goods from an exception. A customer's goods are finished with **Finish repackaging** or **Finish
+  rework** (`CanCompleteReturnRepackaging`), giving the packs that can go back; they are never sent on a transfer note. The
+  store's own packs are still sent with Resend FGTN.
+- **Customer Transfers** (`/warehouse/customer-transfers`, module `customer-transfers`, `CanViewCustomerStockTransfers`; log with
+  `CanLogCustomerStockTransfer`): packs one customer passed to another. Nothing in stock, invoices or balances changes; returns
+  and recalls then look to the customer who has the packs. The recall record lists these transfers.
+
 ## Ownership and regeneration
 
 `fg-dispatch` owns the commercial/physical consignment controls and exports an

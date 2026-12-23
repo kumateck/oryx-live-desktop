@@ -7,6 +7,7 @@ export const repackagingApi = productionApi.enhanceEndpoints({ endpoints: {
   getApiV1FinishedGoodsRepackaging: (definition) => { definition.providesTags = addTags(definition.providesTags, [goods, "BatchRecords"]); },
   getApiV1FinishedGoodsRepackagingById: (definition) => { definition.providesTags = addTags(definition.providesTags, [goods, "BatchRecords"]); },
   postApiV1ProductionScheduleFinishedGoodsTransferNote: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [goods]); },
+  putApiV1FinishedGoodsRepackagingByIdComplete: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [goods]); },
 } });
 export const { useGetApiV1FinishedGoodsRepackagingQuery, useGetApiV1FinishedGoodsRepackagingByIdQuery,
-  usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation: useResendMutation } = repackagingApi;
+  usePostApiV1ProductionScheduleFinishedGoodsTransferNoteMutation: useResendMutation, usePutApiV1FinishedGoodsRepackagingByIdCompleteMutation: useFinishRepackagingMutation } = repackagingApi;
