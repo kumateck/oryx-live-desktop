@@ -13,7 +13,7 @@ export function configuredTestStage(step: Pick<ActivityStep, "team">): TestStage
 
 /** Why a test request cannot be raised yet, or null when it can. */
 export function atrProblem(stage: TestStage | null, record: BatchRecord | null): string | null {
-  if (stage === null) return "This step's ATR instruction has no analytical raw data. Set it on the product's procedure first.";
+  if (stage === null) return "This batch has no analytical raw data on this step. A batch keeps the procedure as it was when production started, so raw data set on the product afterwards does not reach it until the batch's procedure is repaired. If the product's procedure has none either, set it there first.";
   if (!record?.id) return "The batch has no batch manufacturing record yet, so there is nothing to test against.";
   return null;
 }

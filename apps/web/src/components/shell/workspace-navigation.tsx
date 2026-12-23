@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronRight, Circle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import type { NavigationGroupId } from "../../modules/navigation/catalog.generated";
 import { groupIcons } from "../../modules/navigation/group-icons";
-import type { ActiveNavigation, NavigationGroup, NavigationItem } from "../../modules/navigation/navigation-model";
+import { activeNavigation, type ActiveNavigation, type NavigationGroup, type NavigationItem } from "../../modules/navigation/navigation-model";
+import { useSelectedGroup } from "../../modules/navigation/use-selected-group";
 
 function isGroupId(id: string): id is NavigationGroupId {
   return id in groupIcons;
@@ -22,18 +22,18 @@ function Entry({ item, active, depth }: { item: NavigationItem; active: ActiveNa
   </details>;
 }
 
-export function WorkspaceNavigation({ groups, active, pathname, sidebarOpen, onOpenSidebar, navigationId = "module-navigation" }: {
+export function WorkspaceNavigation({ groups, active, pathname, search = "", sidebarOpen, onOpenSidebar, navigationId = "module-navigation" }: {
   groups: readonly NavigationGroup[];
   active: ActiveNavigation | null;
   pathname: string;
+  search?: string;
   sidebarOpen: boolean;
   onOpenSidebar: () => void;
   navigationId?: string;
 }) {
-  // A group picked from the rail stays open until the user navigates somewhere else.
-  const [picked, setPicked] = useState<{ at: string; id: string } | null>(null);
-  const selectedId = picked?.at === pathname ? picked.id : active?.groupId ?? groups[0]?.id;
-  const selected = groups.find((group) => group.id === selectedId) ?? groups[0];
+  const { selected, ownsPage, pick } = useSelectedGroup({ groups, active, pathname, search, storageId: navigationId });
+  // An entry listed in two modules is marked in the one that is open.
+  const marked = selected && ownsPage ? activeNavigation([selected], pathname, search) : active;
 
   return <>
     <nav className="icon-rail" aria-label="Modules">
@@ -44,7 +44,7 @@ export function WorkspaceNavigation({ groups, active, pathname, sidebarOpen, onO
           <TooltipTrigger asChild>
             <button type="button" aria-label={group.label} aria-pressed={isSelected}
               className={`rail-link ${isSelected ? "active" : ""} ${active?.groupId === group.id ? "current" : ""}`}
-              onClick={() => { setPicked({ at: pathname, id: group.id }); onOpenSidebar(); }}>
+              onClick={() => { pick(group.id); onOpenSidebar(); }}>
               <Icon aria-hidden="true" size={19} />
             </button>
           </TooltipTrigger>
@@ -55,7 +55,7 @@ export function WorkspaceNavigation({ groups, active, pathname, sidebarOpen, onO
     {sidebarOpen && selected ? <aside id={navigationId} className="module-sidebar" aria-label={`${selected.label} navigation`}>
       <div className="sidebar-heading"><h2>{selected.label}</h2></div>
       <div className="sidebar-items" key={selected.id}>
-        {selected.items.map((item) => <Entry key={item.id} item={item} active={active} depth={0} />)}
+        {selected.items.map((item) => <Entry key={item.id} item={item} active={marked} depth={0} />)}
       </div>
     </aside> : null}
   </>;

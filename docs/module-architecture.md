@@ -26,6 +26,10 @@ apps/web/src/
 
 Create only the folders a module needs. A route `page.tsx` stays under 200 physical lines and assembles module sections. It does not own business rules. A module's `manifest.ts` declares its ID, root path, ordering, route access rules, and navigation; the shell enforces the route rules (see `docs/session-and-access.md`); it must not import heavy components, API hooks, or generated endpoint modules. The registry discovers new manifests automatically.
 
+## Open module in the sidebar
+
+The sidebar follows the page. An entry's `covers` lists pages that belong to it although their addresses do not start with its path; other pages without an entry open the module whose entries share the longest start of their address (`pageGroups`). When a page belongs to several modules, or to none, the sidebar stays on the module in use. That module is kept in session storage per desktop tab, so a reload does not return to the first module (`use-selected-group.ts`).
+
 ## Dependency direction
 
 ```text

@@ -10,6 +10,11 @@ later does not refresh existing activities. The board derives its test stage fro
 these copied ARDs, not from the step name or order. A missing link produces “Test
 stage: Not set”. Both the procedure and the activity may therefore need repair.
 
+For one running batch, use **Repair procedure** first: it is offered in the test
+request itself when the stage is not set, and under **Repair → Procedure** on the
+batch board (`CanRepairProcedure`). It applies the product's current procedure to the
+active and upcoming steps. The script below is for cases that action cannot cover.
+
 ## Scope and prerequisites
 
 Run from this repository with Bun 1.3.14 and `psql` installed. Use a restricted,

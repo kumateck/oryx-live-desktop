@@ -70,6 +70,31 @@ export function activeNavigation(groups: readonly NavigationGroup[], pathname: s
   return best;
 }
 
+function entryPaths(item: NavigationItem): string[] {
+  return [...(item.path ? [item.path] : []), ...(item.covers ?? []), ...(item.children ?? []).flatMap(entryPaths)];
+}
+
+/**
+ * The groups a page belongs to, in catalog order. Some entries are listed in two modules. A page no entry leads to, such as
+ * a record opened after saving, belongs to the groups whose entries share the longest start of its address.
+ */
+export function pageGroups(groups: readonly NavigationGroup[], pathname: string, search = ""): string[] {
+  const paths = groups.map((group) => ({ id: group.id, paths: group.items.flatMap(entryPaths) }));
+  const scored = paths.map((group) => ({ id: group.id, score: Math.max(-1, ...group.paths.map((path) => matchScore(path, pathname, search))) }));
+  const best = Math.max(-1, ...scored.map((group) => group.score));
+  if (best >= 0) return scored.filter((group) => group.score === best).map((group) => group.id);
+  const segments = pathname.split("/").filter(Boolean);
+  for (let length = segments.length; length > 0; length -= 1) {
+    const start = `/${segments.slice(0, length).join("/")}`;
+    const near = paths.filter((group) => group.paths.some((path) => {
+      const address = path.split("?")[0] ?? "";
+      return address === start || address.startsWith(`${start}/`);
+    }));
+    if (near.length) return near.map((group) => group.id);
+  }
+  return [];
+}
+
 export interface NavigationMatch { readonly label: string; readonly path: string; readonly context: string }
 
 /** Flat list of pages for search, with the group and heading each one sits under. */
