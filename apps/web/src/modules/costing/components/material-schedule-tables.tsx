@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatQuantityNumber } from "@/shared/units/quantity";
-import { noBatch, scheduleGroups, unitUsd, usd, type MaterialSchedule, type ScheduleTopUp } from "../lib/material-schedule";
+import { noBatch, scheduleGroups, usd, type MaterialSchedule, type ScheduleTopUp } from "../lib/material-schedule";
+import { materialQuantity, usdPer } from "../lib/material-units";
 
 const headings = ["Material", "Batch no.", "Supplier invoice", "Quantity", "Rate ($)", "Amount ($)", "Cost allocation ($)", "Allocation per unit ($)", "New unit price ($)", "Total cost ($)"] as const;
 const numeric = "whitespace-normal text-right";
@@ -20,12 +20,12 @@ export function ScheduleLines({ schedule }: { schedule: MaterialSchedule }) {
         <TableCell className="whitespace-normal break-words"><Named name={line.materialName} below={line.materialCode} /></TableCell>
         <TableCell className="whitespace-normal break-words">{line.batchNumber ?? <span className="text-muted-foreground">{noBatch}</span>}</TableCell>
         <TableCell className="whitespace-normal break-words"><Named name={line.invoiceCode} below={line.supplierName} /></TableCell>
-        <TableCell className={numeric}>{formatQuantityNumber(line.quantity, "calculated")} {line.unit}</TableCell>
-        <TableCell className={numeric}>{unitUsd(line.rateUsd)}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.quantity, line.unit)}</TableCell>
+        <TableCell className={numeric}>{usdPer(line.rateUsd, line.unit)}</TableCell>
         <TableCell className={numeric}>{usd(line.amountUsd)}</TableCell>
         <TableCell className={numeric}>{usd(line.allocationUsd)}</TableCell>
-        <TableCell className={numeric}>{unitUsd(line.allocationPerUnitUsd)}</TableCell>
-        <TableCell className={`${numeric} font-semibold`}>{unitUsd(line.unitCostUsd)}</TableCell>
+        <TableCell className={numeric}>{usdPer(line.allocationPerUnitUsd, line.unit)}</TableCell>
+        <TableCell className={`${numeric} font-semibold`}>{usdPer(line.unitCostUsd, line.unit)}</TableCell>
         <TableCell className={numeric}>{usd(line.totalUsd)}</TableCell>
       </TableRow>)}
       <TableRow className="font-medium"><TableCell colSpan={5}>Total {group.label.toLowerCase()}</TableCell><TableCell className={numeric}>{usd(group.amountUsd)}</TableCell>
@@ -46,10 +46,10 @@ export function ScheduleTopUps({ topUps }: { topUps: readonly ScheduleTopUp[] })
         <TableCell className="whitespace-normal break-words"><Named name={line.materialName} below={line.materialCode} /></TableCell>
         <TableCell className="whitespace-normal break-words">{line.batchNumber ?? <span className="text-muted-foreground">{noBatch}</span>}</TableCell>
         <TableCell className="whitespace-normal break-words"><Named name={line.invoiceCode} below={line.supplierName} /></TableCell>
-        <TableCell className={numeric}>{unitUsd(line.perUnitUsd)}</TableCell>
-        <TableCell className={numeric}>{formatQuantityNumber(line.onHandQuantity, "calculated")} {line.unit}</TableCell>
+        <TableCell className={numeric}>{usdPer(line.perUnitUsd, line.unit)}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.onHandQuantity, line.unit)}</TableCell>
         <TableCell className={numeric}>{usd(line.onHandUsd)}</TableCell>
-        <TableCell className={numeric}>{formatQuantityNumber(line.usedQuantity, "calculated")} {line.unit}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.usedQuantity, line.unit)}</TableCell>
         <TableCell className={numeric}>{usd(line.usedUsd)}</TableCell>
         <TableCell className={numeric}>{usd(line.totalUsd)}</TableCell>
       </TableRow>)}</TableBody></Table>

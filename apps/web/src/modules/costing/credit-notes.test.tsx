@@ -63,7 +63,7 @@ it("prepares a note from a batch the customer was sent, at its invoice price", a
   await user.click(await screen.findByRole("combobox", { name: /Customer/ }));
   await user.click(await screen.findByRole("option", { name: "Example Distributor" }));
   await user.click(screen.getByRole("combobox", { name: "Add a batch" }));
-  await user.click(await screen.findByRole("option", { name: /A-1.*18 can come back/ }));
+  await user.click(await screen.findByRole("option", { name: /A-1.*18 packs can come back/ }));
   const quantity = await screen.findByRole("spinbutton", { name: "Quantity for A-1" });
   await user.type(quantity, "19");
   await user.click(screen.getByRole("button", { name: "Send for approval" }));
