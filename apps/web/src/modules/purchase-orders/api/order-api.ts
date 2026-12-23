@@ -17,10 +17,12 @@ export const orderApi = procurementApi.enhanceEndpoints({
     deleteApiV1ProcurementPurchaseOrderByPurchaseOrderIdCancel: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
     // Refreshed even when it fails: the server marks the order as sent before it emails it.
     postApiV1ProcurementPurchaseOrderByPurchaseOrderId: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, _error, arg) => [list, one(arg.purchaseOrderId)]); },
+    postApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmail: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, changed); },
   },
 });
 export const { useGetApiV1ProcurementPurchaseOrderByPurchaseOrderIdQuery, usePutApiV1ProcurementPurchaseOrderByPurchaseOrderIdMutation,
   usePutApiV1ProcurementPurchaseOrderCheckByPurchaseOrderIdMutation, usePutApiV1ProcurementPurchaseOrderByPurchaseOrderIdReviseMutation, usePostApiV1ProcurementPurchaseOrderByPurchaseOrderIdMutation,
+  usePostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailMutation,
   useDeleteApiV1ProcurementPurchaseOrderByPurchaseOrderIdCancelMutation } = orderApi;
 
 /** The other suppliers' quotes for one material of an order. Read fresh each time: what it lists changes as lines are moved. */

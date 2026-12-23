@@ -8,6 +8,7 @@ export const purchaseOrderApi = procurementApi.enhanceEndpoints({
   endpoints: {
     getApiV1ProcurementPurchaseOrder: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); },
     postApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderId: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [list]); },
+    postApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmail: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [list]); },
     putApiV1ProcurementPurchaseOrderFirstStepByPurchaseOrderId: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : [list]); },
   },
 });
@@ -28,5 +29,6 @@ const fileApi = api.injectEndpoints({
 });
 
 export const { useGetApiV1ProcurementPurchaseOrderQuery, usePostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdMutation,
+  usePostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailMutation,
   usePutApiV1ProcurementPurchaseOrderFirstStepByPurchaseOrderIdMutation } = purchaseOrderApi;
 export const { useUploadPurchaseOrderFilesMutation } = fileApi;
