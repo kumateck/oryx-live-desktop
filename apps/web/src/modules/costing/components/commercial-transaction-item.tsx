@@ -6,6 +6,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDate } from "@/shared/format/dates";
+import { PackQuantity } from "@/shared/packing/pack-quantity";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { cn } from "@/lib/utils";
 import { useCommercialTransactionQuery } from "../api/commercial-transaction-api";
@@ -80,7 +81,7 @@ export function TransactionLines({ id }: { id: string }) {
         <table className="w-full text-left"><thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-medium">Product and batches</th>
           <th className="font-medium">Packs</th><th className="font-medium">Price per pack</th><th className="font-medium">Source</th><th className="text-right font-medium">Amount</th></tr></thead>
           <tbody>{lines.map((line) => <tr key={line.productPackingId} className="border-t align-top">
-            <td className="py-1"><ProductsAndBatches lines={[line]} /></td><td className="tabular-nums">{packs(line.packs)}</td>
+            <td className="py-1"><ProductsAndBatches lines={[line]} /></td><td className="tabular-nums"><PackQuantity packs={line.packs} perShipper={line.packsPerShipper} /></td>
             <td className="tabular-nums">{linePrice(line)}{line.discountPercent > 0 ? <span className="block text-xs text-muted-foreground">less {line.discountPercent}%</span> : null}</td>
             <td className="text-xs">{line.priceSourceReference}</td><td className="text-right tabular-nums">{line.amount === null ? "–" : linePrice({ ...line, unitPrice: line.amount })}</td></tr>)}</tbody></table>
       </section>;

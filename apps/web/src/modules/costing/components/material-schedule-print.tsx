@@ -1,19 +1,19 @@
 import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
-import { formatQuantityNumber } from "@/shared/units/quantity";
 import { dollars } from "../lib/landed-costs";
-import { noBatch, scheduleGroups, unitUsd, usd, type MaterialSchedule, type ScheduleLine, type ScheduleTopUp } from "../lib/material-schedule";
+import { noBatch, scheduleGroups, usd, type MaterialSchedule, type ScheduleLine, type ScheduleTopUp } from "../lib/material-schedule";
+import { materialQuantity, usdPer } from "../lib/material-units";
 
 const columns: readonly PrintColumn<ScheduleLine>[] = [
   { id: "material", header: "Material", cell: (row) => <>{row.materialName}{row.materialCode ? <><br /><small>{row.materialCode}</small></> : null}</> },
   { id: "batch", header: "Batch no.", cell: (row) => row.batchNumber ?? noBatch, width: "11%" },
   { id: "invoice", header: "Supplier invoice", cell: (row) => <>{row.invoiceCode}<br /><small>{row.supplierName}</small></>, width: "14%" },
-  { id: "quantity", header: "Quantity", cell: (row) => `${formatQuantityNumber(row.quantity, "calculated")} ${row.unit ?? ""}`, align: "right", width: "9%" },
-  { id: "rate", header: "Rate ($)", cell: (row) => unitUsd(row.rateUsd), align: "right", width: "8%" },
+  { id: "quantity", header: "Quantity", cell: (row) => materialQuantity(row.quantity, row.unit), align: "right", width: "9%" },
+  { id: "rate", header: "Rate ($)", cell: (row) => usdPer(row.rateUsd, row.unit), align: "right", width: "8%" },
   { id: "amount", header: "Amount ($)", cell: (row) => usd(row.amountUsd), align: "right", width: "10%" },
   { id: "allocation", header: "Cost allocation ($)", cell: (row) => usd(row.allocationUsd), align: "right", width: "9%" },
-  { id: "perUnit", header: "Allocation per unit ($)", cell: (row) => unitUsd(row.allocationPerUnitUsd), align: "right", width: "8%" },
-  { id: "cost", header: "New unit price ($)", cell: (row) => unitUsd(row.unitCostUsd), align: "right", width: "8%" },
+  { id: "perUnit", header: "Allocation per unit ($)", cell: (row) => usdPer(row.allocationPerUnitUsd, row.unit), align: "right", width: "8%" },
+  { id: "cost", header: "New unit price ($)", cell: (row) => usdPer(row.unitCostUsd, row.unit), align: "right", width: "8%" },
   { id: "total", header: "Total cost ($)", cell: (row) => usd(row.totalUsd), align: "right", width: "10%" },
 ];
 const topUpColumns: readonly PrintColumn<ScheduleTopUp>[] = [

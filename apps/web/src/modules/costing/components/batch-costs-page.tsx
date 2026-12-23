@@ -5,21 +5,21 @@ import { formatDate } from "@/shared/format/dates";
 import { usePageSearch } from "@/shared/search/page-search";
 import { useMaterialBatchCostsQuery } from "../api/landed-cost-api";
 import { costingAudit } from "../lib/costing";
-import { batchCostSchema, unitDollars, type BatchCost } from "../lib/landed-costs";
+import { batchCostSchema, type BatchCost } from "../lib/landed-costs";
+import { dollarsPer } from "../lib/material-units";
 
 const column = dataTableColumns<BatchCost>();
-const perUnit = (amount: number | null, unit: string | null) => amount === null ? "–" : `${unitDollars(amount)}${unit ? ` / ${unit}` : ""}`;
 const columns = column.columns([
   column.accessor((row) => row.batchNumber ?? "", { id: "batch", header: "Batch number", size: 125 }),
   column.accessor((row) => row.materialName ?? "", { id: "material", header: "Material", size: 185, cell: ({ row }) => <span className="break-words">{row.original.materialName}
     <span className="block text-xs text-muted-foreground">{row.original.materialCode}</span></span> }),
   column.accessor("dateReceived", { header: "Received", size: 105, cell: ({ row }) => formatDate(row.original.dateReceived) }),
   column.accessor((row) => row.invoiceCode ?? "", { id: "invoice", header: "Supplier invoice", size: 140, cell: ({ row }) => row.original.invoiceCode ?? "–" }),
-  column.accessor((row) => row.invoicePriceUsd ?? -1, { id: "price", header: "Invoice price", size: 115, cell: ({ row }) => perUnit(row.original.invoicePriceUsd, row.original.unit) }),
+  column.accessor((row) => row.invoicePriceUsd ?? -1, { id: "price", header: "Invoice price", size: 115, cell: ({ row }) => dollarsPer(row.original.invoicePriceUsd, row.original.unit) }),
   // A batch without a landed cost says so with the reason. It is never shown as zero.
   column.accessor((row) => row.unitCostUsd ?? -1, { id: "cost", header: "Unit cost", size: 180, cell: ({ row }) => row.original.unitCostUsd === null
     ? <span>Not costed<span className="block text-xs text-muted-foreground">{row.original.notCosted}</span></span>
-    : <span className="font-semibold">{perUnit(row.original.unitCostUsd, row.original.unit)}</span> }),
+    : <span className="font-semibold">{dollarsPer(row.original.unitCostUsd, row.original.unit)}</span> }),
 ]);
 
 /** What one unit of a material batch cost, found by batch number. */
