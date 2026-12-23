@@ -28,6 +28,7 @@ const materials = [
 const line = (id: string, status: number) => ({ id, quantity: 2_500_000, status, material: { id: `m-${id}`, code: `RM-${id}`, name: `Material ${id}` }, uoM: mg });
 const requisition = { id: "r1", code: "PR-0007", requisitionType: 1, status: 1, approved: true, comments: "Needed for the March campaign", createdAt: "2026-09-20T08:00:00Z",
   requestedBy: { id: "u1", name: "Ada Mensah" }, department: { id: "d1", name: "Production" }, items: [line("a", 1), line("b", 1), line("c", 2)] };
+const partly = { ...requisition, id: "r4", code: "PR-0010", status: 2 };
 const waiting = { ...requisition, id: "r2", code: "PR-0008", status: 0, approved: false, items: [line("a", 0)] };
 const rejected = { ...waiting, id: "r3", code: "PR-0009", approvalRejectedAt: "2026-12-01T09:00:00Z", items: [{ ...line("a", 0), material: { id: "m-a", code: "RM-a", name: "Material a", kind: 0 } }] };
 const page = (data: unknown[]) => Response.json({ data, pageIndex: 1, pageCount: 1, totalRecordCount: data.length });
@@ -46,8 +47,9 @@ function open(address: string, permissions: string[]) {
     if (path === "/api/v1/collection/MaterialCategory") return Response.json([{ id: "c1", name: "Excipient" }]);
     if (path === "/api/v1/configuration/by-model-type/Requisition") return Response.json({ prefix: "PR-", namingType: 0, minimumNameLength: 4, maximumNameLength: 6 });
     if (path === "/api/v1/configuration/Requisition/count") return Response.json(7);
-    if (path === "/api/v1/requisition") return input.method === "GET" ? page([requisition, waiting]) : new Response(null, { status: 204 });
+    if (path === "/api/v1/requisition") return input.method === "GET" ? page([requisition, waiting, partly]) : new Response(null, { status: 204 });
     if (path === "/api/v1/requisition/r1") return Response.json(requisition);
+    if (path === "/api/v1/requisition/r4") return Response.json(partly);
     if (path === "/api/v1/requisition/r2") return Response.json(waiting);
     if (path === "/api/v1/requisition/r3") return Response.json(rejected);
     if (path === "/api/v1/approval/rejection/PurchaseRequisition/r3") return Response.json({ rejectedAt: rejected.approvalRejectedAt, rejectedBy: "Kofi Mensah", reason: "Too much", canResubmit: true });
@@ -123,6 +125,12 @@ it("lists requisitions with what each is waiting on, filters by type, and opens 
   expect(await screen.findByText("Needed for the March campaign")).toBeTruthy();
   expect(within(await rowOf("Material c")).getByText("Sourced")).toBeTruthy();
   expect(within(await rowOf("Material a")).getByText("2.5 kg")).toBeTruthy();
+});
+
+it.each([["/production/requisition/general", "CanViewProductionRawMaterialRequisitions"], ["/production/requisition/r4/details", "CanViewProductionRawMaterialRequisitions"],
+  ["/procurement/requisition/r4", "CanViewPurchaseRequisitions"]])("shows how much of a requisition is sourced while materials are open: %s", async (address, permission) => {
+  open(address, [permission]);
+  expect(await screen.findByText("Partly sourced (1 of 3)")).toBeTruthy();
 });
 
 it("asks Procurement only for approved requisitions still waiting for suppliers", async () => {
