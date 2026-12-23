@@ -17,7 +17,8 @@ afterEach(() => { cleanup(); forgetSession(); });
 
 const raw: ProductLine = { materialName: "Material A", materialCode: "RM-A", kind: 0, batchNumber: "A-1", usedQuantity: 30, returnedQuantity: 2.5, quantity: 27.5, unit: "kg", unitCostUsd: 12.5, totalUsd: 343.75, notCosted: null, needsCost: false };
 const lines: ProductLine[] = [raw, { ...raw, materialName: "Old stock", materialCode: "RM-O", batchNumber: "OLD-1", returnedQuantity: 0, quantity: 30, unitCostUsd: null, totalUsd: null, notCosted: "Its invoice has not been costed.", needsCost: true },
-  { ...raw, materialName: "Carton B", materialCode: "PM-B", kind: 1, batchNumber: "B-1", usedQuantity: 1000, returnedQuantity: 0, quantity: 1000, unit: "pcs", unitCostUsd: 0.0625, totalUsd: 62.5 }];
+  { ...raw, materialName: "Carton B", materialCode: "PM-B", kind: 1, batchNumber: "B-1", usedQuantity: 1000, returnedQuantity: 0, quantity: 1000, unit: "pcs", unitCostUsd: 0.0625, totalUsd: 62.5 },
+  { ...raw, materialName: "Foil C", materialCode: "PM-C", kind: 1, batchNumber: "C-9", usedQuantity: 5_130, returnedQuantity: 2_850, quantity: 2_280, unit: "g", unitCostUsd: 0.0125, totalUsd: 28.5 }];
 const products = [{ productId: "p1", productName: "Tablet", productCode: "FG-1", batchNumbers: ["T001", "T002"], rawUsd: 343.75, packagingUsd: 62.5, totalUsd: 406.25, lines },
   { productId: null, productName: null, productCode: null, batchNumbers: [], rawUsd: 10, packagingUsd: 0, totalUsd: 10, lines: [raw] }];
 const topUp = { landedCostId: "c0", invoiceCode: "SUP-0", materialName: "Material C", materialCode: "RM-C", kind: 0, batchNumber: "C-1", usedQuantity: 30, unit: "kg", perUnitUsd: 1, usedUsd: 30 };
@@ -47,11 +48,13 @@ it("lists each product's cost and opens to the material batches behind it", asyn
   expect(screen.queryByText("A-1")).toBeNull();
   await userEvent.setup().click(within(table).getByRole("button", { name: "Materials for Tablet" }));
   const used = within(screen.getByRole("table", { name: "Materials used for Tablet" }));
-  expect(within(used.getByText("A-1").closest("tr") ?? table).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Material ARM-A", "A-1", "30 kg", "2.5 kg", "27.5 kg", "12.50", "343.75"]);
+  expect(within(used.getByText("A-1").closest("tr") ?? table).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Material ARM-A", "A-1", "30 kg", "2.5 kg", "27.5 kg", "12.50 / kg", "343.75"]);
   expect(used.getByText("OLD-1").closest("tr")?.textContent).toContain("Not costedIts invoice has not been costed.");
-  expect(used.getByText("0.0625")).toBeTruthy();
+  expect(used.getByText("0.0625 / pcs")).toBeTruthy();
+  // Priced per g: the quantity reads in kg and the price stays per g.
+  expect(within(used.getByText("C-9").closest("tr") ?? table).getAllByRole("cell").slice(2).map((cell) => cell.textContent)).toEqual(["5.13 kg", "2.85 kg", "2.28 kg", "0.0125 / g", "28.50"]);
   expect(screen.getByRole("status").textContent).toContain("1 material line has no cost yet and is not in the totals.");
-  expect(within(screen.getByRole("region", { name: "Top-ups" })).getByText("C-1").closest("tr")?.textContent).toContain("30 kg1.0030.00");
+  expect(within(screen.getByRole("region", { name: "Top-ups" })).getByText("C-1").closest("tr")?.textContent).toContain("30 kg1.00 / kg30.00");
 });
 
 it("prints every product with its materials and says when costs are missing", async () => {
@@ -62,6 +65,7 @@ it("prints every product with its materials and says when costs are missing", as
   expect(dialog.getByText(/1 material line has no cost yet/)).toBeTruthy();
   expect(dialog.getByText("Tablet · Batches T001, T002")).toBeTruthy();
   expect(dialog.getByText("Not costed")).toBeTruthy();
+  expect(dialog.getByText("C-9").closest("tr")?.textContent).toContain("5.13 kg2.85 kg2.28 kg0.0125 / g28.50");
 });
 
 it("says when nothing was used and does not offer an empty print", async () => {

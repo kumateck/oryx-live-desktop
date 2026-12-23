@@ -10,6 +10,7 @@ import { Skeleton } from "@/shared/skeleton/skeleton";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
+import { PackQuantity } from "@/shared/packing/pack-quantity";
 import { InputTypes } from "@/shared/forms/input-types";
 import { useConsolidateMutation, useCostListMutation } from "../api/commercial-transaction-api";
 import { commercialAudit, commercialKeys, notesSchema, previewSchema, productTotals, transactionsPath, type Preview } from "../lib/commercial-transactions";
@@ -82,7 +83,7 @@ function CostSummary({ preview }: { preview: Preview }) {
         <th className="font-medium">Packs</th><th className="font-medium">Price per pack</th><th className="font-medium">Source</th><th className="text-right font-medium">Amount</th></tr></thead>
       <tbody>{preview.lines.map((line) => <tr key={`${line.packingListId}|${line.productPackingId}`} className="border-t align-top">
         <td className="py-1">{line.packingListReference}</td><td>{line.productName}<span className="block text-xs text-muted-foreground">{line.packingStyle}</span></td>
-        <td className="tabular-nums">{packs(line.packs)}</td><td className="tabular-nums">{linePrice(line)}{line.discountPercent > 0 ? <span className="block text-xs text-muted-foreground">less {line.discountPercent}%</span> : null}</td>
+        <td className="tabular-nums"><PackQuantity packs={line.packs} perShipper={line.packsPerShipper} /></td><td className="tabular-nums">{linePrice(line)}{line.discountPercent > 0 ? <span className="block text-xs text-muted-foreground">less {line.discountPercent}%</span> : null}</td>
         <td className="text-xs">{line.problem ?? line.priceSourceReference}</td>
         <td className="text-right tabular-nums">{line.amount === null ? "–" : linePrice({ ...line, unitPrice: line.amount })}</td></tr>)}</tbody>
     </table>
