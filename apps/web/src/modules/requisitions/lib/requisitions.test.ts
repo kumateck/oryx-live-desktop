@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { openLines, reviewSourcing, sourcingBlock, sourcingRequest } from "../../sourcing/lib/sourcing";
 import { pickRowsSchema, requisitionRowsSchema, requisitionSchema } from "../schemas/requisition-schema";
 import { newOrderLine, orderLineProblems, shortOfMaximum, toRequisitionItems } from "./order-lines";
-import { statusLabel } from "./requisition-status";
+import { requisitionLabel, statusLabel } from "./requisition-status";
 import { pipelineSchema, warehouseStockSchema } from "../../../shared/stock/stock-schema";
 import { sourceProblems, stockTransferRequest } from "./stock-transfer";
 
@@ -40,6 +40,14 @@ it("names a status for what the requisition is waiting on", () => {
 
 const item = (id: string, status: number) => ({ id, quantity: 2_500_000, status, material: { id: `m-${id}`, code: `RM-${id}`, name: `Material ${id}` }, uoM: { id: "u-mg", symbol: "mg" } });
 const approved = requisitionSchema.parse({ id: "r1", code: "PR-0001", requisitionType: 1, status: 1, approved: true, items: [item("a", 1), item("b", 1), item("c", 2)] });
+
+it("calls a purchase requisition sourced only once none of its materials wait for suppliers", () => {
+  const items = [{ status: 1 }, { status: 2 }, { status: 3 }] as const;
+  expect(requisitionLabel({ status: 2, type: 1, items })).toBe("Partly sourced (2 of 3)");
+  expect(requisitionLabel({ status: 2, type: 1, items: items.slice(1) })).toBe("Sourced");
+  expect(requisitionLabel({ status: 1, type: 1, items })).toBe("Awaiting sourcing");
+  expect(requisitionLabel({ status: 1, type: 0, items })).toBe("Awaiting issue");
+});
 
 it("leaves out of a page a requisition it cannot read, instead of failing the page", () => {
   expect(requisitionRowsSchema.parse([{ id: "r1", code: "PR-0001" }, { code: "no id" }]).map((row) => row.code)).toEqual(["PR-0001"]);

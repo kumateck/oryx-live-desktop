@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usePostApiV1RequisitionSourceMutation } from "@/modules/requisitions/api/requisition-api";
 import { RequisitionFacts } from "@/modules/requisitions/components/requisition-facts";
 import { RequisitionPrint } from "@/modules/requisitions/components/requisition-print";
-import { RequisitionStatusBadge } from "@/modules/requisitions/components/requisition-status-badge";
+import { RequisitionBadge, RequisitionStatusBadge } from "@/modules/requisitions/components/requisition-status-badge";
 import type { Requisition, RequisitionLine } from "@/modules/requisitions/schemas/requisition-schema";
 import { ConfirmActionDialog } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
@@ -68,7 +68,7 @@ export function SourcingWorkspace({ requisition }: { requisition: Requisition })
     <PageHeader title={requisition.code} crumbs={[{ label: "Purchase requisitions", to: sourcingListPath }, { label: requisition.code }]}
       actions={<><PrintButton size="default" preview={(close) => <RequisitionPrint requisition={requisition} onClose={close} />} />
         {block === null && maySource ? <Button type="button" disabled={mutation.isLoading || review.ready.length === 0 && review.problems.length === 0} onClick={start}>Save suppliers</Button> : null}</>} />
-    <RequisitionStatusBadge status={requisition.status} type={requisition.type} />
+    <RequisitionBadge requisition={requisition} />
     <RequisitionFacts requisition={requisition} />
     {requisition.comments ? <section className="space-y-1 rounded-lg border bg-card p-4"><h2 className="text-sm font-semibold">Remarks</h2><RichTextView html={requisition.comments} className="text-sm" /></section> : null}
     {block ? <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">{block}</p> : <section className="space-y-2">

@@ -4,7 +4,7 @@ import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn 
 import { useDocumentSigners } from "@/shared/reviews/use-document-signatures";
 import { toLargestUnit } from "@/shared/units/quantity";
 import { requisitionReview } from "../lib/requisition-review";
-import { requisitionTypeLabels, statusLabel } from "../lib/requisition-status";
+import { requisitionLabel, requisitionTypeLabels, statusLabel } from "../lib/requisition-status";
 import type { Requisition, RequisitionLine } from "../schemas/requisition-schema";
 
 /** Remarks are stored as text that may carry markup; a printed document shows the words only. */
@@ -27,7 +27,7 @@ export function RequisitionPrint({ requisition, onClose }: { requisition: Requis
   return <PrintPreviewDialog title={`Requisition ${requisition.code}`} onClose={onClose}>
     <PrintHeader title={`${requisitionTypeLabels[requisition.type]} requisition`} reference={requisition.code} />
     <PrintFacts facts={[{ label: "Requested by", value: requisition.requestedBy }, { label: "Department", value: requisition.department }, { label: "Requested on", value: formatDate(requisition.createdAt) },
-      { label: "Needed by", value: formatDate(requisition.expectedDelivery) }, { label: "Status", value: statusLabel(requisition.status, requisition.type) }, { label: "For product", value: requisition.product }]} />
+      { label: "Needed by", value: formatDate(requisition.expectedDelivery) }, { label: "Status", value: requisitionLabel(requisition) }, { label: "For product", value: requisition.product }]} />
     {remarks ? <p className="print-note"><strong>Remarks:</strong> {remarks}</p> : null}
     <PrintTable columns={columns} rows={requisition.items} rowKey={(row) => row.id} empty="No materials on this requisition" />
     <PrintSignatures signers={[...signers, { role: "Received by" }]} />
