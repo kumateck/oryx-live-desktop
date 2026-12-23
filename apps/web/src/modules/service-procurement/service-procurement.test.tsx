@@ -242,6 +242,15 @@ it("requests a proforma only for a still-selected quotation, keeping the provide
   expect(app.writes()[0]).toMatchObject({ path: "/api/v1/service-proforma-invoices/request", body: { jobOrderId: "o1", serviceQuotationId: "q1", notes: "Include the invoice reference" } });
 });
 
+it("saves a proforma request without emailing the provider", async () => {
+  const user = userEvent.setup(); const selected = quote("q1", "Cool Air", 100, { status: 3, isSelected: true });
+  const app = open(<RequestProformaDialog quotation={quotationSchema.parse(selected)} onClose={() => {}} />, ["CanViewServicesProformaRequests", "CanSendServicesProformaRequest"]);
+  app.state.quotes = [selected];
+  await user.click(await screen.findByRole("button", { name: "Save only" }));
+  await waitFor(() => expect(app.writes()).toHaveLength(1));
+  expect(app.writes()[0]).toMatchObject({ path: "/api/v1/service-proforma-invoices/request/without-email", body: { jobOrderId: "o1", serviceQuotationId: "q1" } });
+});
+
 it("explains a missing saved memo issue date instead of silently refusing the edit", async () => {
   const user = userEvent.setup();
   const app = open(<EditMemoDialog memo={memoSchema.parse({ ...memo(0), issuedDate: null })} onClose={() => {}} />, ["CanViewServicesMemo", "CanCreateServicesMemo"]);

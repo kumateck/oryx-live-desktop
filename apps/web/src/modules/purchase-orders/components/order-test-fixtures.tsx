@@ -42,6 +42,7 @@ export function open(address: string, permissions: string[], options: { type?: n
     if (path === "/api/v1/procurement/purchase-order") return Response.json({ data: [order(type, Number(url.searchParams.get("status") ?? 7))], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (path === "/api/v1/procurement/purchase-order/po1" && input.method === "GET") return Response.json({ ...order(options.type ?? 0, 7), isRevised: true, revisionNumber: 1,
       revisions: [{ revisionNumber: 1, items: [{ type: 3, material: { name: "Maize starch" }, quantity: 25_000_000, quantityBefore: 20_000_000, price: 12, priceBefore: 11, priceUoM: "kg", priceUoMBefore: "kg", uoM: { symbol: "mg" } }] }] });
+    if (path === "/api/v1/procurement/purchase-order/po1/without-email") return new Response(null, { status: 204 });
     if (path === "/api/v1/procurement/purchase-order/po1" && input.method === "POST") return (options.sendStatus ?? 204) === 204 ? new Response(null, { status: 204 })
       : Response.json({ errors: [{ code: "Supplier.Quotation", description: "The mail server refused the message." }] }, { status: 400 });
     if (path === "/api/v1/procurement/purchase-order/po1" || path === "/api/v1/procurement/purchase-order/check/po1" || path === "/api/v1/procurement/purchase-order/po1/revise"

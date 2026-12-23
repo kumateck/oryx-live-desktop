@@ -9,12 +9,12 @@ import { canAccess } from "@/shared/auth/access";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { Store } from "@/shared/inventory/stores";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
-import { openMenu } from "@/test/menu";
+import { chooseAction, openMenu } from "@/test/menu";
 import { modules } from "../registry";
 import { routeAccessPolicy } from "../registry-model";
 import { PriceComparisonPage } from "./components/comparison-page";
 import { MemoDetailPage } from "./components/memo-pages";
-import { QuotationResponsesPage } from "./components/quotation-pages";
+import { QuotationRequestsPage, QuotationResponsesPage } from "./components/quotation-pages";
 import { SourcingDetailPage } from "./components/sourcing-pages";
 import { comparisonSchema, memoSchema } from "./lib/procurement";
 
@@ -40,7 +40,7 @@ const quotation = { id: "vq1", receivedQuotation: false, vendor: { id: "v1", nam
 function open(element: ReactNode, granted: string[], path = "/x") {
   const backend = stubBackend({ permissions: granted });
   const auth = backend.fetcher.getMockImplementation();
-  const state = { requisition: requisition(), comparison: comparison(), memo: memo() };
+  const state: { requisition: ReturnType<typeof requisition>; comparison: ReturnType<typeof comparison>; memo: ReturnType<typeof memo>; quotation: object } = { requisition: requisition(), comparison: comparison(), memo: memo(), quotation };
   const calls: { path: string; method: string; body: unknown }[] = [];
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
@@ -51,7 +51,7 @@ function open(element: ReactNode, granted: string[], path = "/x") {
     if (url.pathname === "/api/v1/vendors/item/i1") return Response.json([{ id: "v1", name: "Alpha" }, { id: "v2", name: "Beta" }]);
     if (url.pathname === "/api/v1/procurement/inventory/price-comparison") return Response.json(state.comparison);
     if (url.pathname === "/api/v1/procurement/inventory/memo/m1") return Response.json(state.memo);
-    if (url.pathname === "/api/v1/procurement/inventory/vendor/quotations") return Response.json({ data: [quotation], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
+    if (url.pathname === "/api/v1/procurement/inventory/vendor/quotations") return Response.json({ data: [state.quotation], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
     if (url.pathname === "/api/v1/procurement/inventory/vendor/quotation/vq1") return Response.json(quotation);
     return new Response(null, { status: 404 });
   });
@@ -67,6 +67,15 @@ it("guards each procurement page with its own view key", () => {
   expect(can("/extrals/procurement/memo/m1", ["CanViewOpenMarketMemo"])).toBe(true);
   expect(can("/extrals/procurement/purchase-requisition-sourcing/p1", ["CanViewOpenMarketMemo"])).toBe(false);
   expect(can("/extrals/procurement/purchased-items", ["CanViewPurchaseOrdersForTrustedVendors"])).toBe(true);
+});
+
+it.each([["Send request", "send-quotation"], ["Save only", "send-quotation/without-email"]])("%s records a vendor request through its own endpoint", async (button, path) => {
+  const user = userEvent.setup();
+  const app = open(<QuotationRequestsPage />, ["CanViewQuotationRequestsForTrustedVendors", "CanCreateQuotationRequestForTrustedVendor"]);
+  app.state.quotation = { ...quotation, sourceInventoryRequisition: { sentQuotationRequestAt: null } };
+  await chooseAction("Actions for Alpha", "Send to vendor");
+  await user.click(await screen.findByRole("button", { name: button }));
+  await waitFor(() => expect(app.writes().map((call) => call.path)).toEqual([`/api/v1/procurement/inventory/vendor/v1/${path}`]));
 });
 
 it("reads prices and memo items, including payment and source", () => {

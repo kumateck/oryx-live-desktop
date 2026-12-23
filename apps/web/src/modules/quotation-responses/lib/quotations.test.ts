@@ -2,12 +2,12 @@ import { expect, it } from "vitest";
 import { chosenQuote, lowestQuotes, purchaseOrderDrafts, quoteBlock, quoteCost, undecided } from "../../price-comparison/lib/comparison";
 import { comparisonSchema } from "../../price-comparison/schemas/comparison-schema";
 import { purchaseOrderRowsSchema } from "../../proforma-requests/schemas/purchase-order-schema";
-import { sendBlock } from "../../quotation-requests/lib/quotation-request-access";
+import { saveBlock, sendBlock } from "../../quotation-requests/lib/quotation-request-access";
 import type { PricingAgreement } from "../../suppliers/relationship/types";
 import { supplierQuotationRowsSchema } from "../schemas/quotation-response-schema";
 import { activeAgreement, agreementChanges, agreementProposal } from "./agreements";
 import { correctableLineIds, hasCorrections } from "./open-lines";
-import { negligibleLines, priceLineProblems, startPriceLines, toQuotationResponse } from "./price-lines";
+import { negligibleLines, priceLineProblems, priceUnitChoices, startPriceLines, toQuotationResponse } from "./price-lines";
 
 const now = new Date("2026-10-01T10:00:00Z");
 const agreement = (over: Partial<PricingAgreement>): PricingAgreement => ({ id: "a1", supplierId: "s1", status: 1, changeKind: 0, materialId: "m1", materialName: "Maize starch", uoMId: "u-mg", uoMName: "mg",
@@ -20,9 +20,12 @@ const [quotation] = supplierQuotationRowsSchema.parse([{ id: "q1", receivedQuota
 if (!quotation) throw new Error("fixture");
 
 it("uses the newest approved agreement in force, never a pending one", () => {
-  expect(activeAgreement(agreements, "m1", "u-mg", now)?.id).toBe("a1");
-  expect(activeAgreement(agreements, "m1", "u-mg", new Date("2025-06-01T00:00:00Z"))?.id).toBe("old");
-  expect(activeAgreement(agreements, "m2", "u-pcs", now)).toBeNull();
+  expect(activeAgreement(agreements, "m1", "u-mg", "mg", now)?.id).toBe("a1");
+  expect(activeAgreement(agreements, "m1", "u-mg", "mg", new Date("2025-06-01T00:00:00Z"))?.id).toBe("old");
+  expect(activeAgreement(agreements, "m2", "u-pcs", "pcs", now)).toBeNull();
+  // An agreement held in kg prices a line counted in mg; one held in litres does not.
+  expect(activeAgreement([agreement({ uoMId: "u-kg" })], "m1", "u-mg", "mg", now)?.id).toBe("a1");
+  expect(activeAgreement([agreement({ uoMId: "u-l", priceUoM: "L" })], "m1", "u-mg", "mg", now)).toBeNull();
 });
 
 it("starts price entry from the agreement, and from the only unit a counted material can be priced in", () => {
@@ -32,6 +35,16 @@ it("starts price entry from the agreement, and from the only unit a counted mate
   expect(priceLineProblems(lines)).toEqual([{ id: "i2", field: "price", message: "Enter the price quoted for Blister film" }]);
   expect(priceLineProblems([{ ...lines[0]!, priceUnit: "" }])[0]?.field).toBe("priceUnit");
   expect(toQuotationResponse([{ ...lines[0]!, price: 12 }, { ...lines[1]!, price: 2.5 }])).toEqual([{ id: "i1", price: 12, priceUoM: "kg" }, { id: "i2", price: 2.5, priceUoM: "pcs" }]);
+});
+
+it("always offers a unit to price per, even when the material is linked only in units the quantity cannot convert to", () => {
+  expect(priceUnitChoices("mg", [{ symbol: "kg" }])).toEqual(["mg", "g", "kg"]);
+  // Vanilla Liquid: requested in kg, linked in litres.
+  expect(priceUnitChoices("mg", [{ symbol: "L" }])).toEqual(["mg", "g", "kg"]);
+  expect(priceUnitChoices("pcs", [])).toEqual(["pcs"]);
+  const start = (purchaseUnit: string) => startPriceLines(quotation, [], now, [{ material: { id: "m1" }, purchaseUnit }])[0]?.priceUnit;
+  expect(start("kg")).toBe("kg");
+  expect(start("L")).toBe("");
 });
 
 it("asks for a second look at a line worth almost nothing", () => {
@@ -59,6 +72,10 @@ it("refuses to send a request the server would refuse", () => {
   expect(sendBlock({ email: null, itemCount: 2 }, false)).toContain("no email address");
   expect(sendBlock({ email: "sales@acme.test", itemCount: 2 }, true)).toContain("price comparison");
   expect(sendBlock({ email: "sales@acme.test", itemCount: 0 }, false)).toContain("no materials");
+  // Saving without an email needs no address, but the server's other rules still hold.
+  expect(saveBlock(2, false)).toBeNull();
+  expect(saveBlock(2, true)).toContain("price comparison");
+  expect(saveBlock(0, false)).toContain("no materials");
 });
 
 const usd = { id: "c-usd", symbol: "$" };

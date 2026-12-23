@@ -29,37 +29,42 @@ const responseFields = [
 ] as const satisfies readonly WizardField<RespondProformaFormValues>[];
 const responseNotes = [{ type: InputTypes.TEXTAREA, name: "notes", label: "Notes", rows: 2 }] as const satisfies readonly WizardField<RespondProformaFormValues>[];
 
-function Shell({ title, description, busy, submit, label, onClose, children, message }: {
-  title: string; description: string; busy: boolean; submit: (event: React.FormEvent<HTMLFormElement>) => void; label: string; onClose: () => void; children: React.ReactNode; message: string;
+function Shell({ title, description, busy, submit, label, secondary, onClose, children, message }: {
+  title: string; description: string; busy: boolean; submit: (event: React.FormEvent<HTMLFormElement>) => void; label: string; secondary?: { label: string; onSelect: () => void }; onClose: () => void; children: React.ReactNode; message: string;
 }) {
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
       <form noValidate className="flex min-h-0 min-w-0 flex-1 flex-col gap-4" onSubmit={(event) => { event.stopPropagation(); submit(event); }}>
         <DialogBody className="space-y-3">{children}{message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}</DialogBody>
         <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
+          {secondary ? <Button type="button" variant="outline" disabled={busy} onClick={secondary.onSelect}>{secondary.label}</Button> : null}
           <Button type="submit" disabled={busy}>{busy ? <><Spinner />Saving…</> : label}</Button></DialogFooter>
       </form></DialogContent></Dialog>;
 }
 
-/** Ask the selected provider for a proforma invoice. */
+/** Ask the selected provider for a proforma invoice by email, or save the request without emailing them. */
 export function RequestProformaDialog({ quotation, onClose }: { quotation: Quotation; onClose: () => void }) {
   const permission = usePermissionAction(proformaRules.request);
   const [read] = servicesApi.useLazyGetApiV1ServiceQuotationsByIdQuery();
   const [send, sending] = servicesApi.usePostApiV1ServiceProformaInvoicesRequestMutation();
+  const [save, saving] = servicesApi.usePostApiV1ServiceProformaInvoicesRequestWithoutEmailMutation();
   const form = useForm<{ notes: string }>({ resolver: zodResolver(requestProformaFormSchema), defaultValues: { notes: "" } });
   const [message, setMessage] = useState("");
-  const submit = form.handleSubmit(async ({ notes }) => {
+  const submit = (byEmail: boolean) => form.handleSubmit(async ({ notes }) => {
     setMessage("");
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     const fresh = await read({ ...serviceAudit, id: quotation.id }, false);
     const current = fresh.data ? quotationSchema.safeParse(fresh.data) : null;
     if (!current?.success || !current.data.selected || current.data.status !== SELECTED || current.data.total !== quotation.total) { setMessage("This quotation changed after you opened it. Close this and check it again."); return; }
     const writeDenied = permission.check(); if (writeDenied) { setMessage(writeDenied); return; }
-    const result = await send({ ...serviceAudit, domainEntitiesJobRequestsRequestServiceProformaInvoiceRequest: { jobOrderId: quotation.jobOrderId, serviceQuotationId: quotation.id, notes: notes.trim() || null } });
+    const result = await (byEmail ? send : save)({ ...serviceAudit, domainEntitiesJobRequestsRequestServiceProformaInvoiceRequest: { jobOrderId: quotation.jobOrderId, serviceQuotationId: quotation.id, notes: notes.trim() || null } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success("Proforma invoice requested", { description: `${quotation.provider} has been asked for a proforma invoice.` }); onClose();
-  });
-  return <Shell title={`Request a proforma from ${quotation.provider}`} description={`For the selected quotation of ${amount(quotation.total, quotation.currency)}.`} busy={sending.isLoading || form.formState.isSubmitting} submit={(event) => void submit(event)} label="Send request" onClose={onClose} message={message}>
+    if (byEmail) toast.success("Proforma invoice requested", { description: `${quotation.provider} has been asked for a proforma invoice.` });
+    else toast.success("Proforma request saved", { description: `${quotation.provider} was not emailed.` });
+    onClose();
+  })();
+  return <Shell title={`Request a proforma from ${quotation.provider}`} description={`For the selected quotation of ${amount(quotation.total, quotation.currency)}.`} busy={sending.isLoading || saving.isLoading || form.formState.isSubmitting}
+    submit={(event) => { event.preventDefault(); void submit(true); }} secondary={{ label: "Save only", onSelect: () => void submit(false) }} label="Send request" onClose={onClose} message={message}>
     <fieldset disabled={form.formState.isSubmitting}><FormWizard form={form} fields={requestFields} /></fieldset>
   </Shell>;
 }

@@ -1,5 +1,6 @@
 import { formatMoney, formatUnitPrice, isNegligibleLine, lineCost } from "@/shared/procurement/price";
 import type { DomainEntitiesProcurementSuppliersSupplierManufacturerDto } from "@/shared/api/generated/procurement";
+import { purchaseUnitOptions, type MaterialPurchaseUnit } from "@/shared/procurement/purchase-units";
 import { convertUnit, relatedUnits, toLargestUnit } from "@/shared/units/quantity";
 import type { PricingAgreement } from "@/modules/suppliers/relationship/types";
 import type { SupplierQuotation } from "../schemas/quotation-response-schema";
@@ -12,14 +13,24 @@ export interface PriceLine {
 }
 
 /**
+ * The units a line can be priced per: the material's linked units that convert to the quantity's. A material linked only in
+ * litres but requested in kg has none, so the quantity's own family is offered instead of leaving nothing to choose.
+ */
+export function priceUnitChoices(unit: string | null, linked: readonly MaterialPurchaseUnit[]): string[] {
+  const usable = purchaseUnitOptions(linked).map((option) => option.value).filter((symbol) => convertUnit(1, unit, symbol) !== null);
+  return usable.length ? usable : relatedUnits(unit);
+}
+
+/**
  * The lines of a quotation ready for price entry. A price already recorded is kept; otherwise the supplier's
  * standing agreement for the material, if one is in force, is offered as the starting point.
  */
 export function startPriceLines(quotation: SupplierQuotation, agreements: readonly PricingAgreement[], now = new Date(), associations: readonly DomainEntitiesProcurementSuppliersSupplierManufacturerDto[] = []): PriceLine[] {
   return quotation.items.map((item) => {
-    const agreement = item.materialId && item.unitId ? activeAgreement(agreements, item.materialId, item.unitId, now) : null;
+    const agreement = item.materialId && item.unitId ? activeAgreement(agreements, item.materialId, item.unitId, item.unit, now) : null;
     const units = relatedUnits(item.unit);
-    const purchaseUnit = associations.find((row) => row.material?.id === item.materialId)?.purchaseUnit;
+    const linkedUnit = associations.find((row) => row.material?.id === item.materialId)?.purchaseUnit;
+    const purchaseUnit = convertUnit(1, item.unit, linkedUnit) === null ? null : linkedUnit;
     return { id: item.id, materialId: item.materialId, materialName: item.materialName, manufacturer: item.manufacturer, quantity: item.quantity, unit: item.unit, unitId: item.unitId,
       price: item.quotedPrice ?? agreement?.agreedPrice ?? null,
       priceUnit: item.priceUnit ?? agreement?.priceUoM ?? purchaseUnit ?? (units.length === 1 ? units[0] ?? "" : ""), agreementId: agreement?.id ?? null };

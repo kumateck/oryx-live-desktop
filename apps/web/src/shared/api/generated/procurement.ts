@@ -1324,6 +1324,35 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmail:
+      build.mutation<
+        PostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailApiResponse,
+        PostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/procurement/purchase-order/${queryArg.purchaseOrderId}/without-email`,
+          method: "POST",
+          body: queryArg.domainEntitiesPurchaseOrdersRequestSendPurchaseOrderRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmail:
+      build.mutation<
+        PostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailApiResponse,
+        PostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/procurement/purchase-order/proforma-invoice/${queryArg.purchaseOrderId}/without-email`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -2258,6 +2287,28 @@ export type GetCurrentApprovedVendorListPrintApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type PostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailApiResponse = void;
+export type PostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailApiArg =
+  {
+    /** The ID of the purchase order. */
+    purchaseOrderId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    /** The expected delivery date. */
+    domainEntitiesPurchaseOrdersRequestSendPurchaseOrderRequest: DomainEntitiesPurchaseOrdersRequestSendPurchaseOrderRequest;
+  };
+export type PostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailApiResponse = void;
+export type PostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailApiArg =
+  {
+    /** The ID of the purchase order. */
+    purchaseOrderId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -3502,4 +3553,6 @@ export const {
   usePostApiV1ApprovedVendorListByIdSubmitMutation,
   useGetCurrentApprovedVendorListPrintQuery,
   useLazyGetCurrentApprovedVendorListPrintQuery,
+  usePostApiV1ProcurementPurchaseOrderByPurchaseOrderIdWithoutEmailMutation,
+  usePostApiV1ProcurementPurchaseOrderProformaInvoiceByPurchaseOrderIdWithoutEmailMutation,
 } = injectedRtkApi;

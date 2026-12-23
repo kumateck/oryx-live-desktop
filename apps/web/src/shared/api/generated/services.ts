@@ -1077,6 +1077,21 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1ServiceProformaInvoicesRequestWithoutEmail: build.mutation<
+      PostApiV1ServiceProformaInvoicesRequestWithoutEmailApiResponse,
+      PostApiV1ServiceProformaInvoicesRequestWithoutEmailApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "service-proforma-invoice/request", id: "LIST" }, { type: "service-proforma-invoice", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/service-proforma-invoices/request/without-email`,
+        method: "POST",
+        body: queryArg.domainEntitiesJobRequestsRequestServiceProformaInvoiceRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1780,6 +1795,16 @@ export type DeleteApiV1ServicesByIdApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type PostApiV1ServiceProformaInvoicesRequestWithoutEmailApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1ServiceProformaInvoicesRequestWithoutEmailApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  /** Proforma invoice request details */
+  domainEntitiesJobRequestsRequestServiceProformaInvoiceRequest: DomainEntitiesJobRequestsRequestServiceProformaInvoiceRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -2854,4 +2879,5 @@ export const {
   useLazyGetApiV1ServicesByIdQuery,
   usePutApiV1ServicesByIdMutation,
   useDeleteApiV1ServicesByIdMutation,
+  usePostApiV1ServiceProformaInvoicesRequestWithoutEmailMutation,
 } = injectedRtkApi;

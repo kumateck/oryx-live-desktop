@@ -1,17 +1,22 @@
 import { utcBoundary } from "@/shared/format/date-boundary";
+import { convertUnit } from "@/shared/units/quantity";
 import type { PricingAgreement, PricingRequest } from "@/modules/suppliers/relationship/types";
 import type { PriceLine } from "./price-lines";
 
 const approved = 1;
 const archiving = 2;
 
-/** The supplier's approved agreement for a material and unit that is in force on a day; the newest when several are. */
-export function activeAgreement(agreements: readonly PricingAgreement[], materialId: string, unitId: string, on = new Date()): PricingAgreement | null {
+/**
+ * The supplier's approved agreement for a material that is in force on a day, held in the line's unit or one that converts
+ * to it (a kg agreement prices a line counted in mg). The line's own unit is preferred, then the newest.
+ */
+export function activeAgreement(agreements: readonly PricingAgreement[], materialId: string, unitId: string, unit: string | null, on = new Date()): PricingAgreement | null {
   const time = on.getTime();
   return agreements
-    .filter((agreement) => agreement.status === approved && agreement.changeKind !== archiving && agreement.materialId === materialId && agreement.uoMId === unitId
+    .filter((agreement) => agreement.status === approved && agreement.changeKind !== archiving && agreement.materialId === materialId
+      && (agreement.uoMId === unitId || convertUnit(1, unit, agreement.priceUoM) !== null)
       && new Date(agreement.effectiveFrom).getTime() <= time && (agreement.effectiveTo ? time <= new Date(agreement.effectiveTo).getTime() : true))
-    .sort((left, right) => new Date(right.effectiveFrom).getTime() - new Date(left.effectiveFrom).getTime())[0] ?? null;
+    .sort((left, right) => Number(right.uoMId === unitId) - Number(left.uoMId === unitId) || new Date(right.effectiveFrom).getTime() - new Date(left.effectiveFrom).getTime())[0] ?? null;
 }
 
 /** A quoted price that differs from the standing agreement, or a material that has no agreement yet. */
