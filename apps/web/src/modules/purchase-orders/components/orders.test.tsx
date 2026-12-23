@@ -69,6 +69,16 @@ it("sends an approved order with the delivery date from the proforma invoice off
   expect((sent?.body as { expectedDeliveryDate: string }).expectedDeliveryDate.slice(0, 10)).toBe(new Date(new Date(future).getFullYear(), new Date(future).getMonth(), new Date(future).getDate()).toLocaleDateString("en-CA"));
 });
 
+it("saves an approved order as sent without emailing the supplier", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/procurement/purchase-orders/approved", ["CanViewApprovedForeignPurchaseOrder", "CanSendApprovedForeignPurchaseOrder"]);
+  await chooseAction("Actions for PO-0009", "Review and send");
+  await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Save only" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes(calls).map((call) => call.path)).toEqual(["/api/v1/procurement/purchase-order/po1/without-email"]);
+  expect(writes(calls)[0]?.body).toHaveProperty("expectedDeliveryDate");
+});
+
 it("warns that a failed send may still have recorded the order as sent", async () => {
   const user = userEvent.setup();
   open("/procurement/purchase-orders/approved", ["CanViewApprovedForeignPurchaseOrder", "CanSendApprovedForeignPurchaseOrder"], { sendStatus: 400 });

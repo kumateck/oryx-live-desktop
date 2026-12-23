@@ -12,19 +12,22 @@ import { OrderTerms, OrderTotals } from "./order-terms";
 
 /**
  * A finalised order laid out to be read before something is done with it. `action` is that something;
- * `onAct` returns why it failed, or null. `children` holds anything the action needs filled in first.
+ * `onAct` returns why it failed, or null. `secondary` is another way to do it, which `block` does not stop. `children` holds anything the action needs filled in first.
  */
-export function ReviewOrderDialog({ order, type, title, description, action, block, children, onAct, onClose }: {
+export function ReviewOrderDialog({ order, type, title, description, action, secondary, block, children, onAct, onClose }: {
   order: PurchaseOrder; type: SupplierType; title: string; description: string; action: { label: string; busyLabel: string } | null; block?: string | null | undefined;
+  secondary?: { label: string; busyLabel: string; onAct: () => Promise<string | null> } | null;
   children?: ReactNode; onAct?: () => Promise<string | null>; onClose: () => void;
 }) {
-  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState<"action" | "secondary" | null>(null);
+  const busy = running !== null;
   const [message, setMessage] = useState("");
-  const act = async () => {
-    if (!onAct) return;
-    setBusy(true); setMessage("");
-    try { const failure = await onAct(); if (failure) setMessage(failure); }
-    finally { setBusy(false); }
+  const act = async (which: "action" | "secondary") => {
+    const run = which === "action" ? onAct : secondary?.onAct;
+    if (!run) return;
+    setRunning(which); setMessage("");
+    try { const failure = await run(); if (failure) setMessage(failure); }
+    finally { setRunning(null); }
   };
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
     <DialogContent className="sm:max-w-4xl">
@@ -41,7 +44,8 @@ export function ReviewOrderDialog({ order, type, title, description, action, blo
       <DialogFooter>
         <PrintButton size="default" preview={(close) => <PurchaseOrderPrint order={order} title="Purchase order" type={type} onClose={close} />} />
         <Button type="button" variant="outline" disabled={busy} onClick={onClose}>{action ? "Cancel" : "Close"}</Button>
-        {action ? <Button type="button" disabled={busy || Boolean(block)} onClick={() => void act()}>{busy ? <><Spinner />{action.busyLabel}</> : action.label}</Button> : null}
+        {secondary ? <Button type="button" variant="outline" disabled={busy} onClick={() => void act("secondary")}>{running === "secondary" ? <><Spinner />{secondary.busyLabel}</> : secondary.label}</Button> : null}
+        {action ? <Button type="button" disabled={busy || Boolean(block)} onClick={() => void act("action")}>{running === "action" ? <><Spinner />{action.busyLabel}</> : action.label}</Button> : null}
       </DialogFooter>
     </DialogContent>
   </Dialog>;

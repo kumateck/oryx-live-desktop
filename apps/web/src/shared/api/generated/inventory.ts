@@ -1237,6 +1237,20 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmail:
+      build.mutation<
+        PostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailApiResponse,
+        PostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/procurement/inventory/vendor/${queryArg.vendorId}/send-quotation/without-email`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -2036,6 +2050,16 @@ export type GetApiV1VendorsItemByIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type PostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailApiResponse = void;
+export type PostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailApiArg =
+  {
+    /** The ID of the vendor. */
+    vendorId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -10504,4 +10528,5 @@ export const {
   useDeleteApiV1VendorsByIdMutation,
   useGetApiV1VendorsItemByIdQuery,
   useLazyGetApiV1VendorsItemByIdQuery,
+  usePostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailMutation,
 } = injectedRtkApi;
