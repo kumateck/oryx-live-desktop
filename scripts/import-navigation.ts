@@ -202,7 +202,9 @@ fgWarehouse.items.splice(fgPackingIndex, 0, { id: "fg-warehouse.production-order
 const fgListIndex = fgWarehouse.items.findIndex((item) => item.path === "/crm/allocations?type=0");
 fgWarehouse.items.splice(fgListIndex + 1, 0,
   { id: "fg-warehouse.customer-purchase-orders", label: "Customer Purchase Orders", path: "/finance/costing/customer-orders", permissions: ["CanViewProformaInvoice"] },
-  { id: "fg-warehouse.shipping", label: "Loading, Waybills & Delivery", path: "/warehouse/shipping", permissions: ["CanViewFinishedGoodsShipping"] });
+  { id: "fg-warehouse.shipping", label: "Loading, Waybills & Delivery", path: "/warehouse/shipping", permissions: ["CanViewFinishedGoodsShipping"] },
+  { id: "fg-warehouse.returns", label: "Returns & Exceptions", path: "/warehouse/returns", permissions: ["CanViewFinishedGoodsExceptions"] },
+  { id: "fg-warehouse.customer-transfers", label: "Customer Transfers", path: "/warehouse/customer-transfers", permissions: ["CanViewCustomerStockTransfers"] });
 
 // Damaged and unlabelled shippers: the store follows them next to its transfer notes, and production repackages and sends them again.
 const fgtnIndex = fgWarehouse.items.findIndex((item) => item.path === "/warehouse/finished-goods-transfer-notes");
