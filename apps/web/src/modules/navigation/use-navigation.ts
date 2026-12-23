@@ -15,5 +15,5 @@ export function useNavigation() {
   const { pathname, search } = useLocation();
   const groups = useMemo(() => visibleNavigation(availableCatalog, context), [context]);
   const active = useMemo(() => activeNavigation(groups, pathname, search), [groups, pathname, search]);
-  return { groups, active, pathname };
+  return { groups, active, pathname, search };
 }

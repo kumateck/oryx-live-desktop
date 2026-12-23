@@ -18,6 +18,18 @@ export function statusLabel(status: RequisitionStatus, type: RequisitionType): s
   return "Rejected";
 }
 
+/**
+ * The status of a whole requisition. The server marks a purchase requisition sourced once suppliers are saved for any of its
+ * materials, so while some still wait for suppliers it is only partly sourced.
+ */
+export function requisitionLabel({ status, type, items }: { status: RequisitionStatus; type: RequisitionType; items: readonly { status: RequisitionStatus }[] }): string {
+  if (type === requisitionType.purchase && status === requisitionStatus.sourced) {
+    const open = items.filter((line) => line.status === requisitionStatus.pending).length;
+    if (open > 0) return `Partly sourced (${items.length - open} of ${items.length})`;
+  }
+  return statusLabel(status, type);
+}
+
 export function statusTone(status: RequisitionStatus): "outline" | "secondary" | "default" | "destructive" {
   if (status === requisitionStatus.rejected) return "destructive";
   if (status === requisitionStatus.completed) return "default";

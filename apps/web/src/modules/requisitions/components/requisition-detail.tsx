@@ -18,7 +18,7 @@ import type { Requisition, RequisitionLine } from "../schemas/requisition-schema
 import { CorrectRequisitionDialog } from "./correct-requisition-dialog";
 import { RequisitionFacts } from "./requisition-facts";
 import { RequisitionPrint } from "./requisition-print";
-import { RequisitionStatusBadge } from "./requisition-status-badge";
+import { RequisitionBadge, RequisitionStatusBadge } from "./requisition-status-badge";
 
 const column = dataTableColumns<RequisitionLine>();
 
@@ -36,7 +36,7 @@ export function RequisitionDetail({ requisition }: { requisition: Requisition })
     <PageHeader title={requisition.code} crumbs={[{ label: "Material requisitions", to: requisitionsPath }, { label: requisition.code }]}
       actions={<><PrintButton preview={(close) => <RequisitionPrint requisition={requisition} onClose={close} />} />
         {requisition.whitePlaceboPreparationId ? <Button asChild><Link to={whitePlaceboPreparationPath(requisition.whitePlaceboPreparationId)}>White Placebo preparation</Link></Button> : null}</>} />
-    <div className="flex flex-wrap items-center gap-2"><RequisitionStatusBadge status={requisition.status} type={requisition.type} />
+    <div className="flex flex-wrap items-center gap-2"><RequisitionBadge requisition={requisition} />
       {requisition.rejected && requisition.status !== 4 ? <ApprovalBadge approved={false} rejected /> : null}
       {requisition.status === requisitionStatus.new && !requisition.rejected ? <ApprovalAssignee modelType={approvalType} modelId={requisition.id} /> : null}</div>
     <RequisitionFacts requisition={requisition} />
