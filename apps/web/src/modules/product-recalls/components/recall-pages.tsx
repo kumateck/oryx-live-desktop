@@ -12,7 +12,8 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { usePageSearch } from "@/shared/search/page-search";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { formatDateTime } from "@/shared/format/dates";
+import { formatDate, formatDateTime } from "@/shared/format/dates";
+import { formatCount, formatShippers, shipperSplit } from "@/shared/packing/packs";
 import { PrintButton } from "@/shared/print/print-button";
 import { PrintPreviewDialog } from "@/shared/print/print-preview-dialog";
 import { PrintFacts, PrintHeader, PrintSignatures, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
@@ -114,6 +115,9 @@ function RecallDetail({ recall, refresh }: { recall: Recall; refresh: () => void
       <DetailItem label="Authority reference" value={recall.authorityReference} /><DetailItem label="Reason" value={recall.reason} /><DetailItem label="Final report" value={recall.closureReport} /><DetailItem label="Unrecoverable outcome" value={recall.unrecoverableReason} /></DetailGroup>
     <ClientDataTable label="On-site stock and quarantine" columns={stockColumns} rows={recall.stocks} getRowId={(row) => row.transferNoteId} fill={false} emptyTitle="No on-site transfer records" />
     <ClientDataTable label="Affected consignments" columns={traceColumns} rows={recall.consignments} getRowId={(row) => `${row.allocationId}/${row.transferNoteId}`} fill={false} emptyTitle="No customer consignments" emptyDescription="Stock is held on site; check the transfer notes before disposition." />
+    {recall.customerTransfers.length > 0 ? <DetailGroup title="Passed on to other customers">{recall.customerTransfers.map((row) => <DetailItem key={row.id}
+      label={`${row.code ?? "Transfer"} · ${formatDate(row.transferredAt) ?? ""}`} value={<div>{row.fromCustomerName ?? "–"} → {row.toCustomerName ?? "–"} · {formatShippers(shipperSplit(row.packs, row.packsPerShipper))} ({formatCount(row.packs)} packs)
+        <div className="text-xs text-muted-foreground">Contact: {row.toCustomerContact ?? "not recorded"}</div></div>} />)}</DetailGroup> : null}
     <DetailGroup title="Recovered goods in quarantine">{recall.recoveries.map((row) => <DetailItem key={row.id} label={row.evidence ?? "Recovery"} value={`${row.quantity} base units · ${row.disposed ? `Disposed: ${row.dispositionEvidence ?? "recorded"}` : `Quarantined: ${row.condition ?? "recorded"}`}`} />)}</DetailGroup>
     <DetailGroup title="Authority decisions and closure history">{recall.history.map((row) => <DetailItem key={row.id} label={`${row.event === "FgRecallClose" ? "Closed" : row.event === "FgRecallReopen" ? "Reopened" : "Authority decision"} · ${formatDateTime(row.at) ?? ""} · ${row.actor ?? "QA"}`} value={row.evidence} />)}</DetailGroup>
     <DetailGroup title="Finance resolutions">{recall.settlements.map((row) => <DetailItem key={row.id} label={`${row.kind ?? "Resolution"} · ${row.reference ?? "Reference"}`} value={`${row.invoiceCode ?? "Invoice"} · ${row.currency ?? ""} ${row.amount} · ${row.evidence ?? ""}`} />)}</DetailGroup>
