@@ -9,15 +9,15 @@ import { formatDate } from "@/shared/format/dates";
 import type { SelectLoader } from "@/shared/forms/form-wizard-types";
 import { SearchableSelect } from "@/shared/forms/searchable-select";
 import { formatMoney } from "@/shared/procurement/price";
-import { formatQuantityNumber } from "@/shared/units/quantity";
 import { useLazySoldBatchesQuery } from "../api/credit-note-api";
 import { costingAudit } from "../lib/costing";
 import { batchKey, bottles, creditOf, packs, packsLeft, priceText, rework, salesReturn, soldBatchSchema, typeLabel, unitLabel, type CreditNoteFormValues, type SoldBatch } from "../lib/credit-notes";
+import { packs as packCount } from "./commercial-cells";
 
 const types = [String(salesReturn), String(rework)] as const;
 const units = [String(packs), String(bottles)] as const;
 const describe = (batch: SoldBatch) => [batch.batchNumber ?? "No batch number", batch.productName, batch.packingStyle, batch.invoiceNumber ? `Invoice ${batch.invoiceNumber}` : "No invoice found",
-  `${formatQuantityNumber(packsLeft(batch), "entered")} can come back`].filter(Boolean).join(" · ");
+  `${packCount(packsLeft(batch))} can come back`].filter(Boolean).join(" · ");
 
 /** A small select with a fixed list, for one cell. */
 function Choice<TValue extends string>({ label, value, options, name, invalid, onChange }: { label: string; value: TValue; options: readonly TValue[]; name: (value: number) => string; invalid?: boolean; onChange: (value: TValue) => void }) {
@@ -69,7 +69,7 @@ export function CreditNoteLinesEditor({ form, customerId }: { form: UseFormRetur
           <TableCell className="align-top"><Choice label={`Type for ${name}`} value={line.type} options={types} name={typeLabel} invalid={Boolean(problem?.type)} onChange={(value) => form.setValue(`lines.${index}.type`, value, change)} /></TableCell>
           <TableCell className="align-top"><Input type="number" min={1} step={1} max={packsLeft(batch)} aria-label={`Quantity for ${name}`} aria-invalid={Boolean(problem?.quantity)} value={line.quantity ?? ""}
             onChange={(event) => form.setValue(`lines.${index}.quantity`, event.target.value === "" ? null : event.target.valueAsNumber, change)} />
-            <div className="text-xs text-muted-foreground">of {formatQuantityNumber(packsLeft(batch), "entered")}</div></TableCell>
+            <div className="text-xs text-muted-foreground">of {packCount(packsLeft(batch))}</div></TableCell>
           <TableCell className="align-top"><Choice label={`Unit for ${name}`} value={line.unit} options={units} name={unitLabel} onChange={(value) => form.setValue(`lines.${index}.unit`, value, change)} /></TableCell>
           <TableCell className="text-right align-top"><div>{formatMoney(creditOf(batch, line.type, line.quantity), line.type === String(rework) ? currency : batch.currency)}</div>
             <div className="text-xs text-muted-foreground">{line.type === String(rework) ? "Not credited" : `at ${priceText(batch.unitPrice, batch.currency)}`}</div></TableCell>

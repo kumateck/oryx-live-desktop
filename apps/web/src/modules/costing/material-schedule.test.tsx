@@ -61,11 +61,11 @@ it("shows the month's materials by batch, with a total for each kind and the top
   const table = await screen.findByRole("table", { name: "Materials costed" });
   expect(calls.find((call) => call.path === "material-cost-schedule")?.search).toBe("?year=2026&month=12");
   const row = within(within(table).getByText("A-1").closest("tr") ?? table);
-  expect(row.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Material ARM-A", "A-1", "SUP-1Supplier One", "60 kg", "10.00", "600.00", "150.00", "2.50", "12.50", "750.00"]);
+  expect(row.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["Material ARM-A", "A-1", "SUP-1Supplier One", "60 kg", "10.00 / kg", "600.00", "150.00", "2.50 / kg", "12.50 / kg", "750.00"]);
   expect(within(table).getByText("Not in stock records yet")).toBeTruthy();
   expect(within(table).getByText("Total raw materials").closest("tr")?.textContent).toContain("1,250.00");
   // A piece that costs a few cents is not rounded to nothing.
-  expect(within(table).getByText("0.0625")).toBeTruthy();
+  expect(within(table).getByText("0.0625 / pcs")).toBeTruthy();
   const later = within(screen.getByRole("region", { name: "Top-ups" }));
   expect(later.getByText("C-1").closest("tr")?.textContent).toContain("30 kg30.00100.00");
   expect(screen.getByRole("status").textContent).toMatch(/2 supplier invoices cleared or\s+arrived by the end of this month are still to be costed/);

@@ -2,13 +2,12 @@ import { Fragment, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatQuantityNumber } from "@/shared/units/quantity";
-import { unitUsd, usd } from "../lib/material-schedule";
+import { usd } from "../lib/material-schedule";
+import { materialQuantity, usdPer } from "../lib/material-units";
 import { batchesOf, linesToCost, productGroups, productName, type ProductSchedule, type ProductTopUp, type ScheduleProduct } from "../lib/product-schedule";
 
 const wrap = "whitespace-normal break-words";
 const numeric = "whitespace-normal text-right";
-const amount = (quantity: number, unit: string | null) => `${formatQuantityNumber(quantity, "calculated")} ${unit ?? ""}`;
 
 /** The materials used for one product, by material batch: raw materials, then packaging. */
 function ProductMaterials({ product }: { product: ScheduleProduct }) {
@@ -20,12 +19,12 @@ function ProductMaterials({ product }: { product: ScheduleProduct }) {
       {group.lines.map((line, index) => <TableRow key={index}>
         <TableCell className={wrap}>{line.materialName ?? "–"}{line.materialCode ? <span className="block text-xs text-muted-foreground">{line.materialCode}</span> : null}</TableCell>
         <TableCell className={wrap}>{line.batchNumber ?? "–"}</TableCell>
-        <TableCell className={numeric}>{amount(line.usedQuantity, line.unit)}</TableCell>
-        <TableCell className={numeric}>{line.returnedQuantity ? amount(line.returnedQuantity, line.unit) : "–"}</TableCell>
-        <TableCell className={numeric}>{amount(line.quantity, line.unit)}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.usedQuantity, line.unit)}</TableCell>
+        <TableCell className={numeric}>{line.returnedQuantity ? materialQuantity(line.returnedQuantity, line.unit) : "–"}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.quantity, line.unit)}</TableCell>
         {line.totalUsd === null || line.unitCostUsd === null
           ? <TableCell colSpan={2} className={`${numeric} text-muted-foreground`}><span className="font-medium">Not costed</span><span className="block text-xs">{line.notCosted}</span></TableCell>
-          : <><TableCell className={numeric}>{unitUsd(line.unitCostUsd)}</TableCell><TableCell className={`${numeric} font-semibold`}>{usd(line.totalUsd)}</TableCell></>}
+          : <><TableCell className={numeric}>{usdPer(line.unitCostUsd, line.unit)}</TableCell><TableCell className={`${numeric} font-semibold`}>{usd(line.totalUsd)}</TableCell></>}
       </TableRow>)}
       <TableRow className="font-medium"><TableCell colSpan={6}>Total {group.label.toLowerCase()}</TableCell><TableCell className={numeric}>{usd(group.totalUsd)}</TableCell></TableRow>
     </Fragment>)}</TableBody>
@@ -66,7 +65,7 @@ export function UsedTopUps({ topUps }: { topUps: readonly ProductTopUp[] }) {
     <Table><TableHeader><TableRow><TableHead>Material</TableHead><TableHead>Batch no.</TableHead><TableHead>Supplier invoice</TableHead><TableHead className={numeric}>Already used</TableHead><TableHead className={numeric}>Per unit ($)</TableHead><TableHead className={numeric}>Cost ($)</TableHead></TableRow></TableHeader>
       <TableBody>{topUps.map((line, index) => <TableRow key={index}>
         <TableCell className={wrap}>{line.materialName ?? "–"}</TableCell><TableCell className={wrap}>{line.batchNumber ?? "–"}</TableCell><TableCell className={wrap}>{line.invoiceCode ?? "–"}</TableCell>
-        <TableCell className={numeric}>{amount(line.usedQuantity, line.unit)}</TableCell><TableCell className={numeric}>{unitUsd(line.perUnitUsd)}</TableCell><TableCell className={numeric}>{usd(line.usedUsd)}</TableCell>
+        <TableCell className={numeric}>{materialQuantity(line.usedQuantity, line.unit)}</TableCell><TableCell className={numeric}>{usdPer(line.perUnitUsd, line.unit)}</TableCell><TableCell className={numeric}>{usd(line.usedUsd)}</TableCell>
       </TableRow>)}</TableBody></Table>
   </section>;
 }
