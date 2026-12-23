@@ -3,7 +3,7 @@ import { formatQuantityNumber } from "@/shared/units/quantity";
 import { priceIn } from "../lib/costing";
 import type { CommercialLine, CurrencyTotal } from "../lib/commercial-transactions";
 
-export const packs = (value: number) => `${formatQuantityNumber(value, "entered")} packs`;
+export const packs = (value: number) => `${formatQuantityNumber(value, "entered")} ${value === 1 ? "pack" : "packs"}`;
 
 /** Each product with its batches beneath it, in one cell, as the pending list shows them. */
 export function ProductsAndBatches({ lines }: { lines: readonly CommercialLine[] }) {

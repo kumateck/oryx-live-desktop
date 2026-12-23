@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatQuantityNumber } from "@/shared/units/quantity";
-import { dollars, localMode, unitDollars, type CostDetail } from "../lib/landed-costs";
+import { dollars, localMode, type CostDetail } from "../lib/landed-costs";
+import { dollarsPer, materialQuantity } from "../lib/material-units";
 
 const headings = ["Material", "Quantity", "Rate", "Amount", "Cost allocation", "Allocation per unit", "New unit price"] as const;
 
@@ -10,12 +11,12 @@ export function LandedCostLines({ cost }: { cost: Pick<CostDetail, "lines" | "fo
     <TableHeader><TableRow>{headings.map((heading, index) => <TableHead key={heading} className={index ? "whitespace-normal text-right" : undefined}>{heading}</TableHead>)}</TableRow></TableHeader>
     <TableBody>{cost.lines.map((line) => <TableRow key={line.id}>
       <TableCell className="whitespace-normal break-words">{line.materialName ?? "Unnamed material"}{line.materialCode ? <span className="block text-xs text-muted-foreground">{line.materialCode}</span> : null}</TableCell>
-      <TableCell className="text-right">{formatQuantityNumber(line.quantity, "entered")} {line.unit}</TableCell>
-      <TableCell className="text-right">{unitDollars(line.rateUsd)}</TableCell>
+      <TableCell className="text-right">{materialQuantity(line.quantity, line.unit, "entered")}</TableCell>
+      <TableCell className="text-right">{dollarsPer(line.rateUsd, line.unit)}</TableCell>
       <TableCell className="text-right">{dollars(line.amountUsd)}</TableCell>
       <TableCell className="text-right">{dollars(line.allocationUsd)}</TableCell>
-      <TableCell className="text-right">{unitDollars(line.allocationPerUnitUsd)}</TableCell>
-      <TableCell className="text-right font-semibold">{unitDollars(line.unitCostUsd)}{line.unit ? ` / ${line.unit}` : ""}</TableCell>
+      <TableCell className="text-right">{dollarsPer(line.allocationPerUnitUsd, line.unit)}</TableCell>
+      <TableCell className="text-right font-semibold">{dollarsPer(line.unitCostUsd, line.unit)}</TableCell>
     </TableRow>)}
     <TableRow><TableCell className="font-medium" colSpan={3}>Invoice total</TableCell><TableCell className="text-right font-medium">{dollars(cost.fobUsd)}</TableCell>
       <TableCell className="text-right font-medium">{dollars(cost.otherChargesUsd)}</TableCell><TableCell colSpan={2} /></TableRow></TableBody>

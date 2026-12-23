@@ -1,7 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, formatMonthYear } from "@/shared/format/dates";
-import { formatQuantityNumber } from "@/shared/units/quantity";
-import { dollars, unitDollars, type CostTopUp } from "../lib/landed-costs";
+import { dollars, type CostTopUp } from "../lib/landed-costs";
+import { dollarsPer, materialQuantity } from "../lib/material-units";
 
 /** Charges that came after the invoice was costed, split between stock on hand and stock already used. */
 export function LandedCostTopUps({ topUps }: { topUps: readonly CostTopUp[] }) {
@@ -14,9 +14,9 @@ export function LandedCostTopUps({ topUps }: { topUps: readonly CostTopUp[] }) {
         <TableHead className="text-right">On hand</TableHead><TableHead className="text-right">Used</TableHead></TableRow></TableHeader>
         <TableBody>{topUp.batches.map((batch, index) => <TableRow key={`${batch.batchNumber ?? "none"}-${index}`}>
           <TableCell className="whitespace-normal break-words">{batch.materialName}</TableCell><TableCell className="whitespace-normal break-words">{batch.batchNumber ?? "Not in stock yet"}</TableCell>
-          <TableCell className="text-right">{unitDollars(batch.perUnitUsd)}</TableCell>
-          <TableCell className="text-right">{dollars(batch.onHandUsd)}<span className="block text-xs text-muted-foreground">{formatQuantityNumber(batch.onHandQuantity, "calculated")} {batch.unit}</span></TableCell>
-          <TableCell className="text-right">{dollars(batch.usedUsd)}<span className="block text-xs text-muted-foreground">{formatQuantityNumber(batch.usedQuantity, "calculated")} {batch.unit}</span></TableCell>
+          <TableCell className="text-right">{dollarsPer(batch.perUnitUsd, batch.unit)}</TableCell>
+          <TableCell className="text-right">{dollars(batch.onHandUsd)}<span className="block text-xs text-muted-foreground">{materialQuantity(batch.onHandQuantity, batch.unit)}</span></TableCell>
+          <TableCell className="text-right">{dollars(batch.usedUsd)}<span className="block text-xs text-muted-foreground">{materialQuantity(batch.usedQuantity, batch.unit)}</span></TableCell>
         </TableRow>)}</TableBody></Table>
     </div>)}</section>;
 }

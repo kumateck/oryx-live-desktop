@@ -60,6 +60,14 @@ The rules are on the server, in `oryx-backend/docs/landed-cost.md`. All costs ar
 - **Batch costs** finds the unit cost of a material batch by batch number. A batch without one says **Not costed** and why, never zero.
 - On an approved billing sheet, **Add charges** records top-ups: a charge already on the sheet can be added again, and the sheet shows the date it was added.
 
+## Quantities and units (2026-12-23)
+
+Material quantities on every costing page and printout go through `materialQuantity` (`lib/material-units.ts`), which shows
+the largest unit that fits: 2,280,000 mg is 2.28 kg. The cost beside it goes through `dollarsPer` / `usdPer`, which state the
+unit the price was entered in and never convert it: a material quoted per g is costed and shown per g.
+Finished goods lines show shippers and loose packs with the total under them (`PackQuantity`);
+totals across products stay in packs.
+
 ## Pending packing lists and commercial transactions (2026-12-20)
 
 Pending Packing Lists and Commercial Transactions are Costing tabs 1 and 2 of the Final Finished Goods Processes document. The backend rules are in `oryx-backend/docs/commercial-transactions.md`.
