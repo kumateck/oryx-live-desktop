@@ -1623,6 +1623,22 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewFinishedGoodsShipping"
         ]
+      },
+      {
+        "id": "fg-warehouse.returns",
+        "label": "Returns & Exceptions",
+        "path": "/warehouse/returns",
+        "permissions": [
+          "CanViewFinishedGoodsExceptions"
+        ]
+      },
+      {
+        "id": "fg-warehouse.customer-transfers",
+        "label": "Customer Transfers",
+        "path": "/warehouse/customer-transfers",
+        "permissions": [
+          "CanViewCustomerStockTransfers"
+        ]
       }
     ]
   },

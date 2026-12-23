@@ -2887,6 +2887,318 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1CustomerStockTransfers: build.query<
+      GetApiV1CustomerStockTransfersApiResponse,
+      GetApiV1CustomerStockTransfersApiArg
+    >({
+      providesTags: [{ type: "customer-stock-transfer", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/customer-stock-transfers`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1CustomerStockTransfers: build.mutation<
+      PostApiV1CustomerStockTransfersApiResponse,
+      PostApiV1CustomerStockTransfersApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "customer-stock-transfer", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/customer-stock-transfers`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinishedGoodsLogCustomerStockTransferRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1CustomerStockTransfersHoldings: build.query<
+      GetApiV1CustomerStockTransfersHoldingsApiResponse,
+      GetApiV1CustomerStockTransfersHoldingsApiArg
+    >({
+      providesTags: [{ type: "customer-stock-transfer/holding", id: "LIST" }, { type: "customer-stock-transfer", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/customer-stock-transfers/holdings`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1CustomerStockTransfersCustomers: build.query<
+      GetApiV1CustomerStockTransfersCustomersApiResponse,
+      GetApiV1CustomerStockTransfersCustomersApiArg
+    >({
+      providesTags: [{ type: "customer-stock-transfer/customer", id: "LIST" }, { type: "customer-stock-transfer", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/customer-stock-transfers/customers`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptions: build.query<
+      GetApiV1FinishedGoodsExceptionsApiResponse,
+      GetApiV1FinishedGoodsExceptionsApiArg
+    >({
+      providesTags: [{ type: "finished-goods-exception", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          type: queryArg["type"],
+          open: queryArg.open,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1FinishedGoodsExceptions: build.mutation<
+      PostApiV1FinishedGoodsExceptionsApiResponse,
+      PostApiV1FinishedGoodsExceptionsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "finished-goods-exception", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinishedGoodsLogFinishedGoodsExceptionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptionsById: build.query<
+      GetApiV1FinishedGoodsExceptionsByIdApiResponse,
+      GetApiV1FinishedGoodsExceptionsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finished-goods-exception", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptionsBatches: build.query<
+      GetApiV1FinishedGoodsExceptionsBatchesApiResponse,
+      GetApiV1FinishedGoodsExceptionsBatchesApiArg
+    >({
+      providesTags: [{ type: "finished-goods-exception/batch", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/batches`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptionsBatchesByBatchId: build.query<
+      GetApiV1FinishedGoodsExceptionsBatchesByBatchIdApiResponse,
+      GetApiV1FinishedGoodsExceptionsBatchesByBatchIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finished-goods-exception/batch", id: queryArg.batchId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/batches/${queryArg.batchId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsByIdCancel: build.mutation<
+      PutApiV1FinishedGoodsExceptionsByIdCancelApiResponse,
+      PutApiV1FinishedGoodsExceptionsByIdCancelApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/${queryArg.id}/cancel`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsCancelExceptionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsByIdRepackage: build.mutation<
+      PutApiV1FinishedGoodsExceptionsByIdRepackageApiResponse,
+      PutApiV1FinishedGoodsExceptionsByIdRepackageApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/${queryArg.id}/repackage`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsSendExceptionToDepartmentRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsByIdRework: build.mutation<
+      PutApiV1FinishedGoodsExceptionsByIdReworkApiResponse,
+      PutApiV1FinishedGoodsExceptionsByIdReworkApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/${queryArg.id}/rework`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsSendExceptionToDepartmentRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsByIdDestroy: build.mutation<
+      PutApiV1FinishedGoodsExceptionsByIdDestroyApiResponse,
+      PutApiV1FinishedGoodsExceptionsByIdDestroyApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/${queryArg.id}/destroy`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsDestroyExceptionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptionsReady: build.query<
+      GetApiV1FinishedGoodsExceptionsReadyApiResponse,
+      GetApiV1FinishedGoodsExceptionsReadyApiArg
+    >({
+      providesTags: [{ type: "finished-goods-exception/ready", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/ready`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          customerId: queryArg.customerId,
+        },
+      }),
+    }),
+    getApiV1FinishedGoodsExceptionsShipments: build.query<
+      GetApiV1FinishedGoodsExceptionsShipmentsApiResponse,
+      GetApiV1FinishedGoodsExceptionsShipmentsApiArg
+    >({
+      providesTags: [{ type: "finished-goods-exception/shipment", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/shipments`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    postApiV1FinishedGoodsExceptionsShipments: build.mutation<
+      PostApiV1FinishedGoodsExceptionsShipmentsApiResponse,
+      PostApiV1FinishedGoodsExceptionsShipmentsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "finished-goods-exception/shipment", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/shipments`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinishedGoodsLoadReturnedGoodsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsShipmentsByIdUnload: build.mutation<
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdUnloadApiResponse,
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdUnloadApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception/shipment", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception/shipment", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/shipments/${queryArg.id}/unload`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsUnloadReturnedGoodsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsShipmentsByIdDispatch: build.mutation<
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchApiResponse,
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception/shipment", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception/shipment", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/shipments/${queryArg.id}/dispatch`,
+        method: "PUT",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsExceptionsShipmentsByIdDeliver: build.mutation<
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverApiResponse,
+      PutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-exception/shipment", id: "LIST" }, { type: "finished-goods-exception", id: "LIST" }, { type: "finished-goods-exception/shipment", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-exceptions/shipments/${queryArg.id}/deliver`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsDeliverReturnedGoodsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinishedGoodsRepackagingByIdComplete: build.mutation<
+      PutApiV1FinishedGoodsRepackagingByIdCompleteApiResponse,
+      PutApiV1FinishedGoodsRepackagingByIdCompleteApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finished-goods-repackaging", id: "LIST" }, { type: "finished-goods-repackaging", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finished-goods-repackaging/${queryArg.id}/complete`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinishedGoodsCompleteRepackagingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -4814,6 +5126,195 @@ export type PutApiV1ShippingLoadingRecordsByIdUnloadApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesShippingUnloadRequest: DomainEntitiesShippingUnloadRequest;
+};
+export type GetApiV1CustomerStockTransfersApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsCustomerStockTransferDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1CustomerStockTransfersApiArg = {
+  customerId?: string;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1CustomerStockTransfersApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1CustomerStockTransfersApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsLogCustomerStockTransferRequest: DomainEntitiesFinishedGoodsLogCustomerStockTransferRequest;
+};
+export type GetApiV1CustomerStockTransfersHoldingsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsCustomerHoldingDto[];
+export type GetApiV1CustomerStockTransfersHoldingsApiArg = {
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1CustomerStockTransfersCustomersApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsTransferCustomerDto[];
+export type GetApiV1CustomerStockTransfersCustomersApiArg = {
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinishedGoodsExceptionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinishedGoodsExceptionsApiArg = {
+  type?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionType;
+  open?: boolean;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinishedGoodsExceptionsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinishedGoodsExceptionsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsLogFinishedGoodsExceptionRequest: DomainEntitiesFinishedGoodsLogFinishedGoodsExceptionRequest;
+};
+export type GetApiV1FinishedGoodsExceptionsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto;
+export type GetApiV1FinishedGoodsExceptionsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinishedGoodsExceptionsBatchesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsExceptionBatchDto[];
+export type GetApiV1FinishedGoodsExceptionsBatchesApiArg = {
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinishedGoodsExceptionsBatchesByBatchIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsExceptionBatchHistoryDto;
+export type GetApiV1FinishedGoodsExceptionsBatchesByBatchIdApiArg = {
+  batchId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1FinishedGoodsExceptionsByIdCancelApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsByIdCancelApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsCancelExceptionRequest: DomainEntitiesFinishedGoodsCancelExceptionRequest;
+};
+export type PutApiV1FinishedGoodsExceptionsByIdRepackageApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsByIdRepackageApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsSendExceptionToDepartmentRequest: DomainEntitiesFinishedGoodsSendExceptionToDepartmentRequest;
+};
+export type PutApiV1FinishedGoodsExceptionsByIdReworkApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsByIdReworkApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsSendExceptionToDepartmentRequest: DomainEntitiesFinishedGoodsSendExceptionToDepartmentRequest;
+};
+export type PutApiV1FinishedGoodsExceptionsByIdDestroyApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsByIdDestroyApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsDestroyExceptionRequest: DomainEntitiesFinishedGoodsDestroyExceptionRequest;
+};
+export type GetApiV1FinishedGoodsExceptionsReadyApiResponse =
+  /** status 200 OK */ DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto[];
+export type GetApiV1FinishedGoodsExceptionsReadyApiArg = {
+  customerId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinishedGoodsExceptionsShipmentsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsReturnedGoodsShipmentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinishedGoodsExceptionsShipmentsApiArg = {
+  status?: DomainEntitiesFinishedGoodsReturnedGoodsShipmentStatus;
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinishedGoodsExceptionsShipmentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinishedGoodsExceptionsShipmentsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsLoadReturnedGoodsRequest: DomainEntitiesFinishedGoodsLoadReturnedGoodsRequest;
+};
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdUnloadApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdUnloadApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsUnloadReturnedGoodsRequest: DomainEntitiesFinishedGoodsUnloadReturnedGoodsRequest;
+};
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverApiResponse = void;
+export type PutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsDeliverReturnedGoodsRequest: DomainEntitiesFinishedGoodsDeliverReturnedGoodsRequest;
+};
+export type PutApiV1FinishedGoodsRepackagingByIdCompleteApiResponse = void;
+export type PutApiV1FinishedGoodsRepackagingByIdCompleteApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinishedGoodsCompleteRepackagingRequest: DomainEntitiesFinishedGoodsCompleteRepackagingRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -7549,6 +8050,26 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsRecallStockDto = {
   reserved?: number;
   quarantinedReturns?: number;
 };
+export type DomainEntitiesFinishedGoodsCustomerStockTransferDto = {
+  id?: string;
+  code?: string | null;
+  batchManufacturingRecordId?: string;
+  batchNumber?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  fromCustomerId?: string;
+  fromCustomerName?: string | null;
+  toCustomerId?: string;
+  toCustomerName?: string | null;
+  toCustomerContact?: string | null;
+  packs?: number;
+  transferredAt?: string;
+  reference?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  createdByName?: string | null;
+};
 export type DomainEntitiesFinishedGoodsFinishedGoodsRecallDetailDto = {
   id?: string;
   code?: string | null;
@@ -7576,6 +8097,8 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsRecallDetailDto = {
   dispatchedYield?: number;
   recoveredYield?: number;
   signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
+  customerTransfers?:
+    DomainEntitiesFinishedGoodsCustomerStockTransferDto[] | null;
 };
 export type DomainEntitiesFinishedGoodsRecordRecallContactRequest = {
   allocationId?: string;
@@ -8154,7 +8677,8 @@ export type DomainEntitiesShippingSubstitutablePackingListDto = {
 export type DomainEntitiesShippingDecideBatchSubstitutionRequest = {
   comments?: string | null;
 };
-export type DomainEntitiesFinishedGoodsFinishedGoodsRepackagingSource = 0 | 1;
+export type DomainEntitiesFinishedGoodsFinishedGoodsRepackagingSource =
+  0 | 1 | 2 | 3;
 export type DomainEntitiesFinishedGoodsFinishedGoodsRepackagingNoteDto = {
   id?: string;
   transferNoteNumber?: string | null;
@@ -8204,6 +8728,12 @@ export type DomainEntitiesFinishedGoodsFinishedGoodsRepackagingDto = {
     DomainEntitiesFinishedGoodsFinishedGoodsRepackagingNoteDto[] | null;
   extraMaterials?:
     DomainEntitiesFinishedGoodsFinishedGoodsRepackagingMaterialDto[] | null;
+  exceptionCode?: string | null;
+  customerName?: string | null;
+  rework?: boolean;
+  repackedQuantity?: number;
+  completedAt?: string | null;
+  completionNotes?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsFinishedGoodsRepackagingDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -8220,6 +8750,254 @@ export type DomainEntitiesFinishedGoodsReturnTransferNoteRequest = {
 };
 export type DomainEntitiesShippingUnloadRequest = {
   reason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsCustomerStockTransferDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinishedGoodsCustomerStockTransferDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinishedGoodsLogCustomerStockTransferRequest = {
+  finishedGoodsTransferNoteId?: string;
+  fromCustomerId?: string;
+  toCustomerId?: string;
+  packs?: number;
+  transferredAt?: string;
+  reference?: string | null;
+  notes?: string | null;
+};
+export type DomainEntitiesFinishedGoodsCustomerHoldingDto = {
+  batchManufacturingRecordId?: string;
+  batchNumber?: string | null;
+  productName?: string | null;
+  expiryDate?: string | null;
+  finishedGoodsTransferNoteId?: string;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  customerId?: string;
+  customerName?: string | null;
+  dispatchedPacks?: number;
+  returnedPacks?: number;
+  sentBackPacks?: number;
+  transferredInPacks?: number;
+  transferredOutPacks?: number;
+  heldPacks?: number;
+  refusablePacks?: number;
+};
+export type DomainEntitiesFinishedGoodsTransferCustomerDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesFinishedGoodsFinishedGoodsExceptionType =
+  0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesFinishedGoodsFinishedGoodsExceptionStatus =
+  0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFinishedGoodsExceptionRepackagingDto = {
+  id?: string;
+  code?: string | null;
+  rework?: boolean;
+  packs?: number;
+  repackedPacks?: number | null;
+  createdAt?: string;
+  completedAt?: string | null;
+};
+export type DomainEntitiesFinishedGoodsReturnedGoodsShipmentStatus = 0 | 1 | 2;
+export type DomainEntitiesFinishedGoodsExceptionShipmentDto = {
+  id?: string;
+  waybillCode?: string | null;
+  status?: DomainEntitiesFinishedGoodsReturnedGoodsShipmentStatus;
+  packs?: number;
+};
+export type DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto = {
+  id?: string;
+  code?: string | null;
+  type?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionType;
+  status?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionStatus;
+  batchManufacturingRecordId?: string;
+  batchNumber?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  departmentName?: string | null;
+  customerId?: string | null;
+  customerName?: string | null;
+  packingListCode?: string | null;
+  originalWaybill?: string | null;
+  recalled?: boolean;
+  packs?: number;
+  restrictedPacks?: number;
+  withDepartmentPacks?: number;
+  readyPacks?: number;
+  loadedPacks?: number;
+  sentBackPacks?: number;
+  destroyedPacks?: number;
+  returnedToDepartmentPacks?: number;
+  reason?: string | null;
+  notes?: string | null;
+  destructionEvidence?: string | null;
+  destroyedAt?: string | null;
+  cancellationReason?: string | null;
+  createdAt?: string;
+  createdByName?: string | null;
+  repackagings?: DomainEntitiesFinishedGoodsExceptionRepackagingDto[] | null;
+  shipments?: DomainEntitiesFinishedGoodsExceptionShipmentDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinishedGoodsLogFinishedGoodsExceptionRequest = {
+  type?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionType;
+  finishedGoodsTransferNoteId?: string;
+  customerId?: string | null;
+  packingListId?: string | null;
+  originalWaybill?: string | null;
+  packs?: number;
+  reason?: string | null;
+  notes?: string | null;
+};
+export type DomainEntitiesFinishedGoodsExceptionBatchDto = {
+  batchManufacturingRecordId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productName?: string | null;
+  productCode?: string | null;
+  departmentName?: string | null;
+  manufacturingDate?: string | null;
+  expiryDate?: string | null;
+  status?: DomainEntitiesProductsProductionBatchManufacturingStatus;
+  recallCode?: string | null;
+  recallOpen?: boolean;
+};
+export type DomainEntitiesFinishedGoodsBatchStockDto = {
+  finishedGoodsTransferNoteId?: string;
+  transferNoteNumber?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  receivedPacks?: number;
+  freePacks?: number;
+  reservedPacks?: number;
+  restrictedPacks?: number;
+};
+export type DomainEntitiesFinishedGoodsBatchConsignmentDto = {
+  finishedGoodsTransferNoteId?: string;
+  customerId?: string;
+  customerName?: string | null;
+  packingListId?: string;
+  packingListCode?: string | null;
+  loadingCode?: string | null;
+  waybillCode?: string | null;
+  invoiceNumber?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  dispatchedAt?: string | null;
+  deliveredAt?: string | null;
+  dispatchedPacks?: number;
+  receivedPacks?: number;
+};
+export type DomainEntitiesFinishedGoodsExceptionBatchHistoryDto = {
+  batchManufacturingRecordId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productName?: string | null;
+  productCode?: string | null;
+  departmentName?: string | null;
+  manufacturingDate?: string | null;
+  expiryDate?: string | null;
+  status?: DomainEntitiesProductsProductionBatchManufacturingStatus;
+  recallCode?: string | null;
+  recallOpen?: boolean;
+  stocks?: DomainEntitiesFinishedGoodsBatchStockDto[] | null;
+  consignments?: DomainEntitiesFinishedGoodsBatchConsignmentDto[] | null;
+  holdings?: DomainEntitiesFinishedGoodsCustomerHoldingDto[] | null;
+  exceptions?: DomainEntitiesFinishedGoodsFinishedGoodsExceptionDto[] | null;
+  transfers?: DomainEntitiesFinishedGoodsCustomerStockTransferDto[] | null;
+};
+export type DomainEntitiesFinishedGoodsCancelExceptionRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesFinishedGoodsSendExceptionToDepartmentRequest = {
+  packs?: number;
+  notes?: string | null;
+};
+export type DomainEntitiesFinishedGoodsDestroyExceptionRequest = {
+  packs?: number;
+  evidence?: string | null;
+};
+export type DomainEntitiesFinishedGoodsReturnedGoodsShipmentLineDto = {
+  exceptionId?: string;
+  exceptionCode?: string | null;
+  productName?: string | null;
+  packingStyle?: string | null;
+  packsPerShipper?: number | null;
+  batchNumber?: string | null;
+  expiryDate?: string | null;
+  packs?: number;
+};
+export type DomainEntitiesFinishedGoodsReturnedGoodsShipmentDto = {
+  id?: string;
+  code?: string | null;
+  waybillCode?: string | null;
+  status?: DomainEntitiesFinishedGoodsReturnedGoodsShipmentStatus;
+  customerId?: string;
+  customerName?: string | null;
+  deliveryAddress?: string | null;
+  customerPhone?: string | null;
+  vehicle?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  loadingSupervisorName?: string | null;
+  loadedAt?: string;
+  dispatchedAt?: string | null;
+  deliveredAt?: string | null;
+  podReference?: string | null;
+  receivedBy?: string | null;
+  deliveryNotes?: string | null;
+  lines?: DomainEntitiesFinishedGoodsReturnedGoodsShipmentLineDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesFinishedGoodsReturnedGoodsShipmentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version1000020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinishedGoodsReturnedGoodsShipmentDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinishedGoodsLoadReturnedGoodsLine = {
+  exceptionId?: string;
+  packs?: number;
+};
+export type DomainEntitiesFinishedGoodsLoadReturnedGoodsRequest = {
+  customerId?: string;
+  vehicle?: string | null;
+  driverName?: string | null;
+  driverPhone?: string | null;
+  loadingSupervisorId?: string;
+  lines?: DomainEntitiesFinishedGoodsLoadReturnedGoodsLine[] | null;
+};
+export type DomainEntitiesFinishedGoodsUnloadReturnedGoodsRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesFinishedGoodsDeliverReturnedGoodsRequest = {
+  podReference?: string | null;
+  receivedBy?: string | null;
+  notes?: string | null;
+};
+export type DomainEntitiesFinishedGoodsCompleteRepackagingRequest = {
+  repackedPacks?: number;
+  notes?: string | null;
 };
 export const {
   usePostApiV1ProductionOrdersMutation,
@@ -8509,4 +9287,33 @@ export const {
   useLazyGetApiV1FinishedGoodsRepackagingByIdQuery,
   usePutApiV1ProductionScheduleFinishedGoodsTransferNoteByIdReturnMutation,
   usePutApiV1ShippingLoadingRecordsByIdUnloadMutation,
+  useGetApiV1CustomerStockTransfersQuery,
+  useLazyGetApiV1CustomerStockTransfersQuery,
+  usePostApiV1CustomerStockTransfersMutation,
+  useGetApiV1CustomerStockTransfersHoldingsQuery,
+  useLazyGetApiV1CustomerStockTransfersHoldingsQuery,
+  useGetApiV1CustomerStockTransfersCustomersQuery,
+  useLazyGetApiV1CustomerStockTransfersCustomersQuery,
+  useGetApiV1FinishedGoodsExceptionsQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsQuery,
+  usePostApiV1FinishedGoodsExceptionsMutation,
+  useGetApiV1FinishedGoodsExceptionsByIdQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsByIdQuery,
+  useGetApiV1FinishedGoodsExceptionsBatchesQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsBatchesQuery,
+  useGetApiV1FinishedGoodsExceptionsBatchesByBatchIdQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsBatchesByBatchIdQuery,
+  usePutApiV1FinishedGoodsExceptionsByIdCancelMutation,
+  usePutApiV1FinishedGoodsExceptionsByIdRepackageMutation,
+  usePutApiV1FinishedGoodsExceptionsByIdReworkMutation,
+  usePutApiV1FinishedGoodsExceptionsByIdDestroyMutation,
+  useGetApiV1FinishedGoodsExceptionsReadyQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsReadyQuery,
+  useGetApiV1FinishedGoodsExceptionsShipmentsQuery,
+  useLazyGetApiV1FinishedGoodsExceptionsShipmentsQuery,
+  usePostApiV1FinishedGoodsExceptionsShipmentsMutation,
+  usePutApiV1FinishedGoodsExceptionsShipmentsByIdUnloadMutation,
+  usePutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchMutation,
+  usePutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverMutation,
+  usePutApiV1FinishedGoodsRepackagingByIdCompleteMutation,
 } = injectedRtkApi;
