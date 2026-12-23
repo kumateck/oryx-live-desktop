@@ -77,7 +77,7 @@ it("opens both tabs with the commercial view key only, never from the price-list
     expect(allow(path, [commercialKeys.view])).toBe(true);
     expect(allow(path, ["CanViewCostingPriceList", "ManageCosting", "CanGenerateProformaInvoice"])).toBe(false);
   }
-  // The Costing entry admits someone who only works on commercial transactions; the page sends them to their tab.
+  // The old Costing address admits someone who only works on commercial transactions and sends them to their page.
   expect(allow("/finance/costing", [commercialKeys.view])).toBe(true);
   expect(allow("/finance/costing/revisions/x", [commercialKeys.view])).toBe(false);
 });

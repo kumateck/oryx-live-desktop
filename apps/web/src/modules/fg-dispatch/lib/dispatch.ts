@@ -40,7 +40,7 @@ interface LineInput { packingStyle?: string | null; savedUnitPrice?: number | nu
 export type CurrencyLabels = ReadonlyMap<string, string>;
 /**
  * Prices each line at the agreement in effect, in the agreement's currency, or else at the product's list price in the
- * currency that price was set in (Finance → Costing). A price is never converted or relabelled in another currency.
+ * currency that price was set in (Costing → Price Lists). A price is never converted or relabelled in another currency.
  */
 export function priceLines(lines: readonly LineInput[], agreements: readonly Agreement[], asOf: string | null, currencies: CurrencyLabels): PricedLine[] {
   return lines.map((line) => {

@@ -12,7 +12,7 @@ it("requires the fields the backend needs and explains each problem", () => {
   const empty = productFormSchema.safeParse({ name: "", code: "" });
   const messages = empty.success ? [] : empty.error.issues.map((issue) => issue.message);
   expect(messages).toEqual(expect.arrayContaining(["Enter the product name", "Enter the product code", "Choose a category", "Choose the base unit"]));
-  // The list price is set in Finance → Costing, so the product form does not ask for it.
+  // The list price is set in Costing → Price Lists, so the product form does not ask for it.
   expect(messages).not.toContain("Enter the price");
   expect(productFormSchema.safeParse({ ...valid, code: "undefined" }).success).toBe(false);
   expect(productFormSchema.safeParse({ ...valid, baseQuantity: 0 }).success).toBe(false);
