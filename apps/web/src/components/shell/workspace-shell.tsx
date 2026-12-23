@@ -1,5 +1,6 @@
 import { Activity, useCallback } from "react";
 import { Outlet, useNavigation as useRouteProgress } from "react-router";
+import { pageGroups } from "../../modules/navigation/navigation-model";
 import { useNavigation } from "../../modules/navigation/use-navigation";
 import { PageSearchProvider } from "../../shared/search/page-search";
 import { WorkspaceHeader } from "./workspace-header";
@@ -19,8 +20,9 @@ export function WorkspaceShell() {
   const toggleSidebar = useCallback(() => setSidebarOpen(!sidebarOpen), [setSidebarOpen, sidebarOpen]);
   useBrowserSidebarShortcut(toggleSidebar, !desktop);
   const progress = useRouteProgress();
-  const { groups, active, pathname } = useNavigation();
-  const title = groups.find((group) => group.id === active?.groupId)?.label ?? "Workspace";
+  const { groups, active, pathname, search } = useNavigation();
+  const pageGroup = active?.groupId ?? pageGroups(groups, pathname, search)[0];
+  const title = groups.find((group) => group.id === pageGroup)?.label ?? "Workspace";
   const navigationId = desktop ? `module-navigation-${desktop.id}` : "module-navigation";
 
   return (
@@ -33,7 +35,7 @@ export function WorkspaceShell() {
       </Activity>
 
       <div className="workspace-body">
-        <WorkspaceNavigation groups={groups} active={active} pathname={pathname} navigationId={navigationId}
+        <WorkspaceNavigation groups={groups} active={active} pathname={pathname} search={search} navigationId={navigationId}
           sidebarOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)} />
         {desktop ? <div className="desktop-workspace-content">
           <main className="content-scroller" role="tabpanel" id={`workspace-panel-${desktop.id}`}

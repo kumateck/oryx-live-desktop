@@ -177,7 +177,7 @@ const takeFromFgWarehouse = (path: string): CatalogItem => {
 const crm = { id: "crm", label: "CRM", items: [
   { ...takeFromFgWarehouse("/crm/customers"), id: "crm.customer-management" },
   // Customer Quotations & Orders: quotations, which become customer orders and department production orders when submitted.
-  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders", permissions: ["ViewCustomerQuotations"] },
+  { ...takeFromFgWarehouse("/crm/production-order"), id: "crm.production-order", label: "Customer Orders", covers: ["/crm/quotations"], permissions: ["ViewCustomerQuotations"] },
   // Every department's open customer demand by product, with the suggested batches.
   { id: "crm.department-orders", label: "Production Orders", path: "/crm/department-orders", permissions: ["CanViewOrder"] },
 ] };

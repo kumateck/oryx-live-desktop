@@ -18,6 +18,8 @@ const other = { id: "someone-else", firstName: "Kofi", lastName: "Boateng" };
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 interface Options {
+  /** The analytical raw data stage on the current step, and the one a procedure repair brings. */
+  ardStage?: number | undefined; repairedArdStage?: number;
   repairRevision?: number; repairBlockers?: string[];
   current?: { order: number; status: number; critical: boolean; mine: boolean; actions?: number[] }; nextIsFinalPacking?: boolean;
   cancelled?: boolean; permissions?: string[]; boardLags?: boolean; packagingAvailable?: boolean; requisition?: boolean | "raw"; packagingIssued?: boolean; packagingFrom?: string; finalPacked?: boolean; extraStatuses?: number[]; extraReadStatus?: number; malformedExtra?: boolean;
@@ -26,7 +28,8 @@ interface Options {
 }
 function run(options: Options) {
   const current = options.current ?? { order: 3, status: 0, critical: true, mine: true };
-  const people = (current.actions ?? [8]).map((action) => ({ user: current.mine ? me : other, action }));
+  const people = (current.actions ?? [8]).map((action) => ({ user: current.mine ? me : other, action,
+    productAnalyticalRawData: options.ardStage === undefined ? null : { id: "ard-1", stage: options.ardStage } }));
   return { id: "a1", status: 1, startedAt: ago(200), currentStep: { id: "current" },
     productionScheduleProduct: { ...batch, cancelled: options.cancelled ?? false, reasonForCancellation: options.cancelled ? "Line down" : null },
     activityLogs: [{ id: "l1", message: "completed stock requisition", timestamp: ago(30), user: other }],
@@ -53,7 +56,7 @@ function open(address: string, options: Options = {}) {
       { id: "a1", batchNumber: "WM-001", quantity: 1_500_000, productionScheduleProduct: batch, currentStep: { status: 1, isCritical: true, startedAt: ago(45), productionActivity: { id: "a1" }, responsibleUsers: [{ user: me }] } }] },
       { operation: { id: "o2", name: "Filling" }, activities: [] }]);
     if (path === "/api/v1/production-schedule/activity/a1") return Response.json(run(options));
-    if (path === "/api/v1/production-schedule/activity/a1/repair-procedure") return Response.json({ stepsUpdated: 2, stepsAdded: 1, stepsRemoved: 0, stepsKept: [] });
+    if (path === "/api/v1/production-schedule/activity/a1/repair-procedure") { options.ardStage = options.repairedArdStage; return Response.json({ stepsUpdated: 2, stepsAdded: 1, stepsRemoved: 0, stepsKept: [] }); }
     if (/\/repair-(bom|packaging)\/preview$/.test(path)) return Response.json({ activityId: "a1", batchId: "b1", kind: path.includes("packaging") ? 1 : 0,
       previewHash: (options.repairRevision ? "b" : "a").repeat(64), sourceHash: "c".repeat(64), baseline: "Existing requisition", hasChanges: true,
       approvalRequired: true, requisitionId: "r1", blockers: options.repairBlockers ?? [],
@@ -425,4 +428,31 @@ it("shows that a request for an exception is still waiting", async () => {
   await startStep();
   expect(await screen.findByText("You are not on a published shift now.")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Ask for an exception" })).toBeNull();
+});
+
+it("repairs the batch's procedure from the test request when the step has no analytical raw data", async () => {
+  const { calls } = open("/production/activities/a1/board", { current: { order: 6, status: 0, critical: true, mine: true, actions: [7] }, repairedArdStage: 1,
+    permissions: ["CanViewPlannedProducts", "CanUpdateProductionStep", "CanRepairProcedure"] });
+  fireEvent.click(await screen.findByRole("button", { name: "Request analysis" }));
+  const request = await screen.findByRole("dialog", { name: "Request an analytical test" });
+  expect(within(request).getByText("Not set")).toBeTruthy();
+  expect(within(request).getByText(/as it was when production started/)).toBeTruthy();
+  fireEvent.click(within(request).getByRole("button", { name: "Repair procedure" }));
+  const confirm = await screen.findByRole("dialog", { name: /^Repair the procedure of Wormee/ });
+  expect(calls.filter((call) => call.path.endsWith("/repair-procedure"))).toEqual([]);
+  fireEvent.click(within(confirm).getByRole("button", { name: "Repair procedure" }));
+  // The request stays open and now has the stage of the raw data set on the product's procedure.
+  await waitFor(() => expect(within(screen.getByRole("dialog", { name: "Request an analytical test" })).getByText("Bulk")).toBeTruthy());
+  expect(calls.filter((call) => call.path.endsWith("/repair-procedure"))).toHaveLength(1);
+  expect(screen.queryByText(/no analytical raw data on this step/)).toBeNull();
+});
+
+it("tells someone who may not repair a procedure to ask, without offering it", async () => {
+  const { calls } = open("/production/activities/a1/board", { current: { order: 6, status: 0, critical: true, mine: true, actions: [7] },
+    permissions: ["CanViewPlannedProducts", "CanUpdateProductionStep"] });
+  fireEvent.click(await screen.findByRole("button", { name: "Request analysis" }));
+  const request = await screen.findByRole("dialog", { name: "Request an analytical test" });
+  expect(within(request).getByText(/Ask someone who may repair/)).toBeTruthy();
+  expect(within(request).queryByRole("button", { name: "Repair procedure" })).toBeNull();
+  expect(calls.filter((call) => call.path.endsWith("/repair-procedure"))).toEqual([]);
 });

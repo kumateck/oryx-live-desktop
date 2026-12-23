@@ -182,6 +182,9 @@ export const navigationCatalog = [
         "id": "crm.production-order",
         "label": "Customer Orders",
         "path": "/crm/production-order",
+        "covers": [
+          "/crm/quotations"
+        ],
         "permissions": [
           "ViewCustomerQuotations"
         ]
