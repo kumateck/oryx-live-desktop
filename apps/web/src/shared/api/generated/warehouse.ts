@@ -1587,6 +1587,20 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmail:
+      build.mutation<
+        PostApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmailApiResponse,
+        PostApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmailApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/requisition/source/supplier/${queryArg.supplierId}/send-quotation/without-email`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -2660,6 +2674,16 @@ export type GetApiV1StockAdjustmentMaterialOptionsApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type PostApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmailApiResponse = void;
+export type PostApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmailApiArg =
+  {
+    /** The ID of the supplier. */
+    supplierId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -5182,4 +5206,5 @@ export const {
   useLazyGetPackagingStockIssueQueueQuery,
   useGetApiV1StockAdjustmentMaterialOptionsQuery,
   useLazyGetApiV1StockAdjustmentMaterialOptionsQuery,
+  usePostApiV1RequisitionSourceSupplierBySupplierIdSendQuotationWithoutEmailMutation,
 } = injectedRtkApi;

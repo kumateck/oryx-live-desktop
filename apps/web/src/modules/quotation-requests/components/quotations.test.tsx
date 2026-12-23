@@ -60,6 +60,7 @@ function open(address: string, permissions: string[], options: Options = {}) {
     calls.push({ method: input.method, path, search: url.search, body: multipart ? "files" : text ? JSON.parse(text) as unknown : null });
     if (path === "/api/v1/requisition/source/supplier") return page(url.searchParams.get("sent") === "true" ? [{ ...requests[0], sentQuotationRequestAt: "2026-09-20T08:00:00Z" }] : requests);
     if (path === "/api/v1/requisition/pending/s1") return Response.json(options.pending ?? false);
+    if (/^\/api\/v1\/requisition\/source\/supplier\/s\d\/send-quotation\/without-email$/.test(path) || path === "/api/v1/procurement/purchase-order/proforma-invoice/po1/without-email") return new Response(null, { status: 204 });
     if (path === "/api/v1/requisition/source/supplier/s1/send-quotation") return new Response(null, { status: 204 });
     if (path === "/api/v1/requisition/source/supplier/quotation" && url.searchParams.get("received") === "true") return page([{ ...quotation, receivedQuotation: true, items: [
       { ...quotation.items[0], quotedPrice: 12, priceUoM: "kg" }, { ...quotation.items[1], quotedPrice: 3, priceUoM: "pcs" }] }]);
@@ -105,6 +106,27 @@ it("sends a quotation request only when asked, and never as a side effect of loo
   expect(writes(calls).map((call) => call.path)).toEqual(["/api/v1/requisition/source/supplier/s1/send-quotation"]);
 });
 
+it("saves a request without emailing it, even for a supplier with no email address", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/procurement/quotations", ["CanViewForeignQuotation", "CanSendForeignQuotationRequest"]);
+  await chooseAction("Actions for Bolt Trading", "Review and send");
+  const dialog = await screen.findByRole("dialog");
+  const save = within(dialog).getByRole("button", { name: "Save only" });
+  await waitFor(() => expect(save.hasAttribute("disabled")).toBe(false));
+  await user.click(save);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes(calls).map((call) => call.path)).toEqual(["/api/v1/requisition/source/supplier/s2/send-quotation/without-email"]);
+});
+
+it("saves a proforma request without emailing it", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/procurement/awarded-quotations", ["CanViewForeignProformaRequest", "CanSendForeignProformaRequest"]);
+  await chooseAction("Actions for PO-0009", "Review and send");
+  await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Save only" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(writes(calls).map((call) => call.path)).toEqual(["/api/v1/procurement/purchase-order/proforma-invoice/po1/without-email"]);
+});
+
 it("says why a request cannot be sent: no email address, or quotes still in comparison", async () => {
   open("/procurement/quotations", ["CanViewForeignQuotation", "CanSendForeignQuotationRequest"], { pending: true });
   await chooseAction("Actions for Bolt Trading", "Review and send");
@@ -116,6 +138,7 @@ it("says why a request cannot be sent: no email address, or quotes still in comp
   await chooseAction("Actions for Acme Chemicals", "Review and send");
   dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findByText(/still has quotes waiting in price comparison/)).toBeTruthy();
+  expect(within(dialog).getByRole("button", { name: "Save only" }).hasAttribute("disabled")).toBe(true);
   expect(within(dialog).getByRole("button", { name: "Send request by email" }).hasAttribute("disabled")).toBe(true);
 });
 

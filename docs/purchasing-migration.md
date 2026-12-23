@@ -50,11 +50,13 @@ Shared pieces live in `shared/procurement` (price arithmetic, supplier-type swit
 
 ### Quotation requests
 - Suppliers with materials to be quoted; a **To send / Sent** filter.
-- **Review and send** shows the supplier and the materials; **Send request by email** sends it. The server builds the PDF and the email.
+- **Review and send** shows the supplier and the materials; **Send request by email** sends it. The server builds the PDF and the email. **Save only** records the request the same way without emailing, and needs no email address.
 
 ### Quotation responses
 - Sent requests; an **Awaiting prices / Recorded** filter.
-- **Record prices**: unit price and the unit it is priced per, for each material, with the line value worked out as you type. The supplier's standing agreement, if one is in force, pre-fills the price.
+- **Record prices**: unit price and the unit it is priced per, for each material, with the line value worked out as you type. The supplier's standing agreement, if one is in force, pre-fills the price; an agreement held in kg also prices a line counted in mg.
+- The price unit is one of the material's linked units that converts to the quantity's; when none does (requested in kg, linked in litres), the quantity's own units are offered.
+- The manufacturer shown is the one on the current approved vendor list, otherwise the default on the supplier's record.
 - A line whose quantity is under 1% of the priced unit (5 mg priced per kg) has to be confirmed before it is recorded.
 - For users who manage supplier agreements: where quoted prices differ from the standing agreements, choose **Record prices only** or **Record and propose agreement changes** from an agreed date.
 
@@ -63,7 +65,7 @@ Shared pieces live in `shared/procurement` (price arithmetic, supplier-type swit
 - **Create purchase orders** is available once every material has a supplier, and confirms which orders will be created.
 
 ### Proforma requests / responses
-- Request: the order's lines and value; **Send request by email**.
+- Request: the order's lines and value; **Send request by email**, or **Save only** to record it without an email.
 - Response: proforma invoice number, terms of payment, delivery mode, estimated delivery and the document (PDF, image, Word or Excel, up to 10 MB each).
 
 ## Changed from oryx-next, and why
@@ -113,7 +115,7 @@ Kept on purpose: applying a price comparison still needs **every** material deci
 
 - **Finalise**: add insurance and freight (foreign, both required) or tax (local, optional). The total and its words are worked out, never typed. The order then waits to be checked.
 - **Check**: read the order and mark it checked, which sends it to its approvers.
-- **Send**: an approved order is emailed to its supplier with the expected delivery date (the proforma's date is offered).
+- **Send**: an approved order is emailed to its supplier with the expected delivery date (the proforma's date is offered). **Save only** records it as sent without emailing. The store's vendor requests and the service proforma request offer the same choice.
 - **Order list**: every order with its stage, filtered by status; an order's page shows lines, charges, attachments and revision history.
 - **Revise** (sent orders): change a line's quantity or price, or take a line off. Only lines that really changed are sent. The order then appears under Check, in its Revised list, to be checked and approved again.
 
