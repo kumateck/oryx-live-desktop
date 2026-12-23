@@ -2695,7 +2695,7 @@ test("the Product Costing Schedule adds only its own operation and schemas", () 
 
 /** Save only adds five operations beside the sending ones, with the bodies those already use. */
 function beforeSaveOnly() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeReturns();
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => name.endsWith("/without-email"));
   assert.equal(owned.length, 5); for (const name of owned) delete paths[name];
@@ -2703,6 +2703,31 @@ function beforeSaveOnly() {
 }
 
 test("saving a procurement request without an email adds only its five operations", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeReturns()));
   assert.equal(contractDigest(beforeSaveOnly()), "15271933e1b3545caeb72ff838e04abfaf1665f5a7cef75f7322be75c83b91cd");
+});
+
+/** Returns and customer transfers add their own paths and schemas, and fields to a repackaging record and a recall. */
+function beforeReturns() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /\/(finished-goods-exceptions|customer-stock-transfers)(\/|$)|\/finished-goods-repackaging\/\{id\}\/complete$/.test(name));
+  assert.equal(owned.length, 17); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.FinishedGoods\.(\w*Exception\w*|\w*ReturnedGoods\w*|CompleteRepackagingRequest|\w*CustomerStockTransfer\w*|TransferCustomerDto|CustomerHoldingDto|BatchStockDto|BatchConsignmentDto)\b/.test(name));
+  assert.equal(added.length, 28);
+  for (const name of added) delete schemas[name];
+  const source = object(schemas["DOMAIN.Entities.FinishedGoods.FinishedGoodsRepackagingSource"] ?? null);
+  assert.deepEqual(source.enum, [0, 1, 2, 3]); source.enum = [0, 1];
+  const fields = { FinishedGoodsRepackagingDto: ["exceptionCode", "customerName", "rework", "repackedQuantity", "completedAt", "completionNotes"], FinishedGoodsRecallDetailDto: ["customerTransfers"] };
+  for (const [name, properties] of Object.entries(fields)) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinishedGoods.${name}`] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(from[property]); delete from[property]; }
+  }
+  return contract;
+}
+
+test("returns and customer transfers add only their operations, schemas and linked fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });

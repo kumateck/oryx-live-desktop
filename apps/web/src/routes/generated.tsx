@@ -1480,6 +1480,9 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/approved-products/[id]/page")).default }) }
           ] }
         ] },
+        { path: "customer-transfers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/customer-transfers/page")).default }) }
+        ] },
         { path: "distributed-area", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/distributed-area/page")).default }) }
         ] },
@@ -1588,6 +1591,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "repackaging", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/repackaging/page")).default }) }
+        ] },
+        { path: "returns", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/returns/page")).default }) }
         ] },
         { path: "shipping", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/warehouse/shipping/page")).default }) }
