@@ -23,6 +23,6 @@ export default function ProformaRequestsPage() {
     </div>
     <PurchaseOrdersTable label="Proforma requests" rows={list.rows} search={list.search} action={action} paging={list.paging} loading={list.loading} refreshing={list.refreshing} error={list.error} onRetry={list.retry}
       emptyTitle="No orders waiting" emptyDescription="Orders appear here once suppliers are chosen in price comparison." />
-    {open ? <ProformaRequestDialog order={open} onClose={() => setOpen(null)} /> : null}
+    {open ? <ProformaRequestDialog order={open} sendPermission={permission} onClose={() => setOpen(null)} /> : null}
   </section>;
 }

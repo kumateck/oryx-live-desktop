@@ -2679,7 +2679,7 @@ test("the Material Cost Schedule adds only its own operation, its schemas and lo
 
 /** The Product Costing Schedule adds one path and its schemas and changes nothing else. */
 function beforeProductSchedule() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeSaveOnly();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const path = "/api/v1/costing/product-costing-schedule"; assert.ok(paths[path]); delete paths[path];
@@ -2689,6 +2689,20 @@ function beforeProductSchedule() {
 }
 
 test("the Product Costing Schedule adds only its own operation and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeSaveOnly()));
   assert.equal(contractDigest(beforeProductSchedule()), "3a05f26008e6795201c590ff68ed302c0700e41c79662e9e9c71d49cf96c33de");
+});
+
+/** Save only adds five operations beside the sending ones, with the bodies those already use. */
+function beforeSaveOnly() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => name.endsWith("/without-email"));
+  assert.equal(owned.length, 5); for (const name of owned) delete paths[name];
+  return contract;
+}
+
+test("saving a procurement request without an email adds only its five operations", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeSaveOnly()), "15271933e1b3545caeb72ff838e04abfaf1665f5a7cef75f7322be75c83b91cd");
 });

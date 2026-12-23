@@ -48,12 +48,13 @@ const baseColumns = [
   column.accessor((q) => q.items.length, { id: "items", header: "Items", size: 80 }),
 ];
 
-/** Quotation requests to trusted vendors: printed for the vendor and sent by email from the server. */
+/** Quotation requests to trusted vendors: printed for the vendor, and sent by email from the server or saved without one. */
 export function QuotationRequestsPage() {
   const list = useQuotationList(false);
   const [printing, setPrinting] = useState<VendorQuotation | null>(null);
   const [sending, setSending] = useState<VendorQuotation | null>(null);
   const [send] = inventoryApi.usePostApiV1ProcurementInventoryVendorByVendorIdSendQuotationMutation();
+  const [save] = inventoryApi.usePostApiV1ProcurementInventoryVendorByVendorIdSendQuotationWithoutEmailMutation();
   const columns = useMemo(() => column.columns([
     ...baseColumns,
     column.accessor((q) => q.sentAt ?? "", { id: "sent", header: "Request", size: 150, cell: ({ row }) => row.original.sentAt ? <Badge>Sent {formatDate(row.original.sentAt)}</Badge> : <Badge variant="outline">Not sent</Badge> }),
@@ -70,10 +71,12 @@ export function QuotationRequestsPage() {
       onRetry={() => void list.query.refetch()} error={list.error} emptyTitle="No quotation requests waiting" />
     {printing ? <RequestPrint quotation={printing} onClose={() => setPrinting(null)} /> : null}
     {sending ? <ConfirmActionDialog require={{ kind: "all", permissions: [keys.requestsView, keys.requestCreate] }} destructive={false} title={`Send the request to ${sending.vendor.name}?`}
-      description={`The server emails ${sending.vendor.email ?? "the vendor"} a PDF of the ${String(sending.items.length)} item(s) waiting for their prices. Requests already sent are not repeated.`}
+      description={`The server emails ${sending.vendor.email ?? "the vendor"} a PDF of the ${String(sending.items.length)} item(s) waiting for their prices. Requests already sent are not repeated. Save only records the request without an email.`}
       confirmLabel="Send request" busyLabel="Sending…" onClose={() => setSending(null)}
       onConfirm={async () => { const result = await send({ ...procurementAudit, vendorId: sending.vendor.id }); if ("error" in result) return apiErrorMessage(result.error);
-        toast.success("Quotation request sent"); return null; }} /> : null}
+        toast.success("Quotation request sent"); return null; }}
+      secondary={{ label: "Save only", busyLabel: "Saving…", onConfirm: async () => { const result = await save({ ...procurementAudit, vendorId: sending.vendor.id }); if ("error" in result) return apiErrorMessage(result.error);
+        void list.query.refetch(); toast.success("Quotation request saved", { description: "The vendor was not emailed." }); return null; } }} /> : null}
   </section>;
 }
 
