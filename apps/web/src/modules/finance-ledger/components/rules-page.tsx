@@ -10,7 +10,7 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useApprovePostingRuleMutation, usePostingRulesQuery, useRejectPostingRuleMutation } from "../api/ledger-api";
 import { factTypeLabel, lineSentence, ruleSchema, rulesInUse, ruleTitle, type PostingRule } from "../lib/facts";
-import { dateText, decision, ledgerAudit, ledgerDate, ledgerKeys, rateStatusLabel, roleLabel, type LedgerCompany } from "../lib/ledger";
+import { dateText, decision, ledgerAudit, ledgerDate, ledgerKeys, rateStatusLabel, roleLabel, type LedgerCompany, needsAnother } from "../lib/ledger";
 import { LedgerFrame, StatusBadge } from "./ledger-frame";
 import { RuleDialog } from "./rule-dialog";
 
@@ -48,9 +48,9 @@ function RulesTable({ company, onNew }: { company: LedgerCompany; onNew: (from: 
       column.display({ id: "lines", header: "ORYX posts", size: 340, cell: ({ row }) => <RuleLines rule={row.original} /> }),
       column.accessor((row) => row.createdBy ?? "", { id: "by", header: "Prepared by", size: 150, cell: ({ row: { original: rule } }) => rule.pack ? `Setup pack ${rule.pack}` : rule.createdBy ?? "–" }),
       column.accessor("status", { header: "Status", size: 170, cell: ({ row: { original: rule } }) => <div className="space-y-0.5">{used.has(rule.id) ? <Badge>In use</Badge> : <StatusBadge status={rule.status} label={rateStatusLabel(rule.status)} />}
-        {rule.decisionReason ? <div className="whitespace-normal break-words text-xs text-muted-foreground">{rule.decisionReason}</div> : rule.status === decision.waiting && rule.createdById === me?.id ? <div className="whitespace-normal text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
+        {rule.decisionReason ? <div className="whitespace-normal break-words text-xs text-muted-foreground">{rule.decisionReason}</div> : rule.status === decision.waiting && needsAnother(rule, me?.id) ? <div className="whitespace-normal text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: rule } }) => <TableMenu label={`Actions for ${factTypeLabel(rule.type)} version ${rule.version}`} items={rule.status === decision.waiting ? [
-        ...(rule.createdById === me?.id ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveRule, onSelect: () => setDeciding({ rule, approving: true }) }]),
+        ...(needsAnother(rule, me?.id) ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveRule, onSelect: () => setDeciding({ rule, approving: true }) }]),
         { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: ledgerKeys.rejectRule, onSelect: () => setDeciding({ rule, approving: false }) },
       ] : [{ id: "next", label: "Prepare next version", icon: CopyPlus, require: ledgerKeys.createRule, onSelect: () => onNew(rule) }]} /> }),
     ]);

@@ -12,9 +12,57 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
 | Open items | `/finance-ledger/open-items` | `CanViewFinanceReceivableItems` for customers, `CanViewFinancePayableItems` for suppliers and claims |
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
+| Payments and holds | `/finance-ledger/payments` and `/:id` | `CanViewFinancePaymentRuns` for payments, `CanViewFinancePaymentHolds` for holds |
+| New payments | `/finance-ledger/payments/new` | `CanCreateFinancePaymentRun`, `CanViewFinanceBankAccounts` |
+| Money received | `/finance-ledger/receipts` | `CanViewFinanceReceipts` for posted, `CanViewWaitingFinanceReceipts` for waiting |
+| Bank transfers | `/finance-ledger/bank-transfers` | `CanViewFinanceBankTransfers` for posted, `CanViewWaitingFinanceBankTransfers` for waiting |
+| Bank reconciliation | `/finance-ledger/reconciliation` | `CanViewFinanceBankReconciliation`, `CanViewFinanceBankAccounts` |
+| Cash position | `/finance-ledger/cash` | `CanViewFinanceCashPosition` |
+| Bank accounts | `/finance-ledger/bank-accounts` | `CanViewFinanceBankAccounts` |
+| Supplier bank details | `/finance-ledger/bank-details` | `CanViewFinancePartyBankDetails` |
+| Payment files | `/finance-ledger/payment-files` | `CanViewFinancePaymentFileSetups`, `CanViewFinanceBankAccounts` |
+| Payment settings | `/finance-ledger/payment-settings` | `CanViewFinancePaymentSettings` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
+| Trace goods | `/finance-ledger/trace` and `/:id` | `CanViewFinanceTrace` |
+| Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
+| Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
+| Tax | `/finance-ledger/tax` | `CanViewFinanceTaxReports` |
+| Tax codes | `/finance-ledger/tax-codes` | `CanViewFinanceTaxCodes` |
+| Tax returns | `/finance-ledger/tax-returns` | `CanViewFinanceTaxReturns` |
+| Tax details of names | `/finance-ledger/tax-details` | `CanViewFinanceTaxParties` |
+| Income tax | `/finance-ledger/income-tax`, `/new` and `/:id` | `CanViewFinanceIncomeTax`; a new one also `CanViewFinanceTaxCodes` and `CanCreateFinanceIncomeTax` |
+| My expenses | `/finance-ledger/my-expenses` and `/:id` | `CanViewOwnFinanceExpenses` |
+| Expense claims | `/finance-ledger/expense-claims` and `/:id` | `CanViewFinanceExpenseClaims` |
+| New claim | `/finance-ledger/expense-claims/new` | `CanCreateFinanceExpenseClaim`, `CanViewFinanceExpenseSetup` |
+| Edit one's own draft | `/finance-ledger/my-expenses/:id/edit` | `CanEditFinanceExpenseClaim`, `CanViewOwnFinanceExpenses`, `CanViewFinanceExpenseSetup` |
+| Advances to staff | `/finance-ledger/staff-advances`, `/:id` and `/finance-ledger/staff-advance-returns/:id` | `CanViewFinanceStaffAdvances` |
+| Petty cash | `/finance-ledger/petty-cash` and `/finance-ledger/petty-cash-documents/:id` | `CanViewFinancePettyCash` |
+| Petty cash payment | `/finance-ledger/petty-cash/voucher` | `CanCreateFinancePettyCashVoucher`, `CanViewFinancePettyCash`, `CanViewFinanceExpenseSetup` |
+| Service bills | `/finance-ledger/service-bills` and `/:id` | `CanViewFinanceServiceBills` |
+| New service bill | `/finance-ledger/service-bills/new` | `CanCreateFinanceServiceBill`, `CanViewFinanceExpenseSetup` |
+| Costs paid ahead | `/finance-ledger/prepaid-costs` and `/finance-ledger/prepaid-ends/:id` | `CanViewFinancePrepaidCosts` |
+| Projects | `/finance-ledger/projects`, `/:id` and `/finance-ledger/project-decisions/:id` | `CanViewFinanceProjects` |
+| Expense balances | `/finance-ledger/expense-balances` | `CanViewFinanceExpenseBalances` |
+| Expense setup | `/finance-ledger/expense-setup` | `CanViewFinanceExpenseSetup` |
+| Assets | `/finance-ledger/assets` and `/:id` | `CanViewFinanceAssets` |
+| New asset, asset from before ORYX | `/finance-ledger/assets/new`, `/assets/take-on` | `CanViewFinanceAssets` with `CanCreateFinanceAsset` or `CanTakeOnFinanceAsset` |
+| Asset classes | `/finance-ledger/asset-classes` | `CanViewFinanceAssetClasses` |
+| Rules of one class | `/finance-ledger/asset-classes/:id` | `CanViewFinanceAssetClasses` |
+| Depreciation | `/finance-ledger/depreciation` | `CanViewFinanceDepreciation` |
+| Asset tax book | `/finance-ledger/asset-tax-book` | `CanViewFinanceAssetTaxBook` |
+| Asset counts | `/finance-ledger/asset-counts` and `/:id` | `CanViewFinanceAssetCounts` |
+| Asset reports | `/finance-ledger/asset-reports` | `CanViewFinanceAssetReport` |
+| Leases | `/finance-ledger/leases`, `/new` and `/:id` | `CanViewFinanceLeases`, a new one also `CanCreateFinanceLease` |
+| Lease interest | `/finance-ledger/lease-interest` | `CanViewFinanceLeaseInterest` |
+| Lease report | `/finance-ledger/lease-report` | `CanViewFinanceLeaseReport` |
+| Lease rules | `/finance-ledger/lease-rules` | `CanViewFinanceLeaseRules` |
+| Payroll entries | `/finance-ledger/payroll` and `/:id` | `CanViewFinancePayroll` |
+| Payroll debts | `/finance-ledger/payroll-debts` | `CanViewFinancePayrollDebts` |
+| Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
+| Labour cost | `/finance-ledger/labour-cost` | `CanViewFinanceLabourCost` |
+| Payroll setup | `/finance-ledger/payroll-setup` | `CanViewFinancePayrollMapping` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -39,6 +87,41 @@ Every page reads the list of companies the person may open, which is why each al
 - **Year end:** open the next year (`CanOpenFinanceYear`), then prepare the entry that moves the profit to retained earnings (`CanPrepareFinanceYearTransfer`). That is offered once every month of the year is closed and the next year is open.
 - Numbers of uses and kinds of fact that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`), because each part of the ledger brings its own.
 
+## Finance settings
+
+`/finance-ledger/settings` (`CanViewFinanceSettings`) shows how a company works. The server describes every setting: its group, name, what it does, the values it takes, the value in use and the usual one. A new setting of another part shows here without a change.
+
+- **Settings** offers a change (`CanChangeFinanceSettings`) with a reason. While a change waits, that setting offers no other.
+- **Close tasks** are tasks of the company itself on the month close, each with an optional person who signs it. Stopping one leaves closed months as they were.
+- **Changes** is the history. Another person approves (`CanApproveFinanceSettings`) or rejects (`CanRejectFinanceSettings`); the person who asked can only withdraw.
+- Lists send `ownMayApprove` with entries, rates, posting rules, production rates and requests to open a month. `needsAnother` uses it to offer Approve to the person who prepared the document when the company allows that. Bank payments and bank details of suppliers have no such switch.
+
+## Tax
+
+Rates are never in this repository. They are tax codes: versions with dates, a source and an approval by another person, or drafts from a country pack. ORYX sends nothing to a tax office and moves no money; a person files and pays, and records both here. Every tax page needs the tax currency of the company, and says that no tax adviser has checked the rates.
+
+- **Tax codes:** a new version (`CanCreateFinanceTaxCode`) replaces an older one from its first day. `codesOn` offers the newest approved version for a day; the server decides again. A part without a rate is only for an import, where the tax office assesses the amount.
+- **Tax** has a report and a list of documents (`?view=`, `from`, `to`, `list`). The report compares each tax account with its documents. An amount booked by hand shows under "Without a code".
+- **New document** first asks the server to work out the tax (`tax/quote`) and shows it. Any change after that asks again before the document can be sent. The page adds nothing up itself.
+- **Proofs:** a tax invoice or a customer's certificate is recorded with `CanEditFinanceTaxEvidence`; the number of a supplier's certificate is given by the server with `CanIssueFinanceTaxCertificate`. A purchase tax without a number is not claimed.
+- **Tax returns** shows due days, returns and payments. Preparing one shows its figures first, and dates the settling entry on the last day of the month. An approved return locks its month for that tax. Filing and paying are recorded with `CanRecordFinanceTaxFiling` and `CanCreateFinanceTaxPayment`.
+- **Income tax:** an estimate posts nothing and sets the instalments; the calculation of a year is posted when another person approves it. The form starts from the last calculation. "Accounts for tax" says which accounts tax leaves out, and an account with amounts and no decision stops the approval.
+
+## Expenses
+
+Claims, advances, petty cash, service bills, prepaid costs and project decisions are one kind of record on the server. The desktop reads them through **books** (`lib/expense-books.ts`): each book has its own address and key, and `DocumentsTable` and `DocumentPage` show every one of them.
+
+- **Steps** come from `documentSteps`: what the state of a document allows this person, before their keys. Each kind has its own keys to prepare, approve and reject (`kindInfo`). The server checks everything again.
+- **Warnings** (a receipt used twice, a limit, an old cost, a budget) stand on the document. Approving in spite of them needs `CanApproveFinanceExpenseException` and a reason, and sends back the warnings that were shown, so a new one is never approved unseen.
+- **One form** (`CostFormPage`) serves claims, petty cash payments and service bills. Only a claim is a draft first. Receipts are sent before the document and remembered, so trying again does not send them twice. A line needs a receipt or a reason, except a travel allowance, whose amount the server works out.
+- **Receipts are private.** `api/expense-receipts-api.ts` reads them with the person's own sign-in; there is no link to share.
+- A count of a petty cash box is always of today. The form does not repeat what the box should hold.
+- **Expense setup** holds what each company decides: types and their accounts, travel allowances by place and staff level and whether they are taxed as pay, and the rules. An empty limit always means no limit, and the page says so.
+- **Rules** are one form (`RulesForm`): receipts, oldest cost, longest trip, the limit and times of advances, the exchange rate of costs paid from an advance, the latest due day of a bill, the longest spreading, the account for cash differences, the smallest project asset, and the limits of each type and box. Saving sends a whole new set of rules from a day on (`CanEditFinanceExpenseSettings`). Another person approves (`CanApproveFinanceExpenseSettings`) or rejects (`CanRejectFinanceExpenseSettings`) it; until then the form is closed. **Changes of the rules** lists who asked, who decided, and the old and new values.
+- A project that already ran says what was **spent before these books**. It counts against the budget and is not booked again.
+- Paying a claim is not here. It belongs to payments.
+- Numbers of uses, facts and checks that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`, `laterSteps`), because each part of the ledger brings its own.
+
 ## Open items
 
 One page shows what customers owe, what suppliers and other creditors are owed, and claims on suppliers, on any day (`?view=customers`, `suppliers`, `claims`, `asOf`, `party`, `settled=yes`). Either key opens the page. Each tab has its own, and nothing of a tab the person may not open is asked from the server.
@@ -51,6 +134,24 @@ One page shows what customers owe, what suppliers and other creditors are owed, 
 - **New entry** asks for the customer or supplier, document and due date on lines whose account holds open items (`control`). Choosing a name needs `CanViewFinanceParties`.
 - Names come by themselves with the facts ORYX posts. The customers and suppliers page adds one for entries by hand (`CanCreateFinanceParty`) and changes a name or its payment days (`CanEditFinanceParty`).
 
+## Payments and the bank
+
+ORYX prepares payment files and keeps records. **It never connects to a bank.** The hooks are in `api/bank-api.ts`, the schemas in `lib/bank.ts` and `lib/payments.ts`.
+
+- **Account numbers** are masked by the server. The menu of a bank account or of supplier details asks for the whole number (`CanViewFinanceBankNumbers`) only when a person opens it.
+- **Supplier bank details:** approving asks whom was called and when, and shows the server's warnings, such as a number that another supplier also has. New details can be paid only after some days (a payment setting); the list says from when.
+- **New payments** lists the bills due by a day. What speaks against paying one is beside it: a hold, money not matched yet, claims, or missing bank details. A blocked bill cannot be ticked. Ticks and amounts stay while the list is paged or searched. A hold on one bill is in its menu; a hold on a whole supplier is under **On hold**.
+- **One payment run:** another person approves it, with payments left out if needed. Then someone makes the bank file or records the cheque numbers, gives it to the bank, and records what the bank did. Buttons act on the ticked payments, or on all that can take that step when none is ticked. **Check a file** compares a file with the one ORYX made.
+- Several payments can be recorded as paid together only in the currency of the bank account. A payment in another currency is recorded alone, from its menu, with the amount that left the account. The server refuses one far from the approved rate.
+- **Payment settings** hold what a company chooses: the waiting days of new bank details and how long they are pointed out, the difference from the approved rate that is refused, how far apart the days of a match may be, the weeks of the cash position, how often to agree with the bank, whether money received and transfers need a second person, and whether who approved payments may also record them as paid. One person asks (`CanEditFinancePaymentSettings`), another approves (`CanApproveFinancePaymentSettings`) or rejects (`CanRejectFinancePaymentSettings`). Limits stay on each bank account.
+- **Payment files** hold the file each bank reads: CSV with its columns, headings, separator, dates and heading line, or ISO 20022 with its version. The columns stand in the order they are ticked. The server writes an example of every set-up, which the second person sees before approving. The schemas are in `lib/payment-setup.ts`; offer there only what the server writes. With a set-up in use nobody chooses a format when making a file.
+- **Money received** and **transfers** post at once, unless the company asks for a second person. Then they wait under **For a second person** (`?view=waiting`), and the answer of the server says so (`waits`). A return gives a day and a reason; it is always the whole amount.
+- **Bank reconciliation** has four views (`?view=matches`, `statements`, `agree`; `account=` names the bank account):
+  - **To match:** each bank line with what it could be and why. ORYX suggests and a person decides. The button for all the sure ones covers the page shown. A line can also be found in the books by hand (the ticked entries must add up to it), posted as a charge or interest, recorded as money from a customer, or explained.
+  - **Statements** come from CSV, MT940 or CAMT.053 files. The page first shows what the server read. After any change to the file or the columns it must be read again before it can be imported.
+  - **Agree with the bank:** the report of any day from the balance in the books to the balance at the bank. One person sends it for approval and another approves. Only the newest agreed day can be opened again.
+- **Cash position** shows each account and the weeks ahead by currency (13 unless the payment settings say otherwise), from open bills and invoices. Wages, loans and tax are not in it.
+
 ## Stock value and batch cost
 
 The stock value page shows what goods are worth on any day (`asOf`), place by place, and the batches behind it (`place=quarantine`, `materials`, `production`, `finished`). The header search finds a batch or an item.
@@ -61,6 +162,44 @@ The stock value page shows what goods are worth on any day (`asOf`), place by pl
 - An entry that moved goods lists its batches. The link to a batch needs `CanViewFinanceStockValue`.
 - **Production rates** say what an hour of labour or overhead costs a batch: the cost of a month divided by the hours of a normal month. One person enters a rate (`CanCreateFinanceProductionRate`), another approves (`CanApproveFinanceProductionRate`) or rejects it (`CanRejectFinanceProductionRate`).
 - The cost method is in the company settings until the first goods move. After that the field is gone and the setup page says why.
+
+## Assets and leases
+
+- Everything that changes an amount is a **request**. Another person approves it, and approving posts in the same step. If the ledger refuses, the reason shows and the request still waits. Each kind of request, approving and rejecting have their own key. The preparer is not offered Approve.
+- `lib/assets.ts` and `lib/leases.ts` name the server's numbers and say which requests fit an asset or a lease (`stepsFor`, `leaseStepsFor`). While a request waits, no other is offered, except payments of a lease.
+- **New asset.** Each kind of cost has its own field, with training and other costs that the standard keeps out of an asset beside them. It is owed to a supplier, paid, or already in the ledger: then the entry is chosen (`CanViewFinanceEntries`). An asset can have parts, each with a life of its own. A class proposes the life; the person can change it. The rules of a class, and which leases may stay off the balance sheet, are the company's own. They count from a day on once another person approves them, and each page shows every change with the old and the new value.
+- **Asset page.** What it is worth, how it is depreciated, each entry that touched it, the plan by month and its requests.
+- **Depreciation and lease interest** are one page with two kinds (`lib/month-runs.ts`). The server says which month is next and works out the amounts before anything is sent. Assets depreciated by what they make ask for that number first.
+- **Asset reports** put the register beside the ledger. Entries by hand on the same accounts stand in their own column, and any difference shows in red.
+- **Tax book** shows the notes of the tax rules and says when no adviser has checked them. It posts nothing.
+- **Counts.** The person who started or counted is not offered Approve. Approving moves assets that were found elsewhere. A missing asset stays until its removal is asked for.
+- **Leases.** Payments are entered as rows of equal amounts; `paymentList` turns them into days. The debt and the plan are worked out by the server before the lease is sent. A changed contract starts on the first day of a month.
+- No form needs a key for a choice it can do without: classes, equipment and entries are only read by people who may view them.
+
+## Payroll entries
+
+Payrolls stand in the books as totals. No answer of the server holds a name, a staff number or the pay of one person, and no page asks for one.
+
+- **Bring in ORYX payroll** (`CanImportFinancePayrollRun`) offers the runs HR approved that are in no books yet, by their period only: no amount shows before the server has joined small groups.
+- **Upload totals** (`CanUploadFinancePayrollSheet`) sends the filled template. The server lists what is wrong by row and saves nothing; the page then clears the file, because a file that was changed on
+  disk after it was chosen cannot be sent again. **Upload a correction** on an approved payroll sends only the differences, in the same currency.
+- Another person approves (`CanApproveFinancePayroll`) or rejects (`CanRejectFinancePayroll`). The one who brought it in is not offered Approve. The page looks again every three seconds until ORYX has posted it.
+- **Payroll debts** use the ageing, items and matching of the open items page with their own tabs and one key (`payrollViews` in `lib/open-items.ts`). Matching and undoing need the same keys as there.
+- **Payroll setup** says where the cost of a department goes, what a pay item is and which debt it makes (`CanEditFinancePayrollMapping`). A work centre is offered only for the labour account. The fewest people a
+  figure may stand for changes only through a second person (`CanEditFinancePayrollPrivacy`, `CanApproveFinancePayrollPrivacy`, `CanRejectFinancePayrollPrivacy`) and keeps its history.
+- **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
+- **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
+
+## Trace, recall value and batch profit
+
+Three pages that only read. Every figure comes from the server; the pages add nothing up except the number of invoices.
+
+- **Trace goods** starts from a customer invoice or a batch (`?view=invoices`, `batches`). `/trace/:id` takes a batch or an entry and shows, on one page, who bought the goods, the production batches, the materials, the supplier's documents and every entry. A batch page and the batches of an entry link to it.
+- The supplier's invoice appears when it names the batches. If none does, the page says so. An invoice for more goods than these shows their part, or that the bill does not say.
+- **Shared** marks an invoice that does not say what each batch was sold for. ORYX shared its amount.
+- **Recall value** (`/recall-value/:id`, `asOf`) shows what a batch, and every batch it was used in, is worth in stock and in production, what was sold, and what customers still owe on those invoices. It starts no recall.
+- **Batch profit** (`from`, `to`, `view=batch` or `product`) is sales less the actual cost of the goods sold. Goods rejected or lost stand beside it. Below the totals are the ledger accounts; if they ever differ, the page says so in red.
+- Links between the pages follow the keys: an entry needs `CanViewFinanceEntries`, a trace `CanViewFinanceTrace`, a recall value `CanViewFinanceRecallValue`. Without the key the number stays as text.
 
 ## Financial statements
 
@@ -87,4 +226,4 @@ One page shows the profit and loss, the balance sheet or the trial balance (`?vi
 - **Set aside** needs a reason and keeps the fact on record; **Bring back** makes it wait again.
 - An entry ORYX wrote names its fact and rule version instead of an approver.
 - A decided rule never changes. **Prepare next version** starts from the rule shown. Its preparer is not offered Approve.
-- The numbers in `lib/facts.ts` (kinds of fact) and `accountRoles` follow the server's order.
+- The numbers in `lib/facts.ts` (kinds of fact) and `accountRoles` follow the server's order. Those of payroll have numbers of their own (uses 80 to 89, facts 110 to 113, checks 38 and 39) and are looked up by number, never by position.

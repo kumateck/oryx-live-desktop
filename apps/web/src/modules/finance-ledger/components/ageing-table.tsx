@@ -34,7 +34,7 @@ export function AgeingTable({ company, choice }: { company: LedgerCompany; choic
   const cells = (row: Ageing["total"], all: boolean) => ageingColumns.map(([key]) => <TableCell key={key} className={cn("px-1.5 text-right text-xs tabular-nums", key === "total" && "font-medium")}>{row[key] || all || key === "total" ? statementAmount(row[key], null) : ""}</TableCell>);
   return <><Proof ageing={ageing} choice={choice} company={company} />
     {ageing.rows.length ? <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border bg-card"><Table aria-label={choice.view.owed} className="table-fixed">
-      <TableHeader><TableRow><TableHead className="w-[20%]">{choice.view.label === "Customers" ? "Customer" : "Supplier"}</TableHead>{ageingColumns.map(([key, label]) => <TableHead key={key} className="px-1.5 text-right whitespace-normal">{label}</TableHead>)}</TableRow></TableHeader>
+      <TableHeader><TableRow><TableHead className="w-[20%]">{choice.view.who}</TableHead>{ageingColumns.map(([key, label]) => <TableHead key={key} className="px-1.5 text-right whitespace-normal">{label}</TableHead>)}</TableRow></TableHeader>
       <TableBody>{ageing.rows.map((row) => <TableRow key={row.partyId ?? notNamed}><TableCell className="break-words whitespace-normal"><Link className="underline decoration-muted-foreground/50 underline-offset-2 hover:decoration-current" to={`?${itemParams({ ...choice, party: row.partyId ?? notNamed }, company.id).toString()}`}>{row.name}</Link></TableCell>{cells(row, false)}</TableRow>)}</TableBody>
       <TableFooter><TableRow><TableCell>Total</TableCell>{cells(ageing.total, true)}</TableRow></TableFooter>
     </Table></div> : <p className="text-sm text-muted-foreground">Nothing is open on {ledgerDate(choice.asOf)}.</p>}</>;

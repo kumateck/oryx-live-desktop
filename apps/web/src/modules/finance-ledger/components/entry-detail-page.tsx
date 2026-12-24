@@ -13,7 +13,7 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useLedgerEntryQuery } from "../api/ledger-api";
 import { useLedgerCompany } from "../hooks/use-ledger-company";
 import { factTypeLabel } from "../lib/facts";
-import { decision, entryPath, entrySchema, entryStatusLabel, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, rateText, type LedgerCompany, type LedgerEntry } from "../lib/ledger";
+import { decision, entryPath, entrySchema, entryStatusLabel, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, rateText, type LedgerCompany, type LedgerEntry, needsAnother } from "../lib/ledger";
 import { EntryBatches } from "./entry-batches";
 import { EntryStepDialog, type EntryStep } from "./entry-step-dialog";
 import { PreviewBadge, ProblemNote, StatusBadge } from "./ledger-frame";
@@ -40,7 +40,7 @@ function EntryDetail({ id, company }: { id: string; company: LedgerCompany }) {
   if (query.error || !parsed?.success) return <article className="space-y-4"><PageHeader title="Entry" crumbs={crumbs} /><ProblemNote message={query.error ? apiErrorMessage(query.error) : "The entry could not be read."} onRetry={() => void query.refetch()} /></article>;
   const entry = parsed.data;
   const title = entry.number ? `Entry ${entry.number}` : "Entry";
-  const waiting = entry.status === decision.waiting; const mine = entry.createdById === me?.id;
+  const waiting = entry.status === decision.waiting; const mine = needsAnother(entry, me?.id);
   const link = (other: { id: string; number: number | null }) => <Link className="underline" to={entryPath(other.id, company.id)}>{other.number ? `entry ${other.number}` : "an entry awaiting approval"}</Link>;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<>

@@ -40,7 +40,7 @@ export function SignDialog({ company, month, task, onClose }: StepProps & { task
     toast.success(result === 2 ? "Problem recorded" : "Task signed"); onClose();
   });
   return <FormDialog allowed={permission.allowed} title={task.name} description={task.detail} form={form} fields={fields} columns="" submitLabel="Sign" busy={signing.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose}
-    footnote={<p className="rounded-md bg-muted p-2 text-sm">Your name and the time are kept. If you sign a task of this month, another person must close it.</p>} />;
+    footnote={<p className="rounded-md bg-muted p-2 text-sm">Your name and the time are kept. If you sign a task of this month, another person must close it, unless the finance settings say otherwise.</p>} />;
 }
 
 export function CloseMonthDialog({ company, month, onClose }: StepProps) {
