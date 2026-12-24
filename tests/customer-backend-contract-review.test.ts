@@ -2732,9 +2732,27 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Trace, recall value and batch profit add six paths and their schemas to the ledger. They only read. */
+function beforeFinanceTrace() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(trace|recall-value|batch-profit)(\/|$)/.test(name));
+  assert.equal(owned.length, 6);
+  for (const name of owned) { assert.deepEqual(Object.keys(object(paths[name] ?? null)), ["get"]); delete paths[name]; }
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceTrace|FinanceRecall|FinanceProfit)/.test(name));
+  assert.equal(added.length, 20); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("finance trace, recall value and batch profit add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceTrace()), "7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202");
+});
+
 /** Stock value adds seven paths and their schemas to the ledger, the batches of an entry, the cost method of a company, the rules a pack renews, two kinds of fact and one readiness check. */
 function beforeFinanceStock() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceTrace();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(stock-value|production-rates)(\/|$)/.test(name));
@@ -2754,7 +2772,7 @@ function beforeFinanceStock() {
 }
 
 test("finance stock value adds only its own operations, schemas and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceTrace()));
   assert.equal(contractDigest(beforeFinanceStock()), "523a7f12d76dc416dc7212061bc01f3bb131a04647d7b7a39b60bdc0fe10c10b");
 });
 
