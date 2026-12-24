@@ -611,14 +611,14 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
-    putApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettings: build.mutation<
-      PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiResponse,
-      PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg
+    postApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettings: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg
     >({
       invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
       query: (queryArg) => ({
         url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/expense-settings`,
-        method: "PUT",
+        method: "POST",
         body: queryArg.domainEntitiesFinanceLedgerFinanceExpenseSettingsDto,
         headers: {
           Module: queryArg["module"],
@@ -626,6 +626,52 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistory:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/expense-settings/history`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+          params: {
+            page: queryArg.page,
+            pageSize: queryArg.pageSize,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/expense-settings/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/expense-settings/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
     getApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowances: build.query<
       GetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesApiResponse,
       GetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesApiArg
@@ -2597,7 +2643,7 @@ export type PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseCategoriesAndIdApiAr
     domainEntitiesFinanceLedgerSaveFinanceExpenseCategoryRequest: DomainEntitiesFinanceLedgerSaveFinanceExpenseCategoryRequest;
   };
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiResponse =
-  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceExpenseSettingsDto;
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceExpenseRulesDto;
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg = {
   companyId: string;
   /** The module this request falls under */
@@ -2605,9 +2651,9 @@ export type GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
-export type PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiResponse =
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiResponse =
   /** status 200 OK */ string;
-export type PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg = {
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg = {
   companyId: string;
   /** The module this request falls under */
   module?: string;
@@ -2615,6 +2661,41 @@ export type PutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsApiArg = {
   subModule?: string;
   domainEntitiesFinanceLedgerFinanceExpenseSettingsDto: DomainEntitiesFinanceLedgerFinanceExpenseSettingsDto;
 };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryApiArg =
+  {
+    companyId: string;
+    page?: number;
+    pageSize?: number;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesApiResponse =
   /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTravelAllowanceDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesApiArg = {
@@ -4028,9 +4109,11 @@ export type DomainEntitiesFinanceLedgerFinanceExpenseCategoryDto = {
   isClosed?: boolean;
   version?: number;
 };
+export type DomainEntitiesEmployeesEmployeeLevel = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceTravelAllowanceDto = {
   id?: string;
   place?: string | null;
+  level?: DomainEntitiesEmployeesEmployeeLevel;
   currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
   dailyAmount?: number;
   isTaxed?: boolean;
@@ -4048,6 +4131,8 @@ export type DomainEntitiesFinanceLedgerFinanceExpenseChoicesDto = {
   allowances?: DomainEntitiesFinanceLedgerFinanceTravelAllowanceDto[] | null;
   projects?: DomainEntitiesFinanceLedgerFinanceOptionDto[] | null;
   me?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  myLevel?: DomainEntitiesEmployeesEmployeeLevel;
+  mostSpreadMonths?: number;
   receiptFrom?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceAccountType = 0 | 1 | 2 | 3 | 4;
@@ -4059,24 +4144,78 @@ export type DomainEntitiesFinanceLedgerFinanceExpenseAccountDto = {
 export type DomainEntitiesFinanceLedgerSaveFinanceExpenseCategoryRequest = {
   name?: string | null;
   accountId?: string;
-  itemLimit?: number | null;
-  monthLimit?: number | null;
   neverCapitalise?: boolean;
   isClosed?: boolean;
   version?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceAdvanceRate = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceExpenseLimit = {
+  of?: string;
+  one?: number | null;
+  month?: number | null;
+};
 export type DomainEntitiesFinanceLedgerFinanceExpenseSettingsDto = {
+  fromDate?: string;
   receiptFrom?: number;
   oldestDays?: number;
   advanceDays?: number;
+  longestAdvanceDays?: number;
   advanceLimit?: number | null;
   reminderDays?: number;
+  longestTripDays?: number;
+  longestBillDays?: number;
+  mostSpreadMonths?: number;
   cashDifferenceAccountId?: string | null;
+  cashDifferenceAccount?: string | null;
   advanceRate?: DomainEntitiesFinanceLedgerFinanceAdvanceRate;
   assetFrom?: number | null;
-  version?: number;
+  limits?: DomainEntitiesFinanceLedgerFinanceExpenseLimit[] | null;
+  reason?: string | null;
+  basedOn?: string | null;
 };
+export type DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto = {
+  fromDate?: string;
+  receiptFrom?: number;
+  oldestDays?: number;
+  advanceDays?: number;
+  longestAdvanceDays?: number;
+  advanceLimit?: number | null;
+  reminderDays?: number;
+  longestTripDays?: number;
+  longestBillDays?: number;
+  mostSpreadMonths?: number;
+  cashDifferenceAccountId?: string | null;
+  cashDifferenceAccount?: string | null;
+  advanceRate?: DomainEntitiesFinanceLedgerFinanceAdvanceRate;
+  assetFrom?: number | null;
+  limits?: DomainEntitiesFinanceLedgerFinanceExpenseLimit[] | null;
+  reason?: string | null;
+  basedOn?: string | null;
+  id?: string;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  decisionReason?: string | null;
+  before?: DomainEntitiesFinanceLedgerFinanceExpenseSettingsDto;
+};
+export type DomainEntitiesFinanceLedgerFinanceExpenseRulesDto = {
+  inUse?: DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto;
+  next?: DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto;
+  waiting?: DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceExpenseSettingsChangeDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
 export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTravelAllowanceDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
     data?: DomainEntitiesFinanceLedgerFinanceTravelAllowanceDto[] | null;
@@ -4089,6 +4228,7 @@ export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntities
   };
 export type DomainEntitiesFinanceLedgerCreateFinanceTravelAllowanceRequest = {
   place?: string | null;
+  level?: DomainEntitiesEmployeesEmployeeLevel;
   currencyId?: string;
   dailyAmount?: number;
   isTaxed?: boolean;
@@ -4550,7 +4690,6 @@ export type DomainEntitiesFinanceLedgerSaveFinancePettyCashBoxRequest = {
   name?: string | null;
   currencyId?: string;
   fixedAmount?: number;
-  paymentLimit?: number | null;
   keeperId?: string;
   isClosed?: boolean;
   version?: number;
@@ -4888,7 +5027,11 @@ export const {
   usePutApiV1FinanceLedgerCompaniesByCompanyIdExpenseCategoriesAndIdMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsQuery,
-  usePutApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsHistoryQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdExpenseSettingsAndIdRejectMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesQuery,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdTravelAllowancesMutation,

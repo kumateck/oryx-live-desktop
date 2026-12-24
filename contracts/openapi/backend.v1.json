@@ -152680,6 +152680,7 @@
         "tags": [
           "FinanceLedger"
         ],
+        "summary": "The rules that count today, the ones approved for a later day, and the change that waits.",
         "parameters": [
           {
             "name": "companyId",
@@ -152715,17 +152716,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseRulesDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseRulesDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseRulesDto"
                 }
               }
             }
@@ -152752,10 +152753,11 @@
           }
         }
       },
-      "put": {
+      "post": {
         "tags": [
           "FinanceLedger"
         ],
+        "summary": "Asks for other rules from a day on. Another person approves them.",
         "parameters": [
           {
             "name": "companyId",
@@ -152800,6 +152802,421 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance-ledger/companies/{companyId}/expense-settings/history": {
+      "get": {
+        "tags": [
+          "FinanceLedger"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.List`1[[DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.List`1[[DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APP.Utils.Paginateable`1[[System.Collections.Generic.List`1[[DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance-ledger/companies/{companyId}/expense-settings/{id}/approve": {
+      "post": {
+        "tags": [
+          "FinanceLedger"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance-ledger/companies/{companyId}/expense-settings/{id}/reject": {
+      "post": {
+        "tags": [
+          "FinanceLedger"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceDecisionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceDecisionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceDecisionRequest"
               }
             }
           }
@@ -249739,6 +250156,13 @@
           "me": {
             "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceOptionDto"
           },
+          "myLevel": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Employees.EmployeeLevel"
+          },
+          "mostSpreadMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
           "receiptFrom": {
             "type": "number",
             "format": "double"
@@ -249798,6 +250222,9 @@
           "place": {
             "type": "string",
             "nullable": true
+          },
+          "level": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Employees.EmployeeLevel"
           },
           "currency": {
             "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceOptionDto"
@@ -249874,16 +250301,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "itemLimit": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "monthLimit": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
           "neverCapitalise": {
             "type": "boolean"
           },
@@ -249897,9 +250314,28 @@
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto": {
+      "DOMAIN.Entities.FinanceLedger.FinanceExpenseRulesDto": {
         "type": "object",
         "properties": {
+          "inUse": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto"
+          },
+          "next": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto"
+          },
+          "waiting": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
           "receiptFrom": {
             "type": "number",
             "format": "double"
@@ -249912,6 +250348,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "longestAdvanceDays": {
+            "type": "integer",
+            "format": "int32"
+          },
           "advanceLimit": {
             "type": "number",
             "format": "double",
@@ -249921,9 +250361,25 @@
             "type": "integer",
             "format": "int32"
           },
+          "longestTripDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestBillDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mostSpreadMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
           "cashDifferenceAccountId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "cashDifferenceAccount": {
+            "type": "string",
             "nullable": true
           },
           "advanceRate": {
@@ -249934,9 +250390,56 @@
             "format": "double",
             "nullable": true
           },
-          "version": {
-            "type": "integer",
-            "format": "int32"
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseLimit"
+            },
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "basedOn": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceDecision"
+          },
+          "createdById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "before": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto"
           }
         },
         "additionalProperties": false
@@ -249948,6 +250451,143 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "DOMAIN.Entities.FinanceLedger.FinanceExpenseLimit": {
+        "type": "object",
+        "properties": {
+          "of": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "one": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "month": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "receiptFrom": {
+            "type": "number",
+            "format": "double"
+          },
+          "oldestDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "advanceDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestAdvanceDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "advanceLimit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "reminderDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestTripDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "longestBillDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mostSpreadMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cashDifferenceAccountId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cashDifferenceAccount": {
+            "type": "string",
+            "nullable": true
+          },
+          "advanceRate": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceAdvanceRate"
+          },
+          "assetFrom": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseLimit"
+            },
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "basedOn": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "APP.Utils.Paginateable`1[[System.Collections.Generic.List`1[[DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceExpenseSettingsChangeDto"
+            },
+            "nullable": true
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalRecordCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberOfPagesToShow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startPageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stopPageIndex": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "APP.Utils.Paginateable`1[[System.Collections.Generic.List`1[[DOMAIN.Entities.FinanceLedger.FinanceTravelAllowanceDto, DOMAIN, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]": {
         "type": "object",
@@ -249992,6 +250632,9 @@
           "place": {
             "type": "string",
             "nullable": true
+          },
+          "level": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Employees.EmployeeLevel"
           },
           "currencyId": {
             "type": "string",
@@ -251807,11 +252450,6 @@
           "fixedAmount": {
             "type": "number",
             "format": "double"
-          },
-          "paymentLimit": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
           },
           "keeperId": {
             "type": "string",

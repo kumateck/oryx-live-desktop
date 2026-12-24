@@ -2738,9 +2738,9 @@ function beforeFinanceExpenses() {
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(expense|my-expenses|staff-advance|petty-cash|service-bill|prepaid|project|travel-allowance)/.test(name));
-  assert.equal(owned.length, 67); for (const name of owned) delete paths[name];
+  assert.equal(owned.length, 70); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*Finance(Expense|Advance|Travel|Money|PettyCash|Prepaid|Project|ServiceMemo)/.test(name));
-  assert.equal(added.length, 37); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 41); for (const name of added) delete schemas[name];
   for (const [name, mine] of [["FinanceEventType", [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]], ["FinanceAccountRole", [75, 76, 77, 78, 79]], ["FinanceCheckCode", [36, 37]], ["FinanceItemArea", [3]]] as const) {
     const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
     assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
