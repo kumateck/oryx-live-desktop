@@ -1,6 +1,6 @@
 # Finance ledger
 
-The books of each company: accounts, exchange rates, entries and the trial balance. It is a **preview, not official books**, and every page says so. The backend keeps it switched off until `FinanceLedger__Enabled=true`; until then each page shows the server's message that it is not switched on. The server rules are in `oryx-backend/docs/finance-ledger.md`.
+The books of each company: accounts, exchange rates, entries and the financial statements. It is a **preview, not official books**, and every page says so. The backend keeps it switched off until `FinanceLedger__Enabled=true`; until then each page shows the server's message that it is not switched on. The server rules are in `oryx-backend/docs/finance-ledger.md`.
 
 | Page | Route | Needs, beside `CanViewFinanceCompanies` |
 | --- | --- | --- |
@@ -12,7 +12,8 @@ The books of each company: accounts, exchange rates, entries and the trial balan
 | New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
-| Trial balance | `/finance-ledger/trial-balance` | `CanViewFinanceStatements` |
+| Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
+| Lines of an account | `/finance-ledger/accounts/:id/movements` | `CanViewFinanceEntries` |
 
 Every page reads the list of companies the person may open, which is why each also needs `CanViewFinanceCompanies`. Each action has its own key (`lib/ledger.ts`), checked again right before it is sent.
 
@@ -22,11 +23,22 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
 
+## Financial statements
+
+One page shows the profit and loss, the balance sheet or the trial balance (`?view=profit-and-loss`, `balance-sheet`, `trial-balance`).
+
+- The address holds the company, view, dates and comparison (`from`, `to`, `compare`, `compareFrom`, `compareTo`). What it leaves out is filled in and written back, so a copied link opens the same statement on a later day. The balance sheet and trial balance use `to` only.
+- The profit and loss opens from the start of the financial year to today, or to the last day of the books. `compare=previous` means the period just before of equal length: whole calendar months step back by months, other periods by days. For a balance sheet it is the end of the previous month.
+- The server sends the rows in order and calculates every total. The page adds nothing up. Amounts below zero stand in brackets.
+- **Places.** Each account has a place in the statements, chosen on the accounts page from those that fit its type (`groupOptions` in `lib/ledger.ts`, in the server's order). A place can be changed, not taken away. Accounts without one are marked in the list, shown as not placed in the statements, and named by the readiness check. A closed account can still move to another place, but its name stays and it offers no other action. A setup pack gives a place to accounts that have none, closed ones too.
+- **Lines behind a figure.** An account opens its lines for people with `CanViewFinanceEntries`: opening balance, each line with the balance after it and its source, and closing balance. From a balance sheet or trial balance the lines begin at the start of the financial year. The address keeps the statement's choices, which is how "Back to the statement" returns to it.
+- **Export** needs `CanExportFinanceStatements`, checked again right before the request to `/statements/export`. The notice "Preview, not official books", company, dates, currency, person and time are on both sheets of the file.
+
 ## Company setup
 
 - A new practice company starts from a country pack and a kind of business, or from none, and opens its setup page.
 - The readiness list comes from the server. `lib/setup.ts` names each check, in the server's order, and the step that settles it. A step is offered only to people who hold the keys of what it opens.
-- Settings and packs need `CanEditFinanceCompanySettings`. A pack shows the accounts and posting rules it adds and the ones it leaves before anything is sent; the request carries the versions the person saw, so a change by someone else is refused.
+- Settings and packs need `CanEditFinanceCompanySettings`. A pack shows the accounts and posting rules it adds, the accounts it gives a place in the statements and the ones it leaves before anything is sent; the request carries the versions the person saw, so a change by someone else is refused.
 - The choices that cannot change (currency, financial year, kind) are listed beside the settings.
 - The Practice part fills an empty practice company with the sample story (`CanLoadFinanceSampleData`) or empties it again (`CanResetFinancePracticeCompany`). Reset asks first, because it cannot be undone.
 

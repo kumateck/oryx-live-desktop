@@ -299,9 +299,9 @@ export const navigationCatalog = [
         ]
       },
       {
-        "id": "finance-ledger.trial-balance",
-        "label": "Trial Balance",
-        "path": "/finance-ledger/trial-balance",
+        "id": "finance-ledger.statements",
+        "label": "Financial Statements",
+        "path": "/finance-ledger/statements",
         "permissions": [
           "CanViewFinanceStatements"
         ]

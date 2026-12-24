@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { ConfirmActionDialog } from "@/shared/actions";
@@ -9,48 +9,58 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormDialog } from "@/shared/forms/form-dialog";
 import type { WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
-import { useCloseLedgerAccountMutation, useCreateLedgerAccountMutation, useRenameLedgerAccountMutation, useSetLedgerAccountRoleMutation } from "../api/ledger-api";
-import { accountFormSchema, accountNameSchema, accountRoles, accountRoleSchema, accountTypes, ledgerAudit, ledgerKeys, roleNumber, type AccountFormValues, type LedgerAccount, type LedgerCompany } from "../lib/ledger";
+import { useCloseLedgerAccountMutation, useCreateLedgerAccountMutation, useEditLedgerAccountMutation, useSetLedgerAccountRoleMutation } from "../api/ledger-api";
+import { accountEditSchema, accountFormSchema, accountRoles, accountRoleSchema, accountTypes, groupNumber, groupOptions, ledgerAudit, ledgerKeys, roleNumber, type AccountEditValues, type AccountFormValues, type LedgerAccount, type LedgerCompany } from "../lib/ledger";
 
 const newFields: readonly WizardField<AccountFormValues>[] = [
   { type: InputTypes.TEXT, name: "number", label: "Number", required: true, description: "This cannot change later." },
   { type: InputTypes.SELECT, name: "type", label: "Type", mode: "single", source: "sync", options: accountTypes, required: true, placeholder: "Select a type", description: "This cannot change later." },
   { type: InputTypes.TEXT, name: "name", label: "Name", required: true, className: "md:col-span-2" },
 ];
+const placeField = (type: string | undefined): WizardField<AccountFormValues> => ({ type: InputTypes.SELECT, name: "group", label: "Place in the statements", mode: "single", source: "sync", options: groupOptions(type ? Number(type) : null), disabled: !type,
+  placeholder: type ? "Not placed yet" : "Choose the type first", className: "md:col-span-2", description: "Where its balance appears. You can choose or change it later." });
 
 export function NewAccountDialog({ company, onClose }: { company: LedgerCompany; onClose: () => void }) {
   const permission = usePermissionAction(ledgerKeys.createAccount);
   const [create, creating] = useCreateLedgerAccountMutation();
   const [message, setMessage] = useState("");
-  const form = useForm<AccountFormValues>({ resolver: zodResolver(accountFormSchema), defaultValues: { number: "", name: "", type: null } });
+  const form = useForm<AccountFormValues>({ resolver: zodResolver(accountFormSchema), defaultValues: { number: "", name: "", type: null, group: null } });
+  const type = useWatch({ control: form.control, name: "type" })?.value;
+  // A place belongs to a type, so another type starts without one; equity has only one place.
+  useEffect(() => { const places = groupOptions(type ? Number(type) : null); form.setValue("group", (places.length === 1 ? places[0] : null) ?? null, { shouldValidate: form.formState.isSubmitted }); }, [type, form]);
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    const type = ([0, 1, 2, 3, 4] as const).find((item) => String(item) === values.type?.value); if (type === undefined) return;
+    const chosenType = ([0, 1, 2, 3, 4] as const).find((item) => String(item) === values.type?.value); if (chosenType === undefined) return;
+    const group = groupNumber(values.group?.value);
     setMessage("");
-    const result = await create({ ...ledgerAudit.accounts, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceAccountRequest: { number: values.number, name: values.name, type } });
+    const result = await create({ ...ledgerAudit.accounts, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceAccountRequest: { number: values.number, name: values.name, type: chosenType, ...(group === undefined ? {} : { group }) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Account created"); onClose();
   });
-  return <FormDialog allowed={permission.allowed} title="New account" description={`An account in the books of ${company.legalName}.`} form={form} fields={newFields} submitLabel="Create account"
+  return <FormDialog allowed={permission.allowed} title="New account" description={`An account in the books of ${company.legalName}.`} form={form} fields={[...newFields, placeField(type)]} submitLabel="Create account"
     busy={creating.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }
 
-type NameValues = z.infer<typeof accountNameSchema>;
-const nameFields: readonly WizardField<NameValues>[] = [{ type: InputTypes.TEXT, name: "name", label: "Name", required: true }];
-export function RenameAccountDialog({ company, account, onClose }: { company: LedgerCompany; account: LedgerAccount; onClose: () => void }) {
+/** The name and the place in the statements. A closed account keeps its name, but its history can still move to another place. An account without a place may stay so; one that has a place can only move to another. */
+export function EditAccountDialog({ company, account, onClose }: { company: LedgerCompany; account: LedgerAccount; onClose: () => void }) {
   const permission = usePermissionAction(ledgerKeys.editAccount);
-  const [rename, renaming] = useRenameLedgerAccountMutation();
+  const [edit, editing] = useEditLedgerAccountMutation();
   const [message, setMessage] = useState("");
-  const form = useForm<NameValues>({ resolver: zodResolver(accountNameSchema), defaultValues: { name: account.name } });
+  const placed = account.group !== null;
+  const places = groupOptions(account.type);
+  const form = useForm<AccountEditValues>({ resolver: zodResolver(accountEditSchema(placed)), defaultValues: { name: account.name, group: places.find((item) => item.value === String(account.group)) ?? null } });
+  const fields: readonly WizardField<AccountEditValues>[] = [{ type: InputTypes.TEXT, name: "name", label: "Name", required: true, readOnly: account.isClosed, ...(account.isClosed ? { description: "The name of a closed account does not change." } : {}) },
+    { type: InputTypes.SELECT, name: "group", label: "Place in the statements", mode: "single", source: "sync", options: places, required: placed, placeholder: "Not placed yet" }];
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
+    const group = groupNumber(values.group?.value);
     setMessage("");
-    const result = await rename({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: values.name, version: account.version } });
+    const result = await edit({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: account.isClosed ? account.name : values.name, version: account.version, ...(group === undefined ? {} : { group }) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success("Account renamed"); onClose();
+    toast.success("Account saved"); onClose();
   });
-  return <FormDialog allowed={permission.allowed} title={`Rename account ${account.number}`} description="Entries already posted show the new name too." form={form} fields={nameFields} columns="" submitLabel="Save name"
-    busy={renaming.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
+  return <FormDialog allowed={permission.allowed} title={`Edit account ${account.number}`} description={account.isClosed ? "The account is closed, but its history can still move. Statements of any date use the new place." : "Entries already posted show the new name too, and statements of any date use the new place."} form={form} fields={fields} columns="" submitLabel="Save account"
+    busy={editing.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }
 
 type RoleValues = z.infer<typeof accountRoleSchema>;

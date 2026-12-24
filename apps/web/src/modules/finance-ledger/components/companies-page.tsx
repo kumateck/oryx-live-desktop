@@ -32,7 +32,7 @@ export function CompaniesPage() {
       items={[{ id: "setup", label: "Setup and readiness", icon: ListChecks, require: ledgerKeys.viewCompanies, onSelect: () => void navigate(ledgerPath("setup", row.original.id)) },
         { id: "people", label: "People with access", icon: UserPlus, require: ledgerKeys.assignPeople, onSelect: () => setPeople(row.original) }]} /> }),
   ]), [navigate]);
-  const first = ([["entries", ledgerKeys.viewEntries], ["trial-balance", ledgerKeys.viewStatements], ["accounts", ledgerKeys.viewAccounts], ["rates", ledgerKeys.viewRates]] as const).find(([, key]) => has(key))?.[0];
+  const first = ([["entries", ledgerKeys.viewEntries], ["statements", ledgerKeys.viewStatements], ["accounts", ledgerKeys.viewAccounts], ["rates", ledgerKeys.viewRates]] as const).find(([, key]) => has(key))?.[0];
   return <section className="page-fill">
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div><div className="flex flex-wrap items-center gap-2"><h1 className="text-xl font-semibold">Ledger companies</h1><PreviewBadge /></div>

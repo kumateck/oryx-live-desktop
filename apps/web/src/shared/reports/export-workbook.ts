@@ -36,7 +36,7 @@ export async function createReportWorkbook(book: ReportBook, actor: string | nul
       const quantities = row.cells.map((cell) => isReportQuantity(cell) ? reportQuantityExcel(cell) : null);
       const added = page.addRow(row.cells.map((cell, column) => quantities[column]?.value ?? (isReportQuantity(cell) ? null : cell)));
       // A plain count in a grouped sheet reads as on paper: thousands separated, and a dash for none.
-      if (grouped) row.cells.forEach((cell, column) => { if (typeof cell === "number") added.getCell(column + 1).numFmt = sheet.moneyColumns?.includes(column) ? "#,##0.00" : '#,##0.####;-#,##0.####;"-"'; });
+      if (grouped) row.cells.forEach((cell, column) => { if (typeof cell === "number") added.getCell(column + 1).numFmt = sheet.moneyColumns?.includes(column) ? sheet.negatives === "brackets" ? "#,##0.00;(#,##0.00)" : "#,##0.00" : '#,##0.####;-#,##0.####;"-"'; });
       if (row.total) added.font = { bold: true };
       quantities.forEach((quantity, column) => { if (quantity?.numFmt) added.getCell(column + 1).numFmt = quantity.numFmt; });
     }

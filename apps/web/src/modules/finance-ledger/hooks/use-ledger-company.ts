@@ -12,8 +12,8 @@ export type LedgerCompanyState =
 /** The last company opened in this window, so the sidebar links return to it. */
 let lastCompany: string | null = null;
 
-/** The companies this person is allowed into, and the one the page shows. The address decides; then the last one opened. */
-export function useLedgerCompany(): LedgerCompanyState {
+/** The companies this person is allowed into, and the one the page shows. The address decides; then the last one opened. With `keepView`, choosing another company keeps the view shown. */
+export function useLedgerCompany(keepView = false): LedgerCompanyState {
   const [params, setParams] = useSearchParams();
   const query = useLedgerCompaniesQuery(ledgerAudit.companies);
   const parsed = useMemo(() => query.data ? companySchema.array().safeParse(query.data) : null, [query.data]);
@@ -25,7 +25,7 @@ export function useLedgerCompany(): LedgerCompanyState {
   useEffect(() => { if (companyId) lastCompany = companyId; }, [companyId]);
   if (query.isLoading) return { status: "loading" };
   if (query.error || !companies) return { status: "error", message: query.error ? apiErrorMessage(query.error) : "The companies could not be read.", retry: () => void query.refetch() };
-  return { status: "ready", companies, company, choose: (id) => setParams({ company: id }) };
+  return { status: "ready", companies, company, choose: (id) => setParams((current) => { const view = keepView ? current.get("view") : null; return { company: id, ...(view ? { view } : {}) }; }) };
 }
 
 export function useLedgerCurrencies() {

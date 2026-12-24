@@ -6,7 +6,7 @@ export const ledgerKeys = {
   viewAccounts: "CanViewFinanceAccounts", createAccount: "CanCreateFinanceAccount", editAccount: "CanEditFinanceAccount", editRoles: "CanEditFinanceAccountRoles", closeAccount: "CanCloseFinanceAccount",
   viewRates: "CanViewFinanceRates", createRate: "CanCreateFinanceRate", approveRate: "CanApproveFinanceRate", rejectRate: "CanRejectFinanceRate",
   viewEntries: "CanViewFinanceEntries", createEntry: "CanCreateFinanceEntry", approveEntry: "CanApproveFinanceEntry", rejectEntry: "CanRejectFinanceEntry", reverseEntry: "CanReverseFinanceEntry",
-  viewStatements: "CanViewFinanceStatements",
+  viewStatements: "CanViewFinanceStatements", exportStatements: "CanExportFinanceStatements",
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
@@ -15,7 +15,7 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: aud
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "trial-balance" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
@@ -27,6 +27,14 @@ export const accountRoles = named(["Bank", "Customers", "Suppliers", "Other cred
 const labelOf = (options: readonly { value: string; label: string }[], value: number | null) => options.find((item) => item.value === String(value))?.label ?? "–";
 export const typeLabel = (type: number) => labelOf(accountTypes, type);
 export const roleLabel = (role: number | null) => labelOf(accountRoles, role);
+/** Places in the statements, in the server's order, each with the types of account it fits. */
+const groups = [["Non-current assets", [0]], ["Current assets", [0]], ["Equity", [2]], ["Non-current liabilities", [1]], ["Current liabilities", [1]], ["Revenue", [3]], ["Cost of sales", [4]], ["Other operating income", [3]], ["Operating expenses", [4]],
+  ["Investing", [3, 4]], ["Financing", [3, 4]], ["Income tax", [3, 4]]] as const satisfies readonly (readonly [string, readonly number[]])[];
+const groupNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
+export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
+export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
+/** The places an account of this type may have. The server refuses any other. */
+export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
 const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
@@ -40,10 +48,11 @@ const maybeCurrency = currencySchema.nullish().transform((value) => value ?? nul
 export type LedgerCurrency = z.infer<typeof currencySchema>;
 export const currenciesSchema = currencySchema.array();
 export const companySchema = z.object({ id: z.string(), legalName: z.string(), kind: z.number(), ledgerCurrency: currencySchema, ledgerDecimals: z.number(), rateMaxAgeDays: z.number(), firstDate: z.string(), lastDate: z.string(),
+  periods: z.object({ year: z.number(), startDate: z.string() }).array().nullish().transform((value) => value ?? []),
   address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
-export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, isClosed: z.boolean(), version: z.number() });
+export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
 export type LedgerAccount = z.infer<typeof accountSchema>;
 export const rateSchema = z.object({ id: z.string(), baseCurrency: currencySchema, quoteCurrency: currencySchema, rate: z.number(), date: z.string(), source: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type LedgerRate = z.infer<typeof rateSchema>;
@@ -56,7 +65,7 @@ export const entrySchema = entrySummarySchema.extend({
   lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text })),
 });
 export type LedgerEntry = z.infer<typeof entrySchema>;
-export const trialBalanceSchema = z.object({ currency: currencySchema, totalDebit: z.number(), totalCredit: z.number(),
+export const trialBalanceSchema = z.object({ asOf: text, currency: currencySchema, totalDebit: z.number(), totalCredit: z.number(),
   lines: z.array(z.object({ accountId: z.string(), number: z.string(), name: z.string(), type: z.number(), debit: z.number(), credit: z.number() })) });
 export type TrialBalanceLine = z.infer<typeof trialBalanceSchema>["lines"][number];
 
@@ -79,9 +88,12 @@ const day = (message: string) => z.date().nullable().refine((value): boolean => 
 const words = (message: string, most: number) => z.string().trim().min(1, message).max(most, `Keep this within ${most} characters`);
 export const companyFormSchema = z.object({ legalName: words("Enter the company's legal name", 200), country: chosen("Choose a country, or no country pack"), industry: chosen("Choose an industry, or no industry pack"), currency: chosen("Choose the currency the books are kept in"), start: z.string().min(1, "Choose the month the financial year starts") });
 export type CompanyFormValues = z.infer<typeof companyFormSchema>;
-export const accountFormSchema = z.object({ number: words("Enter the account number", 20).regex(/^[\p{L}\p{N}.-]*$/u, "Use letters, digits, dots or dashes"), name: words("Enter the account name", 200), type: chosen("Choose the type") });
+export const accountFormSchema = z.object({ number: words("Enter the account number", 20).regex(/^[\p{L}\p{N}.-]*$/u, "Use letters, digits, dots or dashes"), name: words("Enter the account name", 200), type: chosen("Choose the type"), group: option.nullable() })
+  .refine((value) => !value.group || groupOptions(value.type ? Number(value.type.value) : null).some((item) => item.value === value.group?.value), { path: ["group"], message: "Choose a place that fits the type" });
 export type AccountFormValues = z.infer<typeof accountFormSchema>;
-export const accountNameSchema = z.object({ name: words("Enter the account name", 200) });
+/** A place can be changed but not taken away, so an account that has one must keep one. */
+export const accountEditSchema = (placed: boolean) => z.object({ name: words("Enter the account name", 200), group: option.nullable().refine((value) => !placed || Boolean(value), "Choose a place in the statements") });
+export type AccountEditValues = z.infer<ReturnType<typeof accountEditSchema>>;
 export const accountRoleSchema = z.object({ role: option.nullable() });
 export const rateFormSchema = z.object({ currency: chosen("Choose the other currency"), per: z.enum(["ledger", "other"]), rate: z.number({ message: "Enter the rate" }).refine((value) => value > 0, "The rate must be above zero"), date: day("Choose the day of the rate"), source: words("Say where the rate comes from", 200) });
 export type RateFormValues = z.infer<typeof rateFormSchema>;

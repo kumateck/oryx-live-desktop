@@ -326,7 +326,12 @@ export const routes: RouteObject[] = [
       { path: "finance-ledger", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/page")).default }) },
         { path: "accounts", Component: Outlet, children: [
-          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/accounts/page")).default }) }
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/accounts/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { path: "movements", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/accounts/[id]/movements/page")).default }) }
+            ] }
+          ] }
         ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
@@ -346,8 +351,8 @@ export const routes: RouteObject[] = [
         { path: "setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/setup/page")).default }) }
         ] },
-        { path: "trial-balance", Component: Outlet, children: [
-          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trial-balance/page")).default }) }
+        { path: "statements", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/statements/page")).default }) }
         ] },
         { path: "waiting", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }
