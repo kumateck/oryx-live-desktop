@@ -14,6 +14,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
+| Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -26,6 +27,17 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
+
+## Month close
+
+`?period=` names the month; without it the page shows the one to close next. The server works out every task (its name, what it found and its state), so a new check of another part shows here without a change.
+
+- **To sign** needs a result and what proves it (`CanSignFinanceCloseTask`). The form sends back the mark of the figures shown (`seen`), and the server refuses when they changed meanwhile. A signature that no longer fits the books shows "Sign again".
+- **Put right first** cannot be signed. The task links to the page where it is put right, for people who may open that page.
+- Close month (`CanCloseFinancePeriod`) is offered once every task is ready, and not to a person who signed one. Only the last closed month offers "Open again" (`CanRequestFinancePeriodReopening`); another person approves (`CanApproveFinancePeriodReopening`) or rejects it (`CanRejectFinancePeriodReopening`).
+- **Other currencies at the closing rate** shows each open balance, its rate and the difference, and posts it (`CanPostFinanceRevaluation`). It is taken back on the next day.
+- **Year end:** open the next year (`CanOpenFinanceYear`), then prepare the entry that moves the profit to retained earnings (`CanPrepareFinanceYearTransfer`). That is offered once every month of the year is closed and the next year is open.
+- Numbers of uses and kinds of fact that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`), because each part of the ledger brings its own.
 
 ## Open items
 
