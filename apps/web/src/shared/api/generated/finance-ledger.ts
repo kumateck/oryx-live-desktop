@@ -4538,6 +4538,18 @@ export type DomainEntitiesFinanceLedgerConfirmFinancePaymentsPaidRequest = {
   bankAmount?: number | null;
   statementLineId?: string | null;
 };
+export type DomainEntitiesFinanceLedgerFinancePaymentChoicesDto = {
+  newBankDetailDays?: number;
+  newBankDetailWarningDays?: number;
+  rateDifferencePercent?: number;
+  matchDaysBefore?: number;
+  matchDaysAfter?: number;
+  forecastWeeks?: number;
+  reconciledWithinDays?: number;
+  receiptsNeedApproval?: boolean;
+  transfersNeedApproval?: boolean;
+  approverMayConfirm?: boolean;
+};
 export type DomainEntitiesFinanceLedgerFinancePaymentSettingsVersionDto = {
   id?: string;
   status?: DomainEntitiesFinanceLedgerFinanceDecision;
@@ -4549,12 +4561,25 @@ export type DomainEntitiesFinanceLedgerFinancePaymentSettingsVersionDto = {
   decidedAt?: string | null;
   decisionReason?: string | null;
   newBankDetailDays?: number;
+  newBankDetailWarningDays?: number;
+  rateDifferencePercent?: number;
+  matchDaysBefore?: number;
+  matchDaysAfter?: number;
+  forecastWeeks?: number;
+  reconciledWithinDays?: number;
   receiptsNeedApproval?: boolean;
   transfersNeedApproval?: boolean;
   approverMayConfirm?: boolean;
+  before?: DomainEntitiesFinanceLedgerFinancePaymentChoicesDto;
 };
 export type DomainEntitiesFinanceLedgerFinancePaymentSettingsDto = {
   newBankDetailDays?: number;
+  newBankDetailWarningDays?: number;
+  rateDifferencePercent?: number;
+  matchDaysBefore?: number;
+  matchDaysAfter?: number;
+  forecastWeeks?: number;
+  reconciledWithinDays?: number;
   receiptsNeedApproval?: boolean;
   transfersNeedApproval?: boolean;
   approverMayConfirm?: boolean;
@@ -4563,6 +4588,12 @@ export type DomainEntitiesFinanceLedgerFinancePaymentSettingsDto = {
 };
 export type DomainEntitiesFinanceLedgerAskFinancePaymentSettingsRequest = {
   newBankDetailDays?: number;
+  newBankDetailWarningDays?: number;
+  rateDifferencePercent?: number;
+  matchDaysBefore?: number;
+  matchDaysAfter?: number;
+  forecastWeeks?: number;
+  reconciledWithinDays?: number;
   receiptsNeedApproval?: boolean;
   transfersNeedApproval?: boolean;
   approverMayConfirm?: boolean;

@@ -2740,7 +2740,7 @@ function beforeFinanceBank() {
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(bank-|payment|receipts|waiting-|cash-position)/.test(name));
   assert.equal(owned.length, 55); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceBank|FinancePayment|FinanceMoney|FinancePartyBank|FinancePayable|FinanceReceipt|FinanceReconciliation|FinanceStatement(Columns|Format|Line|Preview)|FinanceCash|FinanceCurrencyAmount|FinanceReasonRequest|FinanceVersionRequest)/.test(name));
-  assert.equal(added.length, 80); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 81); for (const name of added) delete schemas[name];
   for (const [name, numbers] of [["FinanceEventType", [60, 61, 62, 63, 64, 65, 66, 67]], ["FinanceAccountRole", [45, 46, 47, 48]], ["FinanceCheckCode", [28, 29]]] as const) {
     const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
     assert.ok(Array.isArray(kinds.enum)); assert.deepEqual(kinds.enum.slice(-numbers.length), numbers); kinds.enum = kinds.enum.slice(0, -numbers.length);

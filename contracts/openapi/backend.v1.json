@@ -250956,6 +250956,30 @@
             "type": "integer",
             "format": "int32"
           },
+          "newBankDetailWarningDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateDifferencePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "forecastWeeks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reconciledWithinDays": {
+            "type": "integer",
+            "format": "int32"
+          },
           "receiptsNeedApproval": {
             "type": "boolean"
           },
@@ -251017,6 +251041,76 @@
             "type": "integer",
             "format": "int32"
           },
+          "newBankDetailWarningDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateDifferencePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "forecastWeeks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reconciledWithinDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "receiptsNeedApproval": {
+            "type": "boolean"
+          },
+          "transfersNeedApproval": {
+            "type": "boolean"
+          },
+          "approverMayConfirm": {
+            "type": "boolean"
+          },
+          "before": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinancePaymentChoicesDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.FinanceLedger.FinancePaymentChoicesDto": {
+        "type": "object",
+        "properties": {
+          "newBankDetailDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newBankDetailWarningDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateDifferencePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "forecastWeeks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reconciledWithinDays": {
+            "type": "integer",
+            "format": "int32"
+          },
           "receiptsNeedApproval": {
             "type": "boolean"
           },
@@ -251033,6 +251127,30 @@
         "type": "object",
         "properties": {
           "newBankDetailDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newBankDetailWarningDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rateDifferencePercent": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matchDaysAfter": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "forecastWeeks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reconciledWithinDays": {
             "type": "integer",
             "format": "int32"
           },
