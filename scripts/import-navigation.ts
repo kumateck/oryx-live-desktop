@@ -168,6 +168,8 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.accounts", label: "Ledger Accounts", path: "/finance-ledger/accounts", permissions: ["CanViewFinanceAccounts"] },
   { id: "finance-ledger.rates", label: "Exchange Rates", path: "/finance-ledger/rates", permissions: ["CanViewFinanceRates"] },
   { id: "finance-ledger.entries", label: "Ledger Entries", path: "/finance-ledger/entries", permissions: ["CanViewFinanceEntries"] },
+  { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
+  { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
   { id: "finance-ledger.trial-balance", label: "Trial Balance", path: "/finance-ledger/trial-balance", permissions: ["CanViewFinanceStatements"] },
 ] });
 

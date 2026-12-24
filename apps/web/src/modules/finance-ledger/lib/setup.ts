@@ -10,7 +10,7 @@ export const checkState = { ready: 0, attention: 1, missing: 2 } as const;
 const packAccount = z.object({ number: z.string(), name: z.string() });
 export const packSchema = z.object({ key: z.string(), version: z.number(), kind: z.number(), name: z.string(), description: z.string(), notes: z.string().array(), sources: z.string().array(), reviewedBy: z.string().nullish(), accounts: packAccount.array() });
 export type SetupPack = z.infer<typeof packSchema>;
-export const packChangeSchema = z.object({ added: packAccount.array(), skipped: packAccount.extend({ reason: z.string() }).array() });
+export const packChangeSchema = z.object({ added: packAccount.array(), skipped: packAccount.extend({ reason: z.string() }).array(), rulesAdded: z.number().array().nullish().transform((value) => value ?? []) });
 export const readinessSchema = z.object({ ready: z.boolean(), checks: z.object({ code: z.number(), state: z.number(), detail: z.string() }).array() });
 export type SetupCheck = z.infer<typeof readinessSchema>["checks"][number];
 
@@ -20,7 +20,7 @@ export const packOptions = (packs: readonly SetupPack[], kind: PackKind): Select
 export const packKey = (option: { value: string } | null) => option && option.value !== noPack.value ? option.value : null;
 export const packReview = (pack: SetupPack) => pack.reviewedBy ? `Checked by ${pack.reviewedBy}` : "Not checked by an adviser yet";
 
-export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: "accounts" | "rates" | "entries/new"; label: string; keys: string[] };
+export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: "accounts" | "rates" | "entries/new" | "rules" | "waiting"; label: string; keys: string[] };
 /** What each check is called, in the server's order, and the step that settles it. Each step needs the keys of what it opens. */
 const steps: readonly { title: string; step: SetupStep | null }[] = [
   { title: "Company details", step: { do: "settings", label: "Edit settings", keys: [k.editSettings] } },
@@ -33,6 +33,8 @@ const steps: readonly { title: string; step: SetupStep | null }[] = [
   { title: "People for exchange rates", step: { do: "people", label: "People with access", keys: [k.assignPeople] } },
   { title: "Exchange rates", step: { do: "open", page: "rates", label: "Open rates", keys: [k.viewCompanies, k.viewRates] } },
   { title: "First entry", step: { do: "open", page: "entries/new", label: "New entry", keys: [k.viewCompanies, k.viewAccounts, k.createEntry] } },
+  { title: "Posting rules", step: { do: "open", page: "rules", label: "Open rules", keys: [k.viewCompanies, k.viewRules] } },
+  { title: "Waiting facts", step: { do: "open", page: "waiting", label: "Open facts", keys: [k.viewCompanies, k.viewFacts] } },
 ];
 export const setupStep = (check: SetupCheck) => steps[check.code] ?? { title: "Other", step: null };
 export const needsStep = (check: SetupCheck) => check.state !== checkState.ready;

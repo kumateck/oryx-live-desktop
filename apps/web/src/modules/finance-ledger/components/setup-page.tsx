@@ -12,6 +12,7 @@ import { checkState, readinessSchema, setupStep, type SetupCheck, type SetupStep
 import { LedgerFrame, ProblemNote } from "./ledger-frame";
 import { PackDialog } from "./pack-dialog";
 import { PeopleDialog } from "./people-dialog";
+import { PracticeSection } from "./practice-section";
 import { SettingsDialog } from "./settings-dialog";
 
 type OpenStep = Exclude<SetupStep, { do: "open" }>;
@@ -65,6 +66,7 @@ function SetupContent({ company }: { company: LedgerCompany }) {
           <Detail label="Invoice currency" value={company.invoiceCurrency ? currencyName(company.invoiceCurrency) : null} /><Detail label="Tax currency" value={company.taxCurrency ? currencyName(company.taxCurrency) : null} />
           <Detail label="Rates usable for" value={`${company.rateMaxAgeDays} ${company.rateMaxAgeDays === 1 ? "day" : "days"}`} /></dl>
       </section>
+      <PracticeSection company={company} />
       <section aria-label="Choices that cannot change" className="rounded-lg border bg-card p-4">
         <h2 className="font-medium">Choices that cannot change</h2>
         <p className="mb-3 text-sm text-muted-foreground">If one is wrong, create another practice company.</p>

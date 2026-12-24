@@ -340,11 +340,17 @@ export const routes: RouteObject[] = [
         { path: "rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rates/page")).default }) }
         ] },
+        { path: "rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rules/page")).default }) }
+        ] },
         { path: "setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/setup/page")).default }) }
         ] },
         { path: "trial-balance", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trial-balance/page")).default }) }
+        ] },
+        { path: "waiting", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }
         ] }
       ] },
       { path: "formula", Component: Outlet, children: [

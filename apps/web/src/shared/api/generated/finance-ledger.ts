@@ -1,6 +1,152 @@
 import { api } from "../base-api";
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
+    getApiV1FinanceLedgerCompaniesByCompanyIdEvents: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/events`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetry: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/events/${queryArg.id}/retry`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismiss:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismissApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismissApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/events/${queryArg.id}/dismiss`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerEventTypes: build.query<
+      GetApiV1FinanceLedgerEventTypesApiResponse,
+      GetApiV1FinanceLedgerEventTypesApiArg
+    >({
+      providesTags: [{ type: "finance-ledger/event-type", id: "LIST" }, { type: "finance-ledger", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/event-types`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPostingRules: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/posting-rules`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPostingRules: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/posting-rules`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinancePostingRuleRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/posting-rules/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/posting-rules/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdSample: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdSampleApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdSampleApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/sample`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerLoadFinanceSampleRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdReset: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdResetApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdResetApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/reset`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     getApiV1FinanceLedgerCompanies: build.query<
       GetApiV1FinanceLedgerCompaniesApiResponse,
       GetApiV1FinanceLedgerCompaniesApiArg
@@ -388,6 +534,109 @@ const injectedRtkApi = api.injectEndpoints({
   overrideExisting: false,
 });
 export { injectedRtkApi as financeLedgerApi };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceEventDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceEventStatus;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismissApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismissApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerEventTypesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceEventTypeDto[];
+export type GetApiV1FinanceLedgerEventTypesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePostingRuleDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinancePostingRuleRequest: DomainEntitiesFinanceLedgerCreateFinancePostingRuleRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdSampleApiResponse =
+  /** status 200 OK */ number;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdSampleApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerLoadFinanceSampleRequest: DomainEntitiesFinanceLedgerLoadFinanceSampleRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdResetApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdResetApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1FinanceLedgerCompaniesApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCompanyDto[];
 export type GetApiV1FinanceLedgerCompaniesApiArg = {
@@ -655,6 +904,89 @@ export type GetApiV1FinanceLedgerCompaniesByCompanyIdTrialBalanceApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type DomainEntitiesFinanceLedgerFinanceEventType =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
+  id?: string;
+  number?: number | null;
+  status?: DomainEntitiesFinanceLedgerFinanceEntryStatus;
+};
+export type DomainEntitiesFinanceLedgerFinanceEventDto = {
+  id?: string;
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  date?: string;
+  reference?: string | null;
+  description?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceEventStatus;
+  attempts?: number;
+  nextAttemptAt?: string;
+  waitReason?: string | null;
+  createdBy?: string | null;
+  createdAt?: string;
+  dismissedBy?: string | null;
+  dismissReason?: string | null;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceEventDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceEventDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
+export type MicrosoftAspNetCoreMvcProblemDetails = {
+  type?: string | null;
+  title?: string | null;
+  status?: number | null;
+  detail?: string | null;
+  instance?: string | null;
+  [key: string]: JsonValue | undefined;
+};
+export type DomainEntitiesFinanceLedgerFinanceDecisionRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceEventTypeDto = {
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  amounts?: string[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceSide = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceAccountRole =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+export type DomainEntitiesFinanceLedgerFinancePostingRuleLine = {
+  side?: DomainEntitiesFinanceLedgerFinanceSide;
+  role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  amount?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDecision = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinancePostingRuleDto = {
+  id?: string;
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  version?: number;
+  fromDate?: string;
+  lines?: DomainEntitiesFinanceLedgerFinancePostingRuleLine[] | null;
+  differenceRole?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  pack?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinancePostingRuleRequest = {
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  fromDate?: string;
+  lines?: DomainEntitiesFinanceLedgerFinancePostingRuleLine[] | null;
+  differenceRole?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+};
+export type DomainEntitiesFinanceLedgerLoadFinanceSampleRequest = {
+  otherCurrencyId?: string;
+};
 export type DomainEntitiesFinanceLedgerFinanceCompanyKind = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceOptionDto = {
   id?: string;
@@ -690,15 +1022,6 @@ export type DomainEntitiesFinanceLedgerFinanceCompanyDto = {
   lastDate?: string;
   periods?: DomainEntitiesFinanceLedgerFinancePeriodDto[] | null;
 };
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
-export type MicrosoftAspNetCoreMvcProblemDetails = {
-  type?: string | null;
-  title?: string | null;
-  status?: number | null;
-  detail?: string | null;
-  instance?: string | null;
-  [key: string]: JsonValue | undefined;
-};
 export type DomainEntitiesFinanceLedgerCreateFinanceCompanyRequest = {
   legalName?: string | null;
   ledgerCurrencyId?: string;
@@ -709,13 +1032,16 @@ export type DomainEntitiesFinanceLedgerCreateFinanceCompanyRequest = {
 };
 export type DomainEntitiesFinanceLedgerFinancePackKind = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceAccountType = 0 | 1 | 2 | 3 | 4;
-export type DomainEntitiesFinanceLedgerFinanceAccountRole =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
 export type DomainEntitiesFinanceLedgerFinancePackAccountDto = {
   number?: string | null;
   name?: string | null;
   type?: DomainEntitiesFinanceLedgerFinanceAccountType;
   role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+};
+export type DomainEntitiesFinanceLedgerFinancePackRuleDto = {
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  difference?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  lines?: DomainEntitiesFinanceLedgerFinancePostingRuleLine[] | null;
 };
 export type DomainEntitiesFinanceLedgerFinancePackDto = {
   key?: string | null;
@@ -727,6 +1053,7 @@ export type DomainEntitiesFinanceLedgerFinancePackDto = {
   sources?: string[] | null;
   reviewedBy?: string | null;
   accounts?: DomainEntitiesFinanceLedgerFinancePackAccountDto[] | null;
+  rules?: DomainEntitiesFinanceLedgerFinancePackRuleDto[] | null;
 };
 export type DomainEntitiesFinanceLedgerEditFinanceCompanySettingsRequest = {
   legalName?: string | null;
@@ -745,6 +1072,7 @@ export type DomainEntitiesFinanceLedgerFinancePackSkippedDto = {
 export type DomainEntitiesFinanceLedgerFinancePackChangeDto = {
   added?: DomainEntitiesFinanceLedgerFinancePackAccountDto[] | null;
   skipped?: DomainEntitiesFinanceLedgerFinancePackSkippedDto[] | null;
+  rulesAdded?: DomainEntitiesFinanceLedgerFinanceEventType[] | null;
 };
 export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   key?: string | null;
@@ -752,7 +1080,7 @@ export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   version?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceCheckCode =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
 export type DomainEntitiesFinanceLedgerFinanceCheckState = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceCheckDto = {
   code?: DomainEntitiesFinanceLedgerFinanceCheckCode;
@@ -796,7 +1124,6 @@ export type DomainEntitiesFinanceLedgerSetFinanceAccountRoleRequest = {
 export type DomainEntitiesFinanceLedgerCloseFinanceAccountRequest = {
   version?: number;
 };
-export type DomainEntitiesFinanceLedgerFinanceDecision = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceRateDto = {
   id?: string;
   baseCurrency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
@@ -827,10 +1154,6 @@ export type DomainEntitiesFinanceLedgerCreateFinanceRateRequest = {
   date?: string;
   source?: string | null;
 };
-export type DomainEntitiesFinanceLedgerFinanceDecisionRequest = {
-  reason?: string | null;
-};
-export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEntrySummaryDto = {
   id?: string;
   number?: number | null;
@@ -852,7 +1175,6 @@ export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntities
     startPageIndex?: number;
     stopPageIndex?: number;
   };
-export type DomainEntitiesFinanceLedgerFinanceSide = 0 | 1;
 export type DomainEntitiesFinanceLedgerCreateFinanceEntryLineRequest = {
   accountId?: string;
   side?: DomainEntitiesFinanceLedgerFinanceSide;
@@ -866,10 +1188,10 @@ export type DomainEntitiesFinanceLedgerCreateFinanceEntryRequest = {
   reason?: string | null;
   lines?: DomainEntitiesFinanceLedgerCreateFinanceEntryLineRequest[] | null;
 };
-export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
-  id?: string;
-  number?: number | null;
-  status?: DomainEntitiesFinanceLedgerFinanceEntryStatus;
+export type DomainEntitiesFinanceLedgerFinanceEntrySourceDto = {
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  reference?: string | null;
+  ruleVersion?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceEntryLineDto = {
   id?: string;
@@ -899,6 +1221,7 @@ export type DomainEntitiesFinanceLedgerFinanceEntryDto = {
   decisionReason?: string | null;
   reverses?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
   reversedBy?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  source?: DomainEntitiesFinanceLedgerFinanceEntrySourceDto;
   lines?: DomainEntitiesFinanceLedgerFinanceEntryLineDto[] | null;
 };
 export type DomainEntitiesFinanceLedgerReverseFinanceEntryRequest = {
@@ -922,6 +1245,19 @@ export type DomainEntitiesFinanceLedgerFinanceTrialBalanceDto = {
   totalCredit?: number;
 };
 export const {
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdDismissMutation,
+  useGetApiV1FinanceLedgerEventTypesQuery,
+  useLazyGetApiV1FinanceLedgerEventTypesQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdSampleMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdResetMutation,
   useGetApiV1FinanceLedgerCompaniesQuery,
   useLazyGetApiV1FinanceLedgerCompaniesQuery,
   usePostApiV1FinanceLedgerCompaniesMutation,

@@ -283,6 +283,22 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.waiting",
+        "label": "Waiting Facts",
+        "path": "/finance-ledger/waiting",
+        "permissions": [
+          "CanViewFinanceWaitingEvents"
+        ]
+      },
+      {
+        "id": "finance-ledger.rules",
+        "label": "Posting Rules",
+        "path": "/finance-ledger/rules",
+        "permissions": [
+          "CanViewFinancePostingRules"
+        ]
+      },
+      {
         "id": "finance-ledger.trial-balance",
         "label": "Trial Balance",
         "path": "/finance-ledger/trial-balance",

@@ -10,6 +10,8 @@ The books of each company: accounts, exchange rates, entries and the trial balan
 | Exchange rates | `/finance-ledger/rates` | `CanViewFinanceRates` |
 | Ledger entries | `/finance-ledger/entries` and `/:id` | `CanViewFinanceEntries` |
 | New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
+| Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
+| Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Trial balance | `/finance-ledger/trial-balance` | `CanViewFinanceStatements` |
 
 Every page reads the list of companies the person may open, which is why each also needs `CanViewFinanceCompanies`. Each action has its own key (`lib/ledger.ts`), checked again right before it is sent.
@@ -24,5 +26,14 @@ Every page reads the list of companies the person may open, which is why each al
 
 - A new practice company starts from a country pack and a kind of business, or from none, and opens its setup page.
 - The readiness list comes from the server. `lib/setup.ts` names each check, in the server's order, and the step that settles it. A step is offered only to people who hold the keys of what it opens.
-- Settings and packs need `CanEditFinanceCompanySettings`. A pack shows the accounts it adds and the ones it leaves before anything is sent; the request carries the versions the person saw, so a change by someone else is refused.
+- Settings and packs need `CanEditFinanceCompanySettings`. A pack shows the accounts and posting rules it adds and the ones it leaves before anything is sent; the request carries the versions the person saw, so a change by someone else is refused.
 - The choices that cannot change (currency, financial year, kind) are listed beside the settings.
+- The Practice part fills an empty practice company with the sample story (`CanLoadFinanceSampleData`) or empties it again (`CanResetFinancePracticeCompany`). Reset asks first, because it cannot be undone.
+
+## Facts and posting rules
+
+- ORYX posts facts in the background. The facts page opens on those still waiting, each with the server's reason, and looks again every three seconds while a fact has not been tried yet.
+- **Set aside** needs a reason and keeps the fact on record; **Bring back** makes it wait again.
+- An entry ORYX wrote names its fact and rule version instead of an approver.
+- A decided rule never changes. **Prepare next version** starts from the rule shown. Its preparer is not offered Approve.
+- The numbers in `lib/facts.ts` (kinds of fact) and `accountRoles` follow the server's order.
