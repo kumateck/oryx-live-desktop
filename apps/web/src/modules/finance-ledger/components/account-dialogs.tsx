@@ -10,7 +10,7 @@ import { FormDialog } from "@/shared/forms/form-dialog";
 import type { WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
 import { useCloseLedgerAccountMutation, useCreateLedgerAccountMutation, useRenameLedgerAccountMutation, useSetLedgerAccountRoleMutation } from "../api/ledger-api";
-import { accountFormSchema, accountNameSchema, accountRoles, accountRoleSchema, accountTypes, ledgerAudit, ledgerKeys, type AccountFormValues, type LedgerAccount, type LedgerCompany } from "../lib/ledger";
+import { accountFormSchema, accountNameSchema, accountRoles, accountRoleSchema, accountTypes, ledgerAudit, ledgerKeys, roleNumber, type AccountFormValues, type LedgerAccount, type LedgerCompany } from "../lib/ledger";
 
 const newFields: readonly WizardField<AccountFormValues>[] = [
   { type: InputTypes.TEXT, name: "number", label: "Number", required: true, description: "This cannot change later." },
@@ -55,7 +55,6 @@ export function RenameAccountDialog({ company, account, onClose }: { company: Le
 
 type RoleValues = z.infer<typeof accountRoleSchema>;
 const roleFields: readonly WizardField<RoleValues>[] = [{ type: InputTypes.SELECT, name: "role", label: "Used for", mode: "single", source: "sync", searchable: true, options: accountRoles, placeholder: "Nothing in particular" }];
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const;
 export function RoleDialog({ company, account, onClose }: { company: LedgerCompany; account: LedgerAccount; onClose: () => void }) {
   const permission = usePermissionAction(ledgerKeys.editRoles);
   const [save, saving] = useSetLedgerAccountRoleMutation();
@@ -63,7 +62,7 @@ export function RoleDialog({ company, account, onClose }: { company: LedgerCompa
   const form = useForm<RoleValues>({ resolver: zodResolver(accountRoleSchema), defaultValues: { role: accountRoles.find((item) => item.value === String(account.role)) ?? null } });
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    const role = roleNumbers.find((item) => String(item) === values.role?.value);
+    const role = roleNumber(values.role?.value);
     setMessage("");
     const result = await save({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerSetFinanceAccountRoleRequest: { version: account.version, ...(role === undefined ? {} : { role }) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }

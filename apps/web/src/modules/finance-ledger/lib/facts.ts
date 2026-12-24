@@ -1,0 +1,49 @@
+import { z } from "zod";
+import { accountRoles, ledgerDate, roleLabel } from "./ledger";
+
+// The numbers are the server's.
+export const factStatus = { waiting: 0, posted: 1, setAside: 2 } as const;
+export const factStatusLabel = (status: number) => status === factStatus.posted ? "Posted" : status === factStatus.setAside ? "Set aside" : "Waiting";
+const factTypes = ["Money introduced", "Goods received", "Supplier invoice", "Quality decision", "Purchase cost added", "Labour cost", "Overhead cost", "Batch charged", "Batch completed", "Finished goods rejected",
+  "Goods delivered", "Overhead not shared", "Late cost added", "Supplier paid", "Supplier credit", "Creditor paid", "Customer paid"] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] as const;
+export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
+export const factTypeLabel = (type: number) => factTypes[type] ?? "Other";
+/** "rawStock" reads as "raw stock". */
+export const amountLabel = (name: string) => name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+
+const text = z.string().nullish().transform((value) => value?.trim() || null);
+export const factSchema = z.object({ id: z.string(), type: z.number(), date: z.string(), reference: text, description: z.string(), status: z.number(), attempts: z.number(), waitReason: text, dismissedBy: text, dismissReason: text,
+  entry: z.object({ id: z.string(), number: z.number().nullish(), status: z.number() }).nullish() });
+export type LedgerFact = z.infer<typeof factSchema>;
+/** Saved but not tried yet: ORYX posts it within seconds, so the list looks again. */
+export const beingPosted = (fact: LedgerFact) => fact.status === factStatus.waiting && fact.attempts === 0;
+
+const ruleLine = z.object({ side: z.number(), role: z.number(), amount: z.string() });
+export const ruleSchema = z.object({ id: z.string(), type: z.number(), version: z.number(), fromDate: z.string(), lines: ruleLine.array(), differenceRole: z.number().nullish(), pack: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
+export type PostingRule = z.infer<typeof ruleSchema>;
+export const factTypeSchema = z.object({ type: z.number(), amounts: z.string().array() });
+export type FactType = z.infer<typeof factTypeSchema>;
+export const ruleTitle = (rule: PostingRule) => `${factTypeLabel(rule.type)}, version ${rule.version} from ${ledgerDate(rule.fromDate)}`;
+export const lineSentence = (line: PostingRule["lines"][number]) => `${line.side === 0 ? "Debit" : "Credit"} ${roleLabel(line.role)}: ${amountLabel(line.amount)}`;
+
+const option = z.object({ value: z.string(), label: z.string() });
+const ruleFormLine = z.object({ side: z.enum(["0", "1"]), role: z.string().min(1, "Choose what the account is used for"), amount: z.string() });
+export const ruleFormSchema = z.object({
+  type: option.nullable().refine((value): boolean => Boolean(value), "Choose what the rule is for"),
+  fromDate: z.date().nullable().refine((value): boolean => Boolean(value), "Choose the first day of the rule"),
+  difference: option.nullable(), lines: ruleFormLine.array().min(2, "A rule needs at least two lines").max(20, "A rule has at most 20 lines"),
+});
+export type RuleFormValues = z.infer<typeof ruleFormSchema>;
+export const roleOptions = accountRoles;
+
+/** The newest approved version of each kind that applies on a day. */
+export function rulesInUse(rules: readonly PostingRule[], today: string): Set<string> {
+  const best = new Map<number, PostingRule>();
+  for (const rule of rules) {
+    if (rule.status !== 1 || rule.fromDate.slice(0, 10) > today) continue;
+    const known = best.get(rule.type);
+    if (!known || rule.fromDate > known.fromDate || (rule.fromDate === known.fromDate && rule.version > known.version)) best.set(rule.type, rule);
+  }
+  return new Set([...best.values()].map((rule) => rule.id));
+}
