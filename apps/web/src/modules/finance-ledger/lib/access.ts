@@ -12,5 +12,8 @@ export const newEntryAccess = page(k.viewAccounts, k.createEntry);
 export const statementsAccess = page(k.viewStatements);
 /** The lines behind a figure are entries, so they need the entries key, not the statements key. */
 export const movementsAccess = page(k.viewEntries);
+/** Customers and suppliers are two tabs with a key each, so either one opens the page; each tab checks its own. */
+export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceivables, k.viewPayables] };
+export const partiesAccess = page(k.viewParties);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);

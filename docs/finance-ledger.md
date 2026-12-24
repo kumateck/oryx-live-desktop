@@ -10,6 +10,8 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Exchange rates | `/finance-ledger/rates` | `CanViewFinanceRates` |
 | Ledger entries | `/finance-ledger/entries` and `/:id` | `CanViewFinanceEntries` |
 | New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
+| Open items | `/finance-ledger/open-items` | `CanViewFinanceReceivableItems` for customers, `CanViewFinancePayableItems` for suppliers and claims |
+| Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -22,6 +24,18 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
+
+## Open items
+
+One page shows what customers owe, what suppliers and other creditors are owed, and claims on suppliers, on any day (`?view=customers`, `suppliers`, `claims`, `asOf`, `party`, `settled=yes`). Either key opens the page. Each tab has its own, and nothing of a tab the person may not open is asked from the server.
+
+- **Proof.** Above the ageing stands each ledger account with its balance on the same day. If the items ever differ from it, the page says so in red. The server works out both; the page adds nothing up.
+- Amounts below zero stand in brackets: money and credits that are not matched yet. They have their own column and are never taken off a late bill silently.
+- A name opens its items, as they stood on that day. An item offers matching (`CanAllocateFinancePayment`), what it was matched with, and its entry.
+- **Matching** starts from one item and shows the other side of the same name and account, as open now. Amounts are in the currency of each document. In one currency the first item takes the sum of the others; between currencies the person says how much of it this is. The page asks the server for the exchange difference first (`/matches/preview`) and sends the match only after the person has seen it. Changed amounts get a new request number; the same request sent again after a lost answer does not match twice.
+- **Undo** (`CanReverseFinanceAllocation`) needs a day and a reason. The days before it do not change.
+- **New entry** asks for the customer or supplier, document and due date on lines whose account holds open items (`control`). Choosing a name needs `CanViewFinanceParties`.
+- Names come by themselves with the facts ORYX posts. The customers and suppliers page adds one for entries by hand (`CanCreateFinanceParty`) and changes a name or its payment days (`CanEditFinanceParty`).
 
 ## Financial statements
 

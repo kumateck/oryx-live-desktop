@@ -342,6 +342,12 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/new/page")).default }) }
           ] }
         ] },
+        { path: "open-items", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/open-items/page")).default }) }
+        ] },
+        { path: "parties", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/parties/page")).default }) }
+        ] },
         { path: "rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rates/page")).default }) }
         ] },

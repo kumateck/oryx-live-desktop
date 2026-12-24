@@ -90,7 +90,7 @@ const writes = (calls: Call[]) => calls.filter((call) => call.method !== "GET");
 const click = async (name: string | RegExp) => { await userEvent.click(await screen.findByRole("button", { name })); };
 
 it("opens each page only with its own key", () => {
-  const keys = { "": [], "/setup": [], "/accounts": [k.viewAccounts], "/rates": [k.viewRates], "/entries": [k.viewEntries], "/entries/e1": [k.viewEntries], "/entries/new": [k.viewAccounts, k.createEntry], "/statements": [k.viewStatements], "/accounts/bank/movements": [k.viewEntries], "/waiting": [k.viewFacts], "/rules": [k.viewRules] };
+  const keys = { "": [], "/setup": [], "/accounts": [k.viewAccounts], "/rates": [k.viewRates], "/entries": [k.viewEntries], "/entries/e1": [k.viewEntries], "/entries/new": [k.viewAccounts, k.createEntry], "/statements": [k.viewStatements], "/accounts/bank/movements": [k.viewEntries], "/waiting": [k.viewFacts], "/rules": [k.viewRules], "/parties": [k.viewParties] };
   const everything = [...Object.values(k)];
   const can = (path: string, permissions: string[]) => { const rule = routeAccessRule(modules, `/finance-ledger${path}`); return rule !== null && canAccess(rule, { state: "authenticated", permissions: new Set(permissions), departmentType: null }); };
   for (const [path, own] of Object.entries(keys)) {
@@ -273,7 +273,7 @@ it("says when the ledger is off, and never swaps in another company's books", as
 it("keeps ledger days and totals exact", () => {
   expect(ledgerDate("2026-01-15")).toContain("15");
   expect(dayInBooks(company, new Date(2027, 4, 1)).getMonth()).toBe(11); expect(dayInBooks(company, new Date(2025, 4, 1)).getDate()).toBe(1);
-  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "" });
+  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "", named: false, party: null, document: "", dueDate: null });
   expect(entryTotals([line("0", 0.1), line("0", 0.2), line("1", 0.3)], "usd")).toEqual({ debit: 0.3, credit: 0.3 });
   expect(entryTotals([line("0", 12, "ghs"), line("1", 1)], "usd")).toBeNull();
 });

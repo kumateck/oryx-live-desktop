@@ -5,8 +5,8 @@ import { accountRoles, ledgerDate, roleLabel } from "./ledger";
 export const factStatus = { waiting: 0, posted: 1, setAside: 2 } as const;
 export const factStatusLabel = (status: number) => status === factStatus.posted ? "Posted" : status === factStatus.setAside ? "Set aside" : "Waiting";
 const factTypes = ["Money introduced", "Goods received", "Supplier invoice", "Quality decision", "Purchase cost added", "Labour cost", "Overhead cost", "Batch charged", "Batch completed", "Finished goods rejected",
-  "Goods delivered", "Overhead not shared", "Late cost added", "Supplier paid", "Supplier credit", "Creditor paid", "Customer paid"] as const;
-const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] as const;
+  "Goods delivered", "Overhead not shared", "Late cost added", "Supplier paid", "Supplier credit", "Creditor paid", "Customer paid", "Exchange difference on matching"] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const;
 export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
 export const factTypeLabel = (type: number) => factTypes[type] ?? "Other";
 /** "rawStock" reads as "raw stock". */

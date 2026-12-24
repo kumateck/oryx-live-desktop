@@ -283,6 +283,23 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.open-items",
+        "label": "Open Items",
+        "path": "/finance-ledger/open-items",
+        "permissions": [
+          "CanViewFinanceReceivableItems",
+          "CanViewFinancePayableItems"
+        ]
+      },
+      {
+        "id": "finance-ledger.parties",
+        "label": "Customers and Suppliers",
+        "path": "/finance-ledger/parties",
+        "permissions": [
+          "CanViewFinanceParties"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

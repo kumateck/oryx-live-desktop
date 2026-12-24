@@ -7,15 +7,17 @@ export const ledgerKeys = {
   viewRates: "CanViewFinanceRates", createRate: "CanCreateFinanceRate", approveRate: "CanApproveFinanceRate", rejectRate: "CanRejectFinanceRate",
   viewEntries: "CanViewFinanceEntries", createEntry: "CanCreateFinanceEntry", approveEntry: "CanApproveFinanceEntry", rejectEntry: "CanRejectFinanceEntry", reverseEntry: "CanReverseFinanceEntry",
   viewStatements: "CanViewFinanceStatements", exportStatements: "CanExportFinanceStatements",
+  viewPayables: "CanViewFinancePayableItems", viewReceivables: "CanViewFinanceReceivableItems", matchItems: "CanAllocateFinancePayment", undoMatch: "CanReverseFinanceAllocation",
+  viewParties: "CanViewFinanceParties", createParty: "CanCreateFinanceParty", editParty: "CanEditFinanceParty",
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
-export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
+export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
@@ -52,7 +54,7 @@ export const companySchema = z.object({ id: z.string(), legalName: z.string(), k
   address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
-export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
+export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
 export type LedgerAccount = z.infer<typeof accountSchema>;
 export const rateSchema = z.object({ id: z.string(), baseCurrency: currencySchema, quoteCurrency: currencySchema, rate: z.number(), date: z.string(), source: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type LedgerRate = z.infer<typeof rateSchema>;
@@ -62,7 +64,7 @@ const linkSchema = z.object({ id: z.string(), number: maybeNumber, status: z.num
 export const entrySchema = entrySummarySchema.extend({
   source: z.object({ type: z.number(), reference: text, ruleVersion: z.number() }).nullish().transform((value) => value ?? null),
   decidedBy: text, decidedAt: text, decisionReason: text, reverses: linkSchema, reversedBy: linkSchema,
-  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text })),
+  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, party: text, document: text, dueDate: text })),
 });
 export type LedgerEntry = z.infer<typeof entrySchema>;
 export const trialBalanceSchema = z.object({ asOf: text, currency: currencySchema, totalDebit: z.number(), totalCredit: z.number(),
@@ -101,7 +103,10 @@ export const reversalFormSchema = z.object({ date: day("Choose the date"), reaso
 export type ReversalFormValues = z.infer<typeof reversalFormSchema>;
 
 const entryLineForm = z.object({ account: chosen("Choose an account"), side: z.enum(["0", "1"]), currencyId: z.string().min(1, "Choose a currency"), amount: z.number().nullable().refine((value): boolean => value !== null && value > 0, "Enter an amount above zero"),
-  note: z.string().trim().max(300, "Keep this within 300 characters") });
+  note: z.string().trim().max(300, "Keep this within 300 characters"),
+  // Only an account that holds open items asks for these.
+  named: z.boolean(), party: option.nullable(), document: z.string().trim().max(100, "Keep this within 100 characters"), dueDate: z.date().nullable() })
+  .refine((line) => !line.named || Boolean(line.party), { path: ["party"], message: "Choose the customer or supplier" });
 export const entryFormSchema = z.object({ date: day("Choose the date"), reason: words("Say what the entry is for", 500), lines: z.array(entryLineForm).min(2, "An entry needs at least two lines") });
 export type EntryFormValues = z.infer<typeof entryFormSchema>;
 
