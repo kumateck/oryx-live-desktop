@@ -4,7 +4,6 @@ import type { DomainEntitiesQualityRoutinesCommercialCoaItemRequest } from "@/sh
 export const ardAttachmentTypes = ".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.xlsx";
 
 export const ardFormSchema = z.object({
-  specNumber: z.string({ message: "Enter the specification number" }).trim().min(1, "Enter the specification number"),
   description: z.string().trim().nullish(),
   attachments: z.array(z.instanceof(File)).optional(),
 });
