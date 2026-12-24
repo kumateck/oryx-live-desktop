@@ -15,6 +15,7 @@ import { CompaniesPage } from "./components/companies-page";
 import { EntriesPage } from "./components/entries-page";
 import { EntryDetailPage } from "./components/entry-detail-page";
 import { EntryFormPage } from "./components/entry-form-page";
+import { SetupPage } from "./components/setup-page";
 import { RatesPage } from "./components/rates-page";
 import { TrialBalancePage } from "./components/trial-balance-page";
 import { dayInBooks, entryTotals, ledgerDate, ledgerKeys as k, type LedgerCompany } from "./lib/ledger";
@@ -27,7 +28,11 @@ afterEach(() => { cleanup(); forgetSession(); });
 
 const other = "20000000-0000-4000-8000-000000000009";
 const dollar = { id: "usd", name: "US Dollar", symbol: "$" }; const cedi = { id: "ghs", name: "Ghanaian Cedi", symbol: "GH₵" };
-const company: LedgerCompany = { id: "c1", legalName: "Practice Pharma", kind: 0, ledgerCurrency: dollar, ledgerDecimals: 2, rateMaxAgeDays: 7, firstDate: "2026-01-01", lastDate: "2026-12-31" };
+const company: LedgerCompany = { id: "c1", legalName: "Practice Pharma", kind: 0, ledgerCurrency: dollar, ledgerDecimals: 2, rateMaxAgeDays: 7, firstDate: "2026-01-01", lastDate: "2026-12-31",
+  address: null, taxNumber: null, invoiceCurrency: null, taxCurrency: null, countryPack: "ghana", countryPackVersion: 1, industryPack: null, industryPackVersion: null, version: 4 };
+const pack = (key: string, kind: number, name: string) => ({ key, version: 2, kind, name, description: `For ${name}.`, notes: ["Ask your accountant."], sources: ["Invented Act"], reviewedBy: null, accounts: [{ number: "1000", name: "Bank" }] });
+const packs = [pack("ghana", 0, "Ghana"), pack("pharmaceutical", 1, "Pharmaceutical manufacturer"), pack("trading", 1, "Trading company")];
+const readiness = { ready: false, checks: [2, 0, 1, 0, 2, 0, 2, 0, 2, 1].map((state, code) => ({ code, state, detail: `Detail ${code}` })) };
 const accounts = [{ id: "bank", number: "1000", name: "Main bank", type: 0, role: 0, isClosed: false, version: 3 }, { id: "equity", number: "3000", name: "Owner equity", type: 2, role: null, isClosed: false, version: 0 },
   { id: "old", number: "1999", name: "Old bank", type: 0, role: null, isClosed: true, version: 1 }];
 const rate = { id: "r1", baseCurrency: dollar, quoteCurrency: cedi, rate: 12.5, date: "2026-02-15", source: "Central bank", status: 0, createdById: other, createdBy: "Rate Clerk", decidedBy: null, decisionReason: null };
@@ -56,13 +61,16 @@ function open(address: string, permissions: string[], answers: Answers = {}) {
     if (path === "rates") return page([answers.rate ?? rate]);
     if (path === "entries") return page([answers.entry ?? entry]);
     if (path === "entries/e1") return Response.json(answers.entry ?? entry);
+    if (path === "packs") return Response.json(packs);
+    if (path === "readiness") return Response.json(readiness);
+    if (path.startsWith("packs/")) return Response.json({ added: [{ number: "1220", name: "Work in progress" }], skipped: [{ number: "1000", name: "Bank", reason: "1000 Main bank already has this use." }] });
     if (path === "members") return Response.json([{ userId: testUserId, name: "Ada Mensah", isMember: true }, { userId: other, name: "Kofi Example", isMember: false }]);
     if (path === "trial-balance") return Response.json({ currency: dollar, totalDebit: 20000, totalCredit: 20000, lines: [
       { accountId: "bank", number: "1000", name: "Main bank", type: 0, debit: 20000, credit: 0 }, { accountId: "equity", number: "3000", name: "Owner equity", type: 2, debit: 0, credit: 20000 }] });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ element: <PageSearchProvider><Outlet /></PageSearchProvider>, children: [
-    { path: "/finance-ledger", element: <CompaniesPage /> }, { path: "/finance-ledger/accounts", element: <AccountsPage /> }, { path: "/finance-ledger/rates", element: <RatesPage /> }, { path: "/finance-ledger/entries", element: <EntriesPage /> },
+    { path: "/finance-ledger", element: <CompaniesPage /> }, { path: "/finance-ledger/setup", element: <SetupPage /> }, { path: "/finance-ledger/accounts", element: <AccountsPage /> }, { path: "/finance-ledger/rates", element: <RatesPage /> }, { path: "/finance-ledger/entries", element: <EntriesPage /> },
     { path: "/finance-ledger/entries/new", element: <EntryFormPage /> }, { path: "/finance-ledger/entries/:id", element: <EntryDetailPage /> }, { path: "/finance-ledger/trial-balance", element: <TrialBalancePage /> }] }], { initialEntries: [`/finance-ledger${address}`] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return calls;
@@ -71,7 +79,7 @@ const writes = (calls: Call[]) => calls.filter((call) => call.method !== "GET");
 const click = async (name: string | RegExp) => { await userEvent.click(await screen.findByRole("button", { name })); };
 
 it("opens each page only with its own key", () => {
-  const keys = { "": [], "/accounts": [k.viewAccounts], "/rates": [k.viewRates], "/entries": [k.viewEntries], "/entries/e1": [k.viewEntries], "/entries/new": [k.viewAccounts, k.createEntry], "/trial-balance": [k.viewStatements] };
+  const keys = { "": [], "/setup": [], "/accounts": [k.viewAccounts], "/rates": [k.viewRates], "/entries": [k.viewEntries], "/entries/e1": [k.viewEntries], "/entries/new": [k.viewAccounts, k.createEntry], "/trial-balance": [k.viewStatements] };
   const everything = [...Object.values(k)];
   const can = (path: string, permissions: string[]) => { const rule = routeAccessRule(modules, `/finance-ledger${path}`); return rule !== null && canAccess(rule, { state: "authenticated", permissions: new Set(permissions), departmentType: null }); };
   for (const [path, own] of Object.entries(keys)) {
@@ -217,4 +225,50 @@ it("keeps ledger days and totals exact", () => {
   const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "" });
   expect(entryTotals([line("0", 0.1), line("0", 0.2), line("1", 0.3)], "usd")).toEqual({ debit: 0.3, credit: 0.3 });
   expect(entryTotals([line("0", 12, "ghs"), line("1", 1)], "usd")).toBeNull();
+});
+
+it("starts a company from packs and opens its setup", async () => {
+  const user = userEvent.setup();
+  const calls = open("", [k.createCompany]);
+  await click("New practice company"); await click("Create company");
+  expect(await screen.findByText("Choose a country, or no country pack")).toBeTruthy(); expect(writes(calls)).toEqual([]);
+  await user.type(screen.getByRole("textbox", { name: /Legal name/ }), "New Pharma");
+  for (const [field, option] of [[/Country/, "Ghana"], [/Kind of business/, "None, I will add the accounts"], [/Books kept in/, "US Dollar ($)"]] as const) {
+    await user.click(screen.getByRole("combobox", { name: field })); await user.click(await screen.findByRole("option", { name: option }));
+  }
+  await click("Create company");
+  await waitFor(() => expect(writes(calls)[0]).toMatchObject({ method: "POST", path: "companies", body: { legalName: "New Pharma", ledgerCurrencyId: "usd", kind: 0, countryPack: "ghana", industryPack: null } }));
+});
+
+it("shows what is missing and offers each step only with its key", async () => {
+  open("/setup?company=c1", []);
+  expect(await screen.findByText("4 missing")).toBeTruthy();
+  expect(screen.getAllByRole("img", { name: "Missing" })).toHaveLength(4);
+  for (const name of ["Edit", "Edit settings", "Country pack", "People with access"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  for (const name of ["Open accounts", "Open rates", "New entry"]) expect(screen.queryByRole("link", { name })).toBeNull();
+  cleanup(); open("/setup?company=c1", [k.editSettings]);
+  expect(await screen.findByRole("button", { name: "Edit settings" })).toBeTruthy(); expect(screen.getByRole("button", { name: "Country pack" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Industry pack" })).toBeNull(); expect(screen.queryByRole("button", { name: "People with access" })).toBeNull();
+  cleanup(); open("/setup?company=c1", [k.assignPeople, k.viewAccounts, k.viewRates]);
+  expect(await screen.findByRole("button", { name: "People with access" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Open accounts" }).getAttribute("href")).toBe("/finance-ledger/accounts?company=c1");
+  expect(screen.queryByRole("link", { name: "New entry" })).toBeNull(); expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+});
+
+it("saves settings against the version the person saw", async () => {
+  const user = userEvent.setup();
+  const calls = open("/setup?company=c1", [k.editSettings]);
+  await click("Edit"); await user.type(await screen.findByRole("textbox", { name: /Tax number/ }), "T-1");
+  await user.click(screen.getByRole("combobox", { name: /Tax currency/ })); await user.click(await screen.findByRole("option", { name: "Ghanaian Cedi (GH₵)" }));
+  await click("Save settings");
+  await waitFor(() => expect(writes(calls)).toEqual([{ method: "PUT", path: "settings", body: { legalName: "Practice Pharma", address: null, taxNumber: "T-1", invoiceCurrencyId: null, taxCurrencyId: "ghs", rateMaxAgeDays: 7, version: 4 } }]));
+});
+
+it("shows what a pack adds and leaves alone before applying it", async () => {
+  const calls = open("/setup?company=c1", [k.editSettings]);
+  await click("Country pack");
+  expect(await screen.findByText("Adds 1 account")).toBeTruthy(); expect(screen.getByText(/already has this use/)).toBeTruthy(); expect(screen.getByText(/Not checked by an adviser yet/)).toBeTruthy();
+  expect(writes(calls)).toEqual([]);
+  await click("Apply pack");
+  await waitFor(() => expect(writes(calls)).toEqual([{ method: "POST", path: "packs", body: { key: "ghana", packVersion: 2, version: 4 } }]));
 });

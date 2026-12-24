@@ -5,6 +5,7 @@ The books of each company: accounts, exchange rates, entries and the trial balan
 | Page | Route | Needs, beside `CanViewFinanceCompanies` |
 | --- | --- | --- |
 | Ledger companies | `/finance-ledger` | – |
+| Company setup | `/finance-ledger/setup` | – |
 | Ledger accounts | `/finance-ledger/accounts` | `CanViewFinanceAccounts` |
 | Exchange rates | `/finance-ledger/rates` | `CanViewFinanceRates` |
 | Ledger entries | `/finance-ledger/entries` and `/:id` | `CanViewFinanceEntries` |
@@ -18,3 +19,10 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
+
+## Company setup
+
+- A new practice company starts from a country pack and a kind of business, or from none, and opens its setup page.
+- The readiness list comes from the server. `lib/setup.ts` names each check, in the server's order, and the step that settles it. A step is offered only to people who hold the keys of what it opens.
+- Settings and packs need `CanEditFinanceCompanySettings`. A pack shows the accounts it adds and the ones it leaves before anything is sent; the request carries the versions the person saw, so a change by someone else is refused.
+- The choices that cannot change (currency, financial year, kind) are listed beside the settings.

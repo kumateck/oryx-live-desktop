@@ -251,6 +251,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.setup",
+        "label": "Company Setup",
+        "path": "/finance-ledger/setup",
+        "permissions": [
+          "CanViewFinanceCompanies"
+        ]
+      },
+      {
         "id": "finance-ledger.accounts",
         "label": "Ledger Accounts",
         "path": "/finance-ledger/accounts",
