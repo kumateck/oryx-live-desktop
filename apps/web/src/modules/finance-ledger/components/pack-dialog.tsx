@@ -11,7 +11,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useApplyLedgerPackMutation, useLedgerPackChangeQuery } from "../api/ledger-api";
 import { useLedgerPacks } from "../hooks/use-ledger-packs";
 import { factTypeLabel } from "../lib/facts";
-import { ledgerAudit, ledgerKeys, type LedgerCompany } from "../lib/ledger";
+import { groupLabel, ledgerAudit, ledgerKeys, type LedgerCompany } from "../lib/ledger";
 import { packChangeSchema, packKind, packOf, packReview, type PackKind, type SetupPack } from "../lib/setup";
 import { ProblemNote } from "./ledger-frame";
 
@@ -24,13 +24,15 @@ function PackDetail({ pack, change }: { pack: SetupPack; change: Change }) {
     <section aria-label="Accounts to add"><h3 className="font-medium">{change.added.length ? `Adds ${change.added.length} ${change.added.length === 1 ? "account" : "accounts"}` : "Adds no accounts"}</h3>
       <ul className="grid gap-x-4 sm:grid-cols-2">{change.added.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name}</li>)}</ul></section>
     {change.rulesAdded.length ? <section aria-label="Posting rules to add"><h3 className="font-medium">Adds {change.rulesAdded.length} posting {change.rulesAdded.length === 1 ? "rule" : "rules"}</h3><p className="text-muted-foreground">{change.rulesAdded.map(factTypeLabel).join(", ")}</p></section> : null}
+    {change.grouped.length ? <section aria-label="Accounts to place"><h3 className="font-medium">Gives {change.grouped.length} {change.grouped.length === 1 ? "account" : "accounts"} a place in the statements</h3>
+      <ul className="grid gap-x-4 sm:grid-cols-2">{change.grouped.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name}{item.group == null ? null : <span className="text-muted-foreground"> – {groupLabel(item.group)}</span>}</li>)}</ul></section> : null}
     {change.skipped.length ? <section aria-label="Accounts left as they are"><h3 className="font-medium">Leaves {change.skipped.length} as {change.skipped.length === 1 ? "it is" : "they are"}</h3>
       <ul>{change.skipped.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name} <span className="text-muted-foreground">– {item.reason}</span></li>)}</ul></section> : null}
     <p className="text-xs text-muted-foreground">Based on: {pack.sources.join("; ")}.</p>
   </div>;
 }
 
-/** Shows what a setup pack would add to this company, then adds it. Nothing the company already has is changed. */
+/** Shows what a setup pack would add to this company, then adds it. Of what the company already has, only accounts without a place in the statements get one. */
 export function PackDialog({ company, kind, onClose }: { company: LedgerCompany; kind: PackKind; onClose: () => void }) {
   const permission = usePermissionAction(ledgerKeys.editSettings);
   const { packs, loading, error } = useLedgerPacks();
@@ -42,7 +44,7 @@ export function PackDialog({ company, kind, onClose }: { company: LedgerCompany;
   const parsed = useMemo(() => query.currentData ? packChangeSchema.safeParse(query.currentData) : null, [query.currentData]);
   const change = parsed?.success && !query.isFetching ? parsed.data : null;
   const used = packOf(company, kind);
-  const nothing = Boolean(pack && change && !change.added.length && !change.rulesAdded.length && used.key === pack.key && used.version === pack.version);
+  const nothing = Boolean(pack && change && !change.added.length && !change.rulesAdded.length && !change.grouped.length && used.key === pack.key && used.version === pack.version);
   const name = kind === packKind.country ? "Country pack" : "Industry pack";
   const submit = async () => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
@@ -55,7 +57,7 @@ export function PackDialog({ company, kind, onClose }: { company: LedgerCompany;
   const problem = error ?? (query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "What the pack adds could not be read." : null);
   return <Dialog open onOpenChange={(open) => { if (!open && !applying.isLoading) onClose(); }}>
     <DialogContent className="sm:max-w-2xl">
-      <DialogHeader><DialogTitle>{name}</DialogTitle><DialogDescription>A pack only adds accounts and posting rules. It never changes one that {company.legalName} already has.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{name}</DialogTitle><DialogDescription>A pack adds accounts and posting rules, and gives accounts without a place in the statements their place. It changes nothing else that {company.legalName} already has.</DialogDescription></DialogHeader>
       <DialogBody className="space-y-3">
         <Select value={picked} onValueChange={(value) => { setPicked(value); setMessage(""); }} disabled={loading || applying.isLoading}>
           <SelectTrigger aria-label={name} className="w-full"><SelectValue placeholder={loading ? "Loading…" : "Choose a pack"} /></SelectTrigger>

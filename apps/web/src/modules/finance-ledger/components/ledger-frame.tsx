@@ -18,8 +18,8 @@ export function ProblemNote({ message, onRetry }: { message: string; onRetry?: (
 }
 
 /** The part every ledger page shares: which company's books are open, and that they are a preview. */
-export function LedgerFrame({ title, description, action, children }: { title: string; description: string; action?: (company: LedgerCompany) => ReactNode; children: (company: LedgerCompany) => ReactNode }) {
-  const state = useLedgerCompany();
+export function LedgerFrame({ title, description, action, keepView = false, children }: { title: string; description: string; action?: (company: LedgerCompany) => ReactNode; keepView?: boolean; children: (company: LedgerCompany) => ReactNode }) {
+  const state = useLedgerCompany(keepView);
   if (state.status === "loading") return <PageSkeleton />;
   const company = state.status === "ready" ? state.company : null;
   return <section className="page-fill">

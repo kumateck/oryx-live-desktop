@@ -10,5 +10,7 @@ export const entriesAccess = page(k.viewEntries);
 /** Preparing an entry means choosing accounts, so the form also reads the account list. */
 export const newEntryAccess = page(k.viewAccounts, k.createEntry);
 export const statementsAccess = page(k.viewStatements);
+/** The lines behind a figure are entries, so they need the entries key, not the statements key. */
+export const movementsAccess = page(k.viewEntries);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);
