@@ -13,9 +13,13 @@ import { usePartyOptions } from "../hooks/use-party-options";
 import { accountLabel, methodNumber, paymentMethods, type BankAccount, type BankLine } from "../lib/bank";
 import { dateText, ledgerAudit, ledgerKeys, localDay, type LedgerCompany } from "../lib/ledger";
 import { receiptFormSchema, transferFormSchema, type Receipt, type ReceiptFormValues, type TransferFormValues } from "../lib/payments";
+import { recordedSchema } from "../lib/payment-setup";
 import { ReturnDialog } from "./payment-result-dialogs";
 
 const today = () => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate()); };
+
+/** Says whether it is posted, or waits because the company asks for a second person. */
+const said = (data: { waits?: boolean } | undefined, posted: string) => { const read = recordedSchema.safeParse(data); toast.success(read.success && read.data.waits ? "Sent to another person for approval" : posted); };
 
 /** Money from a customer, typed in or taken from the bank line that shows it. It stays open for the customer until it is matched with invoices. */
 export function ReceiptDialog({ company, from, onClose }: { company: LedgerCompany; from?: { account: BankAccount; line: BankLine }; onClose: () => void }) {
@@ -37,9 +41,9 @@ export function ReceiptDialog({ company, from, onClose }: { company: LedgerCompa
     setMessage("");
     const result = await record({ ...ledgerAudit.receipts, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceReceiptRequest: { requestId, bankAccountId: values.bank.value, partyId: values.party.value, date: dateText(values.date), method, amount: values.amount, reference: values.reference, items: [], statementLineId: from?.line.id ?? null } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success("Money received recorded and posted"); onClose();
+    said(result.data, "Money received recorded and posted"); onClose();
   });
-  return <FormDialog wide allowed={permission.allowed} title="Money received" description="This posts to the ledger at once. Match it with the customer's invoices under Open items." form={form} fields={fields} submitLabel="Record" busy={recording.isLoading} message={message || bank.error || ""} onSubmit={(event) => void submit(event)} onClose={onClose} />;
+  return <FormDialog wide allowed={permission.allowed} title="Money received" description="It is posted at once, or after another person approves it when the company asks for that. Match it with the customer's invoices under Open items." form={form} fields={fields} submitLabel="Record" busy={recording.isLoading} message={message || bank.error || ""} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }
 
 export function ReturnedReceiptDialog({ company, receipt, onClose }: { company: LedgerCompany; receipt: Receipt; onClose: () => void }) {
@@ -67,7 +71,7 @@ export function TransferDialog({ company, onClose }: { company: LedgerCompany; o
     setMessage("");
     const result = await record({ ...ledgerAudit.transfers, companyId: company.id, domainEntitiesFinanceLedgerRecordFinanceBankTransferRequest: { requestId, fromId: values.from.value, toId: values.to.value, sentOn: dateText(values.sentOn), sentAmount: values.sentAmount, receivedOn: dateText(values.receivedOn), receivedAmount: values.receivedAmount, reference: values.reference || null } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
-    toast.success("Transfer recorded and posted"); onClose();
+    said(result.data, "Transfer recorded and posted"); onClose();
   });
-  return <FormDialog wide allowed={permission.allowed} title="Transfer between bank accounts" description="Record a transfer you already made at the bank. This posts to the ledger at once." form={form} fields={fields} submitLabel="Record" busy={recording.isLoading} message={message || bank.error || ""} onSubmit={(event) => void submit(event)} onClose={onClose} />;
+  return <FormDialog wide allowed={permission.allowed} title="Transfer between bank accounts" description="Record a transfer you already made at the bank. It is posted at once, or after another person approves it when the company asks for that." form={form} fields={fields} submitLabel="Record" busy={recording.isLoading} message={message || bank.error || ""} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }

@@ -15,8 +15,11 @@ afterEach(() => { cleanup(); forgetSession(); vi.restoreAllMocks(); });
 
 it("opens each page with its own key and never without it", () => {
   const can = (path: string, permissions: string[]) => { const rule = routeAccessRule(modules, path); return rule !== null && canAccess(rule, { state: "authenticated", permissions: new Set(permissions), departmentType: null }); };
-  for (const [path, keys] of [["bank-accounts", [k.viewBankAccounts]], ["bank-details", [k.viewBankDetails]], ["payments/new", [k.viewBankAccounts, k.createPayments]], ["payments/p1", [k.viewPayments]], ["receipts", [k.viewReceipts]], ["bank-transfers", [k.viewTransfers]], ["reconciliation", [k.viewBankAccounts, k.viewBank]], ["cash", [k.viewCash]]] as const) {
+  for (const [path, keys] of [["bank-accounts", [k.viewBankAccounts]], ["bank-details", [k.viewBankDetails]], ["payments/new", [k.viewBankAccounts, k.createPayments]], ["payments/p1", [k.viewPayments]], ["payment-settings", [k.viewPaymentSettings]], ["payment-files", [k.viewBankAccounts, k.viewFileSetups]], ["reconciliation", [k.viewBankAccounts, k.viewBank]], ["cash", [k.viewCash]]] as const) {
     expect(can(`/finance-ledger/${path}`, [k.viewCompanies, ...keys])).toBe(true); for (const key of [k.viewCompanies, ...keys]) expect(can(`/finance-ledger/${path}`, without(key))).toBe(false);
+  }
+  for (const [path, keys] of [["receipts", [k.viewReceipts, k.viewWaitingReceipts]], ["bank-transfers", [k.viewTransfers, k.viewWaitingTransfers]]] as const) {
+    for (const key of keys) expect(can(`/finance-ledger/${path}`, [k.viewCompanies, key])).toBe(true); expect(can(`/finance-ledger/${path}`, all.filter((key) => !keys.some((item) => item === key)))).toBe(false);
   }
   for (const key of [k.viewPayments, k.viewHolds]) expect(can("/finance-ledger/payments", [k.viewCompanies, key])).toBe(true);
   expect(can("/finance-ledger/payments", all.filter((key) => key !== k.viewPayments && key !== k.viewHolds))).toBe(false);

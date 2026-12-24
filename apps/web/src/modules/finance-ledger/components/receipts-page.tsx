@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Plus, Undo2 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { TableMenu } from "@/shared/actions";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -14,8 +14,10 @@ import { methodLabel } from "../lib/bank";
 import { decision, entryPath, ledgerAudit, ledgerDate, ledgerKeys, type LedgerCompany } from "../lib/ledger";
 import { receiptSchema, type Receipt } from "../lib/payments";
 import { LedgerFrame, StatusBadge } from "./ledger-frame";
+import { WaitingReceipts } from "./money-requests";
 import { PagedTable, rightCell, rightHead, twoLines } from "./paged-table";
 import { ReceiptDialog, ReturnedReceiptDialog } from "./receipt-dialogs";
+import { ViewButtons } from "./view-buttons";
 
 const column = dataTableColumns<Receipt>();
 
@@ -36,10 +38,16 @@ function ReceiptsTable({ company }: { company: LedgerCompany }) {
     {returning ? <ReturnedReceiptDialog company={company} receipt={returning} onClose={() => setReturning(null)} /> : null}</>;
 }
 
+const views = [{ view: "received", label: "Received", key: ledgerKeys.viewReceipts }, { view: "waiting", label: "For a second person", key: ledgerKeys.viewWaitingReceipts }] as const;
+function Receipts({ company }: { company: LedgerCompany }) {
+  const { has } = useAccess(); const [params] = useSearchParams(); const allowed = views.filter((item) => has(item.key)); const view = allowed.find((item) => item.view === params.get("view")) ?? allowed[0]; if (!view) return null;
+  return <>{allowed.length > 1 ? <ViewButtons label="Show" views={allowed} current={view.view} /> : null}{view.view === "waiting" ? <WaitingReceipts company={company} /> : <ReceiptsTable company={company} />}</>;
+}
+
 export function ReceiptsPage() {
   const [adding, setAdding] = useState(false); const { can } = useAccess(); const accounts = can(bankAccountsAccess);
-  return <LedgerFrame title="Money received" description="What customers paid into the company's bank accounts. Match it with their invoices under Open items."
+  return <LedgerFrame title="Money received" description="What customers paid into the company's bank accounts. Match it with their invoices under Open items." keepView
     action={() => accounts ? <PermissionGuard require={ledgerKeys.recordReceipt}><Button size="sm" onClick={() => setAdding(true)}><Plus />Money received</Button></PermissionGuard> : null}>
-    {(company) => <><ReceiptsTable key={company.id} company={company} />{adding ? <ReceiptDialog company={company} onClose={() => setAdding(false)} /> : null}</>}
+    {(company) => <><Receipts key={company.id} company={company} />{adding ? <ReceiptDialog company={company} onClose={() => setAdding(false)} /> : null}</>}
   </LedgerFrame>;
 }

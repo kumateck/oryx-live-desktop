@@ -313,7 +313,8 @@ export const navigationCatalog = [
         "label": "Money Received",
         "path": "/finance-ledger/receipts",
         "permissions": [
-          "CanViewFinanceReceipts"
+          "CanViewFinanceReceipts",
+          "CanViewWaitingFinanceReceipts"
         ]
       },
       {
@@ -321,7 +322,8 @@ export const navigationCatalog = [
         "label": "Bank Transfers",
         "path": "/finance-ledger/bank-transfers",
         "permissions": [
-          "CanViewFinanceBankTransfers"
+          "CanViewFinanceBankTransfers",
+          "CanViewWaitingFinanceBankTransfers"
         ]
       },
       {
@@ -354,6 +356,22 @@ export const navigationCatalog = [
         "path": "/finance-ledger/bank-details",
         "permissions": [
           "CanViewFinancePartyBankDetails"
+        ]
+      },
+      {
+        "id": "finance-ledger.payment-files",
+        "label": "Payment Files",
+        "path": "/finance-ledger/payment-files",
+        "permissions": [
+          "CanViewFinancePaymentFileSetups"
+        ]
+      },
+      {
+        "id": "finance-ledger.payment-settings",
+        "label": "Payment Settings",
+        "path": "/finance-ledger/payment-settings",
+        "permissions": [
+          "CanViewFinancePaymentSettings"
         ]
       },
       {

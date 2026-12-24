@@ -46,13 +46,13 @@ export function ApproveRunDialog({ company, run, onClose }: DialogProps) {
 /** Makes the file for the bank once. The person gives it to the bank; ORYX has no connection to one. */
 export function PaymentFileDialog({ company, run, onClose }: DialogProps) {
   const permission = usePermissionAction(ledgerKeys.exportPaymentFile); const [make, making] = useMakePaymentFileMutation(); const [message, setMessage] = useState("");
-  const again = run.fileFormat !== null; const known = fileFormats.find((item) => item.value === String(run.fileFormat));
+  const again = run.fileFormat !== null; const known = fileFormats.find((item) => item.value === String(run.fileFormat ?? run.accountFileFormat));
   const form = useForm<FormatFormValues>({ resolver: zodResolver(formatFormSchema), defaultValues: { format: known ?? null } });
-  const fields: WizardField<FormatFormValues>[] = again ? [{ type: InputTypes.LABEL, id: "format", label: "Format", text: known?.label ?? "Other" }] : [{ type: InputTypes.SELECT, name: "format", label: "Format", mode: "single", source: "sync", options: fileFormats, required: true, placeholder: "What your bank reads" }];
+  const fields: WizardField<FormatFormValues>[] = known ? [{ type: InputTypes.LABEL, id: "format", label: "Format", text: again ? known.label : `${known.value === "0" ? "CSV" : "ISO 20022 (pain.001)"}, as this bank account is set up` }] : [{ type: InputTypes.SELECT, name: "format", label: "Format", mode: "single", source: "sync", options: fileFormats, required: true, placeholder: "What your bank reads" }];
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     setMessage("");
-    const result = await make({ ...ledgerAudit.payments, companyId: company.id, id: run.id, domainEntitiesFinanceLedgerMakeFinancePaymentFileRequest: { format: values.format?.value === "0" ? 0 : 1 } });
+    const result = await make({ ...ledgerAudit.payments, companyId: company.id, id: run.id, domainEntitiesFinanceLedgerMakeFinancePaymentFileRequest: known ? {} : { format: values.format?.value === "0" ? 0 : 1 } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     const file = paymentFileSchema.safeParse(result.data); if (!file.success) { setMessage("The file could not be read. Download it again."); return; }
     saveTextFile(file.data.fileName, file.data.content); toast.success("Payment file saved"); onClose();

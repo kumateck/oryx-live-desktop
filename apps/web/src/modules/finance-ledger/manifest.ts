@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, bankAccountsAccess, bankDetailsAccess, cashAccess, companiesAccess, entriesAccess, factsAccess, movementsAccess, newEntryAccess, newPaymentsAccess, openItemsAccess, partiesAccess, paymentRunAccess, paymentsAccess, productionRatesAccess, ratesAccess, receiptsAccess, reconciliationAccess, rulesAccess, statementsAccess, stockValueAccess, transfersAccess } from "./lib/access";
+import { accountsAccess, bankAccountsAccess, bankDetailsAccess, cashAccess, companiesAccess, entriesAccess, factsAccess, movementsAccess, newEntryAccess, newPaymentsAccess, openItemsAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentSettingsAccess, paymentsAccess, productionRatesAccess, ratesAccess, receiptsAccess, reconciliationAccess, rulesAccess, statementsAccess, stockValueAccess, transfersAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, payments and the bank, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -18,6 +18,8 @@ export const manifest = {
     { pattern: "/finance-ledger/production-rates", access: productionRatesAccess },
     { pattern: "/finance-ledger/bank-accounts", access: bankAccountsAccess },
     { pattern: "/finance-ledger/bank-details", access: bankDetailsAccess },
+    { pattern: "/finance-ledger/payment-settings", access: paymentSettingsAccess },
+    { pattern: "/finance-ledger/payment-files", access: paymentFilesAccess },
     { pattern: "/finance-ledger/payments", access: paymentsAccess },
     { pattern: "/finance-ledger/payments/new", access: newPaymentsAccess },
     { pattern: "/finance-ledger/payments/:id", access: paymentRunAccess },

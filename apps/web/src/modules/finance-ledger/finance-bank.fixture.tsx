@@ -8,8 +8,10 @@ import { rememberSession, stubBackend } from "@/test/backend";
 import { BankAccountsPage } from "./components/bank-accounts-page";
 import { BankDetailsPage } from "./components/bank-details-page";
 import { CashPage } from "./components/cash-page";
+import { PaymentFilesPage } from "./components/payment-files-page";
 import { PaymentFormPage } from "./components/payment-form-page";
 import { PaymentRunPage } from "./components/payment-run-page";
+import { PaymentSettingsPage } from "./components/payment-settings-page";
 import { PaymentsPage } from "./components/payments-page";
 import { ReceiptsPage } from "./components/receipts-page";
 import { ReconciliationPage } from "./components/reconciliation-page";
@@ -29,7 +31,7 @@ export const account = { id: "a1", name: "Main account", bankName: "Example Bank
 export const detail = { id: "d1", partyId: "s1", party: "Example Chemicals", method: 0, currency: dollar, bankName: "Example Bank", branch: null, swift: null, accountName: "Example Chemicals Ltd", maskedNumber: "••••4455", evidence: "Signed letter", calledPerson: null, calledOn: null, status: 0, createdById: "someone", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", decidedBy: null, decidedAt: null, decisionReason: null, endedAt: null, endReason: null, usableFrom: null, warnings: [] as string[] };
 export const choice: PayableChoice = { id: "i1", partyId: "s1", party: "Example Chemicals", accountName: "Suppliers", entryId: "e1", document: "INV-1", description: "Bill INV-1", date: "2026-11-01", dueDate: "2026-12-01", daysLate: 3, currency: dollar, open: 300, inPayments: 0, available: 300, holdId: null, holdReason: null, notMatched: 0, claims: 0, blocked: null };
 export const payment = { id: "y1", number: "PAY000001-01", partyId: "s1", party: "Example Chemicals", currency: dollar, amount: 300, paidTo: "Example Bank, ••••4455", warning: null as string | null, status: 0, bankReference: null, paidOn: null, bankAmount: null, paidBy: null, paidEntryId: null, endReason: null, endedBy: null, returnedOn: null, returnedEntryId: null, items: [{ id: "i1", document: "INV-1", description: "Bill INV-1", dueDate: "2026-12-01", amount: 300 }] };
-export const run = { id: "p1", number: 1, bankAccount: "Main account", bankAccountId: "a1", bankCurrency: dollar, payDate: "2026-12-02", method: 0, status: 0, payments: 1, unfinished: 1, totals: [{ currency: dollar, amount: 300 }], createdById: "someone", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", decidedBy: null, decidedAt: null, decisionReason: null, fileFormat: null as number | null, fileHash: null as string | null, fileMadeAt: null as string | null, fileMadeBy: null, lines: [payment] };
+export const run = { id: "p1", number: 1, bankAccount: "Main account", bankAccountId: "a1", bankCurrency: dollar, payDate: "2026-12-02", method: 0, status: 0, payments: 1, unfinished: 1, totals: [{ currency: dollar, amount: 300 }], createdById: "someone", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", decidedBy: null, decidedAt: null, decisionReason: null, fileFormat: null as number | null, accountFileFormat: null as number | null, fileHash: null as string | null, fileMadeAt: null as string | null, fileMadeBy: null, lines: [payment] };
 const hold = { id: "h1", partyId: "s1", party: "Example Chemicals", document: null, isWholeSupplier: true, reason: "Quality claim open", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", releasedBy: null, releasedAt: null, releaseReason: null };
 export const receipt = { id: "r1", date: "2026-12-01", partyId: "u1", party: "Example Hospital", bankAccount: "Main account", currency: dollar, method: 0, amount: 750, reference: "TT-88", entryId: "e7", entryNumber: 7, createdBy: "Kofi", returnedOn: null, returnReason: null };
 const transfer = { id: "t1", from: "Main account", to: "Savings", sentOn: "2026-12-01", sentAmount: 100, sentCurrency: dollar, receivedOn: "2026-12-02", receivedAmount: 100, receivedCurrency: dollar, reference: "MOVE", sentEntryId: "e8", receivedEntryId: "e9", createdBy: "Kofi" };
@@ -44,8 +46,14 @@ const week = (start: string, closing: number) => ({ start, in: 100, outInPayment
 const cash = { asOf: "2026-12-02", accounts: [{ id: "a1", name: "Main account", currency: dollar, ledgerBalance: 700, statementBalance: 995, statementDate: "2026-12-02", paymentsUnderWay: 300, available: 400, reconciledTo: "2026-11-30" }], currencies: [{ currency: dollar, balance: 700, notMatchedFromCustomers: 25, notMatchedWithSuppliers: 0, lateFromCustomers: 50, lateToSuppliers: 0, laterIn: 0, laterOut: 0, weeks: [week("2026-11-30", 500), week("2026-12-07", -40)] }] };
 export const preview = { format: 0, headings: ["Date", "Text", "Amount", "Balance"], columns: { date: 1, description: 2, reference: null, amount: 3, moneyIn: null, moneyOut: null, balance: 4, dateFormat: "yyyy-MM-dd", decimalComma: false }, problem: null as string | null, fromDate: "2026-12-01", toDate: "2026-12-02", opening: 1000, closing: 995, newLines: 1, knownLines: 2, lines: [{ ...line, amount: -5, description: "MONTHLY FEE" }] };
 
+const asked = { status: 0, isInUse: false, createdById: "someone", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", decidedBy: null, decidedAt: null, decisionReason: null };
+export const settings = { newBankDetailDays: 3, newBankDetailWarningDays: 30, rateDifferencePercent: 20, matchDaysBefore: 120, matchDaysAfter: 7, forecastWeeks: 13, reconciledWithinDays: 45, receiptsNeedApproval: false, transfersNeedApproval: false, approverMayConfirm: true };
+export const newSettings = { ...asked, id: "v1", ...settings, newBankDetailDays: 7, receiptsNeedApproval: true, before: settings };
+export const fileSetup = { ...asked, id: "f1", format: 0, columns: [{ field: 7, heading: "Beneficiary account" }, { field: 9, heading: "Sum" }], separator: ";", dateFormat: "dd/MM/yyyy", hasHeadings: true, messageVersion: null as string | null, example: "Beneficiary account;Sum\r\n0012345678;1250.00\r\n" };
+export const moneyRequest = { id: "w1", date: "2026-12-01", party: "Example Hospital" as string | null, bankAccount: "Main account", currency: dollar, amount: 750, toBankAccount: null as string | null, toCurrency: null as object | null, receivedAmount: null as number | null, reference: "TT-90", status: 0, createdById: "someone", createdBy: "Kofi", createdAt: "2026-12-01T09:00:00Z", decidedBy: null, decidedAt: null, decisionReason: null };
+
 interface Call { method: string; path: string; query: Record<string, string>; body: object | null }
-interface Answers { refuse?: string; accounts?: object[]; details?: object[]; run?: object; same?: boolean; suggestions?: object[]; report?: object; agreements?: object[]; preview?: object }
+interface Answers { refuse?: string; accounts?: object[]; details?: object[]; run?: object; same?: boolean; suggestions?: object[]; report?: object; agreements?: object[]; preview?: object; settings?: object; fileSetups?: object[]; waits?: boolean; waiting?: object[] }
 export function open(address: string, permissions: string[], answers: Answers = {}) {
   const backend = stubBackend({ permissions: [k.viewCompanies, ...permissions] }); const session = backend.fetcher.getMockImplementation();
   rememberSession(); const calls: Call[] = []; const page = (data: object[]) => Response.json({ data, pageIndex: 1, pageCount: 1, totalRecordCount: data.length });
@@ -56,6 +64,7 @@ export function open(address: string, permissions: string[], answers: Answers = 
     receipts: () => page([receipt]), "bank-transfers": () => page([transfer]), "bank-accounts/a1/lines": () => page(answers.suggestions ?? suggestions), "bank-accounts/a1/ledger-lines": () => page([other, { ...other, id: "g3", entryNumber: 13, description: "Deposit two", amount: 60 }]),
     "bank-accounts/a1/matches": () => page([{ id: "m1", kind: 1, why: "Same amount", amount: -300, createdBy: "Kofi", createdAt: "2026-12-02T09:00:00Z", undoneBy: null, undoneAt: null, undoReason: null, statementLines: [line], ledgerLines: [book] }]), "bank-accounts/a1/statements": () => page([]),
     "bank-accounts/a1/report": () => Response.json(answers.report ?? report), "bank-accounts/a1/reconciliations": () => page(answers.agreements ?? [agreement]), "bank-reconciliations/k1/report": () => Response.json(report), "cash-position": () => Response.json(cash),
+    "payment-settings": () => Response.json(answers.settings ?? { ...settings, versions: [newSettings] }), "bank-accounts/a1/file-setups": () => Response.json(answers.fileSetups ?? [fileSetup]), "waiting-receipts": () => page(answers.waiting ?? [moneyRequest]), "waiting-bank-transfers": () => page(answers.waiting ?? [{ ...moneyRequest, party: null, toBankAccount: "Savings", toCurrency: dollar, receivedAmount: 750 }]),
   };
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
@@ -64,9 +73,10 @@ export function open(address: string, permissions: string[], answers: Answers = 
     if (input.method === "GET") return reads[path]?.() ?? new Response(null, { status: 404 });
     if (answers.refuse) return Response.json({ errors: [{ code: "FinanceLedger.Refused", description: answers.refuse }] }, { status: 409 });
     if (path.endsWith("/bank-file")) return Response.json({ fileName: "PAY000001.csv", content: "Zahlung é\r\n", hash: "ab" }); if (path.endsWith("/bank-file/check")) return Response.json({ same: answers.same ?? true }); if (path.endsWith("/preview")) return Response.json(answers.preview ?? preview);
+    if (path === "receipts" || path === "bank-transfers") return Response.json({ id: "new1", waits: answers.waits ?? false });
     return Response.json("new1");
   });
-  const pages = { "bank-accounts": <BankAccountsPage />, "bank-details": <BankDetailsPage />, payments: <PaymentsPage />, "payments/new": <PaymentFormPage />, "payments/:id": <PaymentRunPage />, receipts: <ReceiptsPage />, "bank-transfers": <TransfersPage />, reconciliation: <ReconciliationPage />, cash: <CashPage /> };
+  const pages = { "bank-accounts": <BankAccountsPage />, "bank-details": <BankDetailsPage />, "payment-settings": <PaymentSettingsPage />, "payment-files": <PaymentFilesPage />, payments: <PaymentsPage />, "payments/new": <PaymentFormPage />, "payments/:id": <PaymentRunPage />, receipts: <ReceiptsPage />, "bank-transfers": <TransfersPage />, reconciliation: <ReconciliationPage />, cash: <CashPage /> };
   const router = createMemoryRouter([{ element: <PageSearchProvider><Outlet /></PageSearchProvider>, children: Object.entries(pages).map(([path, element]) => ({ path: `/finance-ledger/${path}`, element })) }], { initialEntries: [`/finance-ledger${address}`] });
   render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
   return { calls, router, writes: () => calls.filter((call) => call.method !== "GET"), last: (path: string) => calls.filter((call) => call.path === path).at(-1) };

@@ -24,8 +24,11 @@ export const paymentsAccess: AccessRule = { kind: "all", permissions: [k.viewCom
 export const paymentRunAccess = page(k.viewPayments);
 /** Preparing payments and agreeing with the bank both start from the list of bank accounts. */
 export const newPaymentsAccess = page(k.viewBankAccounts, k.createPayments);
-export const receiptsAccess = page(k.viewReceipts);
-export const transfersAccess = page(k.viewTransfers);
+/** What is posted and what waits for a second person are two views with a key each, so either one opens the page. */
+export const receiptsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceipts, k.viewWaitingReceipts] };
+export const transfersAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewTransfers, k.viewWaitingTransfers] };
+export const paymentSettingsAccess = page(k.viewPaymentSettings);
+export const paymentFilesAccess = page(k.viewBankAccounts, k.viewFileSetups);
 export const reconciliationAccess = page(k.viewBankAccounts, k.viewBank);
 export const cashAccess = page(k.viewCash);
 export const factsAccess = page(k.viewFacts);

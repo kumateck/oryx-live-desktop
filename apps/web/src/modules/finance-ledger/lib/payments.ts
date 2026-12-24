@@ -22,7 +22,7 @@ const item = z.object({ id: z.string(), document: text, description: z.string(),
 const payment = z.object({ id: z.string(), number: z.string(), partyId: z.string(), party: z.string(), currency, amount: z.number(), paidTo: text, warning: text, status: z.number(), bankReference: text, paidOn: text, bankAmount: maybeNumber, paidBy: text, paidEntryId: text,
   endReason: text, endedBy: text, returnedOn: text, returnedEntryId: text, items: item.array() });
 export type Payment = z.infer<typeof payment>;
-export const runSchema = runSummarySchema.extend({ bankAccountId: z.string(), bankCurrency: currency, decidedBy: text, decidedAt: text, decisionReason: text, fileFormat: maybeNumber, fileHash: text, fileMadeAt: text, fileMadeBy: text, lines: payment.array() });
+export const runSchema = runSummarySchema.extend({ bankAccountId: z.string(), bankCurrency: currency, decidedBy: text, decidedAt: text, decisionReason: text, fileFormat: maybeNumber, accountFileFormat: maybeNumber, fileHash: text, fileMadeAt: text, fileMadeBy: text, lines: payment.array() });
 export type PaymentRun = z.infer<typeof runSchema>;
 export const runName = (run: { number: number }) => `PAY${String(run.number).padStart(6, "0")}`;
 export const runStatusLabel = (run: Pick<PaymentRunSummary, "status" | "unfinished">) => run.status === decision.waiting ? "Awaiting approval" : run.status === decision.rejected ? "Rejected" : run.unfinished ? "Approved" : "Finished";

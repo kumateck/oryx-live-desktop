@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Eye, Plus, Settings2, ThumbsDown, ThumbsUp, XCircle } from "lucide-react";
-import { Link } from "react-router";
+import { Eye, FileCog, Plus, Settings2, ThumbsDown, ThumbsUp, XCircle } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { TableMenu } from "@/shared/actions";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -12,6 +12,7 @@ import { useBankAccounts } from "../hooks/use-bank-accounts";
 import { reconciliationAccess } from "../lib/access";
 import { askedBy, bankAccountState, inUse, needsDecision, reconciliationPath, type BankAccount } from "../lib/bank";
 import { currencyName, decision, ledgerKeys, type LedgerCompany } from "../lib/ledger";
+import { paymentFilesPath } from "../lib/payment-setup";
 import { BankAccountDialog, BankAccountStepDialog, type BankAccountStep } from "./bank-account-dialogs";
 import { FullNumberDialog } from "./full-number-dialog";
 import { LedgerFrame, StatusBadge } from "./ledger-frame";
@@ -21,7 +22,7 @@ const column = dataTableColumns<BankAccount>();
 const badge = (account: BankAccount) => account.isClosed || needsDecision(account) ? decision.waiting : account.status;
 
 function AccountsTable({ company }: { company: LedgerCompany }) {
-  const me = useCurrentUser(); const { can } = useAccess(); const reconcile = can(reconciliationAccess);
+  const navigate = useNavigate(); const me = useCurrentUser(); const { can } = useAccess(); const reconcile = can(reconciliationAccess);
   const bank = useBankAccounts(company);
   const [step, setStep] = useState<{ account: BankAccount; step: BankAccountStep | "number" } | null>(null);
   const columns = useMemo(() => column.columns([
@@ -37,10 +38,11 @@ function AccountsTable({ company }: { company: LedgerCompany }) {
         ...(askedBy(account) === me?.id ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveBankAccount, onSelect: () => setStep({ account, step: "approve" }) }]),
         { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: ledgerKeys.rejectBankAccount, onSelect: () => setStep({ account, step: "reject" }) }] : []),
       ...(inUse(account) ? [{ id: "limits", label: "Change the limits", icon: Settings2, require: ledgerKeys.editBankLimits, onSelect: () => setStep({ account, step: "limits" }) }] : []),
+      ...(account.status === decision.approved ? [{ id: "file", label: "Payment file", icon: FileCog, require: ledgerKeys.viewFileSetups, onSelect: () => void navigate(paymentFilesPath(company, account.id)) }] : []),
       { id: "number", label: "Show the account number", icon: Eye, require: ledgerKeys.viewBankNumbers, onSelect: () => setStep({ account, step: "number" }) },
       ...(inUse(account) ? [{ id: "close", label: "Close", icon: XCircle, destructive: true, require: ledgerKeys.closeBankAccount, onSelect: () => setStep({ account, step: "close" }) }] : []),
     ]} /> }),
-  ]), [company, me?.id, reconcile]);
+  ]), [company, me?.id, navigate, reconcile]);
   const close = () => setStep(null);
   return <><ClientDataTable label="Bank accounts" columns={columns} rows={bank.accounts} getRowId={(row) => row.id} loading={bank.loading} refreshing={bank.refreshing} error={bank.error} onRetry={bank.retry} emptyTitle="No bank accounts yet" emptyDescription="Payments, receipts and statements need one." />
     {step?.step === "number" ? <FullNumberDialog company={company} of="account" id={step.account.id} name={step.account.name} onClose={close} /> : step ? <BankAccountStepDialog company={company} account={step.account} step={step.step} onClose={close} /> : null}</>;

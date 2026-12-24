@@ -63,7 +63,7 @@ function LimitsDialog({ company, account, onClose }: { company: LedgerCompany; a
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("New limits sent for approval"); onClose();
   });
-  return <FormDialog allowed={permission.allowed} title={`Limits of ${account.name}`} description="The limits of now stay until another person approves the new ones." form={form} fields={limitFields} submitLabel="Send for approval" busy={asking.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
+  return <FormDialog allowed={permission.allowed} title={`Limits of ${account.name}`} description="The current limits stay until another person approves the new ones." form={form} fields={limitFields} submitLabel="Send for approval" busy={asking.isLoading} message={message} onSubmit={(event) => void submit(event)} onClose={onClose} />;
 }
 
 export type BankAccountStep = "approve" | "reject" | "limits" | "close";
@@ -75,7 +75,7 @@ export function BankAccountStepDialog({ company, account, step, onClose }: { com
   if (step === "approve") return <ConfirmActionDialog title={limits ? "Approve the new limits?" : "Approve this bank account?"} description={limits ? `${account.name}: ${money(account.newPaymentLimit)} in one payment and ${money(account.newDailyLimit)} in one day, instead of ${money(account.paymentLimit)} and ${money(account.dailyLimit)}.`
     : `${account.name} at ${account.bankName}, ${account.maskedNumber}. At most ${money(account.paymentLimit)} in one payment and ${money(account.dailyLimit)} in one day.`} confirmLabel="Approve" busyLabel="Approving…" destructive={false} require={ledgerKeys.approveBankAccount} onClose={onClose}
     onConfirm={async () => { const result = await approve(base); if ("error" in result) return apiErrorMessage(result.error); toast.success(limits ? "New limits approved" : "Bank account approved"); return null; }} />;
-  if (step === "reject") return <ReasonDialog title={limits ? "Reject the new limits?" : "Reject this bank account?"} description={limits ? "The limits of now stay." : "It cannot be used. A corrected one can be entered."} label="Reason" confirmLabel="Reject" busyLabel="Rejecting…" maxLength={500} require={ledgerKeys.rejectBankAccount} onClose={onClose}
+  if (step === "reject") return <ReasonDialog title={limits ? "Reject the new limits?" : "Reject this bank account?"} description={limits ? "The current limits stay." : "It cannot be used. A corrected one can be entered."} label="Reason" confirmLabel="Reject" busyLabel="Rejecting…" maxLength={500} require={ledgerKeys.rejectBankAccount} onClose={onClose}
     onConfirm={async (reason) => { const result = await reject({ ...base, domainEntitiesFinanceLedgerFinanceDecisionRequest: { reason } }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Rejected"); return null; }} />;
   return <ReasonDialog title={`Close ${account.name}?`} description="No new payment, receipt or transfer can use it. Its history stays. Payments under way must be finished first." label="Reason" confirmLabel="Close account" busyLabel="Closing…" maxLength={500} require={ledgerKeys.closeBankAccount} onClose={onClose}
     onConfirm={async (reason) => { const result = await close({ ...base, domainEntitiesFinanceLedgerFinanceVersionRequest: { version: account.version, reason } }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Bank account closed"); return null; }} />;
