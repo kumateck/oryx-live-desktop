@@ -14,6 +14,7 @@ import { productsApi } from "@/shared/api/generated/products";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import type { PermissionRequirement } from "@/shared/auth/access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { DetailItem } from "@/shared/detail/detail-list";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectLoader } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
@@ -162,12 +163,12 @@ export function RequirementDialog({ onClose }: { onClose: () => void }) {
 }
 
 const ardCreate = { raw: "CanCreateRawMaterialArd", packaging: "CanCreatePackagingMaterialArd", product: "CanCreateProductArd" } as const;
-const microbialSchema = z.object({ subject: pick, stp: pick, form: pick, specNumber: z.string({ message: "Enter the specification number." }).trim().min(1, "Enter the specification number."), description: z.string().nullish() });
+const microbialSchema = z.object({ subject: pick, stp: pick, form: pick, description: z.string().nullish() });
 type MicrobialValues = z.input<typeof microbialSchema>;
 /** The separate microbial worksheet of a material or finished product, and the rows it adds to the combined certificate. */
 export function MicrobialArdDialog({ onClose }: { onClose: () => void }) {
   const [create] = routinesApi.useCreateMicrobialArdMutation();
-  const form = useForm<MicrobialValues>({ resolver: zodResolver(microbialSchema), defaultValues: { subject: subjects[0], stp: null, form: null, specNumber: "", description: "" } });
+  const form = useForm<MicrobialValues>({ resolver: zodResolver(microbialSchema), defaultValues: { subject: subjects[0], stp: null, form: null, description: "" } });
   const subject = subjectOf(useWatch({ control: form.control, name: "subject" })?.value);
   const chosen = useWatch({ control: form.control, name: "form" });
   void form.formState.errors;
@@ -178,6 +179,7 @@ export function MicrobialArdDialog({ onClose }: { onClose: () => void }) {
   const [loadProductSpecs] = analyticalApi.useLazyGetApiV1ProductSpecificationsProductByIdQuery();
   // The specification's microbial template, when it names one: the server requires the ARD to use it.
   const [slot, setSlot] = useState<MicrobialSlot | "loading" | null>(null);
+  const [specNumber, setSpecNumber] = useState<string | null>(null);
   const [loadMaterialStps] = analyticalApi.useLazyGetApiV1MaterialStpsQuery();
   const [loadProductStps] = analyticalApi.useLazyGetApiV1ProductStpsQuery();
   const [owners] = useState(() => new Map<string, string>());
@@ -195,16 +197,19 @@ export function MicrobialArdDialog({ onClose }: { onClose: () => void }) {
   }, [subject, loadMaterialStps, loadProductStps, owners]);
   const ownerId = stp?.value ? owners.get(stp.value) ?? null : null;
   useEffect(() => {
+    setSpecNumber(null);
     if (!ownerId) { setSlot(null); return; }
     let current = true;
     setSlot("loading");
     const lookup = subject === "product"
-      ? loadProductSpecs({ ...setupAudit, id: ownerId }).unwrap().then((specs) => microbialSlotOf(specs.find((spec) => spec.testStage === 2) ?? null))
-      : loadMaterialSpec({ ...setupAudit, materialId: ownerId }).unwrap().then((spec) => microbialSlotOf(spec));
-    void lookup.catch(() => null).then((found) => {
+      ? loadProductSpecs({ ...setupAudit, id: ownerId }).unwrap().then((specs) => specs.find((spec) => spec.testStage === 2) ?? null)
+      : loadMaterialSpec({ ...setupAudit, materialId: ownerId }).unwrap();
+    void lookup.catch(() => null).then((spec) => {
       if (!current) return;
+      const found = microbialSlotOf(spec);
       setSlot(found);
-      if (found) { form.setValue("form", { value: found.form.id, label: found.form.name }, { shouldValidate: true }); if (found.specNumber) form.setValue("specNumber", found.specNumber, { shouldValidate: true }); }
+      setSpecNumber(spec?.specificationNumber?.trim() || null);
+      if (found) form.setValue("form", { value: found.form.id, label: found.form.name }, { shouldValidate: true });
     });
     return () => { current = false; };
   }, [ownerId, subject, loadMaterialSpec, loadProductSpecs, form]);
@@ -218,7 +223,6 @@ export function MicrobialArdDialog({ onClose }: { onClose: () => void }) {
     { type: InputTypes.SELECT, mode: "single", source: "async", name: "stp", label: "Standard test procedure", required: true, loadOptions: loadStps, placeholder: "Choose the STP", searchPlaceholder: "Search STPs" },
     { type: InputTypes.SELECT, mode: "single", source: "async", name: "form", label: "Microbial worksheet", required: true, loadOptions: loadTemplates, placeholder: "Choose a template", searchPlaceholder: "Search templates",
       disabled: fixed, description: fixed ? "The microbial template named on the specification." : "Choose a template; a specification with a microbial template fills this in." },
-    { type: InputTypes.TEXT, name: "specNumber", label: "Specification number", required: true, disabled: fixed },
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 2, className: "md:col-span-2" },
   ] as const satisfies readonly WizardField<MicrobialValues>[], [loadStps, loadTemplates, fixed]);
   const submit = form.handleSubmit(async (values) => {
@@ -228,13 +232,14 @@ export function MicrobialArdDialog({ onClose }: { onClose: () => void }) {
     const owner = owners.get(stpId);
     if (!owner) { saving.setMessage("Choose the STP again; its material or product could not be found."); return; }
     const coaItems = plainItems(rows.items.filter((item) => item.includeOnCoa)).map(({ includeOnCoa: _chosen, ...item }) => item);
-    await saving.run(() => create({ product: subject === "product", stpId, formId: values.form?.value ?? "", specNumber: values.specNumber.trim(), description: values.description?.trim() ?? "",
+    await saving.run(() => create({ product: subject === "product", stpId, formId: values.form?.value ?? "", description: values.description?.trim() ?? "",
       ...(subject === "product" ? {} : { materialId: owner }), coaItems }), () => { toast.success("Microbial ARD created for verification"); onClose(); });
   });
   return <Shell wide title="New microbial ARD" description="Created as a separate microbial worksheet; the finished product stage is used for products." busy={saving.busy} message={saving.message || (tried && problems.overall ? problems.overall : "")}
     onClose={onClose} onSubmit={(event) => void submit(event)} submitLabel="Create microbial ARD">
     <FormWizard form={form} fields={fields} className="md:grid-cols-2" />
-    {slot === "loading" ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner />Looking up the specification's microbial template…</p> : null}
+    {slot === "loading" ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner />Looking up the specification's microbial template…</p>
+      : ownerId ? <dl className="divide-y rounded-md border px-3"><DetailItem label="Specification" value={specNumber ?? "None yet. Create the specification first."} /></dl> : null}
     {chosen ? <section className="space-y-2"><h3 className="text-sm font-semibold">Rows on the combined certificate</h3>
       {rows.loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner />Loading the worksheet's fields…</p> : rows.error ? <p role="alert" className="text-sm text-destructive">{rows.error}</p>
         : <CoaItemsEditor items={rows.items} onChange={rows.setItems} problems={tried ? problems.rows : new Map()} />}</section> : null}

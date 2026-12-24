@@ -10,7 +10,6 @@ import { ardStageLabel, type ArdSource } from "../../lib/ard";
 import { ardAttachmentTypes, ardFormSchema, type ArdFormValues, type SavedArd } from "../../schemas/ard-schema";
 
 const fields = [
-  { type: InputTypes.TEXT, name: "specNumber", label: "Specification number", required: true },
   { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 3 },
   { type: InputTypes.UPLOAD, name: "attachments", label: "Attach files", mode: "multiple", accept: ardAttachmentTypes, description: "Images, PDF, Word, or Excel files." },
 ] as const satisfies readonly WizardField<ArdFormValues>[];
@@ -27,11 +26,9 @@ export function ArdDialog({ target, saving, message, onSave, onClose }: {
 }) {
   const saved = "saved" in target ? target.saved : null;
   const facts = saved
-    ? { stage: saved.stage, stp: saved.productStandardTestProcedure?.stpNumber ?? "", form: saved.form?.name ?? "" }
-    : "source" in target ? { stage: target.source.stage, stp: target.source.stp.stpNumber, form: target.source.form.name } : null;
-  const form = useForm<ArdFormValues>({ resolver: zodResolver(ardFormSchema), defaultValues: saved
-    ? { specNumber: saved.specNumber, description: saved.description, attachments: [] }
-    : { specNumber: "source" in target ? target.source.specNumber : "", description: "", attachments: [] } });
+    ? { stage: saved.stage, spec: saved.specNumber, stp: saved.productStandardTestProcedure?.stpNumber ?? "", form: saved.form?.name ?? "" }
+    : "source" in target ? { stage: target.source.stage, spec: target.source.specNumber, stp: target.source.stp.stpNumber, form: target.source.form.name } : null;
+  const form = useForm<ArdFormValues>({ resolver: zodResolver(ardFormSchema), defaultValues: { description: saved?.description ?? "", attachments: [] } });
   const submit = form.handleSubmit(async (values) => { if (await onSave(values, target)) onClose(); });
 
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
@@ -42,6 +39,7 @@ export function ArdDialog({ target, saving, message, onSave, onClose }: {
         <DialogBody className="space-y-4">
           {facts ? <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-4 gap-y-1 rounded-md bg-muted/50 p-3 text-sm">
             <dt className="text-muted-foreground">Stage</dt><dd>{ardStageLabel(facts.stage)}</dd>
+            <dt className="text-muted-foreground">Specification</dt><dd className="break-words">{facts.spec || "–"}</dd>
             <dt className="text-muted-foreground">STP number</dt><dd className="break-words">{facts.stp || "–"}</dd>
             <dt className="text-muted-foreground">Template form</dt><dd className="break-words">{facts.form || "–"}</dd>
           </dl> : null}
