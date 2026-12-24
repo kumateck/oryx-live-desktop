@@ -2732,9 +2732,33 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Open items add eleven paths and their schemas to the ledger, a name, document and due date on an entry line, the kind of items an account holds and one kind of fact. */
+function beforeFinanceOpenItems() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(payables|receivables|matches|parties)(\/|$)/.test(name));
+  assert.equal(owned.length, 11); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceAgeing|FinanceItem|FinanceOpenItem|FinanceMatch|FinanceParty)/.test(name));
+  assert.equal(added.length, 17); for (const name of added) delete schemas[name];
+  const fields = { FinanceAccountDto: ["control"], CreateFinanceEntryLineRequest: ["partyId", "document", "dueDate"], FinanceEntryLineDto: ["party", "document", "dueDate"] };
+  for (const [name, properties] of Object.entries(fields)) for (const property of properties) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    assert.ok(from[property]); delete from[property];
+  }
+  const kinds = object(schemas["DOMAIN.Entities.FinanceLedger.FinanceEventType"] ?? null);
+  assert.ok(Array.isArray(kinds.enum)); assert.equal(kinds.enum.length, 18); kinds.enum = kinds.enum.slice(0, 17);
+  return contract;
+}
+
+test("finance open items add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceOpenItems()), "0c11f4c7f2367c6de785ee2cbfde3217daa3415d3984edcf6592996965bb41a5");
+});
+
 /** Statements add four paths and their schemas to the ledger, a place on four of its account records, the accounts a pack places and one readiness check. */
 function beforeFinanceStatements() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceOpenItems();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(statements\/|accounts\/\{id\}\/movements$)/.test(name));
@@ -2752,7 +2776,7 @@ function beforeFinanceStatements() {
 }
 
 test("finance statements add only their own operations, schemas and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceOpenItems()));
   assert.equal(contractDigest(beforeFinanceStatements()), "440358a5d02ae7785a002c9d45adee2dc01c183f7cc498f6906c471f5ca1cb37");
 });
 

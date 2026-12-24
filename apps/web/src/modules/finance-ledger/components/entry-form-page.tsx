@@ -28,9 +28,9 @@ function EntryForm({ company }: { company: LedgerCompany }) {
   const [requestId] = useState(() => crypto.randomUUID());
   const accounts = useMemo(() => {
     const parsed = accountSchema.array().safeParse(accountsQuery.currentData ?? []);
-    return (parsed.success ? parsed.data : []).filter((account) => !account.isClosed).map((account) => ({ value: account.id, label: `${account.number} ${account.name}` }));
+    return (parsed.success ? parsed.data : []).filter((account) => !account.isClosed).map((account) => ({ value: account.id, label: `${account.number} ${account.name}`, named: account.control !== null }));
   }, [accountsQuery.currentData]);
-  const line = (side: "0" | "1") => ({ account: null, side, currencyId: company.ledgerCurrency.id, amount: null, note: "" });
+  const line = (side: "0" | "1") => ({ account: null, side, currencyId: company.ledgerCurrency.id, amount: null, note: "", named: false, party: null, document: "", dueDate: null });
   const form = useForm<EntryFormValues>({ resolver: zodResolver(entryFormSchema), defaultValues: { date: dayInBooks(company), reason: "", lines: [line("0"), line("1")] } });
   const fields: WizardField<EntryFormValues>[] = [
     { type: InputTypes.DATE, name: "date", label: "Date", required: true, minDate: localDay(company.firstDate), maxDate: localDay(company.lastDate) },
@@ -41,7 +41,7 @@ function EntryForm({ company }: { company: LedgerCompany }) {
     if (!values.date) return;
     setMessage("");
     const result = await create({ ...ledgerAudit.entries, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceEntryRequest: { requestId, date: dateText(values.date), reason: values.reason,
-      lines: values.lines.map((item) => ({ accountId: item.account?.value ?? "", side: item.side === "0" ? 0 : 1, currencyId: item.currencyId, amount: item.amount ?? 0, note: item.note || null })) } });
+      lines: values.lines.map((item) => ({ accountId: item.account?.value ?? "", side: item.side === "0" ? 0 : 1, currencyId: item.currencyId, amount: item.amount ?? 0, note: item.note || null, ...(item.named ? { partyId: item.party?.value ?? null, document: item.document || null, dueDate: item.dueDate ? dateText(item.dueDate) : null } : {}) })) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Entry sent for approval");
     void navigate(has(ledgerKeys.viewEntries) && typeof result.data === "string" ? entryPath(result.data, company.id) : ledgerPath("", company.id));
@@ -50,7 +50,7 @@ function EntryForm({ company }: { company: LedgerCompany }) {
     <section className="rounded-lg border bg-card p-4"><FormWizard form={form} fields={fields} className="md:grid-cols-2" /></section>
     {accountsQuery.error ? <ProblemNote message={apiErrorMessage(accountsQuery.error)} onRetry={() => void accountsQuery.refetch()} /> : null}
     {currencies.error ? <ProblemNote message={currencies.error} /> : null}
-    <EntryLinesEditor form={form} accounts={accounts} currencies={currencies.options} ledgerCurrency={company.ledgerCurrency} newLine={line} />
+    <EntryLinesEditor form={form} company={company} accounts={accounts} currencies={currencies.options} ledgerCurrency={company.ledgerCurrency} newLine={line} />
     {message ? <ProblemNote message={message} /> : null}
     <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={creating.isLoading} onClick={() => void navigate(-1)}>Cancel</Button>
       <Button type="submit" disabled={creating.isLoading || !permission.allowed}>{creating.isLoading ? <><Spinner />Sending…</> : "Send for approval"}</Button></div>
