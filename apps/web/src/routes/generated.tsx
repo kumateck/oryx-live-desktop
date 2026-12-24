@@ -342,6 +342,15 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/new/page")).default }) }
           ] }
         ] },
+        { path: "income-tax", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/new/page")).default }) }
+          ] }
+        ] },
         { path: "open-items", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/open-items/page")).default }) }
         ] },
@@ -368,6 +377,18 @@ export const routes: RouteObject[] = [
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/stock-value/[id]/page")).default }) }
           ] }
+        ] },
+        { path: "tax", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax/page")).default }) }
+        ] },
+        { path: "tax-codes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-codes/page")).default }) }
+        ] },
+        { path: "tax-details", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-details/page")).default }) }
+        ] },
+        { path: "tax-returns", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-returns/page")).default }) }
         ] },
         { path: "waiting", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }

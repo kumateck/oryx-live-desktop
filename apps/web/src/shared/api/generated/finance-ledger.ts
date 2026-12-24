@@ -930,6 +930,423 @@ const injectedRtkApi = api.injectEndpoints({
           },
         }),
       }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxCodes: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/codes`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxCodes: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/codes`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceTaxCodeRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/codes/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/codes/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxQuote: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxQuoteApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxQuoteApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/quote`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerFinanceTaxQuoteRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxDocuments: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxDocumentsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxDocumentsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/documents`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceTaxDocumentRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxReport: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/report`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+          from: queryArg["from"],
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxLines: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/lines`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+          view: queryArg.view,
+          from: queryArg["from"],
+          code: queryArg.code,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidence:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidenceApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidenceApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/lines/${queryArg.id}/evidence`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerSetFinanceTaxEvidenceRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificate:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificateApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificateApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/lines/${queryArg.id}/certificate`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerIssueFinanceTaxCertificateRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxParties: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/parties`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    putApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyId:
+      build.mutation<
+        PutApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyIdApiResponse,
+        PutApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/parties/${queryArg.partyId}`,
+          method: "PUT",
+          body: queryArg.domainEntitiesFinanceLedgerEditFinanceTaxPartyRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKinds: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/return-kinds`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxReturns: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxReturns: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerPrepareFinanceTaxReturnRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreview: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns/preview`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          kind: queryArg.kind,
+          month: queryArg.month,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFiling:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFilingApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFilingApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/returns/${queryArg.id}/filing`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerRecordFinanceTaxFilingRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxPayments: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/payments`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxPayments: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/payments`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceTaxPaymentRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendar: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/calendar`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTax: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/income-tax`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTax: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/income-tax`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerPrepareFinanceIncomeTaxRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/income-tax/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/income-tax/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabels: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/account-labels`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountId:
+      build.mutation<
+        PutApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountIdApiResponse,
+        PutApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/tax/account-labels/${queryArg.accountId}`,
+          method: "PUT",
+          body: queryArg.domainEntitiesFinanceLedgerSetFinanceTaxAccountLabelRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -1592,6 +2009,308 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdReject
     subModule?: string;
     domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
   };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxCodeDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceTaxCodeRequest: DomainEntitiesFinanceLedgerCreateFinanceTaxCodeRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxQuoteApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxQuoteDto;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxQuoteApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerFinanceTaxQuoteRequest: DomainEntitiesFinanceLedgerFinanceTaxQuoteRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxDocumentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxDocumentsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceTaxDocumentRequest: DomainEntitiesFinanceLedgerCreateFinanceTaxDocumentRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxReportDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportApiArg = {
+  companyId: string;
+  asOf: string;
+  from?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTaxLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesApiArg = {
+  companyId: string;
+  asOf: string;
+  view?: DomainEntitiesFinanceLedgerFinanceTaxLineView;
+  from?: string;
+  code?: string;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidenceApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidenceApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSetFinanceTaxEvidenceRequest: DomainEntitiesFinanceLedgerSetFinanceTaxEvidenceRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificateApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificateApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerIssueFinanceTaxCertificateRequest: DomainEntitiesFinanceLedgerIssueFinanceTaxCertificateRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTaxPartyDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesApiArg = {
+  companyId: string;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyIdApiResponse =
+  /** status 200 OK */ string;
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyIdApiArg =
+  {
+    companyId: string;
+    partyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerEditFinanceTaxPartyRequest: DomainEntitiesFinanceLedgerEditFinanceTaxPartyRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxReturnChoiceDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxReturnDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerPrepareFinanceTaxReturnRequest: DomainEntitiesFinanceLedgerPrepareFinanceTaxReturnRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxReturnPreviewDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewApiArg = {
+  companyId: string;
+  kind: string;
+  month: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFilingApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFilingApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerRecordFinanceTaxFilingRequest: DomainEntitiesFinanceLedgerRecordFinanceTaxFilingRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxPaymentDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceTaxPaymentRequest: DomainEntitiesFinanceLedgerCreateFinanceTaxPaymentRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxDueDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceIncomeTaxPaperDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerPrepareFinanceIncomeTaxRequest: DomainEntitiesFinanceLedgerPrepareFinanceIncomeTaxRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceTaxAccountLabelDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountIdApiResponse =
+  /** status 200 OK */ string;
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountIdApiArg =
+  {
+    companyId: string;
+    accountId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSetFinanceTaxAccountLabelRequest: DomainEntitiesFinanceLedgerSetFinanceTaxAccountLabelRequest;
+  };
 export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 0
   | 1
@@ -1612,7 +2331,8 @@ export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 16
   | 17
   | 18
-  | 19;
+  | 19
+  | 50;
 export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
@@ -1664,7 +2384,34 @@ export type DomainEntitiesFinanceLedgerFinanceEventTypeDto = {
 };
 export type DomainEntitiesFinanceLedgerFinanceSide = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceAccountRole =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 35
+  | 36
+  | 37
+  | 38
+  | 39
+  | 40
+  | 41
+  | 42
+  | 43
+  | 44;
 export type DomainEntitiesFinanceLedgerFinancePostingRuleLine = {
   side?: DomainEntitiesFinanceLedgerFinanceSide;
   role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
@@ -1756,6 +2503,52 @@ export type DomainEntitiesFinanceLedgerFinancePackRuleDto = {
   difference?: DomainEntitiesFinanceLedgerFinanceAccountRole;
   lines?: DomainEntitiesFinanceLedgerFinancePostingRuleLine[] | null;
 };
+export type DomainEntitiesFinanceLedgerFinanceTaxKind = 0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFinanceLedgerFinanceTaxTreatment = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceTaxRecovery = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceTaxPart = {
+  name?: string | null;
+  rate?: number | null;
+  on?: string[] | null;
+  neverClaimed?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinancePackTaxCodeDto = {
+  code?: string | null;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  treatment?: DomainEntitiesFinanceLedgerFinanceTaxTreatment;
+  recovery?: DomainEntitiesFinanceLedgerFinanceTaxRecovery;
+  parts?: DomainEntitiesFinanceLedgerFinanceTaxPart[] | null;
+  return?: string | null;
+  yearlyThreshold?: number | null;
+  from?: string;
+  to?: string | null;
+  source?: string | null;
+  checked?: string;
+  note?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePackTaxReturnDto = {
+  key?: string | null;
+  name?: string | null;
+  dueDay?: number | null;
+  claimMonths?: number | null;
+  nothingBelow?: number | null;
+  allAbove?: number | null;
+  source?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePackIncomeTaxDto = {
+  generalCode?: string | null;
+  levyCodes?: string[] | null;
+  instalments?: number;
+  returnMonths?: number;
+  lossYears?: number;
+  source?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePackTaxDto = {
+  codes?: DomainEntitiesFinanceLedgerFinancePackTaxCodeDto[] | null;
+  returns?: DomainEntitiesFinanceLedgerFinancePackTaxReturnDto[] | null;
+  incomeTax?: DomainEntitiesFinanceLedgerFinancePackIncomeTaxDto;
+};
 export type DomainEntitiesFinanceLedgerFinancePackDto = {
   key?: string | null;
   version?: number;
@@ -1767,6 +2560,7 @@ export type DomainEntitiesFinanceLedgerFinancePackDto = {
   reviewedBy?: string | null;
   accounts?: DomainEntitiesFinanceLedgerFinancePackAccountDto[] | null;
   rules?: DomainEntitiesFinanceLedgerFinancePackRuleDto[] | null;
+  tax?: DomainEntitiesFinanceLedgerFinancePackTaxDto;
 };
 export type DomainEntitiesFinanceLedgerEditFinanceCompanySettingsRequest = {
   legalName?: string | null;
@@ -1789,6 +2583,8 @@ export type DomainEntitiesFinanceLedgerFinancePackChangeDto = {
   rulesAdded?: DomainEntitiesFinanceLedgerFinanceEventType[] | null;
   rulesUpdated?: DomainEntitiesFinanceLedgerFinanceEventType[] | null;
   grouped?: DomainEntitiesFinanceLedgerFinancePackAccountDto[] | null;
+  usesGiven?: DomainEntitiesFinanceLedgerFinancePackAccountDto[] | null;
+  taxCodes?: string[] | null;
 };
 export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   key?: string | null;
@@ -1796,7 +2592,7 @@ export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   version?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceCheckCode =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 26 | 27;
 export type DomainEntitiesFinanceLedgerFinanceCheckState = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceCheckDto = {
   code?: DomainEntitiesFinanceLedgerFinanceCheckCode;
@@ -2284,6 +3080,385 @@ export type DomainEntitiesFinanceLedgerCreateFinanceProductionRateRequest = {
   normalHours?: number;
   fromDate?: string;
 };
+export type DomainEntitiesFinanceLedgerFinanceTaxCodeDto = {
+  id?: string;
+  code?: string | null;
+  version?: number;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  treatment?: DomainEntitiesFinanceLedgerFinanceTaxTreatment;
+  recovery?: DomainEntitiesFinanceLedgerFinanceTaxRecovery;
+  parts?: DomainEntitiesFinanceLedgerFinanceTaxPart[] | null;
+  return?: string | null;
+  yearlyThreshold?: number | null;
+  fromDate?: string;
+  toDate?: string | null;
+  source?: string | null;
+  sourceDate?: string;
+  note?: string | null;
+  pack?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceTaxCodeRequest = {
+  code?: string | null;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  treatment?: DomainEntitiesFinanceLedgerFinanceTaxTreatment;
+  recovery?: DomainEntitiesFinanceLedgerFinanceTaxRecovery;
+  parts?: DomainEntitiesFinanceLedgerFinanceTaxPart[] | null;
+  return?: string | null;
+  yearlyThreshold?: number | null;
+  fromDate?: string;
+  toDate?: string | null;
+  source?: string | null;
+  sourceDate?: string;
+  note?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxQuotePartDto = {
+  name?: string | null;
+  rate?: number | null;
+  base?: number;
+  amount?: number;
+  taxCurrencyAmount?: number;
+  claimable?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxQuoteDto = {
+  notice?: string | null;
+  code?: string | null;
+  codeVersion?: number;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  treatment?: DomainEntitiesFinanceLedgerFinanceTaxTreatment;
+  parts?: DomainEntitiesFinanceLedgerFinanceTaxQuotePartDto[] | null;
+  base?: number;
+  tax?: number;
+  claimable?: number;
+  cost?: number;
+  total?: number;
+  explanation?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxAssessed = {
+  part?: string | null;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxQuoteRequest = {
+  code?: string | null;
+  base?: number;
+  currencyId?: string;
+  date?: string;
+  partyId?: string | null;
+  assessed?: DomainEntitiesFinanceLedgerFinanceTaxAssessed[] | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceTaxDocumentRequest = {
+  requestId?: string;
+  code?: string | null;
+  date?: string;
+  partyId?: string | null;
+  document?: string | null;
+  base?: number;
+  currencyId?: string;
+  accountId?: string | null;
+  assessed?: DomainEntitiesFinanceLedgerFinanceTaxAssessed[] | null;
+  credit?: boolean;
+  evidence?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxAccountDto = {
+  accountId?: string;
+  number?: string | null;
+  name?: string | null;
+  use?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  ledger?: number;
+  taxLines?: number;
+  settled?: number;
+  byHand?: number;
+  agrees?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxTotalDto = {
+  return?: string | null;
+  code?: string | null;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  treatment?: DomainEntitiesFinanceLedgerFinanceTaxTreatment;
+  part?: string | null;
+  rate?: number | null;
+  claimable?: boolean;
+  documents?: number;
+  taxBase?: number;
+  taxAmount?: number;
+  ledgerBase?: number;
+  ledgerAmount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxReportDto = {
+  notice?: string | null;
+  from?: string | null;
+  asOf?: string;
+  ledgerCurrency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  taxCurrency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  accounts?: DomainEntitiesFinanceLedgerFinanceTaxAccountDto[] | null;
+  totals?: DomainEntitiesFinanceLedgerFinanceTaxTotalDto[] | null;
+  salesInLedger?: number;
+  salesWithoutCode?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxLineDto = {
+  id?: string;
+  entryId?: string;
+  entryNumber?: number | null;
+  date?: string;
+  code?: string | null;
+  codeName?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxKind;
+  part?: string | null;
+  rate?: number | null;
+  partyId?: string | null;
+  party?: string | null;
+  taxNumber?: string | null;
+  document?: string | null;
+  reason?: string | null;
+  base?: number;
+  amount?: number;
+  currency?: string | null;
+  taxBase?: number;
+  taxAmount?: number;
+  ledgerAmount?: number;
+  evidence?: string | null;
+  evidenceDate?: string | null;
+  inReturn?: boolean;
+  reversed?: boolean;
+  claimBy?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTaxLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceTaxLineDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceTaxLineView =
+  0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFinanceLedgerSetFinanceTaxEvidenceRequest = {
+  evidence?: string | null;
+  date?: string;
+};
+export type DomainEntitiesFinanceLedgerIssueFinanceTaxCertificateRequest = {
+  date?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxPartyDto = {
+  partyId?: string;
+  name?: string | null;
+  taxNumber?: string | null;
+  exemptionReference?: string | null;
+  exemptUntil?: string | null;
+  version?: number;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceTaxPartyDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceTaxPartyDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerEditFinanceTaxPartyRequest = {
+  taxNumber?: string | null;
+  exemptionReference?: string | null;
+  exemptUntil?: string | null;
+  version?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxReturnChoiceDto = {
+  key?: string | null;
+  name?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxReturnDto = {
+  fromDate?: string;
+  toDate?: string;
+  dueDate?: string;
+  due?: number;
+  charged?: number;
+  claimed?: number;
+  withheld?: number;
+  lost?: number;
+  expired?: number;
+  taxableSales?: number;
+  allSales?: number;
+  id?: string;
+  return?: string | null;
+  name?: string | null;
+  notice?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  payable?: number;
+  paid?: number;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+  filedReference?: string | null;
+  filedOn?: string | null;
+};
+export type DomainEntitiesFinanceLedgerPrepareFinanceTaxReturnRequest = {
+  requestId?: string;
+  return?: string | null;
+  month?: string;
+  entryDate?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxReturnPreviewDto = {
+  fromDate?: string;
+  toDate?: string;
+  dueDate?: string;
+  due?: number;
+  charged?: number;
+  claimed?: number;
+  withheld?: number;
+  lost?: number;
+  expired?: number;
+  taxableSales?: number;
+  allSales?: number;
+  return?: string | null;
+  name?: string | null;
+  notice?: string | null;
+  lineCount?: number;
+  withoutInvoice?: number;
+  withoutInvoiceAmount?: number;
+  totals?: DomainEntitiesFinanceLedgerFinanceTaxTotalDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerRecordFinanceTaxFilingRequest = {
+  reference?: string | null;
+  date?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxPaymentKind = 0 | 1 | 2 | 3;
+export type DomainEntitiesFinanceLedgerFinanceTaxPaymentDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxPaymentKind;
+  return?: string | null;
+  date?: string;
+  amount?: number;
+  reference?: string | null;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceTaxPaymentRequest = {
+  requestId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxPaymentKind;
+  returnId?: string | null;
+  date?: string;
+  amount?: number;
+  reference?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxDueKind = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceTaxDueDto = {
+  kind?: DomainEntitiesFinanceLedgerFinanceTaxDueKind;
+  name?: string | null;
+  dueDate?: string;
+  from?: string;
+  to?: string;
+  amount?: number | null;
+  done?: boolean;
+  late?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxKind = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxAdjustment = {
+  name?: string | null;
+  amount?: number;
+  permanent?: boolean;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxShare = {
+  code?: string | null;
+  amount?: number;
+  proof?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxLoss = {
+  year?: number;
+  available?: number;
+  used?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxDifference = {
+  name?: string | null;
+  liability?: boolean;
+  bookValue?: number;
+  taxValue?: number;
+  inTaxCurrency?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxInput = {
+  expectedProfit?: number;
+  adjustments?: DomainEntitiesFinanceLedgerFinanceIncomeTaxAdjustment[] | null;
+  generalCode?: string | null;
+  shares?: DomainEntitiesFinanceLedgerFinanceIncomeTaxShare[] | null;
+  losses?: DomainEntitiesFinanceLedgerFinanceIncomeTaxLoss[] | null;
+  levyCodes?: string[] | null;
+  differences?: DomainEntitiesFinanceLedgerFinanceIncomeTaxDifference[] | null;
+  deferredCode?: string | null;
+  deferredAssetReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxLine = {
+  name?: string | null;
+  base?: number;
+  rate?: number | null;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxResult = {
+  profitBeforeTax?: number;
+  leftOut?: number;
+  adjustments?: number;
+  lossesUsed?: number;
+  chargeable?: number;
+  taxes?: DomainEntitiesFinanceLedgerFinanceIncomeTaxLine[] | null;
+  levies?: DomainEntitiesFinanceLedgerFinanceIncomeTaxLine[] | null;
+  incomeTax?: number;
+  levy?: number;
+  deferred?: DomainEntitiesFinanceLedgerFinanceIncomeTaxLine[] | null;
+  deferredTax?: number;
+  deferredBefore?: number;
+  alreadyPosted?: number;
+  paidInAdvance?: number;
+  provenCertificates?: number;
+  unprovenCertificates?: number;
+  stillToPay?: number;
+  incomeTaxInTaxCurrency?: number;
+  whyNotGeneralRate?: DomainEntitiesFinanceLedgerFinanceIncomeTaxLine[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceIncomeTaxPaperDto = {
+  id?: string;
+  notice?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceIncomeTaxKind;
+  fromDate?: string;
+  toDate?: string;
+  input?: DomainEntitiesFinanceLedgerFinanceIncomeTaxInput;
+  result?: DomainEntitiesFinanceLedgerFinanceIncomeTaxResult;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  outOfDate?: boolean;
+  accountsWithoutLabel?: string[] | null;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerPrepareFinanceIncomeTaxRequest = {
+  requestId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceIncomeTaxKind;
+  toDate?: string;
+  input?: DomainEntitiesFinanceLedgerFinanceIncomeTaxInput;
+};
+export type DomainEntitiesFinanceLedgerFinanceTaxLabel = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceTaxAccountLabelDto = {
+  accountId?: string;
+  number?: string | null;
+  name?: string | null;
+  type?: DomainEntitiesFinanceLedgerFinanceAccountType;
+  label?: DomainEntitiesFinanceLedgerFinanceTaxLabel;
+};
+export type DomainEntitiesFinanceLedgerSetFinanceTaxAccountLabelRequest = {
+  label?: DomainEntitiesFinanceLedgerFinanceTaxLabel;
+};
 export const {
   useGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
@@ -2375,4 +3550,43 @@ export const {
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdApproveMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxCodesAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxQuoteMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxDocumentsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReportQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdEvidenceMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxLinesAndIdCertificateMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesQuery,
+  usePutApiV1FinanceLedgerCompaniesByCompanyIdTaxPartiesAndPartyIdMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnKindsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsPreviewQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxReturnsAndIdFilingMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxPaymentsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxCalendarQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTaxIncomeTaxAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsQuery,
+  usePutApiV1FinanceLedgerCompaniesByCompanyIdTaxAccountLabelsAndAccountIdMutation,
 } = injectedRtkApi;
