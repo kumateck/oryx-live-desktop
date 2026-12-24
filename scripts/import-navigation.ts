@@ -165,6 +165,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "costing", label: "Costing
 catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "Finance Ledger", items: [
   { id: "finance-ledger.companies", label: "Ledger Companies", path: "/finance-ledger", permissions: ["CanViewFinanceCompanies"] },
   { id: "finance-ledger.setup", label: "Company Setup", path: "/finance-ledger/setup", permissions: ["CanViewFinanceCompanies"] },
+  { id: "finance-ledger.settings", label: "Finance Settings", path: "/finance-ledger/settings", permissions: ["CanViewFinanceSettings"] },
   { id: "finance-ledger.accounts", label: "Ledger Accounts", path: "/finance-ledger/accounts", permissions: ["CanViewFinanceAccounts"] },
   { id: "finance-ledger.rates", label: "Exchange Rates", path: "/finance-ledger/rates", permissions: ["CanViewFinanceRates"] },
   { id: "finance-ledger.entries", label: "Ledger Entries", path: "/finance-ledger/entries", permissions: ["CanViewFinanceEntries"] },

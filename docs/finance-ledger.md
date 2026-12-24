@@ -39,6 +39,15 @@ Every page reads the list of companies the person may open, which is why each al
 - **Year end:** open the next year (`CanOpenFinanceYear`), then prepare the entry that moves the profit to retained earnings (`CanPrepareFinanceYearTransfer`). That is offered once every month of the year is closed and the next year is open.
 - Numbers of uses and kinds of fact that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`), because each part of the ledger brings its own.
 
+## Finance settings
+
+`/finance-ledger/settings` (`CanViewFinanceSettings`) shows how a company works. The server describes every setting: its group, name, what it does, the values it takes, the value in use and the usual one. A new setting of another part shows here without a change.
+
+- **Settings** offers a change (`CanChangeFinanceSettings`) with a reason. While a change waits, that setting offers no other.
+- **Close tasks** are tasks of the company itself on the month close, each with an optional person who signs it. Stopping one leaves closed months as they were.
+- **Changes** is the history. Another person approves (`CanApproveFinanceSettings`) or rejects (`CanRejectFinanceSettings`); the person who asked can only withdraw.
+- Lists send `ownMayApprove` with entries, rates, posting rules, production rates and requests to open a month. `needsAnother` uses it to offer Approve to the person who prepared the document when the company allows that. Bank payments and bank details of suppliers have no such switch.
+
 ## Open items
 
 One page shows what customers owe, what suppliers and other creditors are owed, and claims on suppliers, on any day (`?view=customers`, `suppliers`, `claims`, `asOf`, `party`, `settled=yes`). Either key opens the page. Each tab has its own, and nothing of a tab the person may not open is asked from the server.

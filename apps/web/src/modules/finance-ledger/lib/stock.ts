@@ -44,7 +44,7 @@ export const unitCost = (batch: Pick<BatchCost, "quantity" | "cost">) => batch.q
 
 export const productionKinds = [{ value: "0", label: "Labour" }, { value: "1", label: "Overhead" }] as const;
 export const productionKindLabel = (kind: number) => kind === 0 ? "Labour" : "Overhead";
-export const productionRateSchema = z.object({ id: z.string(), kind: z.number(), workCentre: z.string(), monthlyCost: z.number(), normalHours: z.number(), hourlyRate: z.number(), fromDate: z.string(), status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
+export const productionRateSchema = z.object({ id: z.string(), ownMayApprove: z.boolean().default(false), kind: z.number(), workCentre: z.string(), monthlyCost: z.number(), normalHours: z.number(), hourlyRate: z.number(), fromDate: z.string(), status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type ProductionRate = z.infer<typeof productionRateSchema>;
 export const productionRateFormSchema = z.object({ kind: chosen("Choose labour or overhead"), workCentre: z.string().trim().min(1, "Name the work centre").max(100, "Keep this within 100 characters"),
   monthlyCost: z.number({ message: "Enter the cost of a month" }).positive("Enter an amount above zero"), normalHours: z.number({ message: "Enter the hours" }).positive("Enter hours above zero").max(1_000_000, "Check the hours"),

@@ -22,7 +22,7 @@ export type LedgerFact = z.infer<typeof factSchema>;
 export const beingPosted = (fact: LedgerFact) => fact.status === factStatus.waiting && fact.attempts === 0;
 
 const ruleLine = z.object({ side: z.number(), role: z.number(), amount: z.string() });
-export const ruleSchema = z.object({ id: z.string(), type: z.number(), version: z.number(), fromDate: z.string(), lines: ruleLine.array(), differenceRole: z.number().nullish(), pack: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
+export const ruleSchema = z.object({ id: z.string(), ownMayApprove: z.boolean().default(false), type: z.number(), version: z.number(), fromDate: z.string(), lines: ruleLine.array(), differenceRole: z.number().nullish(), pack: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type PostingRule = z.infer<typeof ruleSchema>;
 export const factTypeSchema = z.object({ type: z.number(), amounts: z.string().array() });
 export type FactType = z.infer<typeof factTypeSchema>;

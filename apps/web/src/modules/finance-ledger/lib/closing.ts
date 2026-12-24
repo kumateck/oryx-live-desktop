@@ -20,9 +20,9 @@ const year = z.object({ year: z.number(), startDate: z.string(), endDate: z.stri
   transfer: z.object({ id: z.string(), number: maybeNumber, status: z.number() }).nullish().transform((value) => value ?? null) });
 export type CloseYear = z.infer<typeof year>;
 export const closeOverviewSchema = z.object({ years: year.array() });
-const task = z.object({ key: z.string(), name: z.string(), detail: z.string(), state: z.number(), page: text, canSign: z.boolean(), seen: text, outdated: z.boolean(), result: maybeNumber, evidence: text, signedBy: text, signedAt: text });
+const task = z.object({ key: z.string(), name: z.string(), detail: z.string(), state: z.number(), page: text, canSign: z.boolean(), signerId: text, seen: text, outdated: z.boolean(), result: maybeNumber, evidence: text, signedBy: text, signedAt: text });
 export type CloseTask = z.infer<typeof task>;
-const reopening = z.object({ id: z.string(), reason: z.string(), status: z.number(), createdById: z.string(), createdBy: text, createdAt: z.string(), decidedBy: text, decidedAt: text, decisionReason: text });
+const reopening = z.object({ id: z.string(), reason: z.string(), status: z.number(), createdById: z.string(), createdBy: text, createdAt: z.string(), decidedBy: text, decidedAt: text, decisionReason: text, ownMayApprove: z.boolean().default(false) });
 export type Reopening = z.infer<typeof reopening>;
 export const closeMonthSchema = z.object({ id: z.string(), year: z.number(), number: z.number(), startDate: z.string(), endDate: z.string(), status: z.number(), isLastClosed: z.boolean(), tasks: task.array(), ready: z.boolean(), signedByMe: z.boolean(), lateFacts: z.number(),
   closings: z.object({ closedBy: text, closedAt: z.string() }).array(), reopenings: reopening.array() });
