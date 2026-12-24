@@ -1,6 +1,6 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, closeAccess, companiesAccess, entriesAccess, factsAccess, movementsAccess, newEntryAccess, openItemsAccess, partiesAccess, productionRatesAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
-// The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
+import { accountsAccess, closeAccess, companiesAccess, covenantsAccess, creditsAccess, entriesAccess, facilitiesAccess, factsAccess, fundingDueAccess, fundingPaymentsAccess, fundingProofAccess, fundingSettingsAccess, guaranteesAccess, loansAccess, movementsAccess, newEntryAccess, openItemsAccess, partiesAccess, productionRatesAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
+// The books of each company: accounts, exchange rates, entries, open items, stock value, loans and trade credit and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
   access: companiesAccess, routes: [
@@ -16,6 +16,18 @@ export const manifest = {
     { pattern: "/finance-ledger/stock-value", access: stockValueAccess },
     { pattern: "/finance-ledger/stock-value/:id", access: stockValueAccess },
     { pattern: "/finance-ledger/production-rates", access: productionRatesAccess },
+    { pattern: "/finance-ledger/loans", access: loansAccess },
+    { pattern: "/finance-ledger/loans/:id", access: loansAccess },
+    { pattern: "/finance-ledger/trade-credits", access: creditsAccess },
+    { pattern: "/finance-ledger/trade-credits/:id", access: creditsAccess },
+    { pattern: "/finance-ledger/guarantees", access: guaranteesAccess },
+    { pattern: "/finance-ledger/guarantees/:id", access: guaranteesAccess },
+    { pattern: "/finance-ledger/facilities", access: facilitiesAccess },
+    { pattern: "/finance-ledger/funding-payments", access: fundingPaymentsAccess },
+    { pattern: "/finance-ledger/funding-due", access: fundingDueAccess },
+    { pattern: "/finance-ledger/funding-proof", access: fundingProofAccess },
+    { pattern: "/finance-ledger/covenants", access: covenantsAccess },
+    { pattern: "/finance-ledger/funding-settings", access: fundingSettingsAccess },
     { pattern: "/finance-ledger/close", access: closeAccess },
     { pattern: "/finance-ledger/waiting", access: factsAccess },
     { pattern: "/finance-ledger/rules", access: rulesAccess },
