@@ -316,6 +316,86 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.assets",
+        "label": "Assets",
+        "path": "/finance-ledger/assets",
+        "permissions": [
+          "CanViewFinanceAssets"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-classes",
+        "label": "Asset Classes",
+        "path": "/finance-ledger/asset-classes",
+        "permissions": [
+          "CanViewFinanceAssetClasses"
+        ]
+      },
+      {
+        "id": "finance-ledger.depreciation",
+        "label": "Depreciation",
+        "path": "/finance-ledger/depreciation",
+        "permissions": [
+          "CanViewFinanceDepreciation"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-counts",
+        "label": "Asset Counts",
+        "path": "/finance-ledger/asset-counts",
+        "permissions": [
+          "CanViewFinanceAssetCounts"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-reports",
+        "label": "Asset Reports",
+        "path": "/finance-ledger/asset-reports",
+        "permissions": [
+          "CanViewFinanceAssetReport"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-tax-book",
+        "label": "Asset Tax Book",
+        "path": "/finance-ledger/asset-tax-book",
+        "permissions": [
+          "CanViewFinanceAssetTaxBook"
+        ]
+      },
+      {
+        "id": "finance-ledger.leases",
+        "label": "Leases",
+        "path": "/finance-ledger/leases",
+        "permissions": [
+          "CanViewFinanceLeases"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-interest",
+        "label": "Lease Interest",
+        "path": "/finance-ledger/lease-interest",
+        "permissions": [
+          "CanViewFinanceLeaseInterest"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-report",
+        "label": "Lease Report",
+        "path": "/finance-ledger/lease-report",
+        "permissions": [
+          "CanViewFinanceLeaseReport"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-rules",
+        "label": "Lease Rules",
+        "path": "/finance-ledger/lease-rules",
+        "permissions": [
+          "CanViewFinanceLeaseRules"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

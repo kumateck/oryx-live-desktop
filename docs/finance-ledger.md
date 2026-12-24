@@ -14,6 +14,18 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
+| Assets | `/finance-ledger/assets` and `/:id` | `CanViewFinanceAssets` |
+| New asset, asset from before ORYX | `/finance-ledger/assets/new`, `/assets/take-on` | `CanViewFinanceAssets` with `CanCreateFinanceAsset` or `CanTakeOnFinanceAsset` |
+| Asset classes | `/finance-ledger/asset-classes` | `CanViewFinanceAssetClasses` |
+| Rules of one class | `/finance-ledger/asset-classes/:id` | `CanViewFinanceAssetClasses` |
+| Depreciation | `/finance-ledger/depreciation` | `CanViewFinanceDepreciation` |
+| Asset tax book | `/finance-ledger/asset-tax-book` | `CanViewFinanceAssetTaxBook` |
+| Asset counts | `/finance-ledger/asset-counts` and `/:id` | `CanViewFinanceAssetCounts` |
+| Asset reports | `/finance-ledger/asset-reports` | `CanViewFinanceAssetReport` |
+| Leases | `/finance-ledger/leases`, `/new` and `/:id` | `CanViewFinanceLeases`, a new one also `CanCreateFinanceLease` |
+| Lease interest | `/finance-ledger/lease-interest` | `CanViewFinanceLeaseInterest` |
+| Lease report | `/finance-ledger/lease-report` | `CanViewFinanceLeaseReport` |
+| Lease rules | `/finance-ledger/lease-rules` | `CanViewFinanceLeaseRules` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -49,6 +61,19 @@ The stock value page shows what goods are worth on any day (`asOf`), place by pl
 - An entry that moved goods lists its batches. The link to a batch needs `CanViewFinanceStockValue`.
 - **Production rates** say what an hour of labour or overhead costs a batch: the cost of a month divided by the hours of a normal month. One person enters a rate (`CanCreateFinanceProductionRate`), another approves (`CanApproveFinanceProductionRate`) or rejects it (`CanRejectFinanceProductionRate`).
 - The cost method is in the company settings until the first goods move. After that the field is gone and the setup page says why.
+
+## Assets and leases
+
+- Everything that changes an amount is a **request**. Another person approves it, and approving posts in the same step. If the ledger refuses, the reason shows and the request still waits. Each kind of request, approving and rejecting have their own key. The preparer is not offered Approve.
+- `lib/assets.ts` and `lib/leases.ts` name the server's numbers and say which requests fit an asset or a lease (`stepsFor`, `leaseStepsFor`). While a request waits, no other is offered, except payments of a lease.
+- **New asset.** Each kind of cost has its own field, with training and other costs that the standard keeps out of an asset beside them. It is owed to a supplier, paid, or already in the ledger: then the entry is chosen (`CanViewFinanceEntries`). An asset can have parts, each with a life of its own. A class proposes the life; the person can change it. The rules of a class, and which leases may stay off the balance sheet, are the company's own. They count from a day on once another person approves them, and each page shows every change with the old and the new value.
+- **Asset page.** What it is worth, how it is depreciated, each entry that touched it, the plan by month and its requests.
+- **Depreciation and lease interest** are one page with two kinds (`lib/month-runs.ts`). The server says which month is next and works out the amounts before anything is sent. Assets depreciated by what they make ask for that number first.
+- **Asset reports** put the register beside the ledger. Entries by hand on the same accounts stand in their own column, and any difference shows in red.
+- **Tax book** shows the notes of the tax rules and says when no adviser has checked them. It posts nothing.
+- **Counts.** The person who started or counted is not offered Approve. Approving moves assets that were found elsewhere. A missing asset stays until its removal is asked for.
+- **Leases.** Payments are entered as rows of equal amounts; `paymentList` turns them into days. The debt and the plan are worked out by the server before the lease is sent. A changed contract starts on the first day of a month.
+- No form needs a key for a choice it can do without: classes, equipment and entries are only read by people who may view them.
 
 ## Financial statements
 
