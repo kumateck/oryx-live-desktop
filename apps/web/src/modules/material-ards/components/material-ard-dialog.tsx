@@ -90,7 +90,7 @@ export function MaterialArdDialog({ kind, editing, onClose }: { kind: MaterialKi
     setBusy(true);
     setMessage("");
     try {
-      const body = { stpId: ready.stp.id, formId: ready.form.id, materialId: values.material.value, specNumber: ready.spec.number, description: values.description ?? "", ...(editing ? keptFields(editing) : {}) };
+      const body = { stpId: ready.stp.id, formId: ready.form.id, materialId: values.material.value, description: values.description ?? "", ...(editing ? keptFields(editing) : {}) };
       let id = editing?.id ?? createdId;
       if (editing) {
         const result = await update({ ...ardAudit, id: editing.id, domainEntitiesMaterialArdCreateMaterialAnalyticalRawDataRequest: body });

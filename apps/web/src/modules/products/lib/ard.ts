@@ -25,7 +25,7 @@ export function ardStageChoices(ards: readonly SavedArd[], stp: { id: string; st
 }
 
 export function newArdRequest(values: ArdFormValues, source: ArdSource): ArdRequest {
-  return { specNumber: values.specNumber, description: values.description ?? "", stage: source.stage, stpId: source.stp.id, formId: source.form.id };
+  return { description: values.description ?? "", stage: source.stage, stpId: source.stp.id, formId: source.form.id };
 }
 
 /**
@@ -38,7 +38,7 @@ export function updatedArdRequest(values: ArdFormValues, saved: SavedArd): ArdRe
   const formId = saved.form?.id;
   if (!stpId || !formId) return null;
   return {
-    specNumber: values.specNumber, description: values.description ?? "", stage: saved.stage as ArdStage, stpId, formId,
+    description: values.description ?? "", stage: saved.stage as ArdStage, stpId, formId,
     ...(saved.analysisType === 0 || saved.analysisType === 1 ? { analysisType: saved.analysisType } : {}),
     ...(saved.coaItems ? { coaItems: saved.coaItems } : {}),
   };

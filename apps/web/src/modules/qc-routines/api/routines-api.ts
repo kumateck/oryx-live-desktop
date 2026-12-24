@@ -55,7 +55,7 @@ export const routinesApi = api.enhanceEndpoints({ addTagTypes: ["RoutineQc", "Wa
   }),
   /** A microbial ARD for a material or finished product, on the ARD endpoints with the microbial analysis type. */
   createMicrobialArd: build.mutation({
-    query: ({ product, ...body }: { product: boolean; stpId: string; formId: string; specNumber: string; description: string; materialId?: string; coaItems: Omit<CoaItemBody, "includeOnCoa">[] }) => ({
+    query: ({ product, ...body }: { product: boolean; stpId: string; formId: string; description: string; materialId?: string; coaItems: Omit<CoaItemBody, "includeOnCoa">[] }) => ({
       url: product ? "/api/v1/product-ard" : "/api/v1/material-ard", method: "POST", headers: heads(microbialAudit), body: { ...body, analysisType: 1, ...(product ? { stage: 2 } : {}) } }),
     invalidatesTags: done([all]),
   }),

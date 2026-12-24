@@ -48,11 +48,12 @@ it("adds a record for a stage that is ready and explains the stage that is not",
   fireEvent.click(screen.getByRole("menuitem", { name: "Finished" }));
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByText("Finished form")).toBeTruthy();
-  const number = await within(dialog).findByLabelText(/Specification number/, { selector: "input" });
-  expect((number as HTMLInputElement).value).toBe("SPEC-F");
+  // The number is the specification's: shown, never typed or sent.
+  expect(within(dialog).getByText("SPEC-F")).toBeTruthy();
+  expect(within(dialog).queryByLabelText(/Specification number/)).toBeNull();
   fireEvent.click(within(dialog).getByRole("button", { name: "Add analytical raw data" }));
   await waitFor(() => expect(calls.length).toBe(1));
-  expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ specNumber: "SPEC-F", description: "", stage: 2, stpId: "stp-1", formId: "f-fin" });
+  expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ description: "", stage: 2, stpId: "stp-1", formId: "f-fin" });
 });
 
 it("edits a record keeping its analysis type, and never links an unsafe file address", async () => {
@@ -61,10 +62,11 @@ it("edits a record keeping its analysis type, and never links an unsafe file add
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByText("method.pdf").closest("a")).toBeNull();
   expect(screen.queryByRole("button", { name: "Add analytical raw data" })).toBeNull();
-  const number = await within(dialog).findByLabelText(/Specification number/, { selector: "input" });
-  fireEvent.change(number, { target: { value: "SPEC-B2" } });
+  expect(within(dialog).getByText("SPEC-B")).toBeTruthy();
+  const description = await within(dialog).findByLabelText(/Description/, { selector: "textarea" });
+  fireEvent.change(description, { target: { value: "New notes" } });
   fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(calls.length).toBe(1));
   expect(calls[0]).toMatchObject({ method: "PUT", path: "/api/v1/product-ard/a1" });
-  expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ specNumber: "SPEC-B2", description: "Bulk checks", stage: 1, stpId: "stp-1", formId: "f-bulk", analysisType: 1 });
+  expect(JSON.parse(calls[0]?.body ?? "{}")).toEqual({ description: "New notes", stage: 1, stpId: "stp-1", formId: "f-bulk", analysisType: 1 });
 });

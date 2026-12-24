@@ -46,7 +46,7 @@ it("saves an edit with the STP, template and the fields the page does not edit s
   await user.click(within(dialog).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(calls).toHaveLength(1));
   expect(calls[0]).toMatchObject({ method: "PUT", path: "/api/v1/material-ard/a1" });
-  expect(JSON.parse(calls[0]?.body ?? "")).toEqual({ stpId: "t1", formId: "f1", materialId: "m1", specNumber: "QCD/SPC/PM/002", description: "New notes",
+  expect(JSON.parse(calls[0]?.body ?? "")).toEqual({ stpId: "t1", formId: "f1", materialId: "m1", description: "New notes",
     analysisType: 1, coaItems: [{ formFieldId: "x1" }], uniformityOfWeightId: "u1" });
 }, 30_000);
 
