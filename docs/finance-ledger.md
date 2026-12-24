@@ -1,0 +1,20 @@
+# Finance ledger
+
+The books of each company: accounts, exchange rates, entries and the trial balance. It is a **preview, not official books**, and every page says so. The backend keeps it switched off until `FinanceLedger__Enabled=true`; until then each page shows the server's message that it is not switched on. The server rules are in `oryx-backend/docs/finance-ledger.md`.
+
+| Page | Route | Needs, beside `CanViewFinanceCompanies` |
+| --- | --- | --- |
+| Ledger companies | `/finance-ledger` | – |
+| Ledger accounts | `/finance-ledger/accounts` | `CanViewFinanceAccounts` |
+| Exchange rates | `/finance-ledger/rates` | `CanViewFinanceRates` |
+| Ledger entries | `/finance-ledger/entries` and `/:id` | `CanViewFinanceEntries` |
+| New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
+| Trial balance | `/finance-ledger/trial-balance` | `CanViewFinanceStatements` |
+
+Every page reads the list of companies the person may open, which is why each also needs `CanViewFinanceCompanies`. Each action has its own key (`lib/ledger.ts`), checked again right before it is sent.
+
+- `?company=` in the address names the company. A link to a company the person cannot open says so instead of showing another company's books. Without it, the last company opened in this window is used.
+- The preparer of an entry or a rate is not offered Approve. The server refuses it as well.
+- The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
+- The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
+- Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.

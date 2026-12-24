@@ -239,6 +239,52 @@ export const navigationCatalog = [
     ]
   },
   {
+    "id": "finance-ledger",
+    "label": "Finance Ledger",
+    "items": [
+      {
+        "id": "finance-ledger.companies",
+        "label": "Ledger Companies",
+        "path": "/finance-ledger",
+        "permissions": [
+          "CanViewFinanceCompanies"
+        ]
+      },
+      {
+        "id": "finance-ledger.accounts",
+        "label": "Ledger Accounts",
+        "path": "/finance-ledger/accounts",
+        "permissions": [
+          "CanViewFinanceAccounts"
+        ]
+      },
+      {
+        "id": "finance-ledger.rates",
+        "label": "Exchange Rates",
+        "path": "/finance-ledger/rates",
+        "permissions": [
+          "CanViewFinanceRates"
+        ]
+      },
+      {
+        "id": "finance-ledger.entries",
+        "label": "Ledger Entries",
+        "path": "/finance-ledger/entries",
+        "permissions": [
+          "CanViewFinanceEntries"
+        ]
+      },
+      {
+        "id": "finance-ledger.trial-balance",
+        "label": "Trial Balance",
+        "path": "/finance-ledger/trial-balance",
+        "permissions": [
+          "CanViewFinanceStatements"
+        ]
+      }
+    ]
+  },
+  {
     "id": "costing",
     "label": "Costing",
     "items": [

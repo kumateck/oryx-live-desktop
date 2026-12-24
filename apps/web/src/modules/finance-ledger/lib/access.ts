@@ -1,0 +1,12 @@
+import type { AccessRule } from "@/shared/auth/access";
+import { ledgerKeys as k } from "./ledger";
+
+// Every page first reads the companies the person may open, so each also needs that view key beside its own.
+const page = (...permissions: string[]): AccessRule => ({ kind: "all", permissions: [k.viewCompanies, ...permissions] });
+export const companiesAccess = page();
+export const accountsAccess = page(k.viewAccounts);
+export const ratesAccess = page(k.viewRates);
+export const entriesAccess = page(k.viewEntries);
+/** Preparing an entry means choosing accounts, so the form also reads the account list. */
+export const newEntryAccess = page(k.viewAccounts, k.createEntry);
+export const statementsAccess = page(k.viewStatements);

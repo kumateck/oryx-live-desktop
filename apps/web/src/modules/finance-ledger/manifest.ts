@@ -1,0 +1,15 @@
+import type { ModuleManifest } from "../contract";
+import { accountsAccess, companiesAccess, entriesAccess, newEntryAccess, ratesAccess, statementsAccess } from "./lib/access";
+// The books of each company: accounts, exchange rates, entries and the trial balance. A preview until official books exist.
+export const manifest = {
+  id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
+  access: companiesAccess, routes: [
+    { pattern: "/finance-ledger", access: companiesAccess },
+    { pattern: "/finance-ledger/accounts", access: accountsAccess },
+    { pattern: "/finance-ledger/rates", access: ratesAccess },
+    { pattern: "/finance-ledger/entries", access: entriesAccess },
+    { pattern: "/finance-ledger/entries/new", access: newEntryAccess },
+    { pattern: "/finance-ledger/entries/:id", access: entriesAccess },
+    { pattern: "/finance-ledger/trial-balance", access: statementsAccess },
+  ],
+} satisfies ModuleManifest<"finance-ledger", "/finance-ledger">;

@@ -2709,7 +2709,7 @@ test("saving a procurement request without an email adds only its five operation
 
 /** Returns and customer transfers add their own paths and schemas, and fields to a repackaging record and a recall. */
 function beforeReturns() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceLedger();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /\/(finished-goods-exceptions|customer-stock-transfers)(\/|$)|\/finished-goods-repackaging\/\{id\}\/complete$/.test(name));
@@ -2728,6 +2728,23 @@ function beforeReturns() {
 }
 
 test("returns and customer transfers add only their operations, schemas and linked fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceLedger()));
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
+});
+
+/** The finance ledger preview adds its own sixteen paths and their schemas and changes nothing else. */
+function beforeFinanceLedger() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger(\/|$)/.test(name));
+  assert.equal(owned.length, 16); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.FinanceLedger."));
+  assert.equal(added.length, 32); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the finance ledger preview adds only its own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceLedger()), "7e5dd26276c4c758d5fc933325d599a12b9980b02cb51618b6be152dc410af87");
 });

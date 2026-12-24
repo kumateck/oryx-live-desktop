@@ -160,6 +160,16 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "costing", label: "Costing
   { id: "costing.customer-agreements", label: "Customer Agreements", path: "/finance/costing/agreements", permissions: ["ManageCosting"] },
 ] });
 
+// The finance ledger is a preview beside Finance: every page lists the person's companies first, so it needs that view key too.
+// The menu shows an entry for its own key only; the page itself checks both.
+catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "Finance Ledger", items: [
+  { id: "finance-ledger.companies", label: "Ledger Companies", path: "/finance-ledger", permissions: ["CanViewFinanceCompanies"] },
+  { id: "finance-ledger.accounts", label: "Ledger Accounts", path: "/finance-ledger/accounts", permissions: ["CanViewFinanceAccounts"] },
+  { id: "finance-ledger.rates", label: "Exchange Rates", path: "/finance-ledger/rates", permissions: ["CanViewFinanceRates"] },
+  { id: "finance-ledger.entries", label: "Ledger Entries", path: "/finance-ledger/entries", permissions: ["CanViewFinanceEntries"] },
+  { id: "finance-ledger.trial-balance", label: "Trial Balance", path: "/finance-ledger/trial-balance", permissions: ["CanViewFinanceStatements"] },
+] });
+
 const productionPlanning = catalog.find((group) => group.id === "production-planning");
 if (!productionPlanning) throw new Error("Production Planning navigation group is missing.");
 productionPlanning.items.push({ id: "production-planning.white-placebo", label: "White Placebo", path: "/production/white-placebo", permissions: ["CanViewWhitePlacebo"] });
