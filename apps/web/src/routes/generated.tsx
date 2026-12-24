@@ -348,6 +348,9 @@ export const routes: RouteObject[] = [
         { path: "parties", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/parties/page")).default }) }
         ] },
+        { path: "production-rates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/production-rates/page")).default }) }
+        ] },
         { path: "rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rates/page")).default }) }
         ] },
@@ -359,6 +362,12 @@ export const routes: RouteObject[] = [
         ] },
         { path: "statements", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/statements/page")).default }) }
+        ] },
+        { path: "stock-value", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/stock-value/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/stock-value/[id]/page")).default }) }
+          ] }
         ] },
         { path: "waiting", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }

@@ -300,6 +300,22 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.stock-value",
+        "label": "Stock Value",
+        "path": "/finance-ledger/stock-value",
+        "permissions": [
+          "CanViewFinanceStockValue"
+        ]
+      },
+      {
+        "id": "finance-ledger.production-rates",
+        "label": "Production Rates",
+        "path": "/finance-ledger/production-rates",
+        "permissions": [
+          "CanViewFinanceProductionRates"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

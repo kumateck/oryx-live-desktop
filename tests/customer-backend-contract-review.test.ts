@@ -2732,9 +2732,35 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Stock value adds seven paths and their schemas to the ledger, the batches of an entry, the cost method of a company, the rules a pack renews, two kinds of fact and one readiness check. */
+function beforeFinanceStock() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(stock-value|production-rates)(\/|$)/.test(name));
+  assert.equal(owned.length, 7); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceStock|FinanceProduction|FinanceBatch|FinanceCostPart)/.test(name));
+  assert.equal(added.length, 16); for (const name of added) delete schemas[name];
+  const fields = { FinanceCompanyDto: ["stockCostMethod", "stockCostMethodFixed"], EditFinanceCompanySettingsRequest: ["stockCostMethod"], FinancePackChangeDto: ["rulesUpdated"], FinanceEntryDto: ["stock"] };
+  for (const [name, properties] of Object.entries(fields)) for (const property of properties) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    assert.ok(from[property]); delete from[property];
+  }
+  for (const [name, now, before] of [["FinanceEventType", 20, 18], ["FinanceCheckCode", 14, 13]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); assert.equal(kinds.enum.length, now); kinds.enum = kinds.enum.slice(0, before);
+  }
+  return contract;
+}
+
+test("finance stock value adds only its own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceStock()), "523a7f12d76dc416dc7212061bc01f3bb131a04647d7b7a39b60bdc0fe10c10b");
+});
+
 /** Open items add eleven paths and their schemas to the ledger, a name, document and due date on an entry line, the kind of items an account holds and one kind of fact. */
 function beforeFinanceOpenItems() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceStock();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(payables|receivables|matches|parties)(\/|$)/.test(name));
@@ -2752,7 +2778,7 @@ function beforeFinanceOpenItems() {
 }
 
 test("finance open items add only their own operations, schemas and fields", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceStock()));
   assert.equal(contractDigest(beforeFinanceOpenItems()), "0c11f4c7f2367c6de785ee2cbfde3217daa3415d3984edcf6592996965bb41a5");
 });
 
