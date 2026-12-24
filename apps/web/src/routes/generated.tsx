@@ -333,6 +333,9 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "close", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/close/page")).default }) }
+        ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
           { path: ":id", Component: Outlet, children: [
