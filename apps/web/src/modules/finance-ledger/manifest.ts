@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, advancesAccess, bankAccountsAccess, bankDetailsAccess, billsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, incomeTaxAccess, movementsAccess, newBillAccess, newClaimAccess, newEntryAccess, newIncomeTaxAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentsAccess, paymentSettingsAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, ratesAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, taxAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, transfersAccess } from "./lib/access";
+import { accountsAccess, advancesAccess, assetClassesAccess, assetReportsAccess, assetsAccess, bankAccountsAccess, bankDetailsAccess, billsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, countsAccess, depreciationAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, incomeTaxAccess, leaseInterestAccess, leaseReportAccess, leaseRulesAccess, leasesAccess, movementsAccess, newAssetAccess, newBillAccess, newClaimAccess, newEntryAccess, newIncomeTaxAccess, newLeaseAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentsAccess, paymentSettingsAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, ratesAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, takeOnAssetAccess, taxAccess, taxBookAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, transfersAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -36,6 +36,23 @@ export const manifest = {
     { pattern: "/finance-ledger/bank-transfers", access: transfersAccess },
     { pattern: "/finance-ledger/reconciliation", access: reconciliationAccess },
     { pattern: "/finance-ledger/cash", access: cashAccess },
+    { pattern: "/finance-ledger/assets", access: assetsAccess },
+    { pattern: "/finance-ledger/assets/new", access: newAssetAccess },
+    { pattern: "/finance-ledger/assets/take-on", access: takeOnAssetAccess },
+    { pattern: "/finance-ledger/assets/:id", access: assetsAccess },
+    { pattern: "/finance-ledger/asset-classes", access: assetClassesAccess },
+    { pattern: "/finance-ledger/asset-classes/:id", access: assetClassesAccess },
+    { pattern: "/finance-ledger/asset-reports", access: assetReportsAccess },
+    { pattern: "/finance-ledger/depreciation", access: depreciationAccess },
+    { pattern: "/finance-ledger/asset-tax-book", access: taxBookAccess },
+    { pattern: "/finance-ledger/asset-counts", access: countsAccess },
+    { pattern: "/finance-ledger/asset-counts/:id", access: countsAccess },
+    { pattern: "/finance-ledger/leases", access: leasesAccess },
+    { pattern: "/finance-ledger/leases/new", access: newLeaseAccess },
+    { pattern: "/finance-ledger/leases/:id", access: leasesAccess },
+    { pattern: "/finance-ledger/lease-interest", access: leaseInterestAccess },
+    { pattern: "/finance-ledger/lease-report", access: leaseReportAccess },
+    { pattern: "/finance-ledger/lease-rules", access: leaseRulesAccess },
     { pattern: "/finance-ledger/waiting", access: factsAccess },
     { pattern: "/finance-ledger/rules", access: rulesAccess },
     { pattern: "/finance-ledger/accounts/:id/movements", access: movementsAccess },

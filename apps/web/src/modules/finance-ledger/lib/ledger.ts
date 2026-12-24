@@ -51,6 +51,20 @@ export const ledgerKeys = {
   editExpenseType: "CanEditFinanceExpenseCategory", editExpenseRules: "CanEditFinanceExpenseSettings", approveExpenseRules: "CanApproveFinanceExpenseSettings",
   rejectExpenseRules: "CanRejectFinanceExpenseSettings", createAllowance: "CanCreateFinanceTravelAllowance", approveAllowance: "CanApproveFinanceTravelAllowance",
   rejectAllowance: "CanRejectFinanceTravelAllowance", viewExpenseBalances: "CanViewFinanceExpenseBalances",
+  viewAssets: "CanViewFinanceAssets", buyAsset: "CanCreateFinanceAsset", takeOnAsset: "CanTakeOnFinanceAsset", editAsset: "CanEditFinanceAssetDetails", addAssetCost: "CanAddFinanceAssetCost",
+  useAsset: "CanPutFinanceAssetInUse", changeAssetLife: "CanChangeFinanceAssetLife", revalueAsset: "CanRevalueFinanceAsset", impairAsset: "CanImpairFinanceAsset",
+  restoreAsset: "CanRestoreFinanceAssetValue", disposeAsset: "CanDisposeFinanceAsset", moveAsset: "CanMoveFinanceAsset", approveAssetChange: "CanApproveFinanceAssetChange",
+  rejectAssetChange: "CanRejectFinanceAssetChange", viewAssetClasses: "CanViewFinanceAssetClasses", createAssetClass: "CanCreateFinanceAssetClass", editAssetClass: "CanEditFinanceAssetClass",
+  changeClassRules: "CanChangeFinanceAssetClassRules", approveClassRules: "CanApproveFinanceAssetClassRules", rejectClassRules: "CanRejectFinanceAssetClassRules",
+  viewAssetReport: "CanViewFinanceAssetReport", viewDepreciation: "CanViewFinanceDepreciation", prepareDepreciation: "CanPrepareFinanceDepreciation", approveDepreciation: "CanApproveFinanceDepreciation",
+  rejectDepreciation: "CanRejectFinanceDepreciation", viewTaxBook: "CanViewFinanceAssetTaxBook", addTaxOpening: "CanAddFinanceAssetTaxOpening", removeTaxOpening: "CanRemoveFinanceAssetTaxOpening",
+  prepareTaxYear: "CanPrepareFinanceAssetTaxYear", approveTaxYear: "CanApproveFinanceAssetTaxYear", rejectTaxYear: "CanRejectFinanceAssetTaxYear", viewCounts: "CanViewFinanceAssetCounts",
+  startCount: "CanStartFinanceAssetCount", countAssets: "CanCountFinanceAssets", approveCount: "CanApproveFinanceAssetCount", viewLeases: "CanViewFinanceLeases", createLease: "CanCreateFinanceLease",
+  approveLease: "CanApproveFinanceLease", rejectLease: "CanRejectFinanceLease", payLease: "CanRecordFinanceLeasePayment", changeLease: "CanChangeFinanceLease", endLease: "CanEndFinanceLease",
+  viewLeaseRules: "CanViewFinanceLeaseRules", changeLeaseRules: "CanChangeFinanceLeaseRules", approveLeaseRules: "CanApproveFinanceLeaseRules", rejectLeaseRules: "CanRejectFinanceLeaseRules",
+  approveLeaseChange: "CanApproveFinanceLeaseChange", rejectLeaseChange: "CanRejectFinanceLeaseChange", viewLeaseInterest: "CanViewFinanceLeaseInterest",
+  prepareLeaseInterest: "CanPrepareFinanceLeaseInterest", approveLeaseInterest: "CanApproveFinanceLeaseInterest", rejectLeaseInterest: "CanRejectFinanceLeaseInterest",
+  viewLeaseReport: "CanViewFinanceLeaseReport",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
@@ -61,13 +75,18 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   transfers: audit("Ledger Bank Transfers"), bank: audit("Ledger Bank Reconciliation"), cash: audit("Ledger Cash Position"), paymentSettings: audit("Ledger Payment Settings"),
   paymentFiles: audit("Ledger Payment Files"),
   expenses: audit("Ledger Expense Claims"), advances: audit("Ledger Staff Advances"), pettyCash: audit("Ledger Petty Cash"), bills: audit("Ledger Service Bills"),
-  prepaid: audit("Ledger Prepaid Costs"), projects: audit("Ledger Projects"), expenseSetup: audit("Ledger Expense Setup") };
+  prepaid: audit("Ledger Prepaid Costs"), projects: audit("Ledger Projects"), expenseSetup: audit("Ledger Expense Setup"),
+  assets: audit("Ledger Assets"), assetClasses: audit("Ledger Asset Classes"), assetReports: audit("Ledger Asset Reports"), depreciation: audit("Ledger Depreciation"),
+  taxBook: audit("Ledger Asset Tax Book"), counts: audit("Ledger Asset Counts"), leases: audit("Ledger Leases"), leaseInterest: audit("Ledger Lease Interest"),
+  leaseReport: audit("Ledger Lease Reports") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
 export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "close" | "settings" | "waiting" | "rules"
   | "tax-codes" | "tax-returns" | "bank-accounts" | "bank-details" | "payments" | "payments/new" | "receipts" | "bank-transfers" | "reconciliation" | "cash" | "my-expenses" | "expense-claims"
-  | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances";
+  | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances"
+  | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
+  | "lease-rules";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
@@ -84,8 +103,10 @@ const laterRoles = [
   { value: "37", label: "Tax withheld by customers" }, { value: "38", label: "Tax withheld from suppliers" }, { value: "39", label: "Tax due to the tax office" },
   { value: "40", label: "Income tax payable" }, { value: "41", label: "Income tax paid in advance" }, { value: "42", label: "Deferred tax" }, { value: "43", label: "Income tax expense" },
   { value: "44", label: "Tax that cannot be claimed" }, { value: "45", label: "Bank charges" }, { value: "46", label: "Interest received" }, { value: "47", label: "Interest paid to banks" },
-  { value: "48", label: "Money between bank accounts" }, { value: "75", label: "Owed to staff for expenses" }, { value: "76", label: "Advances to staff" }, { value: "77", label: "Petty cash" },
-  { value: "78", label: "Costs paid ahead" }
+  { value: "48", label: "Money between bank accounts" }, { value: "55", label: "Assets at cost" }, { value: "56", label: "Depreciation to date" }, { value: "57", label: "Rights and software" },
+  { value: "58", label: "Right to use leased things" }, { value: "59", label: "Lease debts" }, { value: "60", label: "Revaluation reserve" }, { value: "61", label: "Depreciation of the month" },
+  { value: "62", label: "Gains and losses on assets" }, { value: "63", label: "Interest on leases" }, { value: "64", label: "Rent of leases not on the balance sheet" },
+  { value: "75", label: "Owed to staff for expenses" }, { value: "76", label: "Advances to staff" }, { value: "77", label: "Petty cash" }, { value: "78", label: "Costs paid ahead" }
 ] as const;
 export const accountRoles = [...named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
   "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]), ...laterRoles];
@@ -102,7 +123,7 @@ export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
 export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
 /** The places an account of this type may have. The server refuses any other. */
 export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 75, 76, 77, 78, 79] as const;
+const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 75, 76, 77, 78, 79] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
 export const entryStatusLabel = (status: number) => status === decision.approved ? "Posted" : status === decision.rejected ? "Rejected" : "Awaiting approval";
