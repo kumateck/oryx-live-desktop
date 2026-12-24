@@ -9,15 +9,16 @@ export const ledgerKeys = {
   viewStatements: "CanViewFinanceStatements", exportStatements: "CanExportFinanceStatements",
   viewPayables: "CanViewFinancePayableItems", viewReceivables: "CanViewFinanceReceivableItems", matchItems: "CanAllocateFinancePayment", undoMatch: "CanReverseFinanceAllocation",
   viewParties: "CanViewFinanceParties", createParty: "CanCreateFinanceParty", editParty: "CanEditFinanceParty",
+  viewStockValue: "CanViewFinanceStockValue", viewProductionRates: "CanViewFinanceProductionRates", createProductionRate: "CanCreateFinanceProductionRate", approveProductionRate: "CanApproveFinanceProductionRate", rejectProductionRate: "CanRejectFinanceProductionRate",
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
-export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
+export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
@@ -51,13 +52,17 @@ export type LedgerCurrency = z.infer<typeof currencySchema>;
 export const currenciesSchema = currencySchema.array();
 export const companySchema = z.object({ id: z.string(), legalName: z.string(), kind: z.number(), ledgerCurrency: currencySchema, ledgerDecimals: z.number(), rateMaxAgeDays: z.number(), firstDate: z.string(), lastDate: z.string(),
   periods: z.object({ year: z.number(), startDate: z.string() }).array().nullish().transform((value) => value ?? []),
-  address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, version: z.number() });
+  address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, stockCostMethod: z.number().nullish().transform((value) => value ?? 0), stockCostMethodFixed: z.boolean().nullish().transform((value) => value ?? false), version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
 export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
 export type LedgerAccount = z.infer<typeof accountSchema>;
 export const rateSchema = z.object({ id: z.string(), baseCurrency: currencySchema, quoteCurrency: currencySchema, rate: z.number(), date: z.string(), source: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type LedgerRate = z.infer<typeof rateSchema>;
+/** What an entry or a fact did to one batch. */
+export const stockMoveSchema = z.object({ id: z.string(), date: z.string(), entry: z.object({ id: z.string(), number: maybeNumber }), source: maybeNumber, reference: text, batchId: z.string(), batch: z.string(), item: z.string(), unit: z.string(),
+  place: z.number(), quantity: z.number(), value: z.number(), actualCost: z.number(), part: maybeNumber, from: text });
+export type StockMove = z.infer<typeof stockMoveSchema>;
 export const entrySummarySchema = z.object({ id: z.string(), number: maybeNumber, date: z.string(), reason: z.string(), status: z.number(), total: z.number(), createdById: z.string(), createdBy: text, createdAt: z.string() });
 export type LedgerEntrySummary = z.infer<typeof entrySummarySchema>;
 const linkSchema = z.object({ id: z.string(), number: maybeNumber, status: z.number() }).nullish().transform((value) => value ?? null);
@@ -65,6 +70,7 @@ export const entrySchema = entrySummarySchema.extend({
   source: z.object({ type: z.number(), reference: text, ruleVersion: z.number() }).nullish().transform((value) => value ?? null),
   decidedBy: text, decidedAt: text, decisionReason: text, reverses: linkSchema, reversedBy: linkSchema,
   lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, party: text, document: text, dueDate: text })),
+  stock: z.array(stockMoveSchema).nullish().transform((value) => value ?? []),
 });
 export type LedgerEntry = z.infer<typeof entrySchema>;
 export const trialBalanceSchema = z.object({ asOf: text, currency: currencySchema, totalDebit: z.number(), totalCredit: z.number(),

@@ -14,6 +14,7 @@ import { useLedgerEntryQuery } from "../api/ledger-api";
 import { useLedgerCompany } from "../hooks/use-ledger-company";
 import { factTypeLabel } from "../lib/facts";
 import { decision, entryPath, entrySchema, entryStatusLabel, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, rateText, type LedgerCompany, type LedgerEntry } from "../lib/ledger";
+import { EntryBatches } from "./entry-batches";
 import { EntryStepDialog, type EntryStep } from "./entry-step-dialog";
 import { PreviewBadge, ProblemNote, StatusBadge } from "./ledger-frame";
 
@@ -49,6 +50,7 @@ function EntryDetail({ id, company }: { id: string; company: LedgerCompany }) {
     <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={entry.status} label={entryStatusLabel(entry.status)} /><PreviewBadge /><span className="text-muted-foreground">{company.legalName} · dated {ledgerDate(entry.date)}</span></div>
     <p className="break-words">{entry.reason}</p>
     <EntryLines entry={entry} company={company} />
+    {entry.stock.length ? <EntryBatches moves={entry.stock} company={company} /> : null}
     <div className="space-y-1 text-sm text-muted-foreground">
       {entry.source ? <p>Posted by ORYX on {formatDateTime(entry.createdAt)} from {factTypeLabel(entry.source.type).toLowerCase()} {entry.source.reference ?? ""}, by version {entry.source.ruleVersion} of its posting rule. The approved rule stands in for an approver.</p>
         : <p>Prepared by {entry.createdBy ?? "–"} on {formatDateTime(entry.createdAt)}</p>}

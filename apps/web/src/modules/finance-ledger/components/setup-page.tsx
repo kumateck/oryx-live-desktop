@@ -9,6 +9,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useLedgerReadinessQuery } from "../api/ledger-api";
 import { currencyName, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, type LedgerCompany } from "../lib/ledger";
 import { checkState, readinessSchema, setupStep, type SetupCheck, type SetupStep } from "../lib/setup";
+import { costMethodLabel } from "../lib/stock";
 import { LedgerFrame, ProblemNote } from "./ledger-frame";
 import { PackDialog } from "./pack-dialog";
 import { PeopleDialog } from "./people-dialog";
@@ -64,7 +65,8 @@ function SetupContent({ company }: { company: LedgerCompany }) {
           <PermissionGuard require={ledgerKeys.editSettings}><Button size="sm" variant="outline" onClick={() => setStep({ do: "settings", label: "", keys: [] })}><Pencil />Edit</Button></PermissionGuard></header>
         <dl className="space-y-2"><Detail label="Legal name" value={company.legalName} /><Detail label="Address" value={company.address} /><Detail label="Tax number" value={company.taxNumber} />
           <Detail label="Invoice currency" value={company.invoiceCurrency ? currencyName(company.invoiceCurrency) : null} /><Detail label="Tax currency" value={company.taxCurrency ? currencyName(company.taxCurrency) : null} />
-          <Detail label="Rates usable for" value={`${company.rateMaxAgeDays} ${company.rateMaxAgeDays === 1 ? "day" : "days"}`} /></dl>
+          <Detail label="Rates usable for" value={`${company.rateMaxAgeDays} ${company.rateMaxAgeDays === 1 ? "day" : "days"}`} />
+          <Detail label="What stock is worth" value={`${costMethodLabel(company.stockCostMethod)}${company.stockCostMethodFixed ? " (fixed, because goods have moved)" : ""}`} /></dl>
       </section>
       <PracticeSection company={company} />
       <section aria-label="Choices that cannot change" className="rounded-lg border bg-card p-4">

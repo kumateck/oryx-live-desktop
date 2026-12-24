@@ -32,7 +32,7 @@ afterEach(() => { cleanup(); forgetSession(); });
 const other = "20000000-0000-4000-8000-000000000009";
 const dollar = { id: "usd", name: "US Dollar", symbol: "$" }; const cedi = { id: "ghs", name: "Ghanaian Cedi", symbol: "GH₵" };
 const company: LedgerCompany = { id: "c1", legalName: "Practice Pharma", kind: 0, ledgerCurrency: dollar, ledgerDecimals: 2, rateMaxAgeDays: 7, firstDate: "2026-01-01", lastDate: "2026-12-31", periods: [{ year: 2026, startDate: "2026-01-01" }],
-  address: null, taxNumber: null, invoiceCurrency: null, taxCurrency: null, countryPack: "ghana", countryPackVersion: 1, industryPack: null, industryPackVersion: null, version: 4 };
+  address: null, taxNumber: null, invoiceCurrency: null, taxCurrency: null, countryPack: "ghana", countryPackVersion: 1, industryPack: null, industryPackVersion: null, stockCostMethod: 0, stockCostMethodFixed: false, version: 4 };
 const pack = (key: string, kind: number, name: string) => ({ key, version: 2, kind, name, description: `For ${name}.`, notes: ["Ask your accountant."], sources: ["Invented Act"], reviewedBy: null, accounts: [{ number: "1000", name: "Bank" }] });
 const packs = [pack("ghana", 0, "Ghana"), pack("pharmaceutical", 1, "Pharmaceutical manufacturer"), pack("trading", 1, "Trading company")];
 const readiness = { ready: false, checks: [2, 0, 1, 0, 2, 0, 2, 0, 2, 1, 1, 1, 1].map((state, code) => ({ code, state, detail: `Detail ${code}` })) };
@@ -74,7 +74,7 @@ function open(address: string, permissions: string[], answers: Answers = {}) {
     if (path === "event-types") return Response.json([{ type: 1, amounts: ["value"] }, { type: 13, amounts: ["settled", "paid"] }]);
     if (path === "packs") return Response.json(packs);
     if (path === "readiness") return Response.json(readiness);
-    if (path.startsWith("packs/")) return Response.json({ added: [{ number: "1220", name: "Work in progress" }], skipped: [{ number: "1000", name: "Bank", reason: "1000 Main bank already has this use." }], rulesAdded: [1, 13], grouped: [{ number: "1999", name: "Old bank", type: 0, group: 1 }] });
+    if (path.startsWith("packs/")) return Response.json({ added: [{ number: "1220", name: "Work in progress" }], skipped: [{ number: "1000", name: "Bank", reason: "1000 Main bank already has this use." }], rulesAdded: [1, 13], rulesUpdated: [12], grouped: [{ number: "1999", name: "Old bank", type: 0, group: 1 }] });
     if (path === "members") return Response.json([{ userId: testUserId, name: "Ada Mensah", isMember: true }, { userId: other, name: "Kofi Example", isMember: false }]);
     if (path === "trial-balance") return Response.json({ currency: dollar, totalDebit: 20000, totalCredit: 20000, lines: [
       { accountId: "bank", number: "1000", name: "Main bank", type: 0, debit: 20000, credit: 0 }, { accountId: "equity", number: "3000", name: "Owner equity", type: 2, debit: 0, credit: 20000 }] });
@@ -314,13 +314,13 @@ it("saves settings against the version the person saw", async () => {
   await click("Edit"); await user.type(await screen.findByRole("textbox", { name: /Tax number/ }), "T-1");
   await user.click(screen.getByRole("combobox", { name: /Tax currency/ })); await user.click(await screen.findByRole("option", { name: "Ghanaian Cedi (GH₵)" }));
   await click("Save settings");
-  await waitFor(() => expect(writes(calls)).toEqual([{ method: "PUT", path: "settings", body: { legalName: "Practice Pharma", address: null, taxNumber: "T-1", invoiceCurrencyId: null, taxCurrencyId: "ghs", rateMaxAgeDays: 7, version: 4 } }]));
+  await waitFor(() => expect(writes(calls)).toEqual([{ method: "PUT", path: "settings", body: { legalName: "Practice Pharma", address: null, taxNumber: "T-1", invoiceCurrencyId: null, taxCurrencyId: "ghs", rateMaxAgeDays: 7, stockCostMethod: 0, version: 4 } }]));
 });
 
 it("shows what a pack adds and leaves alone before applying it", async () => {
   const calls = open("/setup?company=c1", [k.editSettings]);
   await click("Country pack");
-  expect(await screen.findByText("Adds 1 account")).toBeTruthy(); expect(screen.getByText(/already has this use/)).toBeTruthy(); expect(screen.getByText("Adds 2 posting rules")).toBeTruthy(); expect(within(screen.getByRole("region", { name: "Accounts to place" })).getByText(/Current assets/)).toBeTruthy(); expect(screen.getByText("Goods received, Supplier paid")).toBeTruthy(); expect(screen.getByText(/Not checked by an adviser yet/)).toBeTruthy();
+  expect(await screen.findByText("Adds 1 account")).toBeTruthy(); expect(screen.getByText(/already has this use/)).toBeTruthy(); expect(screen.getByText("Adds 2 posting rules")).toBeTruthy(); expect(screen.getByText("Gives 1 posting rule its next version")).toBeTruthy(); expect(screen.getByText(/^Late cost added\. Entries already posted/)).toBeTruthy(); expect(within(screen.getByRole("region", { name: "Accounts to place" })).getByText(/Current assets/)).toBeTruthy(); expect(screen.getByText("Goods received, Supplier paid")).toBeTruthy(); expect(screen.getByText(/Not checked by an adviser yet/)).toBeTruthy();
   expect(writes(calls)).toEqual([]);
   await click("Apply pack");
   await waitFor(() => expect(writes(calls)).toEqual([{ method: "POST", path: "packs", body: { key: "ghana", packVersion: 2, version: 4 } }]));

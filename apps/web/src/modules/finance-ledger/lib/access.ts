@@ -15,5 +15,7 @@ export const movementsAccess = page(k.viewEntries);
 /** Customers and suppliers are two tabs with a key each, so either one opens the page; each tab checks its own. */
 export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceivables, k.viewPayables] };
 export const partiesAccess = page(k.viewParties);
+export const stockValueAccess = page(k.viewStockValue);
+export const productionRatesAccess = page(k.viewProductionRates);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);
