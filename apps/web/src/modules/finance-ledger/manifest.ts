@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, companiesAccess, entriesAccess, factsAccess, movementsAccess, newEntryAccess, openItemsAccess, partiesAccess, productionRatesAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
+import { accountsAccess, advancesAccess, billsAccess, claimsAccess, companiesAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, movementsAccess, newBillAccess, newClaimAccess, newEntryAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -20,5 +20,27 @@ export const manifest = {
     { pattern: "/finance-ledger/rules", access: rulesAccess },
     { pattern: "/finance-ledger/accounts/:id/movements", access: movementsAccess },
     { pattern: "/finance-ledger/statements", access: statementsAccess },
+    { pattern: "/finance-ledger/my-expenses", access: ownExpensesAccess },
+    { pattern: "/finance-ledger/my-expenses/:id", access: ownExpensesAccess },
+    { pattern: "/finance-ledger/my-expenses/:id/edit", access: editClaimAccess },
+    { pattern: "/finance-ledger/expense-claims", access: claimsAccess },
+    { pattern: "/finance-ledger/expense-claims/new", access: newClaimAccess },
+    { pattern: "/finance-ledger/expense-claims/:id", access: claimsAccess },
+    { pattern: "/finance-ledger/staff-advances", access: advancesAccess },
+    { pattern: "/finance-ledger/staff-advances/:id", access: advancesAccess },
+    { pattern: "/finance-ledger/staff-advance-returns/:id", access: advancesAccess },
+    { pattern: "/finance-ledger/petty-cash", access: pettyCashAccess },
+    { pattern: "/finance-ledger/petty-cash/voucher", access: newVoucherAccess },
+    { pattern: "/finance-ledger/petty-cash-documents/:id", access: pettyCashAccess },
+    { pattern: "/finance-ledger/service-bills", access: billsAccess },
+    { pattern: "/finance-ledger/service-bills/new", access: newBillAccess },
+    { pattern: "/finance-ledger/service-bills/:id", access: billsAccess },
+    { pattern: "/finance-ledger/prepaid-costs", access: prepaidAccess },
+    { pattern: "/finance-ledger/prepaid-ends/:id", access: prepaidAccess },
+    { pattern: "/finance-ledger/projects", access: projectsAccess },
+    { pattern: "/finance-ledger/projects/:id", access: projectsAccess },
+    { pattern: "/finance-ledger/project-decisions/:id", access: projectsAccess },
+    { pattern: "/finance-ledger/expense-setup", access: expenseSetupAccess },
+    { pattern: "/finance-ledger/expense-balances", access: expenseBalancesAccess },
   ],
 } satisfies ModuleManifest<"finance-ledger", "/finance-ledger">;

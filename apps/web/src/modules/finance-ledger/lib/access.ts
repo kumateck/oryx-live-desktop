@@ -19,3 +19,21 @@ export const stockValueAccess = page(k.viewStockValue);
 export const productionRatesAccess = page(k.viewProductionRates);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);
+export const ownExpensesAccess = page(k.viewOwnExpenses);
+export const claimsAccess = page(k.viewClaims);
+/** The forms with costs choose types, currencies and projects, which come from the expense setup. */
+export const newClaimAccess = page(k.viewExpenseSetup, k.createClaim);
+/** Only the person who made a claim can change it, so the form reads it from their own expenses. */
+export const editClaimAccess = page(k.viewExpenseSetup, k.viewOwnExpenses, k.editClaim);
+export const advancesAccess = page(k.viewAdvances);
+export const newAdvanceAccess: AccessRule = { kind: "all", permissions: [k.viewExpenseSetup, k.createAdvance] };
+export const pettyCashAccess = page(k.viewPettyCash);
+export const newVoucherAccess = page(k.viewPettyCash, k.viewExpenseSetup, k.createVoucher);
+export const billsAccess = page(k.viewBills);
+export const newBillAccess = page(k.viewExpenseSetup, k.createBill);
+export const prepaidAccess = page(k.viewPrepaid);
+export const projectsAccess = page(k.viewProjects);
+/** Choosing the account of an asset reads the accounts of the expense setup. */
+export const newTreatmentAccess: AccessRule = { kind: "all", permissions: [k.viewExpenseSetup, k.createTreatment] };
+export const expenseSetupAccess = page(k.viewExpenseSetup);
+export const expenseBalancesAccess = page(k.viewExpenseBalances);

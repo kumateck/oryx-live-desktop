@@ -11,25 +11,43 @@ export const ledgerKeys = {
   viewParties: "CanViewFinanceParties", createParty: "CanCreateFinanceParty", editParty: "CanEditFinanceParty",
   viewStockValue: "CanViewFinanceStockValue", viewProductionRates: "CanViewFinanceProductionRates", createProductionRate: "CanCreateFinanceProductionRate", approveProductionRate: "CanApproveFinanceProductionRate", rejectProductionRate: "CanRejectFinanceProductionRate",
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
+  viewOwnExpenses: "CanViewOwnFinanceExpenses", viewClaims: "CanViewFinanceExpenseClaims", createClaim: "CanCreateFinanceExpenseClaim", editClaim: "CanEditFinanceExpenseClaim", submitClaim: "CanSubmitFinanceExpenseClaim", approveClaim: "CanApproveFinanceExpenseClaim", rejectClaim: "CanRejectFinanceExpenseClaim",
+  enterForOthers: "CanEnterFinanceExpensesForOthers", withdrawExpense: "CanWithdrawFinanceExpenseDocument", approveException: "CanApproveFinanceExpenseException", uploadReceipt: "CanUploadFinanceExpenseReceipt", viewReceipt: "CanViewFinanceExpenseReceipt",
+  viewAdvances: "CanViewFinanceStaffAdvances", createAdvance: "CanCreateFinanceStaffAdvance", approveAdvance: "CanApproveFinanceStaffAdvance", rejectAdvance: "CanRejectFinanceStaffAdvance", payAdvance: "CanPayFinanceStaffAdvance",
+  createReturn: "CanCreateFinanceAdvanceReturn", approveReturn: "CanApproveFinanceAdvanceReturn", rejectReturn: "CanRejectFinanceAdvanceReturn",
+  viewPettyCash: "CanViewFinancePettyCash", createBox: "CanCreateFinancePettyCashBox", editBox: "CanEditFinancePettyCashBox", createVoucher: "CanCreateFinancePettyCashVoucher", approveVoucher: "CanApproveFinancePettyCashVoucher", rejectVoucher: "CanRejectFinancePettyCashVoucher",
+  createTransfer: "CanCreateFinancePettyCashTransfer", approveTransfer: "CanApproveFinancePettyCashTransfer", rejectTransfer: "CanRejectFinancePettyCashTransfer", createCount: "CanCreateFinancePettyCashCount", approveCount: "CanApproveFinancePettyCashCount", rejectCount: "CanRejectFinancePettyCashCount",
+  viewBills: "CanViewFinanceServiceBills", createBill: "CanCreateFinanceServiceBill", approveBill: "CanApproveFinanceServiceBill", rejectBill: "CanRejectFinanceServiceBill",
+  viewPrepaid: "CanViewFinancePrepaidCosts", createPrepaidEnd: "CanCreateFinancePrepaidEnd", approvePrepaidEnd: "CanApproveFinancePrepaidEnd", rejectPrepaidEnd: "CanRejectFinancePrepaidEnd",
+  viewProjects: "CanViewFinanceProjects", createProject: "CanCreateFinanceProject", editProject: "CanEditFinanceProject", createTreatment: "CanCreateFinanceProjectTreatment", approveTreatment: "CanApproveFinanceProjectTreatment", rejectTreatment: "CanRejectFinanceProjectTreatment",
+  viewExpenseSetup: "CanViewFinanceExpenseSetup", createExpenseType: "CanCreateFinanceExpenseCategory", editExpenseType: "CanEditFinanceExpenseCategory", editExpenseRules: "CanEditFinanceExpenseSettings", approveExpenseRules: "CanApproveFinanceExpenseSettings", rejectExpenseRules: "CanRejectFinanceExpenseSettings", createAllowance: "CanCreateFinanceTravelAllowance", approveAllowance: "CanApproveFinanceTravelAllowance",
+  rejectAllowance: "CanRejectFinanceTravelAllowance", viewExpenseBalances: "CanViewFinanceExpenseBalances",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
-export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
+export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts"),
+  expenses: audit("Ledger Expense Claims"), advances: audit("Ledger Staff Advances"), pettyCash: audit("Ledger Petty Cash"), bills: audit("Ledger Service Bills"), prepaid: audit("Ledger Prepaid Costs"), projects: audit("Ledger Projects"), expenseSetup: audit("Ledger Expense Setup") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "waiting" | "rules"
+  | "my-expenses" | "expense-claims" | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances";
+export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
 export const decision = { waiting: 0, approved: 1, rejected: 2 } as const;
 const named = <const T extends readonly string[]>(names: T) => names.map((label, value) => ({ value: String(value), label }));
 export const accountTypes = named(["Asset", "Liability", "Equity", "Income", "Expense"]);
-export const accountRoles = named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
-  "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]);
+// By the server's number, because other parts of the ledger bring numbers of their own.
+const laterRoles = [{ value: "75", label: "Owed to staff for expenses" }, { value: "76", label: "Advances to staff" }, { value: "77", label: "Petty cash" }, { value: "78", label: "Costs paid ahead" }] as const;
+export const accountRoles = [...named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
+  "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]), ...laterRoles];
+/** What a line of a posting rule can say. The last one is not a use of an account: the document names the account, such as that of its type of expense. */
+export const ruleRoles = [...accountRoles, { value: "79", label: "The account the document names" }];
 const labelOf = (options: readonly { value: string; label: string }[], value: number | null) => options.find((item) => item.value === String(value))?.label ?? "–";
 export const typeLabel = (type: number) => labelOf(accountTypes, type);
-export const roleLabel = (role: number | null) => labelOf(accountRoles, role);
+export const roleLabel = (role: number | null) => labelOf(ruleRoles, role);
 /** Places in the statements, in the server's order, each with the types of account it fits. */
 const groups = [["Non-current assets", [0]], ["Current assets", [0]], ["Equity", [2]], ["Non-current liabilities", [1]], ["Current liabilities", [1]], ["Revenue", [3]], ["Cost of sales", [4]], ["Other operating income", [3]], ["Operating expenses", [4]],
   ["Investing", [3, 4]], ["Financing", [3, 4]], ["Income tax", [3, 4]]] as const satisfies readonly (readonly [string, readonly number[]])[];
@@ -38,7 +56,7 @@ export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
 export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
 /** The places an account of this type may have. The server refuses any other. */
 export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17] as const;
+const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 75, 76, 77, 78, 79] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
 export const entryStatusLabel = (status: number) => status === decision.approved ? "Posted" : status === decision.rejected ? "Rejected" : "Awaiting approval";
