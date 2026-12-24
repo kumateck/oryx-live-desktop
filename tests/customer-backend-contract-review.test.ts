@@ -2732,9 +2732,31 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Loans and trade credit add 73 paths and their schemas to the ledger, ten uses of an account, nine kinds of fact and two readiness checks. */
+function beforeFinanceFunding() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(facilities|loans|trade-credits|guarantees|covenants|funding-(payments|due|proof|settings))(\/|$)/.test(name));
+  assert.equal(owned.length, 73); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceFunding|FinanceFacility|FinanceCovenant|FinanceLoan|FinanceGuarantee|FinanceMargin|FinanceDocuments|FinanceDue|FinanceInterest|FinanceBankFee|FinanceFeeUse|FinanceDayBasis|FinanceInstalment|FinanceRepaymentPlan|FinanceShipmentLink|FinanceMonthEnd|FinanceNameDto)/.test(name));
+  assert.equal(added.length, 64); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [90, 91, 92, 93, 94, 95, 96, 98, 99]], ["FinanceAccountRole", [65, 66, 67, 68, 69, 70, 71, 72, 73, 74]], ["FinanceCheckCode", [34, 35]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("finance loans and trade credit add only their own operations, schemas and numbers", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceFunding()), "18ba55d8cab4d88f52756a67d34ea6190e6682160b8d8eef6620f7e0f9c52903");
+});
+
 /** The month close adds nine paths and their schemas to the ledger, five uses of an account and one kind of fact. */
 function beforeFinanceClose() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceFunding();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(close|years)(\/|$)/.test(name));
@@ -2750,7 +2772,7 @@ function beforeFinanceClose() {
 }
 
 test("finance month close adds only its own operations, schemas and numbers", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceFunding()));
   assert.equal(contractDigest(beforeFinanceClose()), "7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202");
 });
 

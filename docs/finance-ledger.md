@@ -15,6 +15,15 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
+| Loans | `/finance-ledger/loans` and `/:id` | `CanViewFinanceLoans` |
+| Trade credit | `/finance-ledger/trade-credits` and `/:id` | `CanViewFinanceTradeCredits` |
+| Guarantees | `/finance-ledger/guarantees` and `/:id` | `CanViewFinanceGuarantees` |
+| Bank facilities | `/finance-ledger/facilities` | `CanViewFinanceFacilities` |
+| Bank payments to approve | `/finance-ledger/funding-payments` | `CanViewFinanceFundingPayments` |
+| Due to banks | `/finance-ledger/funding-due` | `CanViewFinanceFundingDue` |
+| Promises to banks | `/finance-ledger/covenants` | `CanViewFinanceCovenants` |
+| Loans against the ledger | `/finance-ledger/funding-proof` | `CanViewFinanceFundingProof` |
+| Loan and trade credit settings | `/finance-ledger/funding-settings` | `CanViewFinanceFundingSettings` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -38,6 +47,20 @@ Every page reads the list of companies the person may open, which is why each al
 - **Other currencies at the closing rate** shows each open balance, its rate and the difference, and posts it (`CanPostFinanceRevaluation`). It is taken back on the next day.
 - **Year end:** open the next year (`CanOpenFinanceYear`), then prepare the entry that moves the profit to retained earnings (`CanPrepareFinanceYearTransfer`). That is offered once every month of the year is closed and the next year is open.
 - Numbers of uses and kinds of fact that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`), because each part of the ledger brings its own.
+
+## Loans, trade credit and guarantees
+
+Three registers share one set of components. `registers` in `lib/funding.ts` holds what sets them apart: words, keys and kinds. `hooks/use-funding.ts` sends each step to the address of its register.
+
+- **A record** is prepared by one person and approved by another. The next steps offered (`nextSteps`) follow its status; the server decides in the end. New terms follow the same way, and those of a credit or guarantee count only from the day the bank confirms them.
+- **Record** holds what a bank's advice tells: money drawn, a repayment, a fee, a deposit, papers, a called guarantee. Money drawn, a returned deposit and interest are posted at once. Everything that leaves the company waits on the bank payments page, where another person posts it (`CanApproveFinanceFundingPayment`). Until then it is not in the figures, and the record says so.
+- **Interest** is worked out by the server and shown beside the bank's figure. When the two, or the exchange rate, differ by more than the company allows, the server refuses and the form asks the person to confirm it. A day already posted is never posted again; the month end of all loans can run twice.
+- **Papers** are accepted by another person than the one who entered them. Papers that differ from the credit need `CanAcceptFinanceTradeDocumentDifferences` and a reason. They are paid from the deposit, a trade loan or the bank account.
+- **A changed purchase order** behind a credit is shown in red with what changed. The old terms count until new ones are agreed.
+- **Facilities** show the limit, what is used, what is kept free for approved records, and what is left. A new limit needs another person.
+- **Promises to banks** compare a figure of the posted entries with the limit of an agreement. A test is confirmed with a note, and stays on record.
+- **Loans against the ledger** puts the records beside the balance of each account on any day, and says in red when they differ.
+- Days ahead, and how far the bank's interest and rate may differ, are settings of the company with a second person and a history.
 
 ## Open items
 
