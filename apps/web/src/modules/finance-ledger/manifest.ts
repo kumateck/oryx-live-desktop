@@ -5,6 +5,7 @@ export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
   access: companiesAccess, routes: [
     { pattern: "/finance-ledger", access: companiesAccess },
+    { pattern: "/finance-ledger/setup", access: companiesAccess },
     { pattern: "/finance-ledger/accounts", access: accountsAccess },
     { pattern: "/finance-ledger/rates", access: ratesAccess },
     { pattern: "/finance-ledger/entries", access: entriesAccess },

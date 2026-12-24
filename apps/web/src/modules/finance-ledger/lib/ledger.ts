@@ -2,7 +2,7 @@ import { z } from "zod";
 import { formatDate } from "@/shared/format/dates";
 
 export const ledgerKeys = {
-  viewCompanies: "CanViewFinanceCompanies", createCompany: "CanCreateFinanceCompany", assignPeople: "CanAssignFinanceCompanyAccess",
+  viewCompanies: "CanViewFinanceCompanies", createCompany: "CanCreateFinanceCompany", editSettings: "CanEditFinanceCompanySettings", assignPeople: "CanAssignFinanceCompanyAccess",
   viewAccounts: "CanViewFinanceAccounts", createAccount: "CanCreateFinanceAccount", editAccount: "CanEditFinanceAccount", editRoles: "CanEditFinanceAccountRoles", closeAccount: "CanCloseFinanceAccount",
   viewRates: "CanViewFinanceRates", createRate: "CanCreateFinanceRate", approveRate: "CanApproveFinanceRate", rejectRate: "CanRejectFinanceRate",
   viewEntries: "CanViewFinanceEntries", createEntry: "CanCreateFinanceEntry", approveEntry: "CanApproveFinanceEntry", rejectEntry: "CanRejectFinanceEntry", reverseEntry: "CanReverseFinanceEntry",
@@ -13,7 +13,7 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: aud
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "accounts" | "rates" | "entries" | "entries/new" | "trial-balance", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "trial-balance", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
@@ -31,9 +31,11 @@ export const rateStatusLabel = (status: number) => status === decision.approved 
 const text = z.string().nullish().transform((value) => value?.trim() || null);
 const maybeNumber = z.number().nullish().transform((value) => value ?? null);
 const currencySchema = z.object({ id: z.string(), name: text, symbol: text });
+const maybeCurrency = currencySchema.nullish().transform((value) => value ?? null);
 export type LedgerCurrency = z.infer<typeof currencySchema>;
 export const currenciesSchema = currencySchema.array();
-export const companySchema = z.object({ id: z.string(), legalName: z.string(), kind: z.number(), ledgerCurrency: currencySchema, ledgerDecimals: z.number(), rateMaxAgeDays: z.number(), firstDate: z.string(), lastDate: z.string() });
+export const companySchema = z.object({ id: z.string(), legalName: z.string(), kind: z.number(), ledgerCurrency: currencySchema, ledgerDecimals: z.number(), rateMaxAgeDays: z.number(), firstDate: z.string(), lastDate: z.string(),
+  address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
 export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, isClosed: z.boolean(), version: z.number() });
@@ -69,7 +71,7 @@ const option = z.object({ value: z.string().min(1), label: z.string() });
 export const chosen = (message: string) => option.nullable().refine((value): boolean => Boolean(value), message);
 const day = (message: string) => z.date().nullable().refine((value): boolean => Boolean(value), message);
 const words = (message: string, most: number) => z.string().trim().min(1, message).max(most, `Keep this within ${most} characters`);
-export const companyFormSchema = z.object({ legalName: words("Enter the company's legal name", 200), currency: chosen("Choose the currency the books are kept in"), start: z.string().min(1, "Choose the month the financial year starts") });
+export const companyFormSchema = z.object({ legalName: words("Enter the company's legal name", 200), country: chosen("Choose a country, or no country pack"), industry: chosen("Choose an industry, or no industry pack"), currency: chosen("Choose the currency the books are kept in"), start: z.string().min(1, "Choose the month the financial year starts") });
 export type CompanyFormValues = z.infer<typeof companyFormSchema>;
 export const accountFormSchema = z.object({ number: words("Enter the account number", 20).regex(/^[\p{L}\p{N}.-]*$/u, "Use letters, digits, dots or dashes"), name: words("Enter the account name", 200), type: chosen("Choose the type") });
 export type AccountFormValues = z.infer<typeof accountFormSchema>;

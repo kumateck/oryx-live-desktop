@@ -2732,9 +2732,31 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Company setup adds five paths and their schemas to the ledger, and fields to its company. */
+function beforeCompanySetup() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/(packs$|companies\/\{companyId\}\/(packs|settings|readiness)(\/|$))/.test(name));
+  assert.equal(owned.length, 5); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinancePack|FinanceReadiness|FinanceCheck|CompanySettings)\w*$/.test(name));
+  assert.equal(added.length, 11); for (const name of added) delete schemas[name];
+  const fields = { FinanceCompanyDto: ["address", "taxNumber", "invoiceCurrency", "taxCurrency", "countryPack", "countryPackVersion", "industryPack", "industryPackVersion", "version"], CreateFinanceCompanyRequest: ["countryPack", "industryPack"] };
+  for (const [name, properties] of Object.entries(fields)) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(from[property]); delete from[property]; }
+  }
+  return contract;
+}
+
+test("finance company setup adds only its own operations, schemas and company fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeCompanySetup()), "88601c82f4c3a1e160e6c447e145ffa53cef56f19dee3ab427b0af69d76ea1dd");
+});
+
 /** The finance ledger preview adds its own sixteen paths and their schemas and changes nothing else. */
 function beforeFinanceLedger() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeCompanySetup();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger(\/|$)/.test(name));
@@ -2745,6 +2767,6 @@ function beforeFinanceLedger() {
 }
 
 test("the finance ledger preview adds only its own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeCompanySetup()));
   assert.equal(contractDigest(beforeFinanceLedger()), "7e5dd26276c4c758d5fc933325d599a12b9980b02cb51618b6be152dc410af87");
 });

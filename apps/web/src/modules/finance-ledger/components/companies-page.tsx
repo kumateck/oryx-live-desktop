@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Plus, UserPlus } from "lucide-react";
+import { ListChecks, Plus, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { TableMenu } from "@/shared/actions";
@@ -29,8 +29,9 @@ export function CompaniesPage() {
     column.accessor("firstDate", { header: "Financial year", size: 190, cell: ({ row }) => `${ledgerDate(row.original.firstDate)} to ${ledgerDate(row.original.lastDate)}` }),
     column.accessor("rateMaxAgeDays", { header: "Rates usable for", size: 120, cell: ({ row }) => `${row.original.rateMaxAgeDays} days` }),
     column.display({ id: "actions", header: "", size: 50, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.legalName}`}
-      items={[{ id: "people", label: "People with access", icon: UserPlus, require: ledgerKeys.assignPeople, onSelect: () => setPeople(row.original) }]} /> }),
-  ]), []);
+      items={[{ id: "setup", label: "Setup and readiness", icon: ListChecks, require: ledgerKeys.viewCompanies, onSelect: () => void navigate(ledgerPath("setup", row.original.id)) },
+        { id: "people", label: "People with access", icon: UserPlus, require: ledgerKeys.assignPeople, onSelect: () => setPeople(row.original) }]} /> }),
+  ]), [navigate]);
   const first = ([["entries", ledgerKeys.viewEntries], ["trial-balance", ledgerKeys.viewStatements], ["accounts", ledgerKeys.viewAccounts], ["rates", ledgerKeys.viewRates]] as const).find(([, key]) => has(key))?.[0];
   return <section className="page-fill">
     <header className="flex flex-wrap items-start justify-between gap-3">
