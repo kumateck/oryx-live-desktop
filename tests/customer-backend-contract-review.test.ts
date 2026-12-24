@@ -2732,9 +2732,32 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** The settings of a company add four paths, one read and their schemas to the ledger, the person who signs a close task, and whether the person who prepared a document may approve it. */
+function beforeFinanceSettings() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null); const root = "/api/v1/finance-ledger/companies/{companyId}/settings";
+  const owned = Object.keys(paths).filter((name) => name.startsWith(`${root}/`));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const own = object(paths[root] ?? null); assert.ok(own.get); delete own.get;
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.(FinanceSetting|FinanceOwnCloseTask|ChangeFinanceSetting|ChangeFinanceCloseTask)/.test(name));
+  assert.equal(added.length, 9); for (const name of added) delete schemas[name];
+  const fields = { FinanceRateDto: ["ownMayApprove"], FinanceEntryDto: ["ownMayApprove"], FinancePostingRuleDto: ["ownMayApprove"], FinanceProductionRateDto: ["ownMayApprove"], FinancePeriodReopeningDto: ["ownMayApprove"], FinanceCloseTaskDto: ["signerId"] };
+  for (const [name, properties] of Object.entries(fields)) for (const property of properties) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    assert.ok(from[property]); delete from[property];
+  }
+  return contract;
+}
+
+test("finance settings add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceSettings()), "18ba55d8cab4d88f52756a67d34ea6190e6682160b8d8eef6620f7e0f9c52903");
+});
+
 /** The month close adds nine paths and their schemas to the ledger, five uses of an account and one kind of fact. */
 function beforeFinanceClose() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceSettings();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(close|years)(\/|$)/.test(name));
@@ -2750,7 +2773,7 @@ function beforeFinanceClose() {
 }
 
 test("finance month close adds only its own operations, schemas and numbers", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceSettings()));
   assert.equal(contractDigest(beforeFinanceClose()), "7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202");
 });
 

@@ -360,6 +360,9 @@ export const routes: RouteObject[] = [
         { path: "rules", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rules/page")).default }) }
         ] },
+        { path: "settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/settings/page")).default }) }
+        ] },
         { path: "setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/setup/page")).default }) }
         ] },
