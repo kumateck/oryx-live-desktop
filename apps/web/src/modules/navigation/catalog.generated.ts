@@ -316,6 +316,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.close",
+        "label": "Month Close",
+        "path": "/finance-ledger/close",
+        "permissions": [
+          "CanViewFinanceClose"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

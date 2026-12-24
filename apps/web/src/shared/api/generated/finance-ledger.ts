@@ -1,6 +1,161 @@
 import { api } from "../base-api";
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
+    getApiV1FinanceLedgerCompaniesByCompanyIdClose: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCloseApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCloseApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodId: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodId: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignatures:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignaturesApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignaturesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}/signatures`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerSignFinanceCloseTaskRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopenings:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopeningsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopeningsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}/reopenings`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerReopenFinancePeriodRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/reopenings/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/reopenings/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluation:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}/revaluation`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluation:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/close/${queryArg.periodId}/revaluation`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerPostFinanceRevaluationRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYear: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/years/${queryArg.year}`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransfer:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/years/${queryArg.year}/transfer`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
     getApiV1FinanceLedgerCompaniesByCompanyIdEvents: build.query<
       GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiResponse,
       GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiArg
@@ -934,6 +1089,126 @@ const injectedRtkApi = api.injectEndpoints({
   overrideExisting: false,
 });
 export { injectedRtkApi as financeLedgerApi };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCloseOverviewDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCloseMonthDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiArg = {
+  companyId: string;
+  periodId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdApiArg = {
+  companyId: string;
+  periodId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignaturesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignaturesApiArg =
+  {
+    companyId: string;
+    periodId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSignFinanceCloseTaskRequest: DomainEntitiesFinanceLedgerSignFinanceCloseTaskRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopeningsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopeningsApiArg =
+  {
+    companyId: string;
+    periodId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerReopenFinancePeriodRequest: DomainEntitiesFinanceLedgerReopenFinancePeriodRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceRevaluationDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiArg =
+  {
+    companyId: string;
+    periodId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationApiArg =
+  {
+    companyId: string;
+    periodId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerPostFinanceRevaluationRequest: DomainEntitiesFinanceLedgerPostFinanceRevaluationRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearApiResponse =
+  /** status 200 OK */ number;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearApiArg = {
+  companyId: string;
+  year: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferApiArg =
+  {
+    companyId: string;
+    year: number;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiResponse =
   /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceEventDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdEventsApiArg = {
@@ -1592,6 +1867,141 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdReject
     subModule?: string;
     domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
   };
+export type DomainEntitiesFinanceLedgerFinanceOptionDto = {
+  id?: string;
+  name?: string | null;
+  symbol?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePeriodStatus = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceClosePeriodDto = {
+  id?: string;
+  number?: number;
+  startDate?: string;
+  endDate?: string;
+  status?: DomainEntitiesFinanceLedgerFinancePeriodStatus;
+  closedBy?: string | null;
+  closedAt?: string | null;
+  isNextToClose?: boolean;
+  isLastClosed?: boolean;
+  reopeningWaits?: boolean;
+};
+export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
+  id?: string;
+  number?: number | null;
+  status?: DomainEntitiesFinanceLedgerFinanceEntryStatus;
+};
+export type DomainEntitiesFinanceLedgerFinanceCloseYearDto = {
+  year?: number;
+  startDate?: string;
+  endDate?: string;
+  months?: DomainEntitiesFinanceLedgerFinanceClosePeriodDto[] | null;
+  profit?: number;
+  profitToMove?: number;
+  moved?: boolean;
+  transfer?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+};
+export type DomainEntitiesFinanceLedgerFinanceCloseOverviewDto = {
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  years?: DomainEntitiesFinanceLedgerFinanceCloseYearDto[] | null;
+};
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
+export type MicrosoftAspNetCoreMvcProblemDetails = {
+  type?: string | null;
+  title?: string | null;
+  status?: number | null;
+  detail?: string | null;
+  instance?: string | null;
+  [key: string]: JsonValue | undefined;
+};
+export type DomainEntitiesFinanceLedgerFinanceCloseState = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceCloseResult = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceCloseTaskDto = {
+  key?: string | null;
+  name?: string | null;
+  detail?: string | null;
+  state?: DomainEntitiesFinanceLedgerFinanceCloseState;
+  page?: string | null;
+  canSign?: boolean;
+  seen?: string | null;
+  outdated?: boolean;
+  result?: DomainEntitiesFinanceLedgerFinanceCloseResult;
+  evidence?: string | null;
+  signedBy?: string | null;
+  signedAt?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePeriodClosingDto = {
+  closedBy?: string | null;
+  closedAt?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceDecision = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinancePeriodReopeningDto = {
+  id?: string;
+  reason?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceCloseMonthDto = {
+  id?: string;
+  year?: number;
+  number?: number;
+  startDate?: string;
+  endDate?: string;
+  status?: DomainEntitiesFinanceLedgerFinancePeriodStatus;
+  isLastClosed?: boolean;
+  tasks?: DomainEntitiesFinanceLedgerFinanceCloseTaskDto[] | null;
+  ready?: boolean;
+  signedByMe?: boolean;
+  lateFacts?: number;
+  closings?: DomainEntitiesFinanceLedgerFinancePeriodClosingDto[] | null;
+  reopenings?: DomainEntitiesFinanceLedgerFinancePeriodReopeningDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerSignFinanceCloseTaskRequest = {
+  task?: string | null;
+  result?: DomainEntitiesFinanceLedgerFinanceCloseResult;
+  evidence?: string | null;
+  seen?: string | null;
+};
+export type DomainEntitiesFinanceLedgerReopenFinancePeriodRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDecisionRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceRevaluationLineDto = {
+  accountId?: string;
+  number?: string | null;
+  name?: string | null;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  currencyAmount?: number;
+  ledger?: number;
+  rate?: number | null;
+  rateDate?: string | null;
+  rateBase?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  rateQuote?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  value?: number | null;
+  difference?: number | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceRevaluationDto = {
+  asOf?: string;
+  takenBackOn?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  lines?: DomainEntitiesFinanceLedgerFinanceRevaluationLineDto[] | null;
+  needed?: number;
+  posted?: number;
+  toPost?: number;
+  outstanding?: boolean;
+  refusal?: string | null;
+};
+export type DomainEntitiesFinanceLedgerPostFinanceRevaluationRequest = {
+  requestId?: string;
+  toPost?: number;
+};
 export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 0
   | 1
@@ -1612,14 +2022,9 @@ export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 16
   | 17
   | 18
-  | 19;
+  | 19
+  | 30;
 export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
-export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
-export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
-  id?: string;
-  number?: number | null;
-  status?: DomainEntitiesFinanceLedgerFinanceEntryStatus;
-};
 export type DomainEntitiesFinanceLedgerFinanceEventDto = {
   id?: string;
   type?: DomainEntitiesFinanceLedgerFinanceEventType;
@@ -1646,31 +2051,40 @@ export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntities
     startPageIndex?: number;
     stopPageIndex?: number;
   };
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
-export type MicrosoftAspNetCoreMvcProblemDetails = {
-  type?: string | null;
-  title?: string | null;
-  status?: number | null;
-  detail?: string | null;
-  instance?: string | null;
-  [key: string]: JsonValue | undefined;
-};
-export type DomainEntitiesFinanceLedgerFinanceDecisionRequest = {
-  reason?: string | null;
-};
 export type DomainEntitiesFinanceLedgerFinanceEventTypeDto = {
   type?: DomainEntitiesFinanceLedgerFinanceEventType;
   amounts?: string[] | null;
 };
 export type DomainEntitiesFinanceLedgerFinanceSide = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceAccountRole =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 25
+  | 26
+  | 27
+  | 28
+  | 29;
 export type DomainEntitiesFinanceLedgerFinancePostingRuleLine = {
   side?: DomainEntitiesFinanceLedgerFinanceSide;
   role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
   amount?: string | null;
 };
-export type DomainEntitiesFinanceLedgerFinanceDecision = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinancePostingRuleDto = {
   id?: string;
   type?: DomainEntitiesFinanceLedgerFinanceEventType;
@@ -1695,13 +2109,7 @@ export type DomainEntitiesFinanceLedgerLoadFinanceSampleRequest = {
   otherCurrencyId?: string;
 };
 export type DomainEntitiesFinanceLedgerFinanceCompanyKind = 0 | 1;
-export type DomainEntitiesFinanceLedgerFinanceOptionDto = {
-  id?: string;
-  name?: string | null;
-  symbol?: string | null;
-};
 export type DomainEntitiesFinanceLedgerFinanceStockCostMethod = 0 | 1;
-export type DomainEntitiesFinanceLedgerFinancePeriodStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinancePeriodDto = {
   id?: string;
   year?: number;
@@ -2285,6 +2693,20 @@ export type DomainEntitiesFinanceLedgerCreateFinanceProductionRateRequest = {
   fromDate?: string;
 };
 export const {
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdCloseQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCloseQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdSignaturesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdReopeningsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseReopeningsAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdEventsQuery,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdEventsAndIdRetryMutation,
