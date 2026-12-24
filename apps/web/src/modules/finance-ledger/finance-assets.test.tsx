@@ -73,7 +73,7 @@ it("sends a bought asset with the life its class proposes", async () => {
   const { writes } = openPage(<NewAssetPage />, "assets/new", "assets/new", all, { "assets/options": options });
   await fill("textbox", /^Name/, "Mixer"); await choose(/^Class\b(?! in)/, "Machines"); await fill("textbox", /What it is for/, "New line"); await choose(/^Supplier/, "Acme Machines"); await fill("spinbutton", /^Price/, "1000"); await fill("spinbutton", /^Training/, "50");
   expect(screen.getByText(/^Part of the asset: 1,000 US Dollar/).textContent).toContain("An expense: 50"); await press("Send for approval");
-  await waitFor(() => expect(writes()).toHaveLength(1)); expect(writes()[0]).toMatchObject({ method: "POST", path: "assets", body: { name: "Mixer", classId: "k1", takeOn: false, factory: true, taxClass: "2", parts: [], details: { costs: [{ kind: 0, amount: 1000 }, { kind: 6, amount: 50 }], currencyId: "usd", partyId: "p1", paid: false, entryId: null, plan: { method: 1, months: 60 } } } });
+  await waitFor(() => expect(writes()).toHaveLength(1)); expect(writes()[0]).toMatchObject({ method: "POST", path: "assets/buy", body: { name: "Mixer", classId: "k1", takeOn: false, factory: true, taxClass: "2", parts: [], details: { costs: [{ kind: 0, amount: 1000 }, { kind: 6, amount: 50 }], currencyId: "usd", partyId: "p1", paid: false, entryId: null, plan: { method: 1, months: 60 } } } });
 });
 
 it("takes on an asset from before ORYX at its own address", async () => {
@@ -138,14 +138,14 @@ const run = { id: "m1", month: "2026-01-01", kind: 0, status: 0, total: 20, exch
 const charged = { id: "a1", number: "FA-0001", name: "Blister machine", amount: 20, units: 0, exchange: 0, factory: true };
 it("works out a month before it is sent, and asks what machines made", async () => {
   const first = openPage(<DepreciationPage />, "depreciation", "depreciation", all, { depreciation: { next: "2026-02-01", currency: dollar, runs: [] }, "depreciation/preview": { month: "2026-02-01", currency: dollar, lines: [charged], total: 20, exchange: 0, problems: [], needUnits: [] } });
-  await press("Prepare February 2026"); expect(await screen.findByText("FA-0001 Blister machine")).toBeTruthy(); await press("Send for approval"); await waitFor(() => expect(first.writes()).toMatchObject([{ method: "POST", path: "depreciation", body: { month: "2026-02-01", units: [] } }])); cleanup();
+  await press("Prepare Feb 2026"); expect(await screen.findByText("FA-0001 Blister machine")).toBeTruthy(); await press("Send for approval"); await waitFor(() => expect(first.writes()).toMatchObject([{ method: "POST", path: "depreciation", body: { month: "2026-02-01", units: [] } }])); cleanup();
   openPage(<DepreciationPage />, "depreciation", "depreciation", all, { depreciation: { next: "2026-02-01", currency: dollar, runs: [] }, "depreciation/preview": { month: "2026-02-01", currency: dollar, lines: [], total: 0, exchange: 0, problems: ["Enter how much each of these made."], needUnits: [charged] } });
-  await press("Prepare February 2026"); const send = async () => (await screen.findByRole("button", { name: "Send for approval" })) as HTMLButtonElement; expect(await screen.findByRole("spinbutton", { name: /Made by FA-0001/ })).toBeTruthy(); expect((await send()).disabled).toBe(true); cleanup();
-  openPage(<DepreciationPage />, "depreciation", "depreciation", without(k.prepareDepreciation), { depreciation: { next: "2026-02-01", currency: dollar, runs: [] } }); expect(await screen.findByText("February 2026")).toBeTruthy(); expect(screen.queryByRole("button", { name: /^Prepare/ })).toBeNull();
+  await press("Prepare Feb 2026"); const send = async () => (await screen.findByRole("button", { name: "Send for approval" })) as HTMLButtonElement; expect(await screen.findByRole("spinbutton", { name: /Made by FA-0001/ })).toBeTruthy(); expect((await send()).disabled).toBe(true); cleanup();
+  openPage(<DepreciationPage />, "depreciation", "depreciation", without(k.prepareDepreciation), { depreciation: { next: "2026-02-01", currency: dollar, runs: [] } }); expect(await screen.findByText("Feb 2026")).toBeTruthy(); expect(screen.queryByRole("button", { name: /^Prepare/ })).toBeNull();
 });
 
 it("decides a month with a key each, and never by the person who prepared it", async () => {
-  const months = (more: object = {}) => ({ depreciation: { next: "2026-02-01", currency: dollar, runs: [{ ...run, ...more }] } }); const actions = "Actions for January 2026";
+  const months = (more: object = {}) => ({ depreciation: { next: "2026-02-01", currency: dollar, runs: [{ ...run, ...more }] } }); const actions = "Actions for Jan 2026";
   const first = openPage(<DepreciationPage />, "depreciation", "depreciation", all, months()); await menu(actions, "Approve"); await userEvent.click((await dialog()).getByRole("button", { name: "Approve" })); await waitFor(() => expect(first.writes()).toMatchObject([{ path: "depreciation/m1/approve" }])); cleanup();
   openPage(<DepreciationPage />, "depreciation", "depreciation", without(k.approveDepreciation), months()); await press(actions); expect(menuNames()).toEqual(["Show the amounts", "Reject"]); cleanup();
   openPage(<DepreciationPage />, "depreciation", "depreciation", without(k.rejectDepreciation), months()); await press(actions); expect(menuNames()).toEqual(["Show the amounts", "Approve"]); cleanup();
@@ -178,7 +178,7 @@ it("starts, counts and approves with a key each", async () => {
 });
 
 it("shows entries without an asset beside the register", async () => {
-  const account = { role: 55, accountId: "x", number: "1500", name: "Machines", register: 1200, ledger: 1250, outside: 50 }; const proof = (more: object = {}) => ({ "assets/proof": { asOf: "2026-06-30", currency: dollar, agrees: true, accounts: [{ ...account, ...more }] } });
+  const account = { role: 55, accountId: "x", number: "1500", name: "Machines", register: 1200, ledger: 1250, outside: 50 }; const proof = (more: object = {}) => ({ "asset-proof": { asOf: "2026-06-30", currency: dollar, agrees: true, accounts: [{ ...account, ...more }] } });
   openPage(<AssetReportsPage />, "asset-reports", "asset-reports?view=proof&to=2026-06-30", all, proof()); const table = within(await screen.findByRole("table", { name: "Register beside the ledger" })); expect(table.getAllByText("1,250.00").length).toBeGreaterThan(0); expect(screen.getByText(/^Entries made by hand stand on these accounts/)).toBeTruthy(); cleanup();
   openPage(<AssetReportsPage />, "asset-reports", "asset-reports?view=proof&to=2026-06-30", all, proof({ outside: 0, ledger: 1200 })); expect(await screen.findByText(/^The register agrees with the ledger/)).toBeTruthy();
 });

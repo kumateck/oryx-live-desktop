@@ -33,7 +33,7 @@ export type LeaseRuleValues = z.infer<typeof leaseRuleSchema>;
 /** The first day new rules may count from. Only the first ones may reach back, because they change nothing that was approved. */
 export function firstRuleDay(company: LedgerCompany, set: RuleSet, today = new Date()): Date {
   const newest = newestRule(set); const now = dateText(today);
-  const [year, month, day] = (newest ? newest.fromDate > now ? newest.fromDate : now : company.firstDate ?? now).split("-").map(Number); return new Date(year, month - 1, day);
+  const [year = 2000, month = 1, day = 1] = (newest ? newest.fromDate > now ? newest.fromDate : now : company.firstDate ?? now).split("-").map(Number); return new Date(year, month - 1, day);
 }
 
 export const classRuleRows = (taxName: (key: string) => string) => (values: RuleValues): RuleRows => [

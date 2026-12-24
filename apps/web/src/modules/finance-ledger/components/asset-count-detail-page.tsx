@@ -39,9 +39,9 @@ function CountDialog({ company, id, line, onClose }: { company: LedgerCompany; i
     ...(missing ? [] : [{ type: InputTypes.TEXT, name: "location", label: "Where it is" } as const, { type: InputTypes.SELECT, name: "condition", label: "Condition", mode: "single", source: "sync", options: [...conditions], required: true } as const]), { type: InputTypes.TEXTAREA, name: "note", label: missing ? "Where you looked" : "Note", required: missing, className: "md:col-span-2" }];
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
-    const found = numberFrom([1, 2], values.found); if (!found) return;
+    const found = numberFrom([1, 2], values.found); if (!found) return; const condition = numberFrom([0, 1, 2], values.condition?.value);
     setMessage("");
-    const result = await write({ ...ledgerAudit.counts, companyId: company.id, id, domainEntitiesFinanceLedgerCountFinanceAssetRequest: { assetId: line.assetId, found, location: found === 1 ? values.location || null : null, note: values.note || null, ...(found === 1 ? { condition: numberFrom([0, 1, 2], values.condition?.value) ?? null } : {}) } });
+    const result = await write({ ...ledgerAudit.counts, companyId: company.id, id, domainEntitiesFinanceLedgerCountFinanceAssetRequest: { assetId: line.assetId, found, location: found === 1 ? values.location || null : null, note: values.note || null, ...(found === 1 && condition !== undefined ? { condition } : {}) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Counted"); onClose();
   });

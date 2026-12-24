@@ -86,10 +86,10 @@ it("lets another person decide a lease and its changes, with a key each", async 
 });
 
 it("decides a month of interest with its own keys, not those of depreciation", async () => {
-  const run = { id: "m1", month: "2026-01-01", kind: 1, status: 0, total: 20, exchange: 3, count: 1, entry: null, createdById: "someone", createdBy: "Ada Mensah", decidedBy: null, decisionReason: null }; const months = { "lease-interest": { next: "2026-02-01", currency: dollar, runs: [run] } }; const actions = "Actions for January 2026";
+  const run = { id: "m1", month: "2026-01-01", kind: 1, status: 0, total: 20, exchange: 3, count: 1, entry: null, createdById: "someone", createdBy: "Ada Mensah", decidedBy: null, decisionReason: null }; const months = { "lease-interest": { next: "2026-02-01", currency: dollar, runs: [run] } }; const actions = "Actions for Jan 2026";
   openPage(<LeaseInterestPage />, "lease-interest", "lease-interest", without(k.approveLeaseInterest), months); await press(actions); expect(menuNames()).toEqual(["Show the amounts", "Reject"]); cleanup();
   openPage(<LeaseInterestPage />, "lease-interest", "lease-interest", without(k.rejectLeaseInterest), months); await press(actions); expect(menuNames()).toEqual(["Show the amounts", "Approve"]); cleanup();
-  openPage(<LeaseInterestPage />, "lease-interest", "lease-interest", without(k.prepareLeaseInterest), { "lease-interest": { ...months["lease-interest"], runs: [] } }); expect(await screen.findByText("February 2026")).toBeTruthy(); expect(screen.queryByRole("button", { name: /^Prepare/ })).toBeNull();
+  openPage(<LeaseInterestPage />, "lease-interest", "lease-interest", without(k.prepareLeaseInterest), { "lease-interest": { ...months["lease-interest"], runs: [] } }); expect(await screen.findByText("Feb 2026")).toBeTruthy(); expect(screen.queryByRole("button", { name: /^Prepare/ })).toBeNull();
 });
 
 it("shows the figures for the yearly accounts and why payments are missing", async () => {
