@@ -20,7 +20,7 @@ export const packOptions = (packs: readonly SetupPack[], kind: PackKind): Select
 export const packKey = (option: { value: string } | null) => option && option.value !== noPack.value ? option.value : null;
 export const packReview = (pack: SetupPack) => pack.reviewedBy ? `Checked by ${pack.reviewedBy}` : "Not checked by an adviser yet";
 
-export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: "accounts" | "rates" | "production-rates" | "entries/new" | "rules" | "waiting"; label: string; keys: string[] };
+export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: "accounts" | "rates" | "production-rates" | "entries/new" | "rules" | "waiting" | "payroll-setup" | "payroll-debts"; label: string; keys: string[] };
 /** What each check is called, in the server's order, and the step that settles it. Each step needs the keys of what it opens. */
 const steps: readonly { title: string; step: SetupStep | null }[] = [
   { title: "Company details", step: { do: "settings", label: "Edit settings", keys: [k.editSettings] } },
@@ -38,7 +38,12 @@ const steps: readonly { title: string; step: SetupStep | null }[] = [
   { title: "Places in the statements", step: { do: "open", page: "accounts", label: "Open accounts", keys: [k.viewCompanies, k.viewAccounts] } },
   { title: "Production rates", step: { do: "open", page: "production-rates", label: "Open rates", keys: [k.viewCompanies, k.viewProductionRates] } },
 ];
-export const setupStep = (check: SetupCheck) => steps[check.code] ?? { title: "Other", step: null };
+// By the server's number, because other parts of the ledger bring numbers of their own.
+const laterSteps: Readonly<Record<number, { title: string; step: SetupStep | null }>> = {
+  38: { title: "Payroll setup", step: { do: "open", page: "payroll-setup", label: "Open payroll setup", keys: [k.viewCompanies, k.viewPayrollSetup] } },
+  39: { title: "Payroll debts", step: { do: "open", page: "payroll-debts", label: "Open payroll debts", keys: [k.viewCompanies, k.viewPayrollDebts] } },
+};
+export const setupStep = (check: SetupCheck) => steps[check.code] ?? laterSteps[check.code] ?? { title: "Other", step: null };
 export const needsStep = (check: SetupCheck) => check.state !== checkState.ready;
 
 const words = (most: number) => z.string().trim().max(most, `Keep this within ${most} characters`);

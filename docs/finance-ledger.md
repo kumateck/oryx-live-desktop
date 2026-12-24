@@ -14,6 +14,11 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
+| Payroll entries | `/finance-ledger/payroll` and `/:id` | `CanViewFinancePayroll` |
+| Payroll debts | `/finance-ledger/payroll-debts` | `CanViewFinancePayrollDebts` |
+| Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
+| Labour cost | `/finance-ledger/labour-cost` | `CanViewFinanceLabourCost` |
+| Payroll setup | `/finance-ledger/payroll-setup` | `CanViewFinancePayrollMapping` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -50,6 +55,20 @@ The stock value page shows what goods are worth on any day (`asOf`), place by pl
 - **Production rates** say what an hour of labour or overhead costs a batch: the cost of a month divided by the hours of a normal month. One person enters a rate (`CanCreateFinanceProductionRate`), another approves (`CanApproveFinanceProductionRate`) or rejects it (`CanRejectFinanceProductionRate`).
 - The cost method is in the company settings until the first goods move. After that the field is gone and the setup page says why.
 
+## Payroll entries
+
+Payrolls stand in the books as totals. No answer of the server holds a name, a staff number or the pay of one person, and no page asks for one.
+
+- **Bring in ORYX payroll** (`CanImportFinancePayrollRun`) offers the runs HR approved that are in no books yet, by their period only: no amount shows before the server has joined small groups.
+- **Upload totals** (`CanUploadFinancePayrollSheet`) sends the filled template. The server lists what is wrong by row and saves nothing; the page then clears the file, because a file that was changed on
+  disk after it was chosen cannot be sent again. **Upload a correction** on an approved payroll sends only the differences, in the same currency.
+- Another person approves (`CanApproveFinancePayroll`) or rejects (`CanRejectFinancePayroll`). The one who brought it in is not offered Approve. The page looks again every three seconds until ORYX has posted it.
+- **Payroll debts** use the ageing, items and matching of the open items page with their own tabs and one key (`payrollViews` in `lib/open-items.ts`). Matching and undoing need the same keys as there.
+- **Payroll setup** says where the cost of a department goes, what a pay item is and which debt it makes (`CanEditFinancePayrollMapping`). A work centre is offered only for the labour account. The fewest people a
+  figure may stand for changes only through a second person (`CanEditFinancePayrollPrivacy`, `CanApproveFinancePayrollPrivacy`, `CanRejectFinancePayrollPrivacy`) and keeps its history.
+- **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
+- **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
+
 ## Financial statements
 
 One page shows the profit and loss, the balance sheet or the trial balance (`?view=profit-and-loss`, `balance-sheet`, `trial-balance`).
@@ -75,4 +94,4 @@ One page shows the profit and loss, the balance sheet or the trial balance (`?vi
 - **Set aside** needs a reason and keeps the fact on record; **Bring back** makes it wait again.
 - An entry ORYX wrote names its fact and rule version instead of an approver.
 - A decided rule never changes. **Prepare next version** starts from the rule shown. Its preparer is not offered Approve.
-- The numbers in `lib/facts.ts` (kinds of fact) and `accountRoles` follow the server's order.
+- The numbers in `lib/facts.ts` (kinds of fact) and `accountRoles` follow the server's order. Those of payroll have numbers of their own (uses 80 to 89, facts 110 to 113, checks 38 and 39) and are looked up by number, never by position.

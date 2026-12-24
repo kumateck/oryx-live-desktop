@@ -342,11 +342,26 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/new/page")).default }) }
           ] }
         ] },
+        { path: "labour-cost", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/labour-cost/page")).default }) }
+        ] },
         { path: "open-items", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/open-items/page")).default }) }
         ] },
         { path: "parties", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/parties/page")).default }) }
+        ] },
+        { path: "payroll", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "payroll-debts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll-debts/page")).default }) }
+        ] },
+        { path: "payroll-setup", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll-setup/page")).default }) }
         ] },
         { path: "production-rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/production-rates/page")).default }) }
@@ -359,6 +374,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/setup/page")).default }) }
+        ] },
+        { path: "staff-provisions", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/staff-provisions/page")).default }) }
         ] },
         { path: "statements", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/statements/page")).default }) }

@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, companiesAccess, entriesAccess, factsAccess, movementsAccess, newEntryAccess, openItemsAccess, partiesAccess, productionRatesAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
+import { accountsAccess, companiesAccess, entriesAccess, factsAccess, labourCostAccess, movementsAccess, newEntryAccess, openItemsAccess, partiesAccess, payrollAccess, payrollDebtsAccess, payrollSetupAccess, productionRatesAccess, provisionsAccess, ratesAccess, rulesAccess, statementsAccess, stockValueAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -20,5 +20,11 @@ export const manifest = {
     { pattern: "/finance-ledger/rules", access: rulesAccess },
     { pattern: "/finance-ledger/accounts/:id/movements", access: movementsAccess },
     { pattern: "/finance-ledger/statements", access: statementsAccess },
+    { pattern: "/finance-ledger/payroll", access: payrollAccess },
+    { pattern: "/finance-ledger/payroll/:id", access: payrollAccess },
+    { pattern: "/finance-ledger/payroll-debts", access: payrollDebtsAccess },
+    { pattern: "/finance-ledger/payroll-setup", access: payrollSetupAccess },
+    { pattern: "/finance-ledger/staff-provisions", access: provisionsAccess },
+    { pattern: "/finance-ledger/labour-cost", access: labourCostAccess },
   ],
 } satisfies ModuleManifest<"finance-ledger", "/finance-ledger">;

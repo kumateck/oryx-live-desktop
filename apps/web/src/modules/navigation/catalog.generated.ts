@@ -316,6 +316,46 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.payroll",
+        "label": "Payroll Entries",
+        "path": "/finance-ledger/payroll",
+        "permissions": [
+          "CanViewFinancePayroll"
+        ]
+      },
+      {
+        "id": "finance-ledger.payroll-debts",
+        "label": "Payroll Debts",
+        "path": "/finance-ledger/payroll-debts",
+        "permissions": [
+          "CanViewFinancePayrollDebts"
+        ]
+      },
+      {
+        "id": "finance-ledger.staff-provisions",
+        "label": "Leave and End of Service",
+        "path": "/finance-ledger/staff-provisions",
+        "permissions": [
+          "CanViewFinanceStaffProvisions"
+        ]
+      },
+      {
+        "id": "finance-ledger.labour-cost",
+        "label": "Labour Cost",
+        "path": "/finance-ledger/labour-cost",
+        "permissions": [
+          "CanViewFinanceLabourCost"
+        ]
+      },
+      {
+        "id": "finance-ledger.payroll-setup",
+        "label": "Payroll Setup",
+        "path": "/finance-ledger/payroll-setup",
+        "permissions": [
+          "CanViewFinancePayrollMapping"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",
