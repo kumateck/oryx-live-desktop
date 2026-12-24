@@ -30,6 +30,19 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Tax returns | `/finance-ledger/tax-returns` | `CanViewFinanceTaxReturns` |
 | Tax details of names | `/finance-ledger/tax-details` | `CanViewFinanceTaxParties` |
 | Income tax | `/finance-ledger/income-tax`, `/new` and `/:id` | `CanViewFinanceIncomeTax`; a new one also `CanViewFinanceTaxCodes` and `CanCreateFinanceIncomeTax` |
+| My expenses | `/finance-ledger/my-expenses` and `/:id` | `CanViewOwnFinanceExpenses` |
+| Expense claims | `/finance-ledger/expense-claims` and `/:id` | `CanViewFinanceExpenseClaims` |
+| New claim | `/finance-ledger/expense-claims/new` | `CanCreateFinanceExpenseClaim`, `CanViewFinanceExpenseSetup` |
+| Edit one's own draft | `/finance-ledger/my-expenses/:id/edit` | `CanEditFinanceExpenseClaim`, `CanViewOwnFinanceExpenses`, `CanViewFinanceExpenseSetup` |
+| Advances to staff | `/finance-ledger/staff-advances`, `/:id` and `/finance-ledger/staff-advance-returns/:id` | `CanViewFinanceStaffAdvances` |
+| Petty cash | `/finance-ledger/petty-cash` and `/finance-ledger/petty-cash-documents/:id` | `CanViewFinancePettyCash` |
+| Petty cash payment | `/finance-ledger/petty-cash/voucher` | `CanCreateFinancePettyCashVoucher`, `CanViewFinancePettyCash`, `CanViewFinanceExpenseSetup` |
+| Service bills | `/finance-ledger/service-bills` and `/:id` | `CanViewFinanceServiceBills` |
+| New service bill | `/finance-ledger/service-bills/new` | `CanCreateFinanceServiceBill`, `CanViewFinanceExpenseSetup` |
+| Costs paid ahead | `/finance-ledger/prepaid-costs` and `/finance-ledger/prepaid-ends/:id` | `CanViewFinancePrepaidCosts` |
+| Projects | `/finance-ledger/projects`, `/:id` and `/finance-ledger/project-decisions/:id` | `CanViewFinanceProjects` |
+| Expense balances | `/finance-ledger/expense-balances` | `CanViewFinanceExpenseBalances` |
+| Expense setup | `/finance-ledger/expense-setup` | `CanViewFinanceExpenseSetup` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -73,6 +86,21 @@ Rates are never in this repository. They are tax codes: versions with dates, a s
 - **Proofs:** a tax invoice or a customer's certificate is recorded with `CanEditFinanceTaxEvidence`; the number of a supplier's certificate is given by the server with `CanIssueFinanceTaxCertificate`. A purchase tax without a number is not claimed.
 - **Tax returns** shows due days, returns and payments. Preparing one shows its figures first, and dates the settling entry on the last day of the month. An approved return locks its month for that tax. Filing and paying are recorded with `CanRecordFinanceTaxFiling` and `CanCreateFinanceTaxPayment`.
 - **Income tax:** an estimate posts nothing and sets the instalments; the calculation of a year is posted when another person approves it. The form starts from the last calculation. "Accounts for tax" says which accounts tax leaves out, and an account with amounts and no decision stops the approval.
+
+## Expenses
+
+Claims, advances, petty cash, service bills, prepaid costs and project decisions are one kind of record on the server. The desktop reads them through **books** (`lib/expense-books.ts`): each book has its own address and key, and `DocumentsTable` and `DocumentPage` show every one of them.
+
+- **Steps** come from `documentSteps`: what the state of a document allows this person, before their keys. Each kind has its own keys to prepare, approve and reject (`kindInfo`). The server checks everything again.
+- **Warnings** (a receipt used twice, a limit, an old cost, a budget) stand on the document. Approving in spite of them needs `CanApproveFinanceExpenseException` and a reason, and sends back the warnings that were shown, so a new one is never approved unseen.
+- **One form** (`CostFormPage`) serves claims, petty cash payments and service bills. Only a claim is a draft first. Receipts are sent before the document and remembered, so trying again does not send them twice. A line needs a receipt or a reason, except a travel allowance, whose amount the server works out.
+- **Receipts are private.** `api/expense-receipts-api.ts` reads them with the person's own sign-in; there is no link to share.
+- A count of a petty cash box is always of today. The form does not repeat what the box should hold.
+- **Expense setup** holds what each company decides: types and their accounts, travel allowances by place and staff level and whether they are taxed as pay, and the rules. An empty limit always means no limit, and the page says so.
+- **Rules** are one form (`RulesForm`): receipts, oldest cost, longest trip, the limit and times of advances, the exchange rate of costs paid from an advance, the latest due day of a bill, the longest spreading, the account for cash differences, the smallest project asset, and the limits of each type and box. Saving sends a whole new set of rules from a day on (`CanEditFinanceExpenseSettings`). Another person approves (`CanApproveFinanceExpenseSettings`) or rejects (`CanRejectFinanceExpenseSettings`) it; until then the form is closed. **Changes of the rules** lists who asked, who decided, and the old and new values.
+- A project that already ran says what was **spent before these books**. It counts against the budget and is not booked again.
+- Paying a claim is not here. It belongs to payments.
+- Numbers of uses, facts and checks that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`, `laterSteps`), because each part of the ledger brings its own.
 
 ## Open items
 

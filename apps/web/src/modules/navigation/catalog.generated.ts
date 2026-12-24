@@ -447,6 +447,78 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.my-expenses",
+        "label": "My Expenses",
+        "path": "/finance-ledger/my-expenses",
+        "permissions": [
+          "CanViewOwnFinanceExpenses"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-claims",
+        "label": "Expense Claims",
+        "path": "/finance-ledger/expense-claims",
+        "permissions": [
+          "CanViewFinanceExpenseClaims"
+        ]
+      },
+      {
+        "id": "finance-ledger.staff-advances",
+        "label": "Staff Advances",
+        "path": "/finance-ledger/staff-advances",
+        "permissions": [
+          "CanViewFinanceStaffAdvances"
+        ]
+      },
+      {
+        "id": "finance-ledger.petty-cash",
+        "label": "Petty Cash",
+        "path": "/finance-ledger/petty-cash",
+        "permissions": [
+          "CanViewFinancePettyCash"
+        ]
+      },
+      {
+        "id": "finance-ledger.service-bills",
+        "label": "Service Bills",
+        "path": "/finance-ledger/service-bills",
+        "permissions": [
+          "CanViewFinanceServiceBills"
+        ]
+      },
+      {
+        "id": "finance-ledger.prepaid-costs",
+        "label": "Costs Paid Ahead",
+        "path": "/finance-ledger/prepaid-costs",
+        "permissions": [
+          "CanViewFinancePrepaidCosts"
+        ]
+      },
+      {
+        "id": "finance-ledger.projects",
+        "label": "Projects",
+        "path": "/finance-ledger/projects",
+        "permissions": [
+          "CanViewFinanceProjects"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-balances",
+        "label": "Expense Balances",
+        "path": "/finance-ledger/expense-balances",
+        "permissions": [
+          "CanViewFinanceExpenseBalances"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-setup",
+        "label": "Expense Setup",
+        "path": "/finance-ledger/expense-setup",
+        "permissions": [
+          "CanViewFinanceExpenseSetup"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { accountRoles, ledgerDate, roleLabel } from "./ledger";
+import { ledgerDate, roleLabel, ruleRoles } from "./ledger";
 
 // The numbers are the server's.
 export const factStatus = { waiting: 0, posted: 1, setAside: 2 } as const;
@@ -9,9 +9,11 @@ const factTypes = ["Money introduced", "Goods received", "Supplier invoice", "Qu
 // By the server's number, because other parts of the ledger bring numbers of their own.
 const laterTypes: Readonly<Record<number, string>> = {
   30: "Open balances at the closing rate", 50: "Tax charged", 60: "Payment to a supplier returned", 61: "Payment to a creditor returned", 62: "Payment from a customer returned",
-  63: "Money sent to another bank account", 64: "Money received from another bank account", 65: "Bank charge", 66: "Interest received", 67: "Interest paid to a bank",
+  63: "Money sent to another bank account", 64: "Money received from another bank account", 65: "Bank charge", 66: "Interest received", 67: "Interest paid to a bank", 100: "Expense claim approved",
+  101: "Advance paid to staff", 102: "Advance money given back", 103: "Expense claim paid", 104: "Petty cash spent", 105: "Petty cash moved", 106: "Petty cash counted", 107: "Service billed",
+  108: "Prepaid cost used", 109: "Project finished",
 };
-const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109] as const;
 export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
 export const factTypeLabel = (type: number) => factTypes[type] ?? laterTypes[type] ?? "Other";
 /** "rawStock" reads as "raw stock". */
@@ -37,10 +39,10 @@ const ruleFormLine = z.object({ side: z.enum(["0", "1"]), role: z.string().min(1
 export const ruleFormSchema = z.object({
   type: option.nullable().refine((value): boolean => Boolean(value), "Choose what the rule is for"),
   fromDate: z.date().nullable().refine((value): boolean => Boolean(value), "Choose the first day of the rule"),
-  difference: option.nullable(), lines: ruleFormLine.array().min(2, "A rule needs at least two lines").max(20, "A rule has at most 20 lines"),
+  difference: option.nullable(), lines: ruleFormLine.array().min(2, "A rule needs at least two lines").max(60, "A rule has at most 60 lines"),
 });
 export type RuleFormValues = z.infer<typeof ruleFormSchema>;
-export const roleOptions = accountRoles;
+export const roleOptions = ruleRoles;
 
 /** The newest approved version of each kind that applies on a day. */
 export function rulesInUse(rules: readonly PostingRule[], today: string): Set<string> {
