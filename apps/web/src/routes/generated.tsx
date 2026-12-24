@@ -333,6 +333,39 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "asset-classes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-classes/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-classes/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "asset-counts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-counts/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-counts/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "asset-reports", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-reports/page")).default }) }
+        ] },
+        { path: "asset-tax-book", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-tax-book/page")).default }) }
+        ] },
+        { path: "assets", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/new/page")).default }) }
+          ] },
+          { path: "take-on", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/take-on/page")).default }) }
+          ] }
+        ] },
+        { path: "depreciation", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/depreciation/page")).default }) }
+        ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -340,6 +373,24 @@ export const routes: RouteObject[] = [
           ] },
           { path: "new", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/new/page")).default }) }
+          ] }
+        ] },
+        { path: "lease-interest", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-interest/page")).default }) }
+        ] },
+        { path: "lease-report", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-report/page")).default }) }
+        ] },
+        { path: "lease-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-rules/page")).default }) }
+        ] },
+        { path: "leases", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/new/page")).default }) }
           ] }
         ] },
         { path: "open-items", Component: Outlet, children: [
