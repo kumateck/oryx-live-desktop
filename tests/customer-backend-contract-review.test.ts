@@ -2732,9 +2732,37 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Cost centres and budgets add their own paths and schemas, a cost centre on the lines that can name one, a rule on an account, and three choices for the lines of an account. */
+function beforeFinanceBudgets() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(cost-centres|budget)/.test(name));
+  assert.equal(owned.length, 31); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceBudget|FinanceForecast|FinanceCommitment|FinanceCostCentre)/.test(name));
+  assert.equal(added.length, 37); for (const name of added) delete schemas[name];
+  const fields = { PostFinanceBankCostRequest: ["costCentreId"], FinanceExpenseLineDto: ["costCentreId", "costCentre"], SaveFinanceExpenseLineRequest: ["costCentreId"], FinanceExpenseChoicesDto: ["costCentres"], FinanceAccountDto: ["needsCostCentre"],
+    EditFinanceAccountRequest: ["needsCostCentre"], CreateFinanceEntryLineRequest: ["costCentreId"], FinanceEntryLineDto: ["costCentre"] };
+  for (const [name, properties] of Object.entries(fields)) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(from[property]); delete from[property]; }
+  }
+  const checks = object(schemas["DOMAIN.Entities.FinanceLedger.FinanceCheckCode"] ?? null);
+  assert.ok(Array.isArray(checks.enum) && checks.enum.includes(30)); checks.enum = checks.enum.filter((code) => code !== 30);
+  const movements = object(object(paths["/api/v1/finance-ledger/companies/{companyId}/accounts/{id}/movements"] ?? null).get ?? null);
+  const choices = ["costCentreId", "withoutCostCentre", "withoutYearTransfer"]; assert.ok(Array.isArray(movements.parameters));
+  const kept = movements.parameters.filter((parameter) => !choices.includes(String(object(parameter).name))); assert.equal(movements.parameters.length - kept.length, 3); movements.parameters = kept;
+  return contract;
+}
+
+test("finance cost centres and budgets add only their own operations, schemas and optional fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceBudgets()), "c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46");
+});
+
 /** Trace, recall value and batch profit add six paths and their schemas to the ledger. They only read. */
 function beforeFinanceTrace() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceBudgets();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(trace|recall-value|batch-profit)(\/|$)/.test(name));
@@ -2746,7 +2774,7 @@ function beforeFinanceTrace() {
 }
 
 test("finance trace, recall value and batch profit add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceBudgets()));
   assert.equal(contractDigest(beforeFinanceTrace()), "f7ccc06cb6627f48fbc11a36d64cca5eb8358a17054dc92b60e81c35a8888101");
 });
 

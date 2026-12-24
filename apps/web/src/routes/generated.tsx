@@ -375,11 +375,26 @@ export const routes: RouteObject[] = [
         { path: "batch-profit", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/batch-profit/page")).default }) }
         ] },
+        { path: "budget-comparison", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budget-comparison/page")).default }) }
+        ] },
+        { path: "budget-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budget-rules/page")).default }) }
+        ] },
+        { path: "budgets", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budgets/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budgets/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "cash", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cash/page")).default }) }
         ] },
         { path: "close", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/close/page")).default }) }
+        ] },
+        { path: "cost-centres", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cost-centres/page")).default }) }
         ] },
         { path: "depreciation", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/depreciation/page")).default }) }
