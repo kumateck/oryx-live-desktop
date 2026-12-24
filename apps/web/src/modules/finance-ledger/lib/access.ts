@@ -16,6 +16,10 @@ export const movementsAccess = page(k.viewEntries);
 export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceivables, k.viewPayables] };
 export const partiesAccess = page(k.viewParties);
 export const stockValueAccess = page(k.viewStockValue);
+export const costCentresAccess = page(k.viewCostCentres);
+export const budgetsAccess = page(k.viewBudgets);
+/** Finance sees every figure and a manager their own cost centres; either key opens the page and the server answers for that key. */
+export const comparisonAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewBudgets, k.viewOwnBudget] };
 export const traceAccess = page(k.viewTrace);
 export const recallAccess = page(k.viewRecall);
 export const batchProfitAccess = page(k.viewBatchProfit);

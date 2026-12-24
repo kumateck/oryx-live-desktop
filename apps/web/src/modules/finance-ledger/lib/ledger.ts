@@ -70,6 +70,11 @@ export const ledgerKeys = {
   editPayrollPrivacy: "CanEditFinancePayrollPrivacy", approvePayrollPrivacy: "CanApproveFinancePayrollPrivacy", rejectPayrollPrivacy: "CanRejectFinancePayrollPrivacy",
   viewProvisions: "CanViewFinanceStaffProvisions", createProvision: "CanCreateFinanceStaffProvision", approveProvision: "CanApproveFinanceStaffProvision",
   rejectProvision: "CanRejectFinanceStaffProvision", viewLabourCost: "CanViewFinanceLabourCost",
+  viewCostCentres: "CanViewFinanceCostCentres", createCostCentre: "CanCreateFinanceCostCentre", editCostCentre: "CanEditFinanceCostCentre",
+  viewBudgets: "CanViewFinanceBudgets", viewOwnBudget: "CanViewFinanceOwnBudget", createBudget: "CanCreateFinanceBudget", editBudget: "CanEditFinanceBudget", importBudget: "CanImportFinanceBudget", exportBudget: "CanExportFinanceBudget",
+  submitBudget: "CanSubmitFinanceBudget", approveBudget: "CanApproveFinanceBudget", rejectBudget: "CanRejectFinanceBudget", createMove: "CanCreateFinanceBudgetTransfer", approveMove: "CanApproveFinanceBudgetTransfer", rejectMove: "CanRejectFinanceBudgetTransfer",
+  createForecast: "CanCreateFinanceForecast", editForecast: "CanEditFinanceForecast", submitForecast: "CanSubmitFinanceForecast", approveForecast: "CanApproveFinanceForecast", rejectForecast: "CanRejectFinanceForecast",
+  editBudgetRules: "CanEditFinanceBudgetRules", approveBudgetRules: "CanApproveFinanceBudgetRules", rejectBudgetRules: "CanRejectFinanceBudgetRules", approveOverBudget: "CanApproveFinanceOverBudget",
   viewTrace: "CanViewFinanceTrace", viewRecall: "CanViewFinanceRecallValue", viewBatchProfit: "CanViewFinanceBatchProfit",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
@@ -86,6 +91,7 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   taxBook: audit("Ledger Asset Tax Book"), counts: audit("Ledger Asset Counts"), leases: audit("Ledger Leases"), leaseInterest: audit("Ledger Lease Interest"),
   leaseReport: audit("Ledger Lease Reports"),
   payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost"),
+  costCentres: audit("Ledger Cost Centres"), budgets: audit("Ledger Budgets"),
   trace: audit("Ledger Trace") };
 
 export const ledgerRoot = "/finance-ledger";
@@ -94,7 +100,8 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "tax-codes" | "tax-returns" | "bank-accounts" | "bank-details" | "payments" | "payments/new" | "receipts" | "bank-transfers" | "reconciliation" | "cash" | "my-expenses" | "expense-claims"
   | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances"
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
-  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit";
+  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit"
+  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
@@ -151,7 +158,7 @@ export const companySchema = z.object({ id: z.string(), legalName: z.string(), k
   address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, stockCostMethod: z.number().nullish().transform((value) => value ?? 0), stockCostMethodFixed: z.boolean().nullish().transform((value) => value ?? false), version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
-export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
+export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, needsCostCentre: z.boolean().default(false), isClosed: z.boolean(), version: z.number() });
 export type LedgerAccount = z.infer<typeof accountSchema>;
 export const rateSchema = z.object({ id: z.string(), ownMayApprove: z.boolean().default(false), baseCurrency: currencySchema, quoteCurrency: currencySchema, rate: z.number(), date: z.string(), source: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type LedgerRate = z.infer<typeof rateSchema>;
@@ -165,7 +172,7 @@ const linkSchema = z.object({ id: z.string(), number: maybeNumber, status: z.num
 export const entrySchema = entrySummarySchema.extend({ ownMayApprove: z.boolean().default(false),
   source: z.object({ type: z.number(), reference: text, ruleVersion: z.number() }).nullish().transform((value) => value ?? null),
   decidedBy: text, decidedAt: text, decisionReason: text, reverses: linkSchema, reversedBy: linkSchema,
-  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, party: text, document: text, dueDate: text })),
+  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, costCentre: text, party: text, document: text, dueDate: text })),
   stock: z.array(stockMoveSchema).nullish().transform((value) => value ?? []),
 });
 export type LedgerEntry = z.infer<typeof entrySchema>;
@@ -196,7 +203,7 @@ export const accountFormSchema = z.object({ number: words("Enter the account num
   .refine((value) => !value.group || groupOptions(value.type ? Number(value.type.value) : null).some((item) => item.value === value.group?.value), { path: ["group"], message: "Choose a place that fits the type" });
 export type AccountFormValues = z.infer<typeof accountFormSchema>;
 /** A place can be changed but not taken away, so an account that has one must keep one. */
-export const accountEditSchema = (placed: boolean) => z.object({ name: words("Enter the account name", 200), group: option.nullable().refine((value) => !placed || Boolean(value), "Choose a place in the statements") });
+export const accountEditSchema = (placed: boolean) => z.object({ name: words("Enter the account name", 200), group: option.nullable().refine((value) => !placed || Boolean(value), "Choose a place in the statements"), needsCostCentre: z.boolean() });
 export type AccountEditValues = z.infer<ReturnType<typeof accountEditSchema>>;
 export const accountRoleSchema = z.object({ role: option.nullable() });
 export const rateFormSchema = z.object({ currency: chosen("Choose the other currency"), per: z.enum(["ledger", "other"]), rate: z.number({ message: "Enter the rate" }).refine((value) => value > 0, "The rate must be above zero"), date: day("Choose the day of the rate"), source: words("Say where the rate comes from", 200) });
@@ -207,8 +214,11 @@ export type ReversalFormValues = z.infer<typeof reversalFormSchema>;
 const entryLineForm = z.object({ account: chosen("Choose an account"), side: z.enum(["0", "1"]), currencyId: z.string().min(1, "Choose a currency"), amount: z.number().nullable().refine((value): boolean => value !== null && value > 0, "Enter an amount above zero"),
   note: z.string().trim().max(300, "Keep this within 300 characters"),
   // Only an account that holds open items asks for these.
-  named: z.boolean(), party: option.nullable(), document: z.string().trim().max(100, "Keep this within 100 characters"), dueDate: z.date().nullable() })
-  .refine((line) => !line.named || Boolean(line.party), { path: ["party"], message: "Choose the customer or supplier" });
+  named: z.boolean(), party: option.nullable(), document: z.string().trim().max(100, "Keep this within 100 characters"), dueDate: z.date().nullable(),
+  // The part of the company it is for. Some accounts ask for it; an account of customers or suppliers takes none.
+  centre: option.nullable(), needsCentre: z.boolean() })
+  .refine((line) => !line.named || Boolean(line.party), { path: ["party"], message: "Choose the customer or supplier" })
+  .refine((line) => !line.needsCentre || line.named || Boolean(line.centre), { path: ["centre"], message: "This account needs a cost centre" });
 export const entryFormSchema = z.object({ date: day("Choose the date"), reason: words("Say what the entry is for", 500), lines: z.array(entryLineForm).min(2, "An entry needs at least two lines") });
 export type EntryFormValues = z.infer<typeof entryFormSchema>;
 

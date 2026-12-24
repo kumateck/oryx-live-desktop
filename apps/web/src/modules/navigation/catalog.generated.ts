@@ -391,6 +391,39 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.budget-comparison",
+        "label": "Budget and Actual",
+        "path": "/finance-ledger/budget-comparison",
+        "permissions": [
+          "CanViewFinanceBudgets",
+          "CanViewFinanceOwnBudget"
+        ]
+      },
+      {
+        "id": "finance-ledger.budgets",
+        "label": "Budgets",
+        "path": "/finance-ledger/budgets",
+        "permissions": [
+          "CanViewFinanceBudgets"
+        ]
+      },
+      {
+        "id": "finance-ledger.budget-rules",
+        "label": "Budget Rules",
+        "path": "/finance-ledger/budget-rules",
+        "permissions": [
+          "CanViewFinanceBudgets"
+        ]
+      },
+      {
+        "id": "finance-ledger.cost-centres",
+        "label": "Cost Centres",
+        "path": "/finance-ledger/cost-centres",
+        "permissions": [
+          "CanViewFinanceCostCentres"
+        ]
+      },
+      {
         "id": "finance-ledger.trace",
         "label": "Trace Goods",
         "path": "/finance-ledger/trace",

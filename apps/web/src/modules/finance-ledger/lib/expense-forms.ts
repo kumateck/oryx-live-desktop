@@ -16,7 +16,7 @@ export const amountLimit = amount.refine((value) => value === null || isAmount(v
 /** The kinds that are a list of costs. They share one form. */
 export type CostKind = typeof expenseKind.claim | typeof expenseKind.voucher | typeof expenseKind.bill;
 const receiptKept = z.object({ id: z.string(), name: z.string() }).nullable();
-const costLine = z.object({ date: day("Choose the day"), category: chosen("Choose the type of expense"), project: option, description: needed("Say what it was", 300), currency: option, amount, merchant: words(200), receiptNumber: words(100),
+const costLine = z.object({ date: day("Choose the day"), category: chosen("Choose the type of expense"), project: option, centre: option, description: needed("Say what it was", 300), currency: option, amount, merchant: words(200), receiptNumber: words(100),
   file: z.instanceof(File).nullable(), kept: receiptKept, noReceiptReason: words(300), allowance: option, toDate: z.date().nullable(), days: z.number().nullable(), months: z.number().nullable(), firstMonth: z.string().nullable() });
 export type CostLineValues = z.infer<typeof costLine>;
 
@@ -50,10 +50,10 @@ export const costFormSchema = (kind: CostKind) => z.object({ title: needed(kind 
   });
 export type CostFormValues = z.infer<ReturnType<typeof costFormSchema>>;
 
-export const emptyCost = (currency: CostLineValues["currency"], date: Date | null): CostLineValues => ({ date, category: null, project: null, description: "", currency, amount: null, merchant: "", receiptNumber: "", file: null, kept: null, noReceiptReason: "", allowance: null, toDate: null, days: null, months: null, firstMonth: null });
+export const emptyCost = (currency: CostLineValues["currency"], date: Date | null): CostLineValues => ({ date, category: null, project: null, centre: null, description: "", currency, amount: null, merchant: "", receiptNumber: "", file: null, kept: null, noReceiptReason: "", allowance: null, toDate: null, days: null, months: null, firstMonth: null });
 
 const pick = (id: string | null, label: string | null) => id ? { value: id, label: label ?? id } : null;
-const lineValues = (line: ExpenseLine): CostLineValues => ({ ...emptyCost(pick(line.currency.id, line.currency.name), localDay(line.date)), category: pick(line.categoryId, line.category), project: pick(line.projectId, line.project), description: line.description ?? "", amount: line.amount,
+const lineValues = (line: ExpenseLine): CostLineValues => ({ ...emptyCost(pick(line.currency.id, line.currency.name), localDay(line.date)), category: pick(line.categoryId, line.category), project: pick(line.projectId, line.project), centre: pick(line.costCentreId, line.costCentre), description: line.description ?? "", amount: line.amount,
   merchant: line.merchant ?? "", receiptNumber: line.receiptNumber ?? "", kept: line.receipt ? { id: line.receipt.id, name: line.receipt.name } : null, noReceiptReason: line.noReceiptReason ?? "", allowance: pick(line.allowanceId, line.allowance), toDate: line.toDate ? localDay(line.toDate) : null, days: line.days });
 /** A new form, or the draft that is changed. */
 export const costValues = (draft: ExpenseDetail | null, start: Partial<CostFormValues>, line: CostLineValues): CostFormValues => ({ title: draft?.title ?? "", person: draft && !draft.isMine ? pick(draft.employeeId, draft.who) : null, advance: draft ? pick(draft.advanceId, draft.advance) : null, box: null, supplier: null, memo: null, date: null, document: "",
@@ -66,7 +66,7 @@ export function costRequest(kind: CostKind, values: CostFormValues, receipts: Re
   return { requestId, version, title: values.title, ...(kind === expenseKind.claim ? { employeeId: values.person?.value ?? null, advanceId: values.advance?.value ?? null } : { date: on(values.date), receiptId: receipt(values.file, values.kept) }),
     ...(kind === expenseKind.voucher ? { boxId: values.box?.value ?? null } : {}),
     ...(kind === expenseKind.bill ? { document: values.document, dueDate: on(values.dueDate), currencyId: values.currency?.value ?? null, serviceMemoId: values.memo?.value ?? null, partyId: values.memo ? null : values.supplier?.value ?? null } : {}),
-    lines: values.lines.map((line) => ({ ...(line.date ? { date: dateText(line.date) } : {}), categoryId: line.category?.value ?? "", projectId: line.project?.value ?? null, description: line.description,
+    lines: values.lines.map((line) => ({ ...(line.date ? { date: dateText(line.date) } : {}), categoryId: line.category?.value ?? "", projectId: line.project?.value ?? null, costCentreId: line.centre?.value ?? null, description: line.description,
       ...(line.allowance ? { allowanceId: line.allowance.value, toDate: on(line.toDate), days: line.days, amount: 0 } : { currencyId: kind === expenseKind.claim ? line.currency?.value ?? null : null, amount: line.amount ?? 0, merchant: line.merchant || null, receiptNumber: line.receiptNumber || null,
         receiptId: receipt(line.file, line.kept), noReceiptReason: line.noReceiptReason || null }),
       ...(kind === expenseKind.bill && line.months ? { spreadMonths: line.months, spreadFrom: line.firstMonth ? `${line.firstMonth}-01` : null } : {}) })) };

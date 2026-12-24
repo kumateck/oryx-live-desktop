@@ -190,6 +190,18 @@ Payrolls stand in the books as totals. No answer of the server holds a name, a s
 - **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
 - **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
 
+## Cost centres and budgets
+
+Pages: `/finance-ledger/cost-centres`, `budgets`, `budgets/:id`, `budget-comparison` and `budget-rules`. The hooks are in `api/budget-api.ts`, the schemas and pure functions in `lib/budgets.ts`.
+
+- **Cost centres** are optional. A new entry, a cost of an expense form and a bank charge ask for one only when the company has open ones (`useCostCentres`, or the choices of the expense form). An account can ask for one (**Edit account**); the entry form then refuses a line without it.
+- **Budgets** lists every version of a year (`?year=`): the first budget, revisions, moves and forecasts. **New** starts a draft (`CanCreateFinanceBudget`, `CanCreateFinanceForecast`) or asks to move budget (`CanCreateFinanceBudgetTransfer`).
+- **One version** shows its lines; a revision shows each line beside the version it follows, and the lines it no longer has. Only a draft changes. Budgets, forecasts and moves have addresses and keys of their own; `budgetStepKeys` says which.
+- **Load sheet** reads the file on this side (`lib/budget-file.ts`) and sends every row as words. The server names each bad row and loads nothing until all are right. **Download sheet** gives the same layout, so a budget can be taken out, changed and loaded.
+- **Budget and actual** keeps its year, months, cost centre and view in the address. A person with only `CanViewFinanceOwnBudget` gets the cost centres they manage, from an address of its own. An account opens its months, and a posted month opens its entries
+  (`CanViewFinanceEntries`); the link leaves out the entry that moves the profit of a year, so the lines add up to the figure.
+- **Budget rules** says what happens over budget, from a day, and lists the money held for requests and orders with what could not be checked. No purchase screen asks the check yet, and allowing a stop (`CanApproveFinanceOverBudget`) therefore has no button.
+
 ## Trace, recall value and batch profit
 
 Three pages that only read. Every figure comes from the server; the pages add nothing up except the number of invoices.
