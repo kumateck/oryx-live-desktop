@@ -31,11 +31,11 @@ function PrepaidTable({ company, onStep }: { company: LedgerCompany; onStep: (st
   const parsed = useMemo(() => query.currentData ? prepaidSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => {
-    const money = (name: "total" | "used" | "left", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 125, cell: ({ row }) => <div className="text-right tabular-nums">{formatMoney(row.original[name], symbol)}</div> });
+    const money = (name: "total" | "used" | "left", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 115, cell: ({ row }) => <div className="text-right tabular-nums">{formatMoney(row.original[name], symbol)}</div> });
     return column.columns([
-      column.accessor((row) => row.name ?? "", { id: "name", header: "Cost", size: 270, cell: ({ row: { original: cost } }) => <div className="whitespace-normal break-words"><div>{cost.name}{cost.isStopped ? <Badge variant="outline" className="ml-2">Ended</Badge> : null}</div><div className="text-xs text-muted-foreground">{[cost.supplier, cost.document].filter(Boolean).join(" · ")}</div></div> }),
-      column.accessor((row) => row.account ?? "", { id: "account", header: "Becomes a cost on", size: 200, cell: ({ row }) => <span className="whitespace-normal break-words">{[row.original.account, row.original.project].filter(Boolean).join(" · ")}</span> }),
-      column.accessor("firstMonth", { header: "Months", size: 150, cell: ({ row }) => `${row.original.months} from ${monthName(row.original.firstMonth)}` }),
+      column.accessor((row) => row.name ?? "", { id: "name", header: "Cost", size: 215, cell: ({ row: { original: cost } }) => <div className="whitespace-normal break-words"><div>{cost.name}{cost.isStopped ? <Badge variant="outline" className="ml-2">Ended</Badge> : null}</div><div className="text-xs text-muted-foreground">{[cost.supplier, cost.document].filter(Boolean).join(" · ")}</div></div> }),
+      column.accessor((row) => row.account ?? "", { id: "account", header: "Becomes a cost on", size: 150, cell: ({ row }) => <span className="whitespace-normal break-words">{[row.original.account, row.original.project].filter(Boolean).join(" · ")}</span> }),
+      column.accessor("firstMonth", { header: "Months", size: 125, cell: ({ row }) => `${row.original.months} from ${monthName(row.original.firstMonth)}` }),
       money("total", "Paid ahead"), money("used", "Used"), money("left", "Left"),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: cost } }) => <TableMenu label={`Actions for ${cost.name ?? "this cost"}`} items={[
         { id: "history", label: "History", icon: History, require: ledgerKeys.viewPrepaid, onSelect: () => onStep({ kind: "history", cost }) },

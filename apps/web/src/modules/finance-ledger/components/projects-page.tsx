@@ -29,11 +29,11 @@ function ProjectsTable({ company, onEdit }: { company: LedgerCompany; onEdit: (p
   const parsed = useMemo(() => query.currentData ? projectSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => {
-    const money = (id: string, header: string, value: (row: FinanceProject) => number | null, note?: (row: FinanceProject) => string | null) => column.accessor((row) => value(row) ?? 0, { id, header: () => <div className="text-right">{header}</div>, size: 135, cell: ({ row }) => { const amount = value(row.original); const more = note?.(row.original);
+    const money = (id: string, header: string, value: (row: FinanceProject) => number | null, note?: (row: FinanceProject) => string | null) => column.accessor((row) => value(row) ?? 0, { id, header: () => <div className="text-right">{header}</div>, size: 125, cell: ({ row }) => { const amount = value(row.original); const more = note?.(row.original);
       return <div className={`text-right tabular-nums ${id === "left" && amount !== null && amount < 0 ? "text-destructive" : ""}`}>{amount === null ? "–" : statementAmount(amount, symbol)}{more ? <div className="text-xs text-muted-foreground">{more}</div> : null}</div>; } });
     return column.columns([
-      column.accessor("code", { header: "Code", size: 110 }),
-      column.accessor("name", { header: "Project", size: 270, cell: ({ row: { original: project } }) => <div className="whitespace-normal break-words">{project.name}{project.isClosed ? <Badge variant="outline" className="ml-2">Ended</Badge> : null}{project.rndProject ? <div className="text-xs text-muted-foreground">{project.rndProject}</div> : null}</div> }),
+      column.accessor("code", { header: "Code", size: 90 }),
+      column.accessor("name", { header: "Project", size: 245, cell: ({ row: { original: project } }) => <div className="whitespace-normal break-words">{project.name}{project.isClosed ? <Badge variant="outline" className="ml-2">Ended</Badge> : null}{project.rndProject ? <div className="text-xs text-muted-foreground">{project.rndProject}</div> : null}</div> }),
       money("budget", "Budget", (row) => row.budget), money("cost", "Cost in the books", (row) => row.cost, (row) => row.spentBefore ? `and ${statementAmount(row.spentBefore, symbol)} before` : null), money("left", "Budget left", budgetLeft), money("capital", "On the asset account", (row) => row.capital),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: project } }) => project.isClosed ? null : <TableMenu label={`Actions for ${project.code}`} items={[{ id: "edit", label: "Edit", icon: Pencil, require: ledgerKeys.editProject, onSelect: () => onEdit(project) }]} /> }),
     ]);

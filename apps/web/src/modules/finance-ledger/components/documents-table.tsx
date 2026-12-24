@@ -25,13 +25,13 @@ export function DocumentsTable({ company, book, label, emptyTitle, about = null,
   const meta = pageMeta(query.currentData, table, rows.length); const today = dateText(new Date());
   const single = book === "expense-claims" || book === "staff-advances" || book === "staff-advance-returns" || book === "service-bills" || book === "prepaid-ends";
   const columns = useMemo(() => column.columns([
-    column.accessor("number", { header: "Number", size: 100 }),
-    column.accessor("date", { header: "Date", size: 105, cell: ({ row }) => ledgerDate(row.original.date) }),
-    ...(single ? [] : [column.accessor((row) => kindInfo(row.kind).label, { id: "kind", header: "Kind", size: 160 })]),
-    column.accessor((row) => row.title ?? "", { id: "title", header: "What it is for", size: 260, cell: ({ row }) => <span className="whitespace-normal break-words">{row.original.title}</span> }),
-    ...(book === "my-expenses" || about ? [] : [column.accessor((row) => row.who ?? "", { id: "who", header: whoLabel, size: 170 })]),
+    column.accessor("number", { header: "Number", size: 90 }),
+    column.accessor("date", { header: "Date", size: 100, cell: ({ row }) => ledgerDate(row.original.date) }),
+    ...(single ? [] : [column.accessor((row) => kindInfo(row.kind).label, { id: "kind", header: "Kind", size: 140 })]),
+    column.accessor((row) => row.title ?? "", { id: "title", header: "What it is for", size: 235, cell: ({ row }) => <span className="whitespace-normal break-words">{row.original.title}</span> }),
+    ...(book === "my-expenses" || about ? [] : [column.accessor((row) => row.who ?? "", { id: "who", header: whoLabel, size: 150 })]),
     column.accessor((row) => totalsText(row), { id: "total", header: "Amount", size: 150 }),
-    column.accessor("status", { header: "Status", size: 170, cell: ({ row }) => { const note = documentNote(row.original, today); return <div><ExpenseStatusBadge status={row.original.status} />{note ? <div className={`text-xs ${note === "Late" ? "text-destructive" : "text-muted-foreground"}`}>{note}{row.original.kind === expenseKind.advance && row.original.open ? `, ${row.original.open.toLocaleString("en-US")} left` : ""}</div> : null}</div>; } }),
+    column.accessor("status", { header: "Status", size: 160, cell: ({ row }) => { const note = documentNote(row.original, today); return <div><ExpenseStatusBadge status={row.original.status} />{note ? <div className={`text-xs ${note === "Late" ? "text-destructive" : "text-muted-foreground"}`}>{note}{row.original.kind === expenseKind.advance && row.original.open ? `, ${row.original.open.toLocaleString("en-US")} left` : ""}</div> : null}</div>; } }),
   ]), [about, book, single, today, whoLabel]);
   return <>
     {filter ? <div role="group" aria-label="Status" className="flex flex-wrap gap-1">{views.map((item) => <Button key={item.value} size="sm" variant={item.value === status ? "default" : "outline"} aria-pressed={item.value === status}

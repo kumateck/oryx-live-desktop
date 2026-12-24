@@ -24,10 +24,10 @@ const column = dataTableColumns<CashBox>();
 function BoxesTable({ company, onStep }: { company: LedgerCompany; onStep: (step: Step) => void }) {
   const { query, boxes, problem } = useCashBoxes(company);
   const columns = useMemo(() => {
-    const money = (name: "fixedAmount" | "inBooks" | "inBox", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 130, cell: ({ row }) => <div className="text-right tabular-nums">{moneyText(row.original[name], row.original.currency)}{name === "inBox" && row.original.notInBooks ? <div className="text-xs text-muted-foreground">{moneyText(row.original.notInBooks, row.original.currency)} not in the books yet</div> : null}</div> });
+    const money = (name: "fixedAmount" | "inBooks" | "inBox", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 125, cell: ({ row }) => <div className="text-right tabular-nums">{moneyText(row.original[name], row.original.currency)}{name === "inBox" && row.original.notInBooks ? <div className="text-xs text-muted-foreground">{moneyText(row.original.notInBooks, row.original.currency)} not in the books yet</div> : null}</div> });
     return column.columns([
-      column.accessor("name", { header: "Box", size: 200, cell: ({ row }) => <div className="flex flex-wrap items-center gap-2"><span>{row.original.name}</span>{row.original.isClosed ? <Badge variant="outline">Closed</Badge> : null}</div> }),
-      column.accessor((row) => row.keeper ?? "", { id: "keeper", header: "Keeper", size: 170 }), money("fixedAmount", "Fixed amount"), money("inBooks", "In the books"), money("inBox", "Should hold"),
+      column.accessor("name", { header: "Box", size: 185, cell: ({ row }) => <div className="flex flex-wrap items-center gap-2"><span>{row.original.name}</span>{row.original.isClosed ? <Badge variant="outline">Closed</Badge> : null}</div> }),
+      column.accessor((row) => row.keeper ?? "", { id: "keeper", header: "Keeper", size: 165 }), money("fixedAmount", "Fixed amount"), money("inBooks", "In the books"), money("inBox", "Should hold"),
       column.accessor((row) => row.lastCount ?? "", { id: "count", header: "Last count", size: 110, cell: ({ row }) => row.original.lastCount ? ledgerDate(row.original.lastCount) : "Never" }),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: box } }) => <TableMenu label={`Actions for ${box.name}`} items={[
         { id: "history", label: "History", icon: History, require: ledgerKeys.viewPettyCash, onSelect: () => onStep({ kind: "history", box }) },

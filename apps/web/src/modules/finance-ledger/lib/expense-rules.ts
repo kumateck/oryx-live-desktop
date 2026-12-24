@@ -21,7 +21,7 @@ export const mostDaysAllowed = 3660;
 const whole = (from: number, to: number, unit: string) => z.number({ message: `Enter ${from} to ${to} ${unit}` }).int(`Enter whole ${unit}`).min(from, `Enter ${from} to ${to} ${unit}`).max(to, `Enter ${from} to ${to} ${unit}`);
 const days = whole(1, mostDaysAllowed, "days");
 export const rulesFormSchema = z.object({ receiptFrom: z.number({ message: "Enter an amount, or 0 for every cost" }).min(0, "Enter zero or more"), oldestDays: days, advanceDays: days, longestAdvanceDays: days, reminderDays: whole(1, 366, "days"), longestTripDays: days, longestBillDays: days, mostSpreadMonths: whole(2, 600, "months"),
-  advanceLimit: amountLimit, assetFrom: amountLimit, advanceRate: z.enum(["0", "1"]), differences: option, limits: z.record(z.string(), z.object({ one: amountLimit, month: amountLimit })), fromDate: z.date({ message: "Choose the first day" }).nullable().refine((value): boolean => Boolean(value), "Choose the first day"), reason: words(500) })
+  advanceLimit: amountLimit, assetFrom: amountLimit, advanceRate: z.enum(["0", "1"]), differences: option, limits: z.object({ of: z.string(), one: amountLimit, month: amountLimit }).array(), fromDate: z.date({ message: "Choose the first day" }).nullable().refine((value): boolean => Boolean(value), "Choose the first day"), reason: words(500) })
   .refine((form) => form.advanceDays <= form.longestAdvanceDays, { path: ["advanceDays"], message: "This cannot be more than the longest time" });
 export type RulesFormValues = z.infer<typeof rulesFormSchema>;
 

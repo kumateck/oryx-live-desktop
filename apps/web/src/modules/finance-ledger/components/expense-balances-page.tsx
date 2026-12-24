@@ -17,9 +17,9 @@ function Balances({ company }: { company: LedgerCompany }) {
   const query = useExpenseBalancesQuery({ ...ledgerAudit.expenseSetup, companyId: company.id, asOf }, { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? balancesSchema.safeParse(query.currentData) : null, [query.currentData]);
   const columns = useMemo(() => {
-    const money = (name: "records" | "byHand" | "ledger", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 150, cell: ({ row }) => <div className="text-right tabular-nums">{statementAmount(row.original[name], symbol)}</div> });
+    const money = (name: "records" | "byHand" | "ledger", header: string) => column.accessor(name, { header: () => <div className="text-right">{header}</div>, size: 140, cell: ({ row }) => <div className="text-right tabular-nums">{statementAmount(row.original[name], symbol)}</div> });
     return column.columns([
-      column.accessor((row) => roleLabel(row.use), { id: "use", header: "Balance", size: 260, cell: ({ row }) => <div className="whitespace-normal break-words">{roleLabel(row.original.use)}<div className="text-xs text-muted-foreground">{row.original.accounts ?? "No account has this use"}</div></div> }),
+      column.accessor((row) => roleLabel(row.use), { id: "use", header: "Balance", size: 245, cell: ({ row }) => <div className="whitespace-normal break-words">{roleLabel(row.original.use)}<div className="text-xs text-muted-foreground">{row.original.accounts ?? "No account has this use"}</div></div> }),
       money("records", "In the documents"), money("byHand", "Entered by hand"), money("ledger", "In the ledger"),
       column.accessor("waiting", { header: "Waiting", size: 110, cell: ({ row }) => row.original.waiting ? `${row.original.waiting} not posted` : "None" }),
       column.accessor("agrees", { header: "Result", size: 110, cell: ({ row }) => <Badge variant={row.original.agrees ? "default" : "destructive"}>{row.original.agrees ? "Agrees" : "Differs"}</Badge> }),

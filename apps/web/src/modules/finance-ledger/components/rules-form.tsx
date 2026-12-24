@@ -29,18 +29,18 @@ export function RulesForm({ company, start, accounts, types, boxes, locked }: Ru
   const options = accounts.filter((item) => item.type === 3 || item.type === 4).map((item) => ({ value: item.id, label: item.name })); const usual = isUsual(start);
   const today = localDay(dateText(new Date())); const first = usual ? null : localDay(start.fromDate) > today ? localDay(start.fromDate) : today;
   const open = types.filter((item) => !item.isClosed); const kept = boxes.filter((item) => !item.isClosed);
-  const limits = Object.fromEntries([...open, ...kept].map(({ id }) => { const known = start.limits.find((item) => item.of === id); return [id, { one: known?.one ?? null, month: known?.month ?? null }]; }));
+  const limits = [...open, ...kept].map(({ id }) => { const known = start.limits.find((item) => item.of === id); return { of: id, one: known?.one ?? null, month: known?.month ?? null }; });
   const form = useForm<RulesFormValues>({ resolver: zodResolver(rulesFormSchema), defaultValues: { receiptFrom: start.receiptFrom, oldestDays: start.oldestDays, advanceDays: start.advanceDays, longestAdvanceDays: start.longestAdvanceDays, reminderDays: start.reminderDays, longestTripDays: start.longestTripDays, longestBillDays: start.longestBillDays,
     mostSpreadMonths: start.mostSpreadMonths, advanceLimit: start.advanceLimit, assetFrom: start.assetFrom, advanceRate: start.advanceRate === 1 ? "1" : "0", differences: start.cashDifferenceAccountId ? { value: start.cashDifferenceAccountId, label: start.cashDifferenceAccount ?? "The account chosen before" } : null, limits, fromDate: first ?? today, reason: "" } });
   const days = (name: "oldestDays" | "advanceDays" | "longestAdvanceDays" | "reminderDays" | "longestTripDays" | "longestBillDays", label: string, description: string, max = mostDaysAllowed) => ({ type: InputTypes.NUMBER, name, label, required: true, min: 1, max, step: 1, disabled, description }) as const;
-  const most = (name: "advanceLimit" | "assetFrom" | `limits.${string}.one` | `limits.${string}.month`, label: string, placeholder = "No limit", description?: string) => ({ type: InputTypes.NUMBER, name, label, min: 0, step: 0.01, placeholder, disabled, ...(description ? { description } : {}) }) as const;
+  const most = (name: "advanceLimit" | "assetFrom" | `limits.${number}.one` | `limits.${number}.month`, label: string, placeholder = "No limit", description?: string) => ({ type: InputTypes.NUMBER, name, label, min: 0, step: 0.01, placeholder, disabled, ...(description ? { description } : {}) }) as const;
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     if (!values.fromDate) return;
     setMessage("");
     const { differences, advanceRate, limits: given, fromDate, reason, ...rest } = values;
     // A limit this person cannot see, such as that of a box, stays as it was.
-    const all = [...start.limits.filter((item) => !given[item.of]), ...Object.entries(given).filter(([, item]) => item.one !== null || item.month !== null).map(([of, item]) => ({ of, ...item }))];
+    const all = [...start.limits.filter((item) => !given.some(({ of }) => of === item.of)), ...given.filter((item) => item.one !== null || item.month !== null)];
     const result = await ask({ ...ledgerAudit.expenseSetup, companyId: company.id, domainEntitiesFinanceLedgerFinanceExpenseSettingsDto: { ...rest, advanceRate: advanceRate === "1" ? 1 : 0, cashDifferenceAccountId: differences?.value ?? null, limits: all, fromDate: dateText(fromDate), reason: reason || null, basedOn: usual ? null : start.id } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Change sent for approval");
@@ -57,8 +57,8 @@ export function RulesForm({ company, start, accounts, types, boxes, locked }: Ru
       days("longestBillDays", "Latest day a bill is due, in days", "Counted from the date of the bill."), { type: InputTypes.NUMBER, name: "mostSpreadMonths", label: "Longest time to spread a cost, in months", required: true, min: 2, max: 600, step: 1, disabled, description: "For costs paid ahead, such as insurance." },
       { type: InputTypes.SELECT, name: "differences", label: "Petty cash differences go to", mode: "single", source: "sync", searchable: true, options, placeholder: "Not chosen yet", disabled, description: "A count with a difference cannot be booked without it." },
       most("assetFrom", `Smallest project asset (${currency})`, "No smallest amount", `Empty means no smallest amount. Making a project that cost less an asset warns the approver. ${accountant}`)]} />
-    {open.length ? <Section title={`Limits for each type of expense (${currency})`} note="An empty limit means no limit. Going over one warns the approver." form={form} fields={open.flatMap(({ id, name }) => [{ ...most(`limits.${id}.one`, `${name}, one cost`), className: "lg:col-start-1" }, most(`limits.${id}.month`, `${name}, one person in a month`)])} /> : null}
-    {kept.length ? <Section title="Limits for each petty cash box" note="An empty limit means no limit. The fixed amount of a box is on the Petty cash page." form={form} fields={kept.map((box) => most(`limits.${box.id}.one`, `${box.name}, one payment (${currencyName(box.currency)})`))} /> : null}
+    {open.length ? <Section title={`Limits for each type of expense (${currency})`} note="An empty limit means no limit. Going over one warns the approver." form={form} fields={open.flatMap(({ name }, index) => [{ ...most(`limits.${index}.one`, `${name}, one cost`), className: "lg:col-start-1" }, most(`limits.${index}.month`, `${name}, one person in a month`)])} /> : null}
+    {kept.length ? <Section title="Limits for each petty cash box" note="An empty limit means no limit. The fixed amount of a box is on the Petty cash page." form={form} fields={kept.map((box, index) => most(`limits.${open.length + index}.one`, `${box.name}, one payment (${currencyName(box.currency)})`))} /> : null}
     {disabled ? null : <Section title="Send the change" note="Another person approves it. Days before it keep the old rules." form={form} fields={[
       { type: InputTypes.DATE, name: "fromDate", label: "Counts from", required: true, ...(first ? { minDate: first } : {}) }, { type: InputTypes.TEXT, name: "reason", label: "Why the rules change", className: "lg:col-span-2" }]} />}
     {message ? <ProblemNote message={message} /> : null}

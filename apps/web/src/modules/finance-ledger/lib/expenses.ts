@@ -53,6 +53,8 @@ export const allowanceSchema = z.object({ id: z.string(), place: z.string(), lev
 export type Allowance = z.infer<typeof allowanceSchema>;
 /** The staff levels of Human Resources, by the server's number. */
 export const staffLevels = ["Junior staff", "Senior staff", "Senior management"] as const;
+/** The level a person chose, or null for everybody. */
+export const chosenLevel = (value: string | undefined) => ([0, 1, 2] as const).find((level) => String(level) === value) ?? null;
 /** Who an allowance is for. Without a level it is for everybody whose level has no amount of its own. */
 export const levelLabel = (level: number | null) => level === null ? "Everybody" : staffLevels[level] ?? "Other";
 /** What one person can claim: for each place the amount of their level, or the one for everybody. */

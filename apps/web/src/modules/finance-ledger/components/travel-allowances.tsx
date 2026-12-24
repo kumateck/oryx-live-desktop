@@ -16,7 +16,7 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { useApproveTravelAllowanceMutation, useCreateTravelAllowanceMutation, useRejectTravelAllowanceMutation, useTravelAllowancesQuery } from "../api/ledger-api";
 import { useLedgerCurrencies } from "../hooks/use-ledger-company";
 import { allowanceFormSchema, type AllowanceFormValues } from "../lib/expense-forms";
-import { allowanceSchema, levelLabel, moneyText, staffLevels, type Allowance } from "../lib/expenses";
+import { allowanceSchema, chosenLevel, levelLabel, moneyText, staffLevels, type Allowance } from "../lib/expenses";
 import { currencyName, dateText, decision, ledgerAudit, ledgerDate, ledgerKeys, rateStatusLabel, type LedgerCompany } from "../lib/ledger";
 import { StatusBadge } from "./ledger-frame";
 
@@ -36,8 +36,8 @@ function AllowanceDialog({ company, onClose }: { company: LedgerCompany; onClose
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     if (!values.fromDate) return;
-    setMessage("");
-    const result = await create({ ...ledgerAudit.expenseSetup, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceTravelAllowanceRequest: { place: values.place, level: values.level ? Number(values.level.value) : null, currencyId: values.currency?.value ?? "", dailyAmount: values.dailyAmount ?? 0, fromDate: dateText(values.fromDate), isTaxed: values.isTaxed } });
+    setMessage(""); const level = chosenLevel(values.level?.value);
+    const result = await create({ ...ledgerAudit.expenseSetup, companyId: company.id, domainEntitiesFinanceLedgerCreateFinanceTravelAllowanceRequest: { place: values.place, ...(level === null ? {} : { level }), currencyId: values.currency?.value ?? "", dailyAmount: values.dailyAmount ?? 0, fromDate: dateText(values.fromDate), isTaxed: values.isTaxed } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Allowance sent for approval"); onClose();
   });
@@ -54,13 +54,13 @@ export function TravelAllowances({ company }: { company: LedgerCompany }) {
   const parsed = useMemo(() => query.currentData ? allowanceSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => column.columns([
-    column.accessor("place", { header: "Place", size: 180 }),
-    column.accessor((row) => levelLabel(row.level), { id: "level", header: "For", size: 150 }),
-    column.accessor("dailyAmount", { header: "For a day", size: 140, cell: ({ row }) => moneyText(row.original.dailyAmount, row.original.currency) }),
-    column.accessor("isTaxed", { header: "Taxed as pay", size: 110, cell: ({ row }) => row.original.isTaxed ? "Yes" : "No" }),
-    column.accessor("fromDate", { header: "From", size: 110, cell: ({ row }) => ledgerDate(row.original.fromDate) }),
-    column.accessor("status", { header: "Status", size: 200, cell: ({ row: { original: item } }) => <div className="whitespace-normal"><StatusBadge status={item.status} label={rateStatusLabel(item.status)} />{item.decisionReason ? <div className="text-xs text-muted-foreground">{item.decisionReason}</div> : null}</div> }),
-    column.accessor((row) => row.createdBy ?? "", { id: "by", header: "Prepared by", size: 160 }),
+    column.accessor("place", { header: "Place", size: 130 }),
+    column.accessor((row) => levelLabel(row.level), { id: "level", header: "For", size: 125 }),
+    column.accessor("dailyAmount", { header: "For a day", size: 125, cell: ({ row }) => moneyText(row.original.dailyAmount, row.original.currency) }),
+    column.accessor("isTaxed", { header: "Taxed as pay", size: 100, cell: ({ row }) => row.original.isTaxed ? "Yes" : "No" }),
+    column.accessor("fromDate", { header: "From", size: 105, cell: ({ row }) => ledgerDate(row.original.fromDate) }),
+    column.accessor("status", { header: "Status", size: 130, cell: ({ row: { original: item } }) => <div className="whitespace-normal"><StatusBadge status={item.status} label={rateStatusLabel(item.status)} />{item.decisionReason ? <div className="text-xs text-muted-foreground">{item.decisionReason}</div> : null}</div> }),
+    column.accessor((row) => row.createdBy ?? "", { id: "by", header: "Prepared by", size: 120 }),
     column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: item } }) => item.status !== decision.waiting ? null : <TableMenu label={`Actions for ${item.place}`} items={[
       ...(item.createdById === me?.id ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveAllowance, onSelect: () => setStep({ kind: "approve", item }) }]),
       { id: "reject", label: "Reject", icon: ThumbsDown, require: ledgerKeys.rejectAllowance, onSelect: () => setStep({ kind: "reject", item }) }]} /> }),

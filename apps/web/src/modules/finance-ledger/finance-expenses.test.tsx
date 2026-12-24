@@ -89,7 +89,7 @@ it("names the new uses, facts and checks by the server's number", () => {
   expect([roleLabel(17), roleLabel(75), roleLabel(78), roleLabel(74), roleNumber("77")]).toEqual(["Exchange differences", "Owed to staff for expenses", "Costs paid ahead", "–", 77]);
   expect(roleLabel(79)).toBe("The account the document names"); expect(accountRoles.some((item) => item.value === "79")).toBe(false);
   expect([factTypeLabel(19), factTypeLabel(100), factTypeLabel(109), factTypeLabel(110), factTypeNumber("103")]).toEqual(["Lost or damaged stock", "Expense claim approved", "Project finished", "Other", 103]);
-  const step = (code: number) => setupStep({ code, passed: false, detail: null, required: false }).title; expect([step(36), step(37)]).toEqual(["Expenses", "Advances to staff"]);
+  const step = (code: number) => setupStep({ code, state: 0, detail: "" }).title; expect([step(36), step(37)]).toEqual(["Expenses", "Advances to staff"]);
   expect(ruleFormSchema.shape.lines.safeParse(Array.from({ length: 61 }, () => ({ side: "0", role: "75", amount: "total" }))).success).toBe(false);
 });
 
