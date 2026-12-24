@@ -13,7 +13,7 @@ import { Skeleton } from "@/shared/skeleton/skeleton";
 import { useCloseMonthQuery, useCloseOverviewQuery } from "../api/ledger-api";
 import { closeAccess, factsAccess } from "../lib/access";
 import { closeMonthSchema, closeOverviewSchema, monthName, monthStatus, revaluationPage, shownMonth, signResultLabel, taskPage, taskState, taskStateLabel, type CloseMonthDetail, type CloseTask, type Reopening } from "../lib/closing";
-import { decision, ledgerAudit, ledgerKeys, ledgerPath, type LedgerCompany } from "../lib/ledger";
+import { decision, ledgerAudit, ledgerKeys, ledgerPath, needsAnother, type LedgerCompany } from "../lib/ledger";
 import { AskReopeningDialog, CloseMonthDialog, DecideReopeningDialog, RevaluationDialog, SignDialog } from "./close-dialogs";
 import { CloseYears } from "./close-years";
 import { LedgerFrame, ProblemNote } from "./ledger-frame";
@@ -21,14 +21,15 @@ import { LedgerFrame, ProblemNote } from "./ledger-frame";
 type Step = { kind: "sign"; task: CloseTask } | { kind: "close" | "ask" | "revalue" } | { kind: "decide"; request: Reopening; approving: boolean };
 
 function TaskRow({ company, task, open, onStep }: { company: LedgerCompany; task: CloseTask; open: boolean; onStep: (step: Step) => void }) {
+  const me = useCurrentUser(); const mayBeSigned = task.canSign && (task.signerId === null || task.signerId === me?.id);
   const page = taskPage(task, company.id);
   return <TableRow>
     <TableCell className="whitespace-normal align-top font-medium break-words">{task.name}</TableCell>
-    <TableCell className="whitespace-normal align-top break-words"><p>{task.detail}</p>
+    <TableCell className="whitespace-normal align-top break-words"><p>{task.detail}</p>{task.canSign && !mayBeSigned ? <p className="text-xs text-muted-foreground">Another person signs this. The finance settings say who.</p> : null}
       {task.signedBy ? <p className="text-xs text-muted-foreground">{task.result === null ? "Signed" : signResultLabel(task.result)}: {task.evidence} ({task.signedBy}, {formatDateTime(task.signedAt)}){task.outdated ? ". The books changed since." : ""}</p> : null}</TableCell>
     <TableCell className="align-top">{open ? <Badge variant={task.state === taskState.ready ? "default" : task.state === taskState.blocked ? "destructive" : "secondary"}>{taskStateLabel(task)}</Badge> : <Badge variant="outline">Done</Badge>}</TableCell>
     <TableCell className="align-top">{open ? <TableMenu label={`Actions for ${task.name}`} items={[
-      task.canSign && { id: "sign", label: task.signedBy ? "Sign again" : "Sign", icon: PenLine, require: ledgerKeys.signTask, onSelect: () => onStep({ kind: "sign", task }) },
+      mayBeSigned && { id: "sign", label: task.signedBy ? "Sign again" : "Sign", icon: PenLine, require: ledgerKeys.signTask, onSelect: () => onStep({ kind: "sign", task }) },
       task.page === revaluationPage && { id: "rates", label: "Look at rates", icon: Scale, require: closeAccess, onSelect: () => onStep({ kind: "revalue" }) },
       page && { id: "page", label: page.label, icon: ArrowRight, require: page.access, to: page.to },
     ]} /> : null}</TableCell>
@@ -36,9 +37,9 @@ function TaskRow({ company, task, open, onStep }: { company: LedgerCompany; task
 }
 
 function ReopeningNote({ request, onStep }: { request: Reopening; onStep: (step: Step) => void }) {
-  const me = useCurrentUser(); const mine = request.createdById === me?.id;
-  return <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm"><p className="min-w-0 flex-1 break-words">{request.createdBy ?? "Somebody"} asked to open this month again: {request.reason}{mine ? " Another person must approve it." : ""}</p>
-    {mine ? null : <PermissionGuard require={ledgerKeys.approveReopening}><Button size="sm" onClick={() => onStep({ kind: "decide", request, approving: true })}>Approve</Button></PermissionGuard>}
+  const me = useCurrentUser(); const mine = request.createdById === me?.id; const another = needsAnother(request, me?.id);
+  return <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm"><p className="min-w-0 flex-1 break-words">{request.createdBy ?? "Somebody"} asked to open this month again: {request.reason}{another ? " Another person must approve it." : ""}</p>
+    {another ? null : <PermissionGuard require={ledgerKeys.approveReopening}><Button size="sm" onClick={() => onStep({ kind: "decide", request, approving: true })}>Approve</Button></PermissionGuard>}
     <PermissionGuard require={ledgerKeys.rejectReopening}><Button size="sm" variant="outline" onClick={() => onStep({ kind: "decide", request, approving: false })}>{mine ? "Withdraw" : "Reject"}</Button></PermissionGuard></div>;
 }
 

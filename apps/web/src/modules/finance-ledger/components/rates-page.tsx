@@ -8,7 +8,7 @@ import { useCurrentUser } from "@/shared/auth/session-provider";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useApproveLedgerRateMutation, useLedgerRatesQuery, useRejectLedgerRateMutation } from "../api/ledger-api";
-import { currencyName, decision, ledgerAudit, ledgerDate, ledgerKeys, rateSchema, rateStatusLabel, rateText, type LedgerCompany, type LedgerRate } from "../lib/ledger";
+import { currencyName, decision, ledgerAudit, ledgerDate, ledgerKeys, rateSchema, rateStatusLabel, rateText, type LedgerCompany, type LedgerRate, needsAnother } from "../lib/ledger";
 import { LedgerFrame, StatusBadge } from "./ledger-frame";
 import { RateDialog } from "./rate-dialog";
 
@@ -44,9 +44,9 @@ function RatesTable({ company }: { company: LedgerCompany }) {
     column.accessor((row) => row.source ?? "", { id: "source", header: "Source", size: 150 }),
     column.accessor((row) => row.createdBy ?? "", { id: "by", header: "Entered by", size: 130 }),
     column.accessor("status", { header: "Status", size: 190, cell: ({ row: { original: rate } }) => <div><StatusBadge status={rate.status} label={rateStatusLabel(rate.status)} />
-      {rate.decisionReason ? <div className="break-words text-xs text-muted-foreground">{rate.decisionReason}</div> : rate.status === decision.waiting && rate.createdById === me?.id ? <div className="text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
+      {rate.decisionReason ? <div className="break-words text-xs text-muted-foreground">{rate.decisionReason}</div> : rate.status === decision.waiting && needsAnother(rate, me?.id) ? <div className="text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
     column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: rate } }) => rate.status === decision.waiting ? <TableMenu label={`Actions for the rate of ${ledgerDate(rate.date)}`} items={[
-      ...(rate.createdById === me?.id ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveRate, onSelect: () => setDeciding({ rate, approving: true }) }]),
+      ...(needsAnother(rate, me?.id) ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveRate, onSelect: () => setDeciding({ rate, approving: true }) }]),
       { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: ledgerKeys.rejectRate, onSelect: () => setDeciding({ rate, approving: false }) },
     ]} /> : null }),
   ]), [me?.id]);
