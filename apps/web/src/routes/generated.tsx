@@ -408,6 +408,39 @@ export const routes: RouteObject[] = [
         { path: "expense-setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-setup/page")).default }) }
         ] },
+        { path: "group-accounts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-accounts/page")).default }) }
+        ] },
+        { path: "group-balances", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-balances/page")).default }) }
+        ] },
+        { path: "group-dealings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/new/page")).default }) }
+          ] }
+        ] },
+        { path: "group-entries", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/page")).default }) },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/new/page")).default }) }
+          ] }
+        ] },
+        { path: "group-rates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-rates/page")).default }) }
+        ] },
+        { path: "group-statements", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-statements/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-statements/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "groups", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/groups/page")).default }) }
+        ] },
         { path: "income-tax", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/page")).default }) },
           { path: ":id", Component: Outlet, children: [

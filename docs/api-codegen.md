@@ -1,3 +1,5 @@
+Group companies (2026-12-24) add 35 paths under `/api/v1/finance-ledger` (`groups` and `companies/{companyId}/group-dealings`), 57 schemas, five account uses, nine kinds of fact and two readiness checks. The contract fingerprint is `27b48d2454a38df17c025404d1cf5e07d5619569812c3e8413820f0cfca8a83b`; taking them away restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`. Deploy the backend and its `AddFinanceGroups` migration first.
+
 The seven parts of the ledger below (trace to settings) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`; taking them away one by one restores `7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202`. Deploy the backend and its `AddFinanceTaxBankAndOperations` migration before this site.
 
 Finance trace (2026-12-24) adds six paths under `/api/v1/finance-ledger` (where a trace starts, a trace, the batches and value of a recall, batch profit and its rows), all read-only, and 20 schemas.

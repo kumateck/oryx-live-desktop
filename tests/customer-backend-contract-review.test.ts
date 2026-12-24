@@ -2732,9 +2732,31 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Group companies add their own paths and schemas, five uses of an account, nine kinds of fact and two readiness checks. */
+function beforeFinanceGroups() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/(groups|companies\/\{companyId\}\/group-dealings)(\/|$)/.test(name));
+  assert.equal(owned.length, 35); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceGroup|FinanceDealing|FinanceOwnership)/.test(name));
+  assert.equal(added.length, 57); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [120, 121, 122, 123, 124, 125, 126, 127, 128]], ["FinanceAccountRole", [90, 91, 92, 93, 94]], ["FinanceCheckCode", [40, 41]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("group companies add only their own operations, schemas and numbers", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceGroups()), "c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46");
+});
+
 /** Trace, recall value and batch profit add six paths and their schemas to the ledger. They only read. */
 function beforeFinanceTrace() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeFinanceGroups();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(trace|recall-value|batch-profit)(\/|$)/.test(name));
@@ -2746,7 +2768,7 @@ function beforeFinanceTrace() {
 }
 
 test("finance trace, recall value and batch profit add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceGroups()));
   assert.equal(contractDigest(beforeFinanceTrace()), "f7ccc06cb6627f48fbc11a36d64cca5eb8358a17054dc92b60e81c35a8888101");
 });
 
