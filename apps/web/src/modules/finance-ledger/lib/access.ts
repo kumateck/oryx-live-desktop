@@ -27,5 +27,19 @@ export const taxReturnsAccess = page(k.viewTaxReturns);
 export const taxDetailsAccess = page(k.viewTaxParties);
 export const incomeTaxAccess = page(k.viewIncomeTax);
 export const newIncomeTaxAccess = page(k.viewIncomeTax, k.viewTaxCodes, k.createIncomeTax);
+export const bankAccountsAccess = page(k.viewBankAccounts);
+export const bankDetailsAccess = page(k.viewBankDetails);
+/** Payments and holds are two tabs with a key each, so either one opens the page; each tab checks its own. */
+export const paymentsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewPayments, k.viewHolds] };
+export const paymentRunAccess = page(k.viewPayments);
+/** Preparing payments and agreeing with the bank both start from the list of bank accounts. */
+export const newPaymentsAccess = page(k.viewBankAccounts, k.createPayments);
+/** What is posted and what waits for a second person are two views with a key each, so either one opens the page. */
+export const receiptsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceipts, k.viewWaitingReceipts] };
+export const transfersAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewTransfers, k.viewWaitingTransfers] };
+export const paymentSettingsAccess = page(k.viewPaymentSettings);
+export const paymentFilesAccess = page(k.viewBankAccounts, k.viewFileSetups);
+export const reconciliationAccess = page(k.viewBankAccounts, k.viewBank);
+export const cashAccess = page(k.viewCash);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);

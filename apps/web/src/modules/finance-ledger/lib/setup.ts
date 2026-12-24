@@ -20,7 +20,7 @@ export const packOptions = (packs: readonly SetupPack[], kind: PackKind): Select
 export const packKey = (option: { value: string } | null) => option && option.value !== noPack.value ? option.value : null;
 export const packReview = (pack: SetupPack) => pack.reviewedBy ? `Checked by ${pack.reviewedBy}` : "Not checked by an adviser yet";
 
-export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: "accounts" | "rates" | "production-rates" | "entries/new" | "rules" | "waiting" | "tax-codes" | "tax-returns"; label: string; keys: string[] };
+export type SetupStep = { do: "settings" | "people"; label: string; keys: string[] } | { do: "pack"; kind: PackKind; label: string; keys: string[] } | { do: "open"; page: LedgerPage; label: string; keys: string[] };
 /** What each check is called, in the server's order, and the step that settles it. Each step needs the keys of what it opens. */
 const steps: readonly { title: string; step: SetupStep | null }[] = [
   { title: "Company details", step: { do: "settings", label: "Edit settings", keys: [k.editSettings] } },
@@ -42,6 +42,8 @@ const steps: readonly { title: string; step: SetupStep | null }[] = [
 const laterSteps: Readonly<Record<number, { title: string; step: SetupStep | null }>> = {
   26: { title: "Tax codes", step: { do: "open", page: "tax-codes", label: "Open tax codes", keys: [k.viewCompanies, k.viewTaxCodes] } },
   27: { title: "Tax returns", step: { do: "open", page: "tax-returns", label: "Open tax returns", keys: [k.viewCompanies, k.viewTaxReturns] } },
+  28: { title: "Bank accounts", step: { do: "open", page: "bank-accounts", label: "Open bank accounts", keys: [k.viewCompanies, k.viewBankAccounts] } },
+  29: { title: "Agreed with the bank", step: { do: "open", page: "reconciliation", label: "Open reconciliation", keys: [k.viewCompanies, k.viewBankAccounts, k.viewBank] } },
 };
 export const setupStep = (check: SetupCheck) => steps[check.code] ?? laterSteps[check.code] ?? { title: "Other", step: null };
 export const needsStep = (check: SetupCheck) => check.state !== checkState.ready;

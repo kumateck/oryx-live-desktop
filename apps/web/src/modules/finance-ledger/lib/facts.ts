@@ -8,9 +8,10 @@ const factTypes = ["Money introduced", "Goods received", "Supplier invoice", "Qu
   "Goods delivered", "Overhead not shared", "Late cost added", "Supplier paid", "Supplier credit", "Creditor paid", "Customer paid", "Exchange difference on matching", "Material returned from a batch", "Lost or damaged stock"] as const;
 // By the server's number, because other parts of the ledger bring numbers of their own.
 const laterTypes: Readonly<Record<number, string>> = {
-  30: "Open balances at the closing rate", 50: "Tax charged",
+  30: "Open balances at the closing rate", 50: "Tax charged", 60: "Payment to a supplier returned", 61: "Payment to a creditor returned", 62: "Payment from a customer returned",
+  63: "Money sent to another bank account", 64: "Money received from another bank account", 65: "Bank charge", 66: "Interest received", 67: "Interest paid to a bank",
 };
-const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67] as const;
 export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
 export const factTypeLabel = (type: number) => factTypes[type] ?? laterTypes[type] ?? "Other";
 /** "rawStock" reads as "raw stock". */

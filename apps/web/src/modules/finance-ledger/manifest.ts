@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, closeAccess, companiesAccess, entriesAccess, factsAccess, incomeTaxAccess, movementsAccess, newEntryAccess, newIncomeTaxAccess, openItemsAccess, partiesAccess, productionRatesAccess, ratesAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, taxAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess } from "./lib/access";
+import { accountsAccess, bankAccountsAccess, bankDetailsAccess, cashAccess, closeAccess, companiesAccess, entriesAccess, factsAccess, incomeTaxAccess, movementsAccess, newEntryAccess, newIncomeTaxAccess, newPaymentsAccess, openItemsAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentsAccess, paymentSettingsAccess, productionRatesAccess, ratesAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, taxAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, transfersAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -25,6 +25,17 @@ export const manifest = {
     { pattern: "/finance-ledger/income-tax", access: incomeTaxAccess },
     { pattern: "/finance-ledger/income-tax/new", access: newIncomeTaxAccess },
     { pattern: "/finance-ledger/income-tax/:id", access: incomeTaxAccess },
+    { pattern: "/finance-ledger/bank-accounts", access: bankAccountsAccess },
+    { pattern: "/finance-ledger/bank-details", access: bankDetailsAccess },
+    { pattern: "/finance-ledger/payment-settings", access: paymentSettingsAccess },
+    { pattern: "/finance-ledger/payment-files", access: paymentFilesAccess },
+    { pattern: "/finance-ledger/payments", access: paymentsAccess },
+    { pattern: "/finance-ledger/payments/new", access: newPaymentsAccess },
+    { pattern: "/finance-ledger/payments/:id", access: paymentRunAccess },
+    { pattern: "/finance-ledger/receipts", access: receiptsAccess },
+    { pattern: "/finance-ledger/bank-transfers", access: transfersAccess },
+    { pattern: "/finance-ledger/reconciliation", access: reconciliationAccess },
+    { pattern: "/finance-ledger/cash", access: cashAccess },
     { pattern: "/finance-ledger/waiting", access: factsAccess },
     { pattern: "/finance-ledger/rules", access: rulesAccess },
     { pattern: "/finance-ledger/accounts/:id/movements", access: movementsAccess },
