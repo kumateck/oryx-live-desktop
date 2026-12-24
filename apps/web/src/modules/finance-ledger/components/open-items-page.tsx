@@ -7,7 +7,7 @@ import { useAccess } from "@/shared/auth/use-access";
 import { DatePicker } from "@/shared/date-pickers/date-picker";
 import { useItemChoice } from "../hooks/use-open-items";
 import { dateText, localDay, type LedgerCompany } from "../lib/ledger";
-import { itemViews, type OpenItem } from "../lib/open-items";
+import { itemViews, type ItemView, type OpenItem } from "../lib/open-items";
 import { AgeingTable } from "./ageing-table";
 import { ItemHistoryDialog } from "./item-history-dialog";
 import { ItemsTable } from "./items-table";
@@ -16,15 +16,16 @@ import { MatchDialog } from "./match-dialog";
 
 export type ItemStep = { kind: "match" | "history"; item: OpenItem };
 
-function OpenItems({ company }: { company: LedgerCompany }) {
+/** Tabs of open items with their ageing, items and matching. The views say whose. */
+export function OpenItems({ company, views = itemViews }: { company: LedgerCompany; views?: readonly ItemView[] }) {
   const { has } = useAccess();
-  const { choice, change } = useItemChoice(company);
+  const { choice, change } = useItemChoice(company, views);
   const [step, setStep] = useState<ItemStep | null>(null);
   const close = () => setStep(null);
   return <>
     <div className="flex flex-wrap items-end justify-between gap-3">
       {choice.party ? <Button size="sm" variant="outline" onClick={() => change({ party: null, settledToo: false })}><ArrowLeft />Back to all names</Button>
-        : <div role="group" aria-label="Open items of" className="flex flex-wrap gap-1">{itemViews.filter((item) => has(item.key)).map((item) => <Button key={item.view} size="sm" variant={item === choice.view ? "default" : "outline"} aria-pressed={item === choice.view} onClick={() => change({ view: item })}>{item.label}</Button>)}</div>}
+        : <div role="group" aria-label="Open items of" className="flex flex-wrap gap-1">{views.filter((item) => has(item.key)).map((item) => <Button key={item.view} size="sm" variant={item === choice.view ? "default" : "outline"} aria-pressed={item === choice.view} onClick={() => change({ view: item })}>{item.label}</Button>)}</div>}
       <div className="flex flex-wrap items-end gap-4">
         {choice.party ? <div className="flex h-9 items-center gap-2"><Checkbox id="settled-too" checked={choice.settledToo} onCheckedChange={(checked) => change({ settledToo: checked === true })} /><Label htmlFor="settled-too">Show settled items too</Label></div> : null}
         <div className="w-44 space-y-1 text-sm"><span aria-hidden="true">At the end of</span><DatePicker id="items-as-of" label="At the end of" value={localDay(choice.asOf)} minDate={localDay(company.firstDate)} maxDate={localDay(company.lastDate)} onChange={(day) => { if (day) change({ asOf: dateText(day) }); }} /></div>
