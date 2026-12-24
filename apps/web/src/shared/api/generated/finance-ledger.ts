@@ -302,6 +302,587 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFacilities: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilities: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceFacilityRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimits:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimitsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimitsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/${queryArg.id}/limits`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerChangeFinanceFacilityLimitRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/limits/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/limits/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdClose:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdCloseApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdCloseApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/${queryArg.id}/close`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerCloseFinanceFacilityRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFees:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFeesApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFeesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/facilities/${queryArg.id}/fees`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceBankFeeRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFundingPayments: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-payments`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-payments/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-payments/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFundingDue: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-due`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          days: queryArg.days,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFundingProof: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-proof`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdFundingSettings: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-settings`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFundingSettings: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-settings`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerFinanceFundingSettingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-settings/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/funding-settings/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdCovenants: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/covenants`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCovenants: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/covenants`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceCovenantRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/covenants/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTests:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/covenants/${queryArg.id}/tests`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerConfirmFinanceCovenantRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEnd: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/covenants/${queryArg.id}/end`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCloseFinanceFacilityRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdGuarantees: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuarantees: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceFundingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndId: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTerms:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/terms`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingTermsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/terms/${queryArg.termsId}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/terms/${queryArg.termsId}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirm:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirmApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirmApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/terms/${queryArg.termsId}/confirm`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApply:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApplyApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApplyApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/apply`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssue:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssueApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssueApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/issue`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdClose:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCloseApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCloseApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/close`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerCloseFinanceFundingRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFees:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFeesApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFeesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/fees`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceBankFeeRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMargin:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/margin`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceMarginRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturns:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturnsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturnsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/margin-returns`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceMarginRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCalls:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCallsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCallsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/guarantees/${queryArg.id}/calls`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceGuaranteeCallRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
     getApiV1FinanceLedgerCompanies: build.query<
       GetApiV1FinanceLedgerCompaniesApiResponse,
       GetApiV1FinanceLedgerCompaniesApiArg
@@ -682,6 +1263,258 @@ const injectedRtkApi = api.injectEndpoints({
         },
         params: {
           asOf: queryArg.asOf,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdLoans: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoans: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceFundingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdLoansOptions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdLoansAndId: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApprove: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApproveApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApproveApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/approve`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdReject: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRejectApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRejectApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/reject`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTerms: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/terms`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerFinanceFundingTermsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/terms/${queryArg.termsId}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/terms/${queryArg.termsId}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdClose: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdCloseApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdCloseApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/close`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCloseFinanceFundingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFees: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFeesApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFeesApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/fees`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerFinanceBankFeeRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPosition: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/position`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliers: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/suppliers`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawings:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawingsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawingsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/drawings`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerDrawFinanceLoanRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepayments:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepaymentsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepaymentsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/repayments`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerRepayFinanceLoanRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterest:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterestApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterestApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/${queryArg.id}/interest`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerAccrueFinanceInterestRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEnd: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEndApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEndApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/loans/month-end`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerAccrueFinanceInterestRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
         },
       }),
     }),
@@ -1085,6 +1918,351 @@ const injectedRtkApi = api.injectEndpoints({
           },
         }),
       }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTradeCredits: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCredits: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceFundingRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndId: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTerms:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/terms`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingTermsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/terms/${queryArg.termsId}/approve`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/terms/${queryArg.termsId}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirm:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirmApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirmApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/terms/${queryArg.termsId}/confirm`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApply:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApplyApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApplyApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/apply`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssue:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssueApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssueApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/issue`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceFundingProgressRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdClose:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdCloseApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdCloseApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/close`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerCloseFinanceFundingRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFees:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFeesApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFeesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/fees`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceBankFeeRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMargin:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/margin`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceMarginRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturns:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturnsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturnsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/margin-returns`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceMarginRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrders: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/orders`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipments:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/shipments`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+          params: {
+            searchQuery: queryArg.searchQuery,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocuments:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/documents`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerReceiveFinanceDocumentsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAccept:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/documents/${queryArg.documentsId}/accept`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferences:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferencesApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferencesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/documents/${queryArg.documentsId}/accept-differences`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuse:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuseApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuseApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/documents/${queryArg.documentsId}/refuse`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPayments:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPaymentsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPaymentsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/trade-credits/${queryArg.id}/documents/${queryArg.documentsId}/payments`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerPayFinanceDocumentsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
   }),
   overrideExisting: false,
 });
@@ -1312,6 +2490,443 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdResetApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFacilityDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiArg = {
+  companyId: string;
+  asOf?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceFacilityRequest: DomainEntitiesFinanceLedgerCreateFinanceFacilityRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingOptionsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimitsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimitsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerChangeFinanceFacilityLimitRequest: DomainEntitiesFinanceLedgerChangeFinanceFacilityLimitRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdCloseApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdCloseApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerCloseFinanceFacilityRequest: DomainEntitiesFinanceLedgerCloseFinanceFacilityRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFeesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFeesApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceBankFeeRequest: DomainEntitiesFinanceLedgerFinanceBankFeeRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingPaymentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceDueDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueApiArg = {
+  companyId: string;
+  days?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingProofDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofApiArg = {
+  companyId: string;
+  asOf?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingSettingsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerFinanceFundingSettingRequest: DomainEntitiesFinanceLedgerFinanceFundingSettingRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCovenantDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiArg = {
+  companyId: string;
+  asOf?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceCovenantRequest: DomainEntitiesFinanceLedgerCreateFinanceCovenantRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCovenantOptionsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerConfirmFinanceCovenantRequest: DomainEntitiesFinanceLedgerConfirmFinanceCovenantRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerCloseFinanceFacilityRequest: DomainEntitiesFinanceLedgerCloseFinanceFacilityRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceFundingRequest: DomainEntitiesFinanceLedgerCreateFinanceFundingRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingOptionsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingTermsRequest: DomainEntitiesFinanceLedgerFinanceFundingTermsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirmApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirmApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApplyApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApplyApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssueApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssueApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCloseApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCloseApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerCloseFinanceFundingRequest: DomainEntitiesFinanceLedgerCloseFinanceFundingRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFeesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFeesApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceBankFeeRequest: DomainEntitiesFinanceLedgerFinanceBankFeeRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceMarginRequest: DomainEntitiesFinanceLedgerFinanceMarginRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturnsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturnsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceMarginRequest: DomainEntitiesFinanceLedgerFinanceMarginRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCallsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCallsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceGuaranteeCallRequest: DomainEntitiesFinanceLedgerFinanceGuaranteeCallRequest;
+  };
 export type GetApiV1FinanceLedgerCompaniesApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceCompanyDto[];
 export type GetApiV1FinanceLedgerCompaniesApiArg = {
@@ -1578,6 +3193,195 @@ export type GetApiV1FinanceLedgerCompaniesByCompanyIdTrialBalanceApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceFundingRequest: DomainEntitiesFinanceLedgerCreateFinanceFundingRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingOptionsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRejectApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerFinanceFundingTermsRequest: DomainEntitiesFinanceLedgerFinanceFundingTermsRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdCloseApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdCloseApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCloseFinanceFundingRequest: DomainEntitiesFinanceLedgerCloseFinanceFundingRequest;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFeesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFeesApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerFinanceBankFeeRequest: DomainEntitiesFinanceLedgerFinanceBankFeeRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceLoanPositionDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionApiArg =
+  {
+    companyId: string;
+    id: string;
+    asOf?: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceNameDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawingsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawingsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerDrawFinanceLoanRequest: DomainEntitiesFinanceLedgerDrawFinanceLoanRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepaymentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepaymentsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerRepayFinanceLoanRequest: DomainEntitiesFinanceLedgerRepayFinanceLoanRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterestApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterestApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerAccrueFinanceInterestRequest: DomainEntitiesFinanceLedgerAccrueFinanceInterestRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEndApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceMonthEndDto;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEndApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerAccrueFinanceInterestRequest: DomainEntitiesFinanceLedgerAccrueFinanceInterestRequest;
 };
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayablesAgeingApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceAgeingDto;
@@ -1867,6 +3671,281 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdReject
     subModule?: string;
     domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
   };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceFundingRequest: DomainEntitiesFinanceLedgerCreateFinanceFundingRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingOptionsDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingTermsRequest: DomainEntitiesFinanceLedgerFinanceFundingTermsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirmApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirmApiArg =
+  {
+    companyId: string;
+    id: string;
+    termsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApplyApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApplyApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssueApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssueApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceFundingProgressRequest: DomainEntitiesFinanceLedgerFinanceFundingProgressRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdCloseApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdCloseApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerCloseFinanceFundingRequest: DomainEntitiesFinanceLedgerCloseFinanceFundingRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFeesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFeesApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceBankFeeRequest: DomainEntitiesFinanceLedgerFinanceBankFeeRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceMarginRequest: DomainEntitiesFinanceLedgerFinanceMarginRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturnsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturnsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceMarginRequest: DomainEntitiesFinanceLedgerFinanceMarginRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingSourceDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersApiArg =
+  {
+    companyId: string;
+    searchQuery?: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceFundingSourceDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsApiArg =
+  {
+    companyId: string;
+    id: string;
+    searchQuery?: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerReceiveFinanceDocumentsRequest: DomainEntitiesFinanceLedgerReceiveFinanceDocumentsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptApiArg =
+  {
+    companyId: string;
+    id: string;
+    documentsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest: DomainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferencesApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferencesApiArg =
+  {
+    companyId: string;
+    id: string;
+    documentsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest: DomainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuseApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuseApiArg =
+  {
+    companyId: string;
+    id: string;
+    documentsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest: DomainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPaymentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPaymentsApiArg =
+  {
+    companyId: string;
+    id: string;
+    documentsId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerPayFinanceDocumentsRequest: DomainEntitiesFinanceLedgerPayFinanceDocumentsRequest;
+  };
 export type DomainEntitiesFinanceLedgerFinanceOptionDto = {
   id?: string;
   name?: string | null;
@@ -2023,7 +4102,16 @@ export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 17
   | 18
   | 19
-  | 30;
+  | 30
+  | 90
+  | 91
+  | 92
+  | 93
+  | 94
+  | 95
+  | 96
+  | 98
+  | 99;
 export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEventDto = {
   id?: string;
@@ -2079,7 +4167,17 @@ export type DomainEntitiesFinanceLedgerFinanceAccountRole =
   | 26
   | 27
   | 28
-  | 29;
+  | 29
+  | 65
+  | 66
+  | 67
+  | 68
+  | 69
+  | 70
+  | 71
+  | 72
+  | 73
+  | 74;
 export type DomainEntitiesFinanceLedgerFinancePostingRuleLine = {
   side?: DomainEntitiesFinanceLedgerFinanceSide;
   role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
@@ -2107,6 +4205,487 @@ export type DomainEntitiesFinanceLedgerCreateFinancePostingRuleRequest = {
 };
 export type DomainEntitiesFinanceLedgerLoadFinanceSampleRequest = {
   otherCurrencyId?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceFacilityLimitDto = {
+  id?: string;
+  version?: number;
+  fromDate?: string;
+  limit?: number;
+  expiresOn?: string;
+  reason?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingKind = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesFinanceLedgerFinanceFacilityUseDto = {
+  fundingId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  number?: string | null;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  used?: number;
+  reserved?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFacilityDto = {
+  id?: string;
+  name?: string | null;
+  reference?: string | null;
+  bank?: string | null;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  security?: string | null;
+  warnAtPercent?: number;
+  closedOn?: string | null;
+  limit?: number | null;
+  expiresOn?: string | null;
+  used?: number | null;
+  reserved?: number | null;
+  available?: number | null;
+  rateMissing?: string | null;
+  warn?: boolean;
+  limits?: DomainEntitiesFinanceLedgerFinanceFacilityLimitDto[] | null;
+  uses?: DomainEntitiesFinanceLedgerFinanceFacilityUseDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceFacilityRequest = {
+  requestId?: string;
+  name?: string | null;
+  reference?: string | null;
+  bankId?: string;
+  currencyId?: string;
+  limit?: number;
+  fromDate?: string;
+  expiresOn?: string;
+  warnAtPercent?: number;
+  security?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceNameDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingFacilityOptionDto = {
+  id?: string;
+  name?: string | null;
+  bankId?: string;
+  currencyId?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingCreditOptionDto = {
+  id?: string;
+  number?: string | null;
+  currencyId?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingOptionsDto = {
+  names?: DomainEntitiesFinanceLedgerFinanceNameDto[] | null;
+  currencies?: DomainEntitiesFinanceLedgerFinanceOptionDto[] | null;
+  facilities?:
+    DomainEntitiesFinanceLedgerFinanceFundingFacilityOptionDto[] | null;
+  credits?: DomainEntitiesFinanceLedgerFinanceFundingCreditOptionDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerChangeFinanceFacilityLimitRequest = {
+  fromDate?: string;
+  limit?: number;
+  expiresOn?: string;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerCloseFinanceFacilityRequest = {
+  date?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceFeeUse = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceBankFeeRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  amount?: number;
+  use?: DomainEntitiesFinanceLedgerFinanceFeeUse;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingPaymentKind =
+  0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesFinanceLedgerFinanceFundingPartDto = {
+  name?: string | null;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingPaymentDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingPaymentKind;
+  fundingId?: string | null;
+  fundingKind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  facilityId?: string | null;
+  documentsId?: string | null;
+  for?: string | null;
+  bank?: string | null;
+  date?: string;
+  amount?: number;
+  currency?: string | null;
+  bankAmount?: number | null;
+  bankCurrency?: string | null;
+  reference?: string | null;
+  note?: string | null;
+  parts?: DomainEntitiesFinanceLedgerFinanceFundingPartDto[] | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingPaymentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceFundingPaymentDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceDueKind =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type DomainEntitiesFinanceLedgerFinanceDueDto = {
+  kind?: DomainEntitiesFinanceLedgerFinanceDueKind;
+  dueOn?: string;
+  late?: boolean;
+  name?: string | null;
+  with?: string | null;
+  amount?: number | null;
+  currency?: string | null;
+  recordId?: string;
+  recordKind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingProofRowDto = {
+  role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  account?: string | null;
+  register?: number;
+  byHand?: number;
+  ledger?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingProofDto = {
+  asOf?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  agrees?: boolean;
+  rows?: DomainEntitiesFinanceLedgerFinanceFundingProofRowDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingSettingDto = {
+  dueSoonDays?: number;
+  interestCheckPercent?: number;
+  rateCheckPercent?: number;
+  reason?: string | null;
+  id?: string;
+  version?: number;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingSettingsDto = {
+  dueSoonDays?: number;
+  interestCheckPercent?: number;
+  rateCheckPercent?: number;
+  versions?: DomainEntitiesFinanceLedgerFinanceFundingSettingDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingSettingRequest = {
+  dueSoonDays?: number;
+  interestCheckPercent?: number;
+  rateCheckPercent?: number;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceCovenantMeasure =
+  0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesFinanceLedgerFinanceCovenantState = 0 | 1 | 2 | 3;
+export type DomainEntitiesFinanceLedgerFinanceCovenantTestDto = {
+  testedOn?: string;
+  value?: number | null;
+  limit?: number;
+  met?: boolean;
+  note?: string | null;
+  confirmedBy?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceCovenantDto = {
+  id?: string;
+  name?: string | null;
+  for?: string | null;
+  measure?: DomainEntitiesFinanceLedgerFinanceCovenantMeasure;
+  atLeast?: boolean;
+  limit?: number;
+  warnWithinPercent?: number;
+  value?: number | null;
+  state?: DomainEntitiesFinanceLedgerFinanceCovenantState;
+  nextTestOn?: string | null;
+  owner?: string | null;
+  endedOn?: string | null;
+  tests?: DomainEntitiesFinanceLedgerFinanceCovenantTestDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceCovenantRequest = {
+  requestId?: string;
+  name?: string | null;
+  facilityId?: string | null;
+  fundingId?: string | null;
+  measure?: DomainEntitiesFinanceLedgerFinanceCovenantMeasure;
+  atLeast?: boolean;
+  limit?: number;
+  warnWithinPercent?: number;
+  firstTestOn?: string;
+  everyMonths?: number;
+  ownerId?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceCovenantOptionsDto = {
+  people?: DomainEntitiesFinanceLedgerFinanceNameDto[] | null;
+  facilities?: DomainEntitiesFinanceLedgerFinanceNameDto[] | null;
+  loans?: DomainEntitiesFinanceLedgerFinanceNameDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerConfirmFinanceCovenantRequest = {
+  testedOn?: string;
+  note?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingStatus =
+  0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesFinanceLedgerFinanceFundingRowDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  number?: string | null;
+  purpose?: string | null;
+  bank?: string | null;
+  beneficiary?: string | null;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  amount?: number;
+  open?: number;
+  startDate?: string;
+  endDate?: string;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceFundingRowDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceFundingRowDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceDayBasis = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceRepaymentPlan = 0 | 1 | 2 | 3;
+export type DomainEntitiesFinanceLedgerFinanceGuaranteeType =
+  0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesFinanceLedgerFinanceInstalment = {
+  dueOn?: string;
+  principal?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingTermsRequest = {
+  fromDate?: string | null;
+  amount?: number;
+  endDate?: string;
+  rate?: number;
+  referenceRate?: string | null;
+  instalments?: DomainEntitiesFinanceLedgerFinanceInstalment[] | null;
+  onDemand?: boolean;
+  tolerancePercent?: number;
+  latestShipmentOn?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerCreateFinanceFundingRequest = {
+  requestId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  number?: string | null;
+  bankReference?: string | null;
+  purpose?: string | null;
+  facilityId?: string | null;
+  bankId?: string | null;
+  beneficiaryId?: string | null;
+  currencyId?: string;
+  startDate?: string;
+  security?: string | null;
+  relatedParty?: boolean;
+  variable?: boolean;
+  revolving?: boolean;
+  dayBasis?: DomainEntitiesFinanceLedgerFinanceDayBasis;
+  plan?: DomainEntitiesFinanceLedgerFinanceRepaymentPlan;
+  repayEveryMonths?: number;
+  interestEveryMonths?: number;
+  firstRepaymentOn?: string | null;
+  paysId?: string | null;
+  deferredDays?: number;
+  marginPercent?: number;
+  replyDays?: number;
+  papers?: string[] | null;
+  guarantee?: DomainEntitiesFinanceLedgerFinanceGuaranteeType;
+  purchaseOrderIds?: string[] | null;
+  terms?: DomainEntitiesFinanceLedgerFinanceFundingTermsRequest;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingLinkDto = {
+  id?: string;
+  number?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+  available?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingTermsDto = {
+  id?: string;
+  version?: number;
+  fromDate?: string;
+  amount?: number;
+  endDate?: string;
+  rate?: number;
+  referenceRate?: string | null;
+  instalments?: DomainEntitiesFinanceLedgerFinanceInstalment[] | null;
+  onDemand?: boolean;
+  tolerancePercent?: number;
+  latestShipmentOn?: string | null;
+  reason?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  waitsForBank?: boolean;
+  confirmedOn?: string | null;
+  confirmationReference?: string | null;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingBalanceDto = {
+  role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  amount?: number;
+  ledger?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceLoanScheduleRowDto = {
+  dueOn?: string;
+  principal?: number;
+  interest?: number;
+  left?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingStepKind =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type DomainEntitiesFinanceLedgerFinanceFundingStepDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingStepKind;
+  date?: string;
+  amount?: number;
+  interestFrom?: string | null;
+  interestTo?: string | null;
+  reference?: string | null;
+  note?: string | null;
+  undone?: boolean;
+  undoes?: boolean;
+  createdBy?: string | null;
+  entryId?: string;
+  entryNumber?: number | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceShipmentLinkDto = {
+  id?: string;
+  code?: string | null;
+  invoice?: string | null;
+  atPortOn?: string | null;
+  clearedOn?: string | null;
+  arrivedOn?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDocumentsStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesFinanceLedgerFinanceFundingDocumentsDto = {
+  id?: string;
+  reference?: string | null;
+  receivedOn?: string;
+  replyBy?: string;
+  amount?: number;
+  differences?: string[] | null;
+  shipment?: DomainEntitiesFinanceLedgerFinanceShipmentLinkDto;
+  status?: DomainEntitiesFinanceLedgerFinanceDocumentsStatus;
+  answeredOn?: string | null;
+  dueOn?: string | null;
+  answerReason?: string | null;
+  createdById?: string;
+  createdBy?: string | null;
+  answeredBy?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingOrderDto = {
+  purchaseOrderId?: string;
+  code?: string | null;
+  supplier?: string | null;
+  total?: number;
+  currency?: string | null;
+  changes?: string[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceFundingKind;
+  number?: string | null;
+  purpose?: string | null;
+  bank?: string | null;
+  beneficiary?: string | null;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  amount?: number;
+  open?: number;
+  startDate?: string;
+  endDate?: string;
+  status?: DomainEntitiesFinanceLedgerFinanceFundingStatus;
+  bankReference?: string | null;
+  facilityId?: string | null;
+  facility?: string | null;
+  security?: string | null;
+  relatedParty?: boolean;
+  variable?: boolean;
+  revolving?: boolean;
+  dayBasis?: DomainEntitiesFinanceLedgerFinanceDayBasis;
+  plan?: DomainEntitiesFinanceLedgerFinanceRepaymentPlan;
+  repayEveryMonths?: number;
+  interestEveryMonths?: number;
+  pays?: DomainEntitiesFinanceLedgerFinanceFundingLinkDto;
+  paidBy?: DomainEntitiesFinanceLedgerFinanceFundingLinkDto[] | null;
+  deferredDays?: number;
+  marginPercent?: number;
+  papers?: string[] | null;
+  guarantee?: DomainEntitiesFinanceLedgerFinanceGuaranteeType;
+  appliedOn?: string | null;
+  issuedOn?: string | null;
+  closedOn?: string | null;
+  closingEvidence?: string | null;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+  current?: DomainEntitiesFinanceLedgerFinanceFundingTermsDto;
+  terms?: DomainEntitiesFinanceLedgerFinanceFundingTermsDto[] | null;
+  ledgerCurrency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  balances?: DomainEntitiesFinanceLedgerFinanceFundingBalanceDto[] | null;
+  interestThrough?: string | null;
+  schedule?: DomainEntitiesFinanceLedgerFinanceLoanScheduleRowDto[] | null;
+  steps?: DomainEntitiesFinanceLedgerFinanceFundingStepDto[] | null;
+  payments?: DomainEntitiesFinanceLedgerFinanceFundingPaymentDto[] | null;
+  currencies?: DomainEntitiesFinanceLedgerFinanceOptionDto[] | null;
+  documents?: DomainEntitiesFinanceLedgerFinanceFundingDocumentsDto[] | null;
+  orders?: DomainEntitiesFinanceLedgerFinanceFundingOrderDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceFundingProgressRequest = {
+  date?: string;
+  reference?: string | null;
+};
+export type DomainEntitiesFinanceLedgerCloseFinanceFundingRequest = {
+  date?: string;
+  evidence?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceMarginRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceGuaranteeCallRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  amount?: number;
+  fromMargin?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceCompanyKind = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceStockCostMethod = 0 | 1;
@@ -2204,7 +4783,7 @@ export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   version?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceCheckCode =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 34 | 35;
 export type DomainEntitiesFinanceLedgerFinanceCheckState = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceCheckDto = {
   code?: DomainEntitiesFinanceLedgerFinanceCheckCode;
@@ -2396,6 +4975,47 @@ export type DomainEntitiesFinanceLedgerFinanceTrialBalanceDto = {
   lines?: DomainEntitiesFinanceLedgerFinanceTrialBalanceLineDto[] | null;
   totalDebit?: number;
   totalCredit?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceLoanPositionDto = {
+  principal?: number;
+  due?: number;
+  interest?: number;
+  feesLeft?: number;
+};
+export type DomainEntitiesFinanceLedgerDrawFinanceLoanRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  amount?: number;
+  feeKept?: number;
+  spreadFee?: boolean;
+  supplierId?: string | null;
+};
+export type DomainEntitiesFinanceLedgerRepayFinanceLoanRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  principal?: number;
+  interest?: number;
+  charge?: number;
+  early?: boolean;
+  closes?: boolean;
+  confirmInterest?: boolean;
+};
+export type DomainEntitiesFinanceLedgerAccrueFinanceInterestRequest = {
+  through?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceMonthEndDto = {
+  interest?: number;
+  split?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceItemArea = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceAgeingRowDto = {
@@ -2692,6 +5312,39 @@ export type DomainEntitiesFinanceLedgerCreateFinanceProductionRateRequest = {
   normalHours?: number;
   fromDate?: string;
 };
+export type DomainEntitiesFinanceLedgerFinanceFundingSourceDto = {
+  id?: string;
+  code?: string | null;
+  supplier?: string | null;
+  total?: number | null;
+  currencyId?: string | null;
+  currency?: string | null;
+};
+export type DomainEntitiesFinanceLedgerReceiveFinanceDocumentsRequest = {
+  requestId?: string;
+  reference?: string | null;
+  receivedOn?: string;
+  amount?: number;
+  differences?: string[] | null;
+  shipmentId?: string | null;
+};
+export type DomainEntitiesFinanceLedgerAnswerFinanceDocumentsRequest = {
+  date?: string;
+  dueOn?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerPayFinanceDocumentsRequest = {
+  requestId?: string;
+  date?: string;
+  reference?: string | null;
+  note?: string | null;
+  bankCurrencyId?: string | null;
+  bankAmount?: number | null;
+  confirmRate?: boolean;
+  fromMargin?: number;
+  loanId?: string | null;
+  fromLoan?: number;
+};
 export const {
   useGetApiV1FinanceLedgerCompaniesByCompanyIdCloseQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCloseQuery,
@@ -2720,6 +5373,56 @@ export const {
   usePostApiV1FinanceLedgerCompaniesByCompanyIdPostingRulesAndIdRejectMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdSampleMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdResetMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesOptionsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdLimitsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesLimitsAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdCloseMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFacilitiesAndIdFeesMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFundingPaymentsAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFundingDueQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFundingProofQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdFundingSettingsAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesOptionsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdTermsTermsIdConfirmMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdApplyMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdIssueMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCloseMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdFeesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdMarginReturnsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGuaranteesAndIdCallsMutation,
   useGetApiV1FinanceLedgerCompaniesQuery,
   useLazyGetApiV1FinanceLedgerCompaniesQuery,
   usePostApiV1FinanceLedgerCompaniesMutation,
@@ -2757,6 +5460,28 @@ export const {
   usePostApiV1FinanceLedgerCompaniesByCompanyIdEntriesAndIdReverseMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdTrialBalanceQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTrialBalanceQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdLoansQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdLoansQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdLoansOptionsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdTermsTermsIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdCloseMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdFeesMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdPositionQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdLoansSuppliersQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdDrawingsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdRepaymentsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansAndIdInterestMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdLoansMonthEndMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdPayablesAgeingQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayablesAgeingQuery,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdPayablesQuery,
@@ -2797,4 +5522,32 @@ export const {
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdApproveMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdProductionRatesAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOptionsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdRejectMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdTermsTermsIdConfirmMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdApplyMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdIssueMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdCloseMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdFeesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdMarginReturnsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsOrdersQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdShipmentsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdAcceptDifferencesMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdRefuseMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdTradeCreditsAndIdDocumentsDocumentsIdPaymentsMutation,
 } = injectedRtkApi;
