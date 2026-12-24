@@ -9,16 +9,16 @@ export const ledgerKeys = {
   viewStatements: "CanViewFinanceStatements", exportStatements: "CanExportFinanceStatements",
   viewPayables: "CanViewFinancePayableItems", viewReceivables: "CanViewFinanceReceivableItems", matchItems: "CanAllocateFinancePayment", undoMatch: "CanReverseFinanceAllocation",
   viewParties: "CanViewFinanceParties", createParty: "CanCreateFinanceParty", editParty: "CanEditFinanceParty",
-  viewStockValue: "CanViewFinanceStockValue", viewProductionRates: "CanViewFinanceProductionRates", createProductionRate: "CanCreateFinanceProductionRate", approveProductionRate: "CanApproveFinanceProductionRate", rejectProductionRate: "CanRejectFinanceProductionRate",
+  viewStockValue: "CanViewFinanceStockValue", viewTrace: "CanViewFinanceTrace", viewRecall: "CanViewFinanceRecallValue", viewBatchProfit: "CanViewFinanceBatchProfit", viewProductionRates: "CanViewFinanceProductionRates", createProductionRate: "CanCreateFinanceProductionRate", approveProductionRate: "CanApproveFinanceProductionRate", rejectProductionRate: "CanRejectFinanceProductionRate",
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
-export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
+export const ledgerAudit = { companies: audit("Ledger Companies"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), trace: audit("Ledger Trace"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "trace" | "recall-value" | "batch-profit" | "production-rates" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
