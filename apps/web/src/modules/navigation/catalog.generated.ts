@@ -655,6 +655,62 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.group-dealings",
+        "label": "Group Dealings",
+        "path": "/finance-ledger/group-dealings",
+        "permissions": [
+          "CanViewFinanceGroupDealings"
+        ]
+      },
+      {
+        "id": "finance-ledger.groups",
+        "label": "Group Companies",
+        "path": "/finance-ledger/groups",
+        "permissions": [
+          "CanViewFinanceGroups"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-statements",
+        "label": "Combined Statements",
+        "path": "/finance-ledger/group-statements",
+        "permissions": [
+          "CanViewFinanceGroupStatements"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-balances",
+        "label": "Group Balances",
+        "path": "/finance-ledger/group-balances",
+        "permissions": [
+          "CanViewFinanceGroupBalances"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-entries",
+        "label": "Group Entries",
+        "path": "/finance-ledger/group-entries",
+        "permissions": [
+          "CanViewFinanceGroupEntries"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-rates",
+        "label": "Group Rates",
+        "path": "/finance-ledger/group-rates",
+        "permissions": [
+          "CanViewFinanceGroupRates"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-accounts",
+        "label": "Group Accounts",
+        "path": "/finance-ledger/group-accounts",
+        "permissions": [
+          "CanViewFinanceGroupAccounts"
+        ]
+      },
+      {
         "id": "finance-ledger.payroll-setup",
         "label": "Payroll Setup",
         "path": "/finance-ledger/payroll-setup",

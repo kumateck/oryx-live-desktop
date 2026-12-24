@@ -63,6 +63,15 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
 | Labour cost | `/finance-ledger/labour-cost` | `CanViewFinanceLabourCost` |
 | Payroll setup | `/finance-ledger/payroll-setup` | `CanViewFinancePayrollMapping` |
+| Group dealings | `/finance-ledger/group-dealings` and `/:id` | `CanViewFinanceGroupDealings` |
+| New dealing | `/finance-ledger/group-dealings/new` | `CanCreateFinanceGroupDealing`, `CanViewFinanceGroupDealings` |
+| Group companies | `/finance-ledger/groups` | `CanViewFinanceGroups` only |
+| Combined statements | `/finance-ledger/group-statements` and `/:id` | `CanViewFinanceGroups` and `CanViewFinanceGroupStatements` only |
+| Group balances | `/finance-ledger/group-balances` | `CanViewFinanceGroups` and `CanViewFinanceGroupBalances` only |
+| Group entries | `/finance-ledger/group-entries` | `CanViewFinanceGroups` and `CanViewFinanceGroupEntries` only |
+| New group entry | `/finance-ledger/group-entries/new` | also `CanCreateFinanceGroupEntry` and `CanViewFinanceGroupAccounts` |
+| Group rates | `/finance-ledger/group-rates` | `CanViewFinanceGroups` and `CanViewFinanceGroupRates` only |
+| Group accounts | `/finance-ledger/group-accounts` | `CanViewFinanceGroups` and `CanViewFinanceGroupAccounts` only |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -75,6 +84,15 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
+
+## Group companies
+
+- `?group=` names the group, as `?company=` names a company. Pages of a group read the groups of the person and need no company. Belonging to a group opens no company.
+- The server leaves out what the reader may not open. A column, a member or a problem without `companyId` belongs to such companies; never guess its name. The accounts behind a figure (`details`) are only those of companies the reader may open, and lead to the lines of the account in that company, behind its own key and access.
+- **Group dealings** is a page of a company. The steps offered follow the side, the person and the state (`dealingSteps`); every request sends the version seen, so nobody decides about something that changed meanwhile. The one that owes chooses the cost account of a cost paid for it, and the other company never sees which.
+- The form for a payment or a set-off lists the open dealings with the other company in the chosen currency and direction. Goods are prepared by the seller from its own batches.
+- **Combined statements** show a column for each company, the adjustments, and the group. The group column stays in view when many companies make the table wider than the page. **Adjustments** lists every line. A version is saved only when nothing stands in the way, and another person publishes it.
+- The Excel copy has both statements and all adjustments, so each figure can be added up again.
 
 ## Month close
 
