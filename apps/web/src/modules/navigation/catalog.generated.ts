@@ -259,6 +259,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.settings",
+        "label": "Finance Settings",
+        "path": "/finance-ledger/settings",
+        "permissions": [
+          "CanViewFinanceSettings"
+        ]
+      },
+      {
         "id": "finance-ledger.accounts",
         "label": "Ledger Accounts",
         "path": "/finance-ledger/accounts",
@@ -300,6 +308,81 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.payments",
+        "label": "Payments",
+        "path": "/finance-ledger/payments",
+        "permissions": [
+          "CanViewFinancePaymentRuns",
+          "CanViewFinancePaymentHolds"
+        ]
+      },
+      {
+        "id": "finance-ledger.receipts",
+        "label": "Money Received",
+        "path": "/finance-ledger/receipts",
+        "permissions": [
+          "CanViewFinanceReceipts",
+          "CanViewWaitingFinanceReceipts"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-transfers",
+        "label": "Bank Transfers",
+        "path": "/finance-ledger/bank-transfers",
+        "permissions": [
+          "CanViewFinanceBankTransfers",
+          "CanViewWaitingFinanceBankTransfers"
+        ]
+      },
+      {
+        "id": "finance-ledger.reconciliation",
+        "label": "Bank Reconciliation",
+        "path": "/finance-ledger/reconciliation",
+        "permissions": [
+          "CanViewFinanceBankReconciliation"
+        ]
+      },
+      {
+        "id": "finance-ledger.cash",
+        "label": "Cash Position",
+        "path": "/finance-ledger/cash",
+        "permissions": [
+          "CanViewFinanceCashPosition"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-accounts",
+        "label": "Bank Accounts",
+        "path": "/finance-ledger/bank-accounts",
+        "permissions": [
+          "CanViewFinanceBankAccounts"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-details",
+        "label": "Supplier Bank Details",
+        "path": "/finance-ledger/bank-details",
+        "permissions": [
+          "CanViewFinancePartyBankDetails"
+        ]
+      },
+      {
+        "id": "finance-ledger.payment-files",
+        "label": "Payment Files",
+        "path": "/finance-ledger/payment-files",
+        "permissions": [
+          "CanViewFinancePaymentFileSetups"
+        ]
+      },
+      {
+        "id": "finance-ledger.payment-settings",
+        "label": "Payment Settings",
+        "path": "/finance-ledger/payment-settings",
+        "permissions": [
+          "CanViewFinancePaymentSettings"
+        ]
+      },
+      {
         "id": "finance-ledger.stock-value",
         "label": "Stock Value",
         "path": "/finance-ledger/stock-value",
@@ -308,11 +391,275 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.trace",
+        "label": "Trace Goods",
+        "path": "/finance-ledger/trace",
+        "permissions": [
+          "CanViewFinanceTrace"
+        ]
+      },
+      {
+        "id": "finance-ledger.recall-value",
+        "label": "Recall Value",
+        "path": "/finance-ledger/recall-value",
+        "permissions": [
+          "CanViewFinanceRecallValue"
+        ]
+      },
+      {
+        "id": "finance-ledger.batch-profit",
+        "label": "Batch Profit",
+        "path": "/finance-ledger/batch-profit",
+        "permissions": [
+          "CanViewFinanceBatchProfit"
+        ]
+      },
+      {
         "id": "finance-ledger.production-rates",
         "label": "Production Rates",
         "path": "/finance-ledger/production-rates",
         "permissions": [
           "CanViewFinanceProductionRates"
+        ]
+      },
+      {
+        "id": "finance-ledger.close",
+        "label": "Month Close",
+        "path": "/finance-ledger/close",
+        "permissions": [
+          "CanViewFinanceClose"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax",
+        "label": "Tax",
+        "path": "/finance-ledger/tax",
+        "permissions": [
+          "CanViewFinanceTaxReports"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-codes",
+        "label": "Tax Codes",
+        "path": "/finance-ledger/tax-codes",
+        "permissions": [
+          "CanViewFinanceTaxCodes"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-returns",
+        "label": "Tax Returns",
+        "path": "/finance-ledger/tax-returns",
+        "permissions": [
+          "CanViewFinanceTaxReturns"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-details",
+        "label": "Tax Details of Names",
+        "path": "/finance-ledger/tax-details",
+        "permissions": [
+          "CanViewFinanceTaxParties"
+        ]
+      },
+      {
+        "id": "finance-ledger.income-tax",
+        "label": "Income Tax",
+        "path": "/finance-ledger/income-tax",
+        "permissions": [
+          "CanViewFinanceIncomeTax"
+        ]
+      },
+      {
+        "id": "finance-ledger.my-expenses",
+        "label": "My Expenses",
+        "path": "/finance-ledger/my-expenses",
+        "permissions": [
+          "CanViewOwnFinanceExpenses"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-claims",
+        "label": "Expense Claims",
+        "path": "/finance-ledger/expense-claims",
+        "permissions": [
+          "CanViewFinanceExpenseClaims"
+        ]
+      },
+      {
+        "id": "finance-ledger.staff-advances",
+        "label": "Staff Advances",
+        "path": "/finance-ledger/staff-advances",
+        "permissions": [
+          "CanViewFinanceStaffAdvances"
+        ]
+      },
+      {
+        "id": "finance-ledger.petty-cash",
+        "label": "Petty Cash",
+        "path": "/finance-ledger/petty-cash",
+        "permissions": [
+          "CanViewFinancePettyCash"
+        ]
+      },
+      {
+        "id": "finance-ledger.service-bills",
+        "label": "Service Bills",
+        "path": "/finance-ledger/service-bills",
+        "permissions": [
+          "CanViewFinanceServiceBills"
+        ]
+      },
+      {
+        "id": "finance-ledger.prepaid-costs",
+        "label": "Costs Paid Ahead",
+        "path": "/finance-ledger/prepaid-costs",
+        "permissions": [
+          "CanViewFinancePrepaidCosts"
+        ]
+      },
+      {
+        "id": "finance-ledger.projects",
+        "label": "Projects",
+        "path": "/finance-ledger/projects",
+        "permissions": [
+          "CanViewFinanceProjects"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-balances",
+        "label": "Expense Balances",
+        "path": "/finance-ledger/expense-balances",
+        "permissions": [
+          "CanViewFinanceExpenseBalances"
+        ]
+      },
+      {
+        "id": "finance-ledger.expense-setup",
+        "label": "Expense Setup",
+        "path": "/finance-ledger/expense-setup",
+        "permissions": [
+          "CanViewFinanceExpenseSetup"
+        ]
+      },
+      {
+        "id": "finance-ledger.assets",
+        "label": "Assets",
+        "path": "/finance-ledger/assets",
+        "permissions": [
+          "CanViewFinanceAssets"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-classes",
+        "label": "Asset Classes",
+        "path": "/finance-ledger/asset-classes",
+        "permissions": [
+          "CanViewFinanceAssetClasses"
+        ]
+      },
+      {
+        "id": "finance-ledger.depreciation",
+        "label": "Depreciation",
+        "path": "/finance-ledger/depreciation",
+        "permissions": [
+          "CanViewFinanceDepreciation"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-counts",
+        "label": "Asset Counts",
+        "path": "/finance-ledger/asset-counts",
+        "permissions": [
+          "CanViewFinanceAssetCounts"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-reports",
+        "label": "Asset Reports",
+        "path": "/finance-ledger/asset-reports",
+        "permissions": [
+          "CanViewFinanceAssetReport"
+        ]
+      },
+      {
+        "id": "finance-ledger.asset-tax-book",
+        "label": "Asset Tax Book",
+        "path": "/finance-ledger/asset-tax-book",
+        "permissions": [
+          "CanViewFinanceAssetTaxBook"
+        ]
+      },
+      {
+        "id": "finance-ledger.leases",
+        "label": "Leases",
+        "path": "/finance-ledger/leases",
+        "permissions": [
+          "CanViewFinanceLeases"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-interest",
+        "label": "Lease Interest",
+        "path": "/finance-ledger/lease-interest",
+        "permissions": [
+          "CanViewFinanceLeaseInterest"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-report",
+        "label": "Lease Report",
+        "path": "/finance-ledger/lease-report",
+        "permissions": [
+          "CanViewFinanceLeaseReport"
+        ]
+      },
+      {
+        "id": "finance-ledger.lease-rules",
+        "label": "Lease Rules",
+        "path": "/finance-ledger/lease-rules",
+        "permissions": [
+          "CanViewFinanceLeaseRules"
+        ]
+      },
+      {
+        "id": "finance-ledger.payroll",
+        "label": "Payroll Entries",
+        "path": "/finance-ledger/payroll",
+        "permissions": [
+          "CanViewFinancePayroll"
+        ]
+      },
+      {
+        "id": "finance-ledger.payroll-debts",
+        "label": "Payroll Debts",
+        "path": "/finance-ledger/payroll-debts",
+        "permissions": [
+          "CanViewFinancePayrollDebts"
+        ]
+      },
+      {
+        "id": "finance-ledger.staff-provisions",
+        "label": "Leave and End of Service",
+        "path": "/finance-ledger/staff-provisions",
+        "permissions": [
+          "CanViewFinanceStaffProvisions"
+        ]
+      },
+      {
+        "id": "finance-ledger.labour-cost",
+        "label": "Labour Cost",
+        "path": "/finance-ledger/labour-cost",
+        "permissions": [
+          "CanViewFinanceLabourCost"
+        ]
+      },
+      {
+        "id": "finance-ledger.payroll-setup",
+        "label": "Payroll Setup",
+        "path": "/finance-ledger/payroll-setup",
+        "permissions": [
+          "CanViewFinancePayrollMapping"
         ]
       },
       {

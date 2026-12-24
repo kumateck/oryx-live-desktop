@@ -4,19 +4,24 @@ import { addressDay } from "./statements";
 
 /** Whose items a tab shows, in the order of the tabs, with the key that opens it. Claims are what suppliers owe back. */
 export const itemViews = [
-  { view: "customers", label: "Customers", key: ledgerKeys.viewReceivables, owed: "What customers owe", document: "Invoice", documents: "invoices" },
-  { view: "suppliers", label: "Suppliers", key: ledgerKeys.viewPayables, owed: "What suppliers and other creditors are owed", document: "Bill", documents: "bills" },
-  { view: "claims", label: "Claims on suppliers", key: ledgerKeys.viewPayables, owed: "What suppliers owe back", document: "Claim", documents: "claims" },
+  { view: "customers", label: "Customers", who: "Customer", key: ledgerKeys.viewReceivables, owed: "What customers owe", document: "Invoice", documents: "invoices" },
+  { view: "suppliers", label: "Suppliers", who: "Supplier", key: ledgerKeys.viewPayables, owed: "What suppliers and other creditors are owed", document: "Bill", documents: "bills" },
+  { view: "claims", label: "Claims on suppliers", who: "Supplier", key: ledgerKeys.viewPayables, owed: "What suppliers owe back", document: "Claim", documents: "claims" },
 ] as const;
-export type ItemView = (typeof itemViews)[number];
+/** What payrolls left to pay, and what staff borrowed. One key opens both. */
+export const payrollViews = [
+  { view: "payroll", label: "Owed from payrolls", who: "Who is owed", key: ledgerKeys.viewPayrollDebts, owed: "What is owed to staff and to each body", document: "Payroll", documents: "payrolls" },
+  { view: "loans", label: "Loans to staff", who: "Who owes", key: ledgerKeys.viewPayrollDebts, owed: "What staff owe on loans", document: "Loan", documents: "loans" },
+] as const;
+export type ItemView = (typeof itemViews | typeof payrollViews)[number];
 /** Items that carry no name stand under this in the address. */
 export const notNamed = "none";
 export interface ItemChoice { view: ItemView; asOf: string; party: string | null; settledToo: boolean }
 
 /** The first tab this person may open when the address names none, or one they may not open. */
-export function readItemChoice(params: URLSearchParams, company: LedgerCompany, may: (key: string) => boolean, today = new Date()): ItemChoice {
-  const open = itemViews.filter((item) => may(item.key));
-  const view = open.find((item) => item.view === params.get("view")) ?? open[0] ?? itemViews[0];
+export function readItemChoice(params: URLSearchParams, company: LedgerCompany, may: (key: string) => boolean, today = new Date(), views: readonly ItemView[] = itemViews): ItemChoice {
+  const open = views.filter((item) => may(item.key));
+  const view = open.find((item) => item.view === params.get("view")) ?? open[0] ?? views[0] ?? itemViews[0];
   return { view, asOf: addressDay(params.get("asOf")) ?? dateText(dayInBooks(company, today)), party: params.get("party"), settledToo: params.get("settled") === "yes" };
 }
 export const itemParams = (choice: ItemChoice, company: string) => new URLSearchParams({ company, view: choice.view.view, asOf: choice.asOf, ...(choice.party ? { party: choice.party } : {}), ...(choice.settledToo ? { settled: "yes" } : {}) });
