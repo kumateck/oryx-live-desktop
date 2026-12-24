@@ -20,7 +20,7 @@ import { PrepaidCostsPage } from "./components/prepaid-page";
 import { ProjectPage } from "./components/project-page";
 import { ProjectsPage } from "./components/projects-page";
 import { abroad, allowance, box, change, choices, company, count, detail, everyKey, expenseRead, project, rules, ruleState, waiting, warnings } from "./finance-expenses.samples";
-import { costFormSchema, costRequest, costTotals, costValues, emptyCost } from "./lib/expense-forms";
+import { costFormSchema, costRequest, costTotals, costValues, emptyCost, projectFormSchema } from "./lib/expense-forms";
 import { allowanceSchema, allowancesOf, levelLabel, budgetLeft, choicesSchema, detailSchema, documentNote, documentSteps, expenseKind, projectSchema } from "./lib/expenses";
 import { factTypeLabel, factTypeNumber, ruleFormSchema } from "./lib/facts";
 import { accountRoles, ledgerKeys as k, roleLabel, roleNumber } from "./lib/ledger";
@@ -251,6 +251,11 @@ it("shows what a waiting change alters and lets another person decide it", async
   open("expense-setup?view=rules", everyKey, { reads: { "expense-settings": { ...ruleState, waiting: { ...waiting, createdById: testUserId } } } }); expect(await screen.findByText(/another person must approve it/)).toBeTruthy(); expect(screen.queryByRole("button", { name: "Approve" })).toBeNull(); cleanup();
   open("expense-setup?view=rules", without(k.approveExpenseRules, k.rejectExpenseRules), { reads }); await screen.findByText("A change waits for approval"); for (const name of ["Approve", "Reject"]) expect(screen.queryByRole("button", { name })).toBeNull(); cleanup();
   open("expense-setup?view=changes"); expect(await screen.findByText("Oldest cost:", { exact: false })).toBeTruthy(); expect(screen.getByText("Fuel costs more")).toBeTruthy();
+});
+
+it("takes an emptied amount as no amount", () => {
+  const sent = projectFormSchema.parse({ code: "P1", name: "New line", research: null, budget: Number.NaN, spentBefore: 20 }); expect([sent.budget, sent.spentBefore]).toEqual([null, 20]);
+  expect(projectFormSchema.safeParse({ code: "P1", name: "New line", research: null, budget: -1, spentBefore: null }).success).toBe(false);
 });
 
 it("offers a person the allowance of their own staff level", () => {

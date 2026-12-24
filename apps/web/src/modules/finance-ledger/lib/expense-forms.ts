@@ -7,8 +7,8 @@ export const words = (most: number) => z.string().trim().max(most, `Keep this wi
 const needed = (message: string, most: number) => words(most).min(1, message);
 const day = (message: string) => z.date().nullable().refine((value): boolean => Boolean(value), message);
 const cents = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
-/** An amount as the server takes it: above zero, with at most 2 decimals. */
-const amount = z.number().nullable();
+/** An amount as the server takes it: above zero, with at most 2 decimals. A number field that is emptied gives NaN, which means no amount. */
+const amount = z.union([z.nan().transform((): number | null => null), z.number().nullable()]);
 const isAmount = (value: number | null): value is number => value !== null && value > 0 && cents(value);
 const amountNeeded = amount.refine((value): boolean => isAmount(value), "Enter an amount above zero with at most 2 decimals");
 export const amountLimit = amount.refine((value) => value === null || isAmount(value), "Enter an amount above zero with at most 2 decimals, or leave it empty");
