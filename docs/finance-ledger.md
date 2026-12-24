@@ -12,6 +12,14 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | New entry | `/finance-ledger/entries/new` | `CanCreateFinanceEntry`, `CanViewFinanceAccounts` |
 | Open items | `/finance-ledger/open-items` | `CanViewFinanceReceivableItems` for customers, `CanViewFinancePayableItems` for suppliers and claims |
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
+| Payments and holds | `/finance-ledger/payments` and `/:id` | `CanViewFinancePaymentRuns` for payments, `CanViewFinancePaymentHolds` for holds |
+| New payments | `/finance-ledger/payments/new` | `CanCreateFinancePaymentRun`, `CanViewFinanceBankAccounts` |
+| Money received | `/finance-ledger/receipts` | `CanViewFinanceReceipts` |
+| Bank transfers | `/finance-ledger/bank-transfers` | `CanViewFinanceBankTransfers` |
+| Bank reconciliation | `/finance-ledger/reconciliation` | `CanViewFinanceBankReconciliation`, `CanViewFinanceBankAccounts` |
+| Cash position | `/finance-ledger/cash` | `CanViewFinanceCashPosition` |
+| Bank accounts | `/finance-ledger/bank-accounts` | `CanViewFinanceBankAccounts` |
+| Supplier bank details | `/finance-ledger/bank-details` | `CanViewFinancePartyBankDetails` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
@@ -38,6 +46,22 @@ One page shows what customers owe, what suppliers and other creditors are owed, 
 - **Undo** (`CanReverseFinanceAllocation`) needs a day and a reason. The days before it do not change.
 - **New entry** asks for the customer or supplier, document and due date on lines whose account holds open items (`control`). Choosing a name needs `CanViewFinanceParties`.
 - Names come by themselves with the facts ORYX posts. The customers and suppliers page adds one for entries by hand (`CanCreateFinanceParty`) and changes a name or its payment days (`CanEditFinanceParty`).
+
+## Payments and the bank
+
+ORYX prepares payment files and keeps records. **It never connects to a bank.** The hooks are in `api/bank-api.ts`, the schemas in `lib/bank.ts` and `lib/payments.ts`.
+
+- **Account numbers** are masked by the server. The menu of a bank account or of supplier details asks for the whole number (`CanViewFinanceBankNumbers`) only when a person opens it.
+- **Supplier bank details:** approving asks whom was called and when, and shows the server's warnings, such as a number that another supplier also has. New details can be paid only after some days; the list says from when.
+- **New payments** lists the bills due by a day. What speaks against paying one is beside it: a hold, money not matched yet, claims, or missing bank details. A blocked bill cannot be ticked. Ticks and amounts stay while the list is paged or searched. A hold on one bill is in its menu; a hold on a whole supplier is under **On hold**.
+- **One payment run:** another person approves it, with payments left out if needed. Then someone makes the bank file or records the cheque numbers, gives it to the bank, and records what the bank did. Buttons act on the ticked payments, or on all that can take that step when none is ticked. **Check a file** compares a file with the one ORYX made.
+- Several payments can be recorded as paid together only in the currency of the bank account. A payment in another currency is recorded alone, from its menu, with the amount that left the account. The server refuses one far from the approved rate.
+- **Money received** and **transfers** post at once. A return gives a day and a reason; it is always the whole amount.
+- **Bank reconciliation** has four views (`?view=matches`, `statements`, `agree`; `account=` names the bank account):
+  - **To match:** each bank line with what it could be and why. ORYX suggests and a person decides. The button for all the sure ones covers the page shown. A line can also be found in the books by hand (the ticked entries must add up to it), posted as a charge or interest, recorded as money from a customer, or explained.
+  - **Statements** come from CSV, MT940 or CAMT.053 files. The page first shows what the server read. After any change to the file or the columns it must be read again before it can be imported.
+  - **Agree with the bank:** the report of any day from the balance in the books to the balance at the bank. One person sends it for approval and another approves. Only the newest agreed day can be opened again.
+- **Cash position** shows each account and thirteen weeks by currency, from open bills and invoices. Wages, loans and tax are not in it.
 
 ## Stock value and batch cost
 

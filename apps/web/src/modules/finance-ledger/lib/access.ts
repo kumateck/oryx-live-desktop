@@ -17,5 +17,16 @@ export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCo
 export const partiesAccess = page(k.viewParties);
 export const stockValueAccess = page(k.viewStockValue);
 export const productionRatesAccess = page(k.viewProductionRates);
+export const bankAccountsAccess = page(k.viewBankAccounts);
+export const bankDetailsAccess = page(k.viewBankDetails);
+/** Payments and holds are two tabs with a key each, so either one opens the page; each tab checks its own. */
+export const paymentsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewPayments, k.viewHolds] };
+export const paymentRunAccess = page(k.viewPayments);
+/** Preparing payments and agreeing with the bank both start from the list of bank accounts. */
+export const newPaymentsAccess = page(k.viewBankAccounts, k.createPayments);
+export const receiptsAccess = page(k.viewReceipts);
+export const transfersAccess = page(k.viewTransfers);
+export const reconciliationAccess = page(k.viewBankAccounts, k.viewBank);
+export const cashAccess = page(k.viewCash);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);

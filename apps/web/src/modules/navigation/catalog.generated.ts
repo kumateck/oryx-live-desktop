@@ -300,6 +300,63 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.payments",
+        "label": "Payments",
+        "path": "/finance-ledger/payments",
+        "permissions": [
+          "CanViewFinancePaymentRuns",
+          "CanViewFinancePaymentHolds"
+        ]
+      },
+      {
+        "id": "finance-ledger.receipts",
+        "label": "Money Received",
+        "path": "/finance-ledger/receipts",
+        "permissions": [
+          "CanViewFinanceReceipts"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-transfers",
+        "label": "Bank Transfers",
+        "path": "/finance-ledger/bank-transfers",
+        "permissions": [
+          "CanViewFinanceBankTransfers"
+        ]
+      },
+      {
+        "id": "finance-ledger.reconciliation",
+        "label": "Bank Reconciliation",
+        "path": "/finance-ledger/reconciliation",
+        "permissions": [
+          "CanViewFinanceBankReconciliation"
+        ]
+      },
+      {
+        "id": "finance-ledger.cash",
+        "label": "Cash Position",
+        "path": "/finance-ledger/cash",
+        "permissions": [
+          "CanViewFinanceCashPosition"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-accounts",
+        "label": "Bank Accounts",
+        "path": "/finance-ledger/bank-accounts",
+        "permissions": [
+          "CanViewFinanceBankAccounts"
+        ]
+      },
+      {
+        "id": "finance-ledger.bank-details",
+        "label": "Supplier Bank Details",
+        "path": "/finance-ledger/bank-details",
+        "permissions": [
+          "CanViewFinancePartyBankDetails"
+        ]
+      },
+      {
         "id": "finance-ledger.stock-value",
         "label": "Stock Value",
         "path": "/finance-ledger/stock-value",
