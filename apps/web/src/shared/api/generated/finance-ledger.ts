@@ -727,6 +727,357 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollRuns: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/runs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndId: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/runs/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRuns: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/oryx-runs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRuns: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/oryx-runs`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerImportFinancePayrollRunRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplate: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/sheet-template`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheets: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/sheets`,
+        method: "POST",
+        body: queryArg.body,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/runs/${queryArg.id}/approve`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/runs/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeing: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/debts/ageing`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+          loans: queryArg.loans,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebts: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/debts`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          asOf: queryArg.asOf,
+          loans: queryArg.loans,
+          partyId: queryArg.partyId,
+          unnamed: queryArg.unnamed,
+          settledToo: queryArg.settledToo,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          matchWith: queryArg.matchWith,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatches:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/debts/${queryArg.id}/matches`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetup: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItems: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItemsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItemsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/items`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerSaveFinancePayItemRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItems:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItemsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItemsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/usual-items`,
+          method: "POST",
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartments:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartmentsApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartmentsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/departments`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerSaveFinancePayDepartmentRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroup:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/smallest-group`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerChangeFinancePayrollPrivacyRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/smallest-group/${queryArg.id}/approve`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/setup/smallest-group/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisions: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/provisions`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisions: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/provisions`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceStaffProvisionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/provisions/${queryArg.id}/approve`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/provisions/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCost: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/payroll/labour-cost`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          from: queryArg["from"],
+          to: queryArg.to,
+        },
+      }),
+    }),
     getApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLoss:
       build.query<
         GetApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLossApiResponse,
@@ -1444,6 +1795,277 @@ export type PutApiV1FinanceLedgerCompaniesByCompanyIdPartiesAndIdApiArg = {
   subModule?: string;
   domainEntitiesFinanceLedgerEditFinancePartyRequest: DomainEntitiesFinanceLedgerEditFinancePartyRequest;
 };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinancePayrollSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinancePayrollStatus;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePayrollDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApiArg = {
+  companyId: string;
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePayrollRunOptionDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerImportFinancePayrollRunRequest: DomainEntitiesFinanceLedgerImportFinancePayrollRunRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePayrollTemplateDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePayrollUploadDto;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetsApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  body: {
+    requestId?: string;
+    kind?: DomainEntitiesFinanceLedgerFinancePayrollKind;
+    reference?: string;
+    staffGroup?: string;
+    periodStart?: string;
+    periodEnd?: string;
+    payDate?: string;
+    currencyId?: string;
+    people?: number;
+    netPay?: number;
+    correctsId?: string;
+    file?: Blob;
+  };
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceAgeingDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingApiArg =
+  {
+    companyId: string;
+    asOf: string;
+    loans?: boolean;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceOpenItemDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsApiArg = {
+  companyId: string;
+  asOf: string;
+  loans?: boolean;
+  partyId?: string;
+  unnamed?: boolean;
+  settledToo?: boolean;
+  page?: number;
+  pageSize?: number;
+  matchWith?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceItemMatchDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinancePayrollSetupDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItemsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItemsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSaveFinancePayItemRequest: DomainEntitiesFinanceLedgerSaveFinancePayItemRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItemsApiResponse =
+  /** status 200 OK */ number;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItemsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartmentsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartmentsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSaveFinancePayDepartmentRequest: DomainEntitiesFinanceLedgerSaveFinancePayDepartmentRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerChangeFinancePayrollPrivacyRequest: DomainEntitiesFinanceLedgerChangeFinancePayrollPrivacyRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceStaffProvisionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiArg = {
+  companyId: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerCreateFinanceStaffProvisionRequest: DomainEntitiesFinanceLedgerCreateFinanceStaffProvisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceLabourCostDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostApiArg = {
+  companyId: string;
+  from: string;
+  to: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLossApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceStatementDto;
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLossApiArg =
@@ -1612,7 +2234,11 @@ export type DomainEntitiesFinanceLedgerFinanceEventType =
   | 16
   | 17
   | 18
-  | 19;
+  | 19
+  | 110
+  | 111
+  | 112
+  | 113;
 export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEntryStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEntryLinkDto = {
@@ -1664,7 +2290,34 @@ export type DomainEntitiesFinanceLedgerFinanceEventTypeDto = {
 };
 export type DomainEntitiesFinanceLedgerFinanceSide = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceAccountRole =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 80
+  | 81
+  | 82
+  | 83
+  | 84
+  | 85
+  | 86
+  | 87
+  | 88
+  | 89;
 export type DomainEntitiesFinanceLedgerFinancePostingRuleLine = {
   side?: DomainEntitiesFinanceLedgerFinanceSide;
   role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
@@ -1796,7 +2449,7 @@ export type DomainEntitiesFinanceLedgerApplyFinancePackRequest = {
   version?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceCheckCode =
-  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 38 | 39;
 export type DomainEntitiesFinanceLedgerFinanceCheckState = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceCheckDto = {
   code?: DomainEntitiesFinanceLedgerFinanceCheckCode;
@@ -1989,7 +2642,7 @@ export type DomainEntitiesFinanceLedgerFinanceTrialBalanceDto = {
   totalDebit?: number;
   totalCredit?: number;
 };
-export type DomainEntitiesFinanceLedgerFinanceItemArea = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceItemArea = 0 | 1 | 2 | 80 | 81;
 export type DomainEntitiesFinanceLedgerFinanceAgeingRowDto = {
   notDue?: number;
   days1To30?: number;
@@ -2120,6 +2773,244 @@ export type DomainEntitiesFinanceLedgerEditFinancePartyRequest = {
   name?: string | null;
   paymentDays?: number;
   version?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollKind = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinancePayrollSource = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinancePayrollStatus = 0 | 1 | 2 | 3;
+export type DomainEntitiesFinanceLedgerFinancePayrollSummaryDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinancePayrollKind;
+  reference?: string | null;
+  staffGroup?: string | null;
+  periodStart?: string;
+  periodEnd?: string;
+  date?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  grossPay?: number;
+  employerCost?: number;
+  netPay?: number;
+  source?: DomainEntitiesFinanceLedgerFinancePayrollSource;
+  status?: DomainEntitiesFinanceLedgerFinancePayrollStatus;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  waitReason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinancePayrollSummaryDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinancePayrollSummaryDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinancePayItemKind = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinancePayrollItemTotal = {
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinancePayItemKind;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollCostDto = {
+  department?: string | null;
+  workCentre?: string | null;
+  account?: string | null;
+  amount?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollDebt = {
+  use?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  body?: string | null;
+  amount?: number;
+  dueDate?: string;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinancePayrollKind;
+  reference?: string | null;
+  staffGroup?: string | null;
+  periodStart?: string;
+  periodEnd?: string;
+  date?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  grossPay?: number;
+  employerCost?: number;
+  netPay?: number;
+  source?: DomainEntitiesFinanceLedgerFinancePayrollSource;
+  status?: DomainEntitiesFinanceLedgerFinancePayrollStatus;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  waitReason?: string | null;
+  payDate?: string;
+  people?: number;
+  deductions?: number;
+  items?: DomainEntitiesFinanceLedgerFinancePayrollItemTotal[] | null;
+  costs?: DomainEntitiesFinanceLedgerFinancePayrollCostDto[] | null;
+  debts?: DomainEntitiesFinanceLedgerFinancePayrollDebt[] | null;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  decisionReason?: string | null;
+  correctsId?: string | null;
+  correctsReference?: string | null;
+  reversedBy?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  attention?: string[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollRunOptionDto = {
+  id?: string;
+  periodStart?: string;
+  periodEnd?: string;
+};
+export type DomainEntitiesFinanceLedgerImportFinancePayrollRunRequest = {
+  requestId?: string;
+  runId?: string;
+  reference?: string | null;
+  currencyId?: string;
+  payDate?: string;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollTemplateDto = {
+  fileName?: string | null;
+  content?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollRowErrorDto = {
+  row?: number;
+  column?: string | null;
+  problem?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollUploadDto = {
+  id?: string | null;
+  errors?: DomainEntitiesFinanceLedgerFinancePayrollRowErrorDto[] | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollGroupChangeDto = {
+  id?: string;
+  oldPeople?: number;
+  people?: number;
+  reason?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  createdAt?: string;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  decisionReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayItemDto = {
+  id?: string;
+  code?: string | null;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinancePayItemKind;
+  use?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  body?: string | null;
+  dueDay?: number | null;
+  accountId?: string | null;
+  isClosed?: boolean;
+  version?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayDepartmentPart = {
+  accountId?: string;
+  workCentre?: string | null;
+  percent?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayDepartmentDto = {
+  id?: string;
+  name?: string | null;
+  departmentId?: string | null;
+  parts?: DomainEntitiesFinanceLedgerFinancePayDepartmentPart[] | null;
+  isClosed?: boolean;
+  version?: number;
+};
+export type DomainEntitiesFinanceLedgerFinancePayDepartmentOptionDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinancePayrollSetupDto = {
+  smallestGroup?: number;
+  groupChanges?:
+    DomainEntitiesFinanceLedgerFinancePayrollGroupChangeDto[] | null;
+  items?: DomainEntitiesFinanceLedgerFinancePayItemDto[] | null;
+  departments?: DomainEntitiesFinanceLedgerFinancePayDepartmentDto[] | null;
+  unmapped?: DomainEntitiesFinanceLedgerFinancePayDepartmentOptionDto[] | null;
+  accounts?: DomainEntitiesFinanceLedgerFinanceAccountDto[] | null;
+  workCentres?: string[] | null;
+};
+export type DomainEntitiesFinanceLedgerSaveFinancePayItemRequest = {
+  id?: string | null;
+  code?: string | null;
+  name?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinancePayItemKind;
+  use?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  body?: string | null;
+  dueDay?: number | null;
+  accountId?: string | null;
+  isClosed?: boolean;
+  version?: number;
+};
+export type DomainEntitiesFinanceLedgerSaveFinancePayDepartmentRequest = {
+  id?: string | null;
+  name?: string | null;
+  departmentId?: string | null;
+  parts?: DomainEntitiesFinanceLedgerFinancePayDepartmentPart[] | null;
+  isClosed?: boolean;
+  version?: number;
+};
+export type DomainEntitiesFinanceLedgerChangeFinancePayrollPrivacyRequest = {
+  smallestGroup?: number;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceStaffProvisionKind = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceStaffProvisionDto = {
+  id?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceStaffProvisionKind;
+  date?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  amount?: number;
+  people?: number;
+  basis?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+  waitReason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceStaffProvisionDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceStaffProvisionDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerCreateFinanceStaffProvisionRequest = {
+  requestId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceStaffProvisionKind;
+  date?: string;
+  currencyId?: string;
+  amount?: number;
+  people?: number;
+  basis?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceLabourCostRowDto = {
+  workCentre?: string | null;
+  actual?: number;
+  planned?: number | null;
+  hours?: number;
+  charged?: number;
+  actualHourly?: number | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceLabourCostDto = {
+  from?: string;
+  to?: string;
+  currency?: DomainEntitiesFinanceLedgerFinanceOptionDto;
+  rows?: DomainEntitiesFinanceLedgerFinanceLabourCostRowDto[] | null;
+  actual?: number;
+  charged?: number;
+  ledger?: number;
 };
 export type DomainEntitiesFinanceLedgerFinanceStatementKind = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceStatementRowKind = 0 | 1 | 2 | 3;
@@ -2354,6 +3245,39 @@ export const {
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPartiesQuery,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdPartiesMutation,
   usePutApiV1FinanceLedgerCompaniesByCompanyIdPartiesAndIdMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollOryxRunsMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetTemplateQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSheetsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollRunsAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAgeingQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollDebtsAndIdMatchesQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupItemsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupUsualItemsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupDepartmentsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollSetupSmallestGroupAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdPayrollProvisionsAndIdRejectMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdPayrollLabourCostQuery,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLossQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdStatementsProfitAndLossQuery,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdStatementsBalanceSheetQuery,
