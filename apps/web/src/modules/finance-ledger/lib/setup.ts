@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
-import { ledgerKeys as k, type LedgerCompany } from "./ledger";
+import { ledgerKeys as k, type LedgerCompany, type LedgerPage } from "./ledger";
 
 // The numbers are the server's.
 export const packKind = { country: 0, industry: 1 } as const;

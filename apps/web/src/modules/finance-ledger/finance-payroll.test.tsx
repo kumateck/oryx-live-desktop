@@ -74,9 +74,9 @@ it("opens each page with its own key and never without it", () => {
 });
 
 it("names the new uses, facts and checks by the server's number", () => {
-  expect([roleLabel(17), roleLabel(80), roleLabel(86), roleLabel(89), roleLabel(79), roleNumber("89")]).toEqual(["Exchange differences", "Net pay owed", "Loans to staff", "Staff costs", "–", 89]);
-  expect([factTypeLabel(19), factTypeLabel(110), factTypeLabel(113), factTypeLabel(109), factTypeNumber("111")]).toEqual(["Lost or damaged stock", "Payroll approved", "Leave or end of service set", "Other", 111]);
-  const step = (code: number) => setupStep({ code, state: 1, detail: "" }); expect([step(38).title, step(39).title, step(40).title]).toEqual(["Payroll setup", "Payroll debts", "Other"]);
+  expect([roleLabel(17), roleLabel(80), roleLabel(86), roleLabel(89), roleLabel(99), roleNumber("89")]).toEqual(["Exchange differences", "Net pay owed", "Loans to staff", "Staff costs", "–", 89]);
+  expect([factTypeLabel(19), factTypeLabel(110), factTypeLabel(113), factTypeLabel(199), factTypeNumber("111")]).toEqual(["Lost or damaged stock", "Payroll approved", "Leave or end of service set", "Other", 111]);
+  const step = (code: number) => setupStep({ code, state: 1, detail: "" }); expect([step(38).title, step(39).title, step(99).title]).toEqual(["Payroll setup", "Payroll debts", "Other"]);
 });
 
 it("reads months, states and due days as they are meant", () => {

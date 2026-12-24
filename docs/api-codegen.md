@@ -1,3 +1,17 @@
+The seven parts of the ledger below (trace to settings) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`; taking them away one by one restores `7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202`. Deploy the backend and its `AddFinanceTaxBankAndOperations` migration before this site.
+
+Finance trace (2026-12-24) adds six paths under `/api/v1/finance-ledger` (where a trace starts, a trace, the batches and value of a recall, batch profit and its rows), all read-only, and 20 schemas.
+
+Finance payroll (2026-12-24) adds 21 paths under `/api/v1/finance-ledger` (payrolls as totals, bringing in an ORYX run, uploading a sheet with its template, payroll setup with the smallest group, leave and end of service, payroll debts, and labour cost), 30 schemas, four kinds of fact (110 to 113), ten uses of an account (80 to 89), two readiness checks (38, 39) and two areas of open items (80, 81). Uploading a sheet is written by hand in `payroll-sheets-api.ts`.
+
+Finance assets and leases (2026-12-24) add 64 paths under `/api/v1/finance-ledger` (asset classes and their rules, assets and what changes them, months of depreciation, the tax book, counts, reports, leases and what changes them, months of interest, and the rules for leases), 84 schemas, ten uses of an account, nine kinds of fact and two readiness checks.
+
+Finance expenses (2026-12-24) add 70 paths under `/api/v1/finance-ledger` (own expenses, claims, receipts, staff advances and money given back, petty cash, service bills, prepaid costs, projects, travel allowances, types, settings and balances), 41 schemas, ten kinds of fact (100 to 109), five uses of an account (75 to 79), two readiness checks (36, 37) and one area of open items. Uploading and opening a receipt are written by hand in `expense-receipts-api.ts`.
+
+Finance payments and bank (2026-12-24) add 55 paths under `/api/v1/finance-ledger` (what a company chooses about payments, the payment file of each bank account, receipts and transfers that wait for a second person, bank accounts, supplier bank details, choosing bills, holds, payment runs with their file and results, money received, transfers, statements, matching, agreeing with the bank and the cash position), their schemas, eight kinds of fact (60 to 67), four uses of an account (45 to 48) and two readiness checks (28 and 29).
+
+Finance tax (2026-12-24) adds 24 paths under `/api/v1/finance-ledger` (tax codes with approve and reject, the tax of one line, tax documents, the report, its lines and their proofs, tax details of names, returns with preview, approve, reject and filing, payments, due days, income tax, and how tax treats each account), 49 schemas, ten uses of an account, one kind of fact and two readiness checks.
+
 Finance settings (2026-12-24) add four paths and one read under `/api/v1/finance-ledger/companies/{companyId}/settings` (what a company decides for itself, asking for a change, its own close tasks, approve and reject), nine schemas, `signerId` on a close task and `ownMayApprove` on entries, rates, posting rules, production rates and reopenings.
 
 Finance month close (2026-12-24) adds nine paths under `/api/v1/finance-ledger` (the months, one month with its tasks, signing, closing, asking for, approving and rejecting a reopening, revaluation, and opening a year and moving its profit), 14 schemas, five uses of an account and one kind of fact.
