@@ -11,7 +11,9 @@ export const stockPlaces = [{ place: 6, name: "quarantine", label: "In quarantin
 const left: Readonly<Record<number, string>> = { 4: "Claimed from the supplier", 14: "Sold", 15: "Rejected or lost" };
 export const placeLabel = (place: number) => stockPlaces.find((item) => item.place === place)?.label ?? left[place] ?? roleLabel(place);
 const parts = ["The goods themselves", "Freight, duty and other purchase costs", "Material", "Labour", "Overhead", "Costs that came late"] as const;
-export const partLabel = (part: number) => parts[part] ?? "Other";
+// By the server's number, because other parts of the ledger bring numbers of their own.
+const laterParts: Readonly<Record<number, string>> = { 130: "Rebate from the supplier" };
+export const partLabel = (part: number) => parts[part] ?? laterParts[part] ?? "Other";
 /** The system worked these out, so they show at most four decimals. */
 export const amountOf = (quantity: number, unit: string) => `${formatQuantityNumber(quantity, "calculated")} ${unit}`;
 

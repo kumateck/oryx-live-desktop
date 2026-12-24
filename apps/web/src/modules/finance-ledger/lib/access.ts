@@ -18,5 +18,6 @@ export const partiesAccess = page(k.viewParties);
 export const stockValueAccess = page(k.viewStockValue);
 export const productionRatesAccess = page(k.viewProductionRates);
 export const closeAccess = page(k.viewClose);
+export const rebatesAccess = page(k.viewRebates);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);

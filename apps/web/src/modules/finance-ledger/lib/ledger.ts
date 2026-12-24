@@ -13,14 +13,17 @@ export const ledgerKeys = {
   viewRules: "CanViewFinancePostingRules", createRule: "CanCreateFinancePostingRule", approveRule: "CanApproveFinancePostingRule", rejectRule: "CanRejectFinancePostingRule",
   viewClose: "CanViewFinanceClose", signTask: "CanSignFinanceCloseTask", postRevaluation: "CanPostFinanceRevaluation", closeMonth: "CanCloseFinancePeriod", askReopening: "CanRequestFinancePeriodReopening", approveReopening: "CanApproveFinancePeriodReopening",
   rejectReopening: "CanRejectFinancePeriodReopening", openYear: "CanOpenFinanceYear", moveProfit: "CanPrepareFinanceYearTransfer",
+  viewRebates: "CanViewFinanceRebates", createRebate: "CanCreateFinanceRebateAgreement", approveRebate: "CanApproveFinanceRebateAgreement", rejectRebate: "CanRejectFinanceRebateAgreement", endRebate: "CanEndFinanceRebateAgreement",
+  recordRebate: "CanCreateFinanceRebateAccrual", approveRebateRecord: "CanApproveFinanceRebateAccrual", rejectRebateRecord: "CanRejectFinanceRebateAccrual", claimRebate: "CanCreateFinanceRebateClaim", creditRebate: "CanCreateFinanceRebateCredit",
+  differRebate: "CanCreateFinanceRebateDifference", approveRebateDifference: "CanApproveFinanceRebateDifference", rejectRebateDifference: "CanRejectFinanceRebateDifference",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
-export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit("Ledger Month Close"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
+export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit("Ledger Month Close"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rebates: audit("Ledger Supplier Rebates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
-export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "close" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
+export const ledgerPath = (page: "" | "setup" | "accounts" | "rates" | "entries" | "entries/new" | "statements" | "open-items" | "parties" | "stock-value" | "production-rates" | "rebates" | "close" | "waiting" | "rules", company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
 // The numbers are the server's.
@@ -29,7 +32,7 @@ const named = <const T extends readonly string[]>(names: T) => names.map((label,
 export const accountTypes = named(["Asset", "Liability", "Equity", "Income", "Expense"]);
 // By the server's number, because other parts of the ledger bring numbers of their own.
 const laterRoles = [{ value: "25", label: "Receivables, change in exchange rates" }, { value: "26", label: "Payables, change in exchange rates" }, { value: "27", label: "Bank and cash, change in exchange rates" },
-  { value: "28", label: "Exchange differences on open balances" }, { value: "29", label: "Retained earnings" }] as const;
+  { value: "28", label: "Exchange differences on open balances" }, { value: "29", label: "Retained earnings" }, { value: "95", label: "Supplier rebates to claim" }, { value: "96", label: "Supplier rebates claimed" }] as const;
 export const accountRoles = [...named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
   "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]), ...laterRoles];
 const labelOf = (options: readonly { value: string; label: string }[], value: number | null) => options.find((item) => item.value === String(value))?.label ?? "–";
@@ -43,7 +46,7 @@ export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
 export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
 /** The places an account of this type may have. The server refuses any other. */
 export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29] as const;
+const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 95, 96] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
 export const entryStatusLabel = (status: number) => status === decision.approved ? "Posted" : status === decision.rejected ? "Rejected" : "Awaiting approval";

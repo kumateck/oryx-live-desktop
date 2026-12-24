@@ -316,6 +316,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.rebates",
+        "label": "Supplier Rebates",
+        "path": "/finance-ledger/rebates",
+        "permissions": [
+          "CanViewFinanceRebates"
+        ]
+      },
+      {
         "id": "finance-ledger.close",
         "label": "Month Close",
         "path": "/finance-ledger/close",

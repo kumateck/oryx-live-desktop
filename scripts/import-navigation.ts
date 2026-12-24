@@ -172,6 +172,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.parties", label: "Customers and Suppliers", path: "/finance-ledger/parties", permissions: ["CanViewFinanceParties"] },
   { id: "finance-ledger.stock-value", label: "Stock Value", path: "/finance-ledger/stock-value", permissions: ["CanViewFinanceStockValue"] },
   { id: "finance-ledger.production-rates", label: "Production Rates", path: "/finance-ledger/production-rates", permissions: ["CanViewFinanceProductionRates"] },
+  { id: "finance-ledger.rebates", label: "Supplier Rebates", path: "/finance-ledger/rebates", permissions: ["CanViewFinanceRebates"] },
   { id: "finance-ledger.close", label: "Month Close", path: "/finance-ledger/close", permissions: ["CanViewFinanceClose"] },
   { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
   { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },

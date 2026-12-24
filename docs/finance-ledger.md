@@ -14,6 +14,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Customers and suppliers | `/finance-ledger/parties` | `CanViewFinanceParties` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
+| Supplier rebates | `/finance-ledger/rebates` and `/:id` | `CanViewFinanceRebates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
@@ -61,6 +62,18 @@ The stock value page shows what goods are worth on any day (`asOf`), place by pl
 - An entry that moved goods lists its batches. The link to a batch needs `CanViewFinanceStockValue`.
 - **Production rates** say what an hour of labour or overhead costs a batch: the cost of a month divided by the hours of a normal month. One person enters a rate (`CanCreateFinanceProductionRate`), another approves (`CanApproveFinanceProductionRate`) or rejects it (`CanRejectFinanceProductionRate`).
 - The cost method is in the company settings until the first goods move. After that the field is gone and the setup page says why.
+
+## Supplier rebates
+
+What suppliers promised to give back when enough is bought. A rebate lowers the cost of the goods it was earned on; it is not income. The list shows the agreements on a day (`asOf`, `view=waiting`, `approved`, `rejected`) and what is **late** (`view=late`): earned but not claimed in time, or claimed but not credited in time.
+
+- **Proof.** Above the list stand the two ledger accounts, rebates to claim and claims open. If the agreements ever differ from them, the page says so in red.
+- **New agreement** (`CanCreateFinanceRebateAgreement`) names the supplier, days, items, what the steps count (quantity or value), what a step gives (a percentage or an amount for each unit) and whether a step counts for all purchases or only for the part above it. With a growth target each step is a percentage above earlier purchases, which the form can look up. Only suppliers and items with goods received in the ledger are offered. Its terms never change: another person approves it (`CanApproveFinanceRebateAgreement`) or rejects it (`CanRejectFinanceRebateAgreement`), and it can be ended early (`CanEndFinanceRebateAgreement`).
+- An agreement opens its progress on a day: what counts, what it earned, the next step with a forecast, and behind it the claims, the recorded rebate and the purchases (`part=claims`, `recorded`, `purchases`). The server works out every figure. Goods waiting for quality and rejected goods are shown, but do not count.
+- **Record rebate** (`CanCreateFinanceRebateAccrual`) shows first what would change. Counting on a step that is not reached needs the expected total and a reason. Another person approves (`CanApproveFinanceRebateAccrual`) or rejects it (`CanRejectFinanceRebateAccrual`); then the recorded rebate shows which goods took it.
+- **Claim** (`CanCreateFinanceRebateClaim`) takes what is earned, recorded and not claimed. A claim takes credit notes (`CanCreateFinanceRebateCredit`) and differences (`CanCreateFinanceRebateDifference`), which another person approves (`CanApproveFinanceRebateDifference`) or rejects (`CanRejectFinanceRebateDifference`).
+- One change waits at a time. Until it is decided, recording, claiming, ending and settling a difference are off; credit notes can still be recorded.
+- Each form that makes a record sends one request number, so sending again after a lost answer does not make a second one.
 
 ## Financial statements
 
