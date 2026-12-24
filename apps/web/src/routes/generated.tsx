@@ -333,6 +333,18 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "bank-accounts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-accounts/page")).default }) }
+        ] },
+        { path: "bank-details", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-details/page")).default }) }
+        ] },
+        { path: "bank-transfers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-transfers/page")).default }) }
+        ] },
+        { path: "cash", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cash/page")).default }) }
+        ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -348,11 +360,26 @@ export const routes: RouteObject[] = [
         { path: "parties", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/parties/page")).default }) }
         ] },
+        { path: "payments", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/new/page")).default }) }
+          ] }
+        ] },
         { path: "production-rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/production-rates/page")).default }) }
         ] },
         { path: "rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rates/page")).default }) }
+        ] },
+        { path: "receipts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/receipts/page")).default }) }
+        ] },
+        { path: "reconciliation", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/reconciliation/page")).default }) }
         ] },
         { path: "rules", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rules/page")).default }) }
