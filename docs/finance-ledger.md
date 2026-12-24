@@ -57,7 +57,7 @@ Three registers share one set of components. `registers` in `lib/funding.ts` hol
 - **Interest** is worked out by the server and shown beside the bank's figure. When the two, or the exchange rate, differ by more than the company allows, the server refuses and the form asks the person to confirm it. A day already posted is never posted again; the month end of all loans can run twice.
 - **Papers** are accepted by another person than the one who entered them. Papers that differ from the credit need `CanAcceptFinanceTradeDocumentDifferences` and a reason. They are paid from the deposit, a trade loan or the bank account.
 - **A changed purchase order** behind a credit is shown in red with what changed. The old terms count until new ones are agreed.
-- **Facilities** show the limit, what is used, what is kept free for approved records, and what is left. A new limit needs another person.
+- **Facilities** show the limit, what is used, what is set aside for approved records, and what is left. A new limit needs another person.
 - **Promises to banks** compare a figure of the posted entries with the limit of an agreement. A test is confirmed with a note, and stays on record.
 - **Loans against the ledger** puts the records beside the balance of each account on any day, and says in red when they differ.
 - Days ahead, and how far the bank's interest and rate may differ, are settings of the company with a second person and a history.

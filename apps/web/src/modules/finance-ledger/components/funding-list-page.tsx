@@ -31,12 +31,12 @@ function FundingTable({ company, register }: { company: LedgerCompany; register:
   const columns = useMemo(() => {
     const right = (value: string) => <div className="text-right tabular-nums">{value}</div>;
     return column.columns([
-      column.accessor("number", { header: "Number", size: 210, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words"><div className="font-medium">{row.number}</div><div className="text-xs text-muted-foreground">{loans || register === registers.credits ? `${kindLabel(row.kind)} · ` : ""}{row.purpose}</div></div> }),
-      column.accessor((row) => row.bank ?? "", { id: "bank", header: loans ? "Lender" : "Bank and beneficiary", size: 180, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words"><div>{row.bank}</div>{row.beneficiary ? <div className="text-xs text-muted-foreground">{row.beneficiary}</div> : null}</div> }),
-      column.accessor("amount", { header: () => right("Amount"), size: 125, cell: ({ row }) => right(formatMoney(row.original.amount, row.original.currency.symbol)) }),
-      column.accessor("open", { header: () => right(register.open), size: 130, cell: ({ row }) => right(formatMoney(row.original.open, row.original.currency.symbol)) }),
-      column.accessor("endDate", { header: "Ends", size: 95, cell: ({ row }) => ledgerDate(row.original.endDate) }),
-      column.accessor("status", { header: "Status", size: 135, cell: ({ row }) => <FundingStatusBadge status={row.original.status} /> }),
+      column.accessor("number", { header: "Number", size: 190, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words"><div className="font-medium">{row.number}</div><div className="text-xs text-muted-foreground">{loans || register === registers.credits ? `${kindLabel(row.kind)} · ` : ""}{row.purpose}</div></div> }),
+      column.accessor((row) => row.bank ?? "", { id: "bank", header: loans ? "Lender" : "Bank and beneficiary", size: 160, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words"><div>{row.bank}</div>{row.beneficiary ? <div className="text-xs text-muted-foreground">{row.beneficiary}</div> : null}</div> }),
+      column.accessor("amount", { header: () => right("Amount"), size: 140, cell: ({ row }) => right(formatMoney(row.original.amount, row.original.currency.symbol)) }),
+      column.accessor("open", { header: () => right(register.open), size: 140, cell: ({ row }) => right(formatMoney(row.original.open, row.original.currency.symbol)) }),
+      column.accessor("endDate", { header: "Ends", size: 112, cell: ({ row }) => ledgerDate(row.original.endDate) }),
+      column.accessor("status", { header: "Status", size: 145, cell: ({ row }) => <FundingStatusBadge status={row.original.status} /> }),
     ]);
   }, [loans, register]);
   return <>

@@ -132,6 +132,13 @@ it("lists one register, and adds a loan that waits for another person", async ()
   await send("Send for approval"); expect(await screen.findByText("Choose the last day")).toBeTruthy(); expect(writes()).toHaveLength(0); expect(router.state.location.pathname).toBe("/finance-ledger/loans");
 });
 
+it("asks for every repayment of a loan with a plan of its own", async () => {
+  open("loans", all); await click("New loan"); expect(screen.queryByRole("button", { name: "Add repayment" })).toBeNull();
+  await userEvent.click(await screen.findByRole("combobox", { name: /^Repaid/ })); await userEvent.click(await screen.findByRole("option", { name: "By a plan of its own" }));
+  await click("Add repayment"); await click("Add repayment"); await type("Amount of repayment 1", "60", "spinbutton"); await type("Amount of repayment 2", "40", "spinbutton"); expect(screen.getByText("Together 100")).toBeTruthy();
+  await click("Remove repayment 2"); expect(screen.getByText("Together 60")).toBeTruthy(); await send("Send for approval"); expect(await screen.findByText("Give each repayment a day and an amount above zero")).toBeTruthy();
+});
+
 it("sends a repayment with the bank's figures, and asks before it accepts a difference", async () => {
   const { writes } = open("loans/f1", all, { refuse: ["FinanceLedger.InterestDiffers"] });
   await act("Record", "Repayment"); expect(await screen.findByText("Interest worked out")).toBeTruthy(); expect(screen.getByText("$ 7.40")).toBeTruthy(); expect(screen.queryByRole("checkbox", { name: /interest is right/ })).toBeNull();
