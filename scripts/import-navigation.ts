@@ -160,6 +160,23 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "costing", label: "Costing
   { id: "costing.customer-agreements", label: "Customer Agreements", path: "/finance/costing/agreements", permissions: ["ManageCosting"] },
 ] });
 
+// The finance ledger is a preview beside Finance: every page lists the person's companies first, so it needs that view key too.
+// The menu shows an entry for its own key only; the page itself checks both.
+catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "Finance Ledger", items: [
+  { id: "finance-ledger.companies", label: "Ledger Companies", path: "/finance-ledger", permissions: ["CanViewFinanceCompanies"] },
+  { id: "finance-ledger.setup", label: "Company Setup", path: "/finance-ledger/setup", permissions: ["CanViewFinanceCompanies"] },
+  { id: "finance-ledger.accounts", label: "Ledger Accounts", path: "/finance-ledger/accounts", permissions: ["CanViewFinanceAccounts"] },
+  { id: "finance-ledger.rates", label: "Exchange Rates", path: "/finance-ledger/rates", permissions: ["CanViewFinanceRates"] },
+  { id: "finance-ledger.entries", label: "Ledger Entries", path: "/finance-ledger/entries", permissions: ["CanViewFinanceEntries"] },
+  { id: "finance-ledger.open-items", label: "Open Items", path: "/finance-ledger/open-items", permissions: ["CanViewFinanceReceivableItems", "CanViewFinancePayableItems"] },
+  { id: "finance-ledger.parties", label: "Customers and Suppliers", path: "/finance-ledger/parties", permissions: ["CanViewFinanceParties"] },
+  { id: "finance-ledger.stock-value", label: "Stock Value", path: "/finance-ledger/stock-value", permissions: ["CanViewFinanceStockValue"] },
+  { id: "finance-ledger.production-rates", label: "Production Rates", path: "/finance-ledger/production-rates", permissions: ["CanViewFinanceProductionRates"] },
+  { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
+  { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
+  { id: "finance-ledger.statements", label: "Financial Statements", path: "/finance-ledger/statements", permissions: ["CanViewFinanceStatements"] },
+] });
+
 const productionPlanning = catalog.find((group) => group.id === "production-planning");
 if (!productionPlanning) throw new Error("Production Planning navigation group is missing.");
 productionPlanning.items.push({ id: "production-planning.white-placebo", label: "White Placebo", path: "/production/white-placebo", permissions: ["CanViewWhitePlacebo"] });

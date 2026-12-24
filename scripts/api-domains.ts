@@ -27,6 +27,7 @@ export const apiDomains: readonly ApiDomain[] = [
   { id: "inventory", exportName: "inventoryApi", tags: [
     "Item", "ItemGrn", "ItemInventoryTransaction", "ItemStockRequisition", "InventoryProcurement", "Vendor", "RecoverableItemsReport",
   ] },
+  { id: "finance-ledger", exportName: "financeLedgerApi", tags: ["FinanceLedger"] },
   { id: "sales", exportName: "salesApi", tags: ["Customer", "Payment", "Costing", "CRM"] },
   { id: "qc", exportName: "qcApi", tags: [
     "CommercialCertificate", "Instrument", "MicrobialRequirement", "QcAiExtractionSettings", "QcCoa", "QcEquipment",
