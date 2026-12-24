@@ -56,7 +56,7 @@ export function EditAccountDialog({ company, account, onClose }: { company: Ledg
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     const group = groupNumber(values.group?.value);
     setMessage("");
-    const result = await edit({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: account.isClosed ? account.name : values.name, version: account.version, needsCostCentre: values.needsCostCentre, ...(group === undefined ? {} : { group }) } });
+    const result = await edit({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: account.isClosed ? account.name : values.name, version: account.version, ...(values.needsCostCentre === account.needsCostCentre ? {} : { needsCostCentre: values.needsCostCentre }), ...(group === undefined ? {} : { group }) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Account saved"); onClose();
   });
