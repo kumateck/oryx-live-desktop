@@ -30,11 +30,11 @@ export function AssetRequests({ company }: { company: LedgerCompany }) {
   const parsed = useMemo(() => query.currentData ? changeSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => column.columns([
-    column.accessor("date", { header: "Date", size: 95, cell: ({ row }) => ledgerDate(row.original.date) }),
-    column.accessor("assetNumber", { header: "Asset", size: 180, cell: ({ row: { original: change } }) => <div className="whitespace-normal break-words"><Link className="underline" to={assetPath(change.assetId, company.id)}>{change.assetNumber}</Link> {change.assetName}</div> }),
-    column.accessor("kind", { header: "Request", size: 330, cell: ({ row }) => <ChangeText change={row.original} company={company} /> }),
-    column.accessor("createdBy", { header: "Asked by", size: 120, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.createdBy ?? "–"}</div> }),
-    column.accessor("status", { header: "Status", size: 160, cell: ({ row: { original: change } }) => <div><RequestStatus status={change.status} reason={change.decisionReason} mine={change.createdById === me?.id} />{change.entry ? <div className="text-xs"><EntryLink id={change.entry.id} number={change.entry.number} company={company.id} /></div> : null}</div> }),
+    column.accessor("date", { header: "Date", size: 90, cell: ({ row }) => ledgerDate(row.original.date) }),
+    column.accessor("assetNumber", { header: "Asset", size: 165, cell: ({ row: { original: change } }) => <div className="whitespace-normal break-words"><Link className="underline" to={assetPath(change.assetId, company.id)}>{change.assetNumber}</Link> {change.assetName}</div> }),
+    column.accessor("kind", { header: "Request", size: 310, cell: ({ row }) => <ChangeText change={row.original} company={company} /> }),
+    column.accessor("createdBy", { header: "Asked by", size: 115, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.createdBy ?? "–"}</div> }),
+    column.accessor("status", { header: "Status", size: 155, cell: ({ row: { original: change } }) => <div><RequestStatus status={change.status} reason={change.decisionReason} mine={change.createdById === me?.id} />{change.entry ? <div className="text-xs"><EntryLink id={change.entry.id} number={change.entry.number} company={company.id} /></div> : null}</div> }),
     column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: change } }) => change.status === requestStatus.waiting ? <TableMenu label={`Actions for ${changeLabel(change.kind)} ${change.assetNumber}`} items={[
       change.createdById !== me?.id && { id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveAssetChange, onSelect: () => setDeciding({ change, approving: true }) },
       { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: ledgerKeys.rejectAssetChange, onSelect: () => setDeciding({ change, approving: false }) }]} /> : null }),

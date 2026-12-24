@@ -29,13 +29,13 @@ function RegisterTable({ company, asOf, status }: { company: LedgerCompany; asOf
   const columns = useMemo(() => {
     const right = (value: string) => <div className="text-right tabular-nums">{value}</div>;
     return column.columns([
-      column.accessor("number", { header: "Asset", size: 230, cell: ({ row: { original: asset } }) => <div className="whitespace-normal break-words"><Link className="underline" to={assetPath(asset.id, company.id)}>{asset.number}</Link> {asset.name}{asset.parent ? <div className="text-xs text-muted-foreground">Part of {asset.parent}</div> : null}</div> }),
-      column.accessor("class", { header: "Class", size: 130, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.class}</div> }),
-      column.accessor("location", { header: "Place", size: 120, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.location ?? "–"}</div> }),
-      column.accessor("cost", { header: () => right("Cost"), size: 115, cell: ({ row }) => right(statementAmount(row.original.cost, null)) }),
-      column.accessor("depreciation", { header: () => right("Depreciation"), size: 115, cell: ({ row }) => right(statementAmount(row.original.depreciation, null)) }),
-      column.accessor("value", { header: () => right("Value"), size: 115, cell: ({ row }) => right(statementAmount(row.original.value, null)) }),
-      column.accessor("status", { header: "Status", size: 130, cell: ({ row: { original: asset } }) => <div><AssetStatusBadge status={asset.status} />{asset.waiting && asset.status !== assetStatus.waiting ? <div className="text-xs text-muted-foreground">A request waits</div> : null}</div> }),
+      column.accessor("number", { header: "Asset", size: 215, cell: ({ row: { original: asset } }) => <div className="whitespace-normal break-words"><Link className="underline" to={assetPath(asset.id, company.id)}>{asset.number}</Link> {asset.name}{asset.parent ? <div className="text-xs text-muted-foreground">Part of {asset.parent}</div> : null}</div> }),
+      column.accessor("class", { header: "Class", size: 120, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.class}</div> }),
+      column.accessor("location", { header: "Place", size: 105, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.location ?? "–"}</div> }),
+      column.accessor("cost", { header: () => right("Cost"), size: 110, cell: ({ row }) => right(statementAmount(row.original.cost, null)) }),
+      column.accessor("depreciation", { header: () => right("Depreciation"), size: 105, cell: ({ row }) => right(statementAmount(row.original.depreciation, null)) }),
+      column.accessor("value", { header: () => right("Value"), size: 110, cell: ({ row }) => right(statementAmount(row.original.value, null)) }),
+      column.accessor("status", { header: "Status", size: 120, cell: ({ row: { original: asset } }) => <div><AssetStatusBadge status={asset.status} />{asset.waiting && asset.status !== assetStatus.waiting ? <div className="text-xs text-muted-foreground">A request waits</div> : null}</div> }),
     ]);
   }, [company.id]);
   return <ServerDataTable label="Assets" columns={columns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
