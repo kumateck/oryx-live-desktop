@@ -22,8 +22,8 @@ it("offers each stage without a record, and says what a stage still needs", () =
 it("creates from the stage's source and updates without losing what the page does not edit", () => {
   const source = ardStageChoices([], stp, specs)[0]?.source;
   if (!source) throw new Error("no source");
-  expect(newArdRequest({ specNumber: "SPEC-B", description: null }, source)).toEqual({ specNumber: "SPEC-B", description: "", stage: 1, stpId: "stp-1", formId: "f-bulk" });
-  expect(updatedArdRequest({ specNumber: "SPEC-B2", description: "new" }, saved[0]!)).toEqual({
-    specNumber: "SPEC-B2", description: "new", stage: 1, stpId: "stp-1", formId: "f-bulk", analysisType: 1, coaItems: [{ name: "Assay" }] });
-  expect(updatedArdRequest({ specNumber: "x" }, { ...saved[0]!, form: null })).toBeNull();
+  expect(newArdRequest({ description: null }, source)).toEqual({ description: "", stage: 1, stpId: "stp-1", formId: "f-bulk" });
+  expect(updatedArdRequest({ description: "new" }, saved[0]!)).toEqual({
+    description: "new", stage: 1, stpId: "stp-1", formId: "f-bulk", analysisType: 1, coaItems: [{ name: "Assay" }] });
+  expect(updatedArdRequest({}, { ...saved[0]!, form: null })).toBeNull();
 });
