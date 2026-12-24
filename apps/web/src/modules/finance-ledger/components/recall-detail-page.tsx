@@ -27,7 +27,7 @@ function Reached({ recall, company }: { recall: Recall; company: LedgerCompany }
       { header: "Sales", right: true, cell: (row) => statementAmount(row.sales, symbol), total: statementAmount(recall.sold, symbol) }, { header: "Still owed", right: true, cell: (row) => statementAmount(row.owed, symbol), total: statementAmount(recall.owed, symbol) }]} />
     <InvoiceTable title="Invoices" sales={recall.customers.flatMap((row) => row.invoices)} company={company} empty="No invoice has these goods." />
     <PlainTable title="Where the goods are" note="The recalled batch, and every batch it was used in. A batch made with a recalled material is counted whole." rows={goods} rowKey={(row: (typeof goods)[number]) => `${row.batch.id}:${String(row.place)}`} empty="These goods were not in the books on this day." columns={[
-      { header: "Batch", width: "34%", cell: (row) => <><TraceLink id={row.batch.id} label={row.batch.number} company={company} /><Small>{row.batch.item}</Small></> }, { header: "Place", cell: (row) => placeLabel(row.place) },
+      { header: "Batch", width: "30%", cell: (row) => <><TraceLink id={row.batch.id} label={row.batch.number} company={company} /><Small>{row.batch.item}</Small></> }, { header: "Place", cell: (row) => placeLabel(row.place) },
       { header: "Quantity", right: true, cell: (row) => row.quantity ? amountOf(row.quantity, row.batch.unit) : "–" }, { header: "In the books", right: true, cell: (row) => statementAmount(row.value, symbol) }, { header: "Actual cost", right: true, cell: (row) => statementAmount(row.actualCost, symbol) }]} />
   </>;
 }

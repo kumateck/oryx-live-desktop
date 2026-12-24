@@ -14,7 +14,7 @@ export interface PlainColumn<Row> { header: string; width?: string; right?: bool
 /** A short table of one part of a chain. A long one opens with its first rows and says how many there are. */
 export function PlainTable<Row>({ title, note, columns, rows, rowKey, empty }: { title: string; note?: string; columns: readonly PlainColumn<Row>[]; rows: readonly Row[]; rowKey: (row: Row) => string; empty: string }) {
   const [all, setAll] = useState(false);
-  const shown = all ? rows : rows.slice(0, firstRows); const side = (column: PlainColumn<Row>) => column.right ? "text-right tabular-nums" : "whitespace-normal break-words";
+  const shown = all ? rows : rows.slice(0, firstRows); const side = (column: PlainColumn<Row>) => `whitespace-normal break-words${column.right ? " text-right tabular-nums" : ""}`;
   return <section aria-label={title} className="min-w-0 rounded-lg border bg-card"><h2 className="px-4 pt-2 font-medium">{title}</h2>{note ? <p className="px-4 text-xs text-muted-foreground">{note}</p> : null}
     {rows.length ? <Table aria-label={title} className="mt-1 table-fixed">
       <TableHeader><TableRow>{columns.map((column) => <TableHead key={column.header} style={{ width: column.width }} className={column.right ? "text-right" : ""}>{column.header}</TableHead>)}</TableRow></TableHeader>

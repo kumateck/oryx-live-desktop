@@ -18,22 +18,23 @@ import { TraceLink } from "./trace-tables";
 const column = dataTableColumns<ProfitRow>();
 
 function Rows({ company, choice }: { company: LedgerCompany; choice: ProfitChoice }) {
-  const byBatch = choice.view === "batch"; const search = usePageSearch(byBatch ? "batches or products" : "products"); const symbol = company.ledgerCurrency.symbol;
+  const byBatch = choice.view === "batch"; const search = usePageSearch(byBatch ? "batches or products" : "products");
   const table = useServerTable({ pageSize: 20, resetKey: `${company.id}|${choice.from}|${choice.to}|${choice.view}|${search}` });
   const query = useBatchProfitRowsQuery({ ...ledgerAudit.trace, companyId: company.id, from: choice.from, to: choice.to, by: byBatch ? 0 : 1, ...(search ? { searchQuery: search } : {}), page: table.page, pageSize: table.pageSize }, { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? profitRowSchema.array().safeParse(query.currentData.data ?? []) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : []; const meta = pageMeta(query.currentData, table, rows.length);
   const columns = useMemo(() => {
+    // Together at most 880 wide, so that the last column shows at 1280. The page says which currency it is.
     const right = (value: string) => <div className="text-right tabular-nums">{value}</div>;
-    const money = (key: "sales" | "cost" | "profit" | "lost", header: string) => column.accessor(key, { header: () => right(header), size: 115, cell: ({ row }) => right(statementAmount(row.original[key], symbol)) });
+    const money = (key: "sales" | "cost" | "profit" | "lost", header: string) => column.accessor(key, { header: () => right(header), size: 114, cell: ({ row }) => right(statementAmount(row.original[key], null)) });
     return column.columns([
-      ...(byBatch ? [column.accessor((row) => row.batch ?? "", { id: "batch", header: "Batch", size: 125, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words">{row.batchId ? <TraceLink id={row.batchId} label={row.batch ?? "No number"} company={company} /> : row.batch}</div> })] : []),
-      column.accessor("item", { header: "Product", size: byBatch ? 190 : 315, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.item}</div> }),
-      column.accessor("quantity", { header: () => right("Sold"), size: 115, cell: ({ row: { original: row } }) => right(row.quantity ? amountOf(row.quantity, row.unit) : "–") }),
+      ...(byBatch ? [column.accessor((row) => row.batch ?? "", { id: "batch", header: "Batch", size: 110, cell: ({ row: { original: row } }) => <div className="whitespace-normal break-words">{row.batchId ? <TraceLink id={row.batchId} label={row.batch ?? "No number"} company={company} /> : row.batch}</div> })] : []),
+      column.accessor("item", { header: "Product", size: byBatch ? 145 : 255, cell: ({ row }) => <div className="whitespace-normal break-words">{row.original.item}</div> }),
+      column.accessor("quantity", { header: () => right("Sold"), size: 95, cell: ({ row: { original: row } }) => right(row.quantity ? amountOf(row.quantity, row.unit) : "–") }),
       money("sales", "Sales"), money("cost", "Actual cost"), money("profit", "Profit"),
-      column.accessor((row) => row.margin ?? 0, { id: "margin", header: () => right("Of sales"), size: 80, cell: ({ row }) => right(marginText(row.original.margin)) }), money("lost", "Lost"),
+      column.accessor((row) => row.margin ?? 0, { id: "margin", header: () => right("Of sales"), size: 75, cell: ({ row }) => right(marginText(row.original.margin)) }), money("lost", "Lost"),
     ]);
-  }, [byBatch, company, symbol]);
+  }, [byBatch, company]);
   return <ServerDataTable label="Profit" columns={columns} rows={rows} getRowId={(row) => row.batchId ?? `${row.item}:${row.unit}`} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
     loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} onRetry={() => void query.refetch()} error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The list could not be read." : null}
     emptyTitle={search ? "Nothing sold in these days has this name" : "Nothing was sold or lost in these days"} />;
