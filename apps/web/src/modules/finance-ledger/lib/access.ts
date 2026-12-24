@@ -19,5 +19,13 @@ export const stockValueAccess = page(k.viewStockValue);
 export const productionRatesAccess = page(k.viewProductionRates);
 export const closeAccess = page(k.viewClose);
 export const settingsAccess = page(k.viewSettings);
+export const taxAccess = page(k.viewTax);
+/** A document needs its tax code, its supplier or customer, and its account. */
+export const newTaxDocumentAccess = page(k.viewTax, k.viewTaxCodes, k.viewAccounts, k.viewParties, k.createTaxDocument);
+export const taxCodesAccess = page(k.viewTaxCodes);
+export const taxReturnsAccess = page(k.viewTaxReturns);
+export const taxDetailsAccess = page(k.viewTaxParties);
+export const incomeTaxAccess = page(k.viewIncomeTax);
+export const newIncomeTaxAccess = page(k.viewIncomeTax, k.viewTaxCodes, k.createIncomeTax);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);

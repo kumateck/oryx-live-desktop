@@ -332,6 +332,46 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.tax",
+        "label": "Tax",
+        "path": "/finance-ledger/tax",
+        "permissions": [
+          "CanViewFinanceTaxReports"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-codes",
+        "label": "Tax Codes",
+        "path": "/finance-ledger/tax-codes",
+        "permissions": [
+          "CanViewFinanceTaxCodes"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-returns",
+        "label": "Tax Returns",
+        "path": "/finance-ledger/tax-returns",
+        "permissions": [
+          "CanViewFinanceTaxReturns"
+        ]
+      },
+      {
+        "id": "finance-ledger.tax-details",
+        "label": "Tax Details of Names",
+        "path": "/finance-ledger/tax-details",
+        "permissions": [
+          "CanViewFinanceTaxParties"
+        ]
+      },
+      {
+        "id": "finance-ledger.income-tax",
+        "label": "Income Tax",
+        "path": "/finance-ledger/income-tax",
+        "permissions": [
+          "CanViewFinanceIncomeTax"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",

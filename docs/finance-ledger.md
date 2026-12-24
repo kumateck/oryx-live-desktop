@@ -15,6 +15,11 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
+| Tax | `/finance-ledger/tax` | `CanViewFinanceTaxReports` |
+| Tax codes | `/finance-ledger/tax-codes` | `CanViewFinanceTaxCodes` |
+| Tax returns | `/finance-ledger/tax-returns` | `CanViewFinanceTaxReturns` |
+| Tax details of names | `/finance-ledger/tax-details` | `CanViewFinanceTaxParties` |
+| Income tax | `/finance-ledger/income-tax`, `/new` and `/:id` | `CanViewFinanceIncomeTax`; a new one also `CanViewFinanceTaxCodes` and `CanCreateFinanceIncomeTax` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -47,6 +52,17 @@ Every page reads the list of companies the person may open, which is why each al
 - **Close tasks** are tasks of the company itself on the month close, each with an optional person who signs it. Stopping one leaves closed months as they were.
 - **Changes** is the history. Another person approves (`CanApproveFinanceSettings`) or rejects (`CanRejectFinanceSettings`); the person who asked can only withdraw.
 - Lists send `ownMayApprove` with entries, rates, posting rules, production rates and requests to open a month. `needsAnother` uses it to offer Approve to the person who prepared the document when the company allows that. Bank payments and bank details of suppliers have no such switch.
+
+## Tax
+
+Rates are never in this repository. They are tax codes: versions with dates, a source and an approval by another person, or drafts from a country pack. ORYX sends nothing to a tax office and moves no money; a person files and pays, and records both here. Every tax page needs the tax currency of the company, and says that no tax adviser has checked the rates.
+
+- **Tax codes:** a new version (`CanCreateFinanceTaxCode`) replaces an older one from its first day. `codesOn` offers the newest approved version for a day; the server decides again. A part without a rate is only for an import, where the tax office assesses the amount.
+- **Tax** has a report and a list of documents (`?view=`, `from`, `to`, `list`). The report compares each tax account with its documents. An amount booked by hand shows under "Without a code".
+- **New document** first asks the server to work out the tax (`tax/quote`) and shows it. Any change after that asks again before the document can be sent. The page adds nothing up itself.
+- **Proofs:** a tax invoice or a customer's certificate is recorded with `CanEditFinanceTaxEvidence`; the number of a supplier's certificate is given by the server with `CanIssueFinanceTaxCertificate`. A purchase tax without a number is not claimed.
+- **Tax returns** shows due days, returns and payments. Preparing one shows its figures first, and dates the settling entry on the last day of the month. An approved return locks its month for that tax. Filing and paying are recorded with `CanRecordFinanceTaxFiling` and `CanCreateFinanceTaxPayment`.
+- **Income tax:** an estimate posts nothing and sets the instalments; the calculation of a year is posted when another person approves it. The form starts from the last calculation. "Accounts for tax" says which accounts tax leaves out, and an account with amounts and no decision stops the approval.
 
 ## Open items
 
