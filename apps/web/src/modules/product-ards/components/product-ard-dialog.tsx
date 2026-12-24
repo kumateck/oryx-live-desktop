@@ -23,7 +23,6 @@ const option = z.object({ value: z.string(), label: z.string() });
 const schema = z.object({
   stage: option.nullable().refine((value): boolean => value !== null, "Choose the test stage."),
   stp: option.nullable().refine((value): boolean => value !== null, "Choose the STP."),
-  specNumber: z.string({ message: "Enter the specification number." }).trim().min(1, "Enter the specification number."),
   description: z.string().nullish(),
   attachments: z.array(z.instanceof(File)).optional(),
 });
@@ -39,7 +38,7 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
   const permission = usePermissionAction(editing ? ardPermissions.edit : ardPermissions.create);
   const savedStage = editing ? testStages.find((stage) => stage.value === String(editing.stage)) ?? null : null;
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: {
-    stage: savedStage, stp: editing?.stp ? { value: editing.stp.id, label: editing.stp.number ?? "STP" } : null, specNumber: editing?.specNumber ?? "", description: editing?.description ?? "", attachments: [] } });
+    stage: savedStage, stp: editing?.stp ? { value: editing.stp.id, label: editing.stp.number ?? "STP" } : null, description: editing?.description ?? "", attachments: [] } });
   const stage = useWatch({ control: form.control, name: "stage" });
   const stp = useWatch({ control: form.control, name: "stp" });
   void form.formState.errors;
@@ -49,6 +48,7 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
   const [update] = productArdsApi.usePutApiV1ProductArdByIdMutation();
   const [upload] = ardFilesApi.useUploadArdFilesMutation();
   const [templateForm, setTemplateForm] = useState<{ id: string; name: string } | null | "loading">(editing?.form ?? null);
+  const [specNumber, setSpecNumber] = useState<string | null>(editing?.specNumber ?? null);
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -60,17 +60,18 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
   useEffect(() => {
     if (editing) return;
     const productId = stpId ? products.get(stpId) : undefined;
-    if (!productId || stageValue === undefined) { setTemplateForm(null); return; }
+    if (!productId || stageValue === undefined) { setTemplateForm(null); setSpecNumber(null); return; }
     let current = true;
     setTemplateForm("loading");
+    setSpecNumber(null);
     void loadSpecs({ ...ardAudit, id: productId }).unwrap().catch(() => []).then((specs) => {
       if (!current) return;
       const spec = specs.find((item) => item.testStage === stageOf(stageValue));
-      if (spec?.specificationNumber && !form.getFieldState("specNumber").isDirty) form.setValue("specNumber", spec.specificationNumber);
+      setSpecNumber(spec?.specificationNumber ?? null);
       setTemplateForm(spec?.form?.id ? { id: spec.form.id, name: spec.form.name ?? "Unnamed template" } : null);
     });
     return () => { current = false; };
-  }, [editing, stpId, stageValue, products, loadSpecs, form]);
+  }, [editing, stpId, stageValue, products, loadSpecs]);
   // A different stage offers different STPs, so the chosen one is cleared.
   useEffect(() => { if (!editing) form.setValue("stp", null); }, [stageValue, editing, form]);
 
@@ -92,7 +93,6 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
       { type: InputTypes.SELECT, mode: "single", source: "async", name: "stp", label: "STP", required: true, loadOptions, placeholder: stage ? "Select an STP" : "Choose the stage first", searchPlaceholder: "Search STPs",
         disabled: !stage, description: "Only STPs without analytical raw data for this stage are offered." } as const,
     ]),
-    { type: InputTypes.TEXT, name: "specNumber", label: "Specification number", required: true, description: "Taken from the product's specification for the stage; change it only to correct it." },
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 3 },
     { type: InputTypes.UPLOAD, name: "attachments", mode: "multiple", label: "Attach files", accept: ardAttachmentTypes, description: "Images, PDF, Word or Excel files." },
   ] as const satisfies readonly WizardField<Values>[], [editing, stage, loadOptions]);
@@ -106,7 +106,7 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
     setBusy(true);
     setMessage("");
     try {
-      const body = { stpId: values.stp.value, formId: resolvedForm.id, stage: stageOf(values.stage.value), specNumber: values.specNumber, description: values.description ?? "", ...(editing ? keptFields(editing) : {}) };
+      const body = { stpId: values.stp.value, formId: resolvedForm.id, stage: stageOf(values.stage.value), description: values.description ?? "", ...(editing ? keptFields(editing) : {}) };
       let id = editing?.id ?? createdId;
       if (editing) {
         const result = await update({ ...ardAudit, id: editing.id, domainEntitiesProductAnalyticalRawDataCreateProductAnalyticalRawDataRequest: body });
@@ -143,7 +143,7 @@ export function ProductArdDialog({ editing, onClose }: { editing: ArdRecord | nu
           {editing?.attachments.length ? <AttachmentList title="Files already attached" files={editing.attachments} /> : null}
           <FormWizard form={form} fields={fields} />
           {templateForm === "loading" ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Spinner />Looking up the product's specification…</p>
-            : <dl className="divide-y rounded-md border px-3"><DetailItem label="Template" value={templateForm?.name ?? (stp || editing ? "No specification template for this stage" : null)} /></dl>}
+            : <dl className="divide-y rounded-md border px-3"><DetailItem label="Specification" value={specNumber} /><DetailItem label="Template" value={templateForm?.name ?? (stp || editing ? "No specification template for this stage" : null)} /></dl>}
           {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
         </DialogBody>
         <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
