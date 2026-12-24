@@ -23,6 +23,9 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Payment files | `/finance-ledger/payment-files` | `CanViewFinancePaymentFileSetups`, `CanViewFinanceBankAccounts` |
 | Payment settings | `/finance-ledger/payment-settings` | `CanViewFinancePaymentSettings` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
+| Trace goods | `/finance-ledger/trace` and `/:id` | `CanViewFinanceTrace` |
+| Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
+| Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
 | Tax | `/finance-ledger/tax` | `CanViewFinanceTaxReports` |
@@ -186,6 +189,17 @@ Payrolls stand in the books as totals. No answer of the server holds a name, a s
   figure may stand for changes only through a second person (`CanEditFinancePayrollPrivacy`, `CanApproveFinancePayrollPrivacy`, `CanRejectFinancePayrollPrivacy`) and keeps its history.
 - **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
 - **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
+
+## Trace, recall value and batch profit
+
+Three pages that only read. Every figure comes from the server; the pages add nothing up except the number of invoices.
+
+- **Trace goods** starts from a customer invoice or a batch (`?view=invoices`, `batches`). `/trace/:id` takes a batch or an entry and shows, on one page, who bought the goods, the production batches, the materials, the supplier's documents and every entry. A batch page and the batches of an entry link to it.
+- The supplier's invoice appears when it names the batches. If none does, the page says so. An invoice for more goods than these shows their part, or that the bill does not say.
+- **Shared** marks an invoice that does not say what each batch was sold for. ORYX shared its amount.
+- **Recall value** (`/recall-value/:id`, `asOf`) shows what a batch, and every batch it was used in, is worth in stock and in production, what was sold, and what customers still owe on those invoices. It starts no recall.
+- **Batch profit** (`from`, `to`, `view=batch` or `product`) is sales less the actual cost of the goods sold. Goods rejected or lost stand beside it. Below the totals are the ledger accounts; if they ever differ, the page says so in red.
+- Links between the pages follow the keys: an entry needs `CanViewFinanceEntries`, a trace `CanViewFinanceTrace`, a recall value `CanViewFinanceRecallValue`. Without the key the number stays as text.
 
 ## Financial statements
 

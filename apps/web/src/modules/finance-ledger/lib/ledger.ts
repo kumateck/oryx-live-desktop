@@ -70,6 +70,7 @@ export const ledgerKeys = {
   editPayrollPrivacy: "CanEditFinancePayrollPrivacy", approvePayrollPrivacy: "CanApproveFinancePayrollPrivacy", rejectPayrollPrivacy: "CanRejectFinancePayrollPrivacy",
   viewProvisions: "CanViewFinanceStaffProvisions", createProvision: "CanCreateFinanceStaffProvision", approveProvision: "CanApproveFinanceStaffProvision",
   rejectProvision: "CanRejectFinanceStaffProvision", viewLabourCost: "CanViewFinanceLabourCost",
+  viewTrace: "CanViewFinanceTrace", viewRecall: "CanViewFinanceRecallValue", viewBatchProfit: "CanViewFinanceBatchProfit",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
@@ -84,7 +85,8 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   assets: audit("Ledger Assets"), assetClasses: audit("Ledger Asset Classes"), assetReports: audit("Ledger Asset Reports"), depreciation: audit("Ledger Depreciation"),
   taxBook: audit("Ledger Asset Tax Book"), counts: audit("Ledger Asset Counts"), leases: audit("Ledger Leases"), leaseInterest: audit("Ledger Lease Interest"),
   leaseReport: audit("Ledger Lease Reports"),
-  payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost") };
+  payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost"),
+  trace: audit("Ledger Trace") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
@@ -92,7 +94,7 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "tax-codes" | "tax-returns" | "bank-accounts" | "bank-details" | "payments" | "payments/new" | "receipts" | "bank-transfers" | "reconciliation" | "cash" | "my-expenses" | "expense-claims"
   | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances"
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
-  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost";
+  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 

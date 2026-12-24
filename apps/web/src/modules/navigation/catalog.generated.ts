@@ -391,6 +391,30 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.trace",
+        "label": "Trace Goods",
+        "path": "/finance-ledger/trace",
+        "permissions": [
+          "CanViewFinanceTrace"
+        ]
+      },
+      {
+        "id": "finance-ledger.recall-value",
+        "label": "Recall Value",
+        "path": "/finance-ledger/recall-value",
+        "permissions": [
+          "CanViewFinanceRecallValue"
+        ]
+      },
+      {
+        "id": "finance-ledger.batch-profit",
+        "label": "Batch Profit",
+        "path": "/finance-ledger/batch-profit",
+        "permissions": [
+          "CanViewFinanceBatchProfit"
+        ]
+      },
+      {
         "id": "finance-ledger.production-rates",
         "label": "Production Rates",
         "path": "/finance-ledger/production-rates",
