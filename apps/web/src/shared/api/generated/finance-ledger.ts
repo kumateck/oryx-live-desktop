@@ -1256,6 +1256,248 @@ const injectedRtkApi = api.injectEndpoints({
           },
         }),
       }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdDailyWork: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-work`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndArea: build.mutation<
+      PutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaApiResponse,
+      PutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-work/${queryArg.area}`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFinanceLedgerSwitchFinanceDailyAreaRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdDailyFacts: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-facts`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          area: queryArg.area,
+          status: queryArg.status,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettle:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-facts/${queryArg.id}/settle`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerSettleFinanceDailyFactRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdDailyCheck: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-check`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdDailyCheck: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-check`,
+        method: "POST",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecord: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-check/record`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerRecordMissingFinanceFactRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdDailyPayments: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-payments`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccounts:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-payments/bank-accounts`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirm:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/daily-payments/${queryArg.id}/confirm`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerConfirmFinancePaymentRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdBatchHours: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          status: queryArg.status,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdBatchHours: build.mutation<
+      PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiResponse,
+      PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "finance-ledger/company", id: "LIST" }, { type: "finance-ledger", id: "LIST" }, { type: "finance-ledger/company", id: queryArg.companyId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours`,
+        method: "POST",
+        body: queryArg.domainEntitiesFinanceLedgerCreateFinanceBatchHoursRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatches: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours/batches`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          searchQuery: queryArg.searchQuery,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentres: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours/work-centres`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApprove:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours/${queryArg.id}/approve`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdReject:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/batch-hours/${queryArg.id}/reject`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerFinanceDecisionRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
     getApiV1FinanceLedgerCompaniesByCompanyIdDepreciation: build.query<
       GetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationApiResponse,
       GetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationApiArg
@@ -6334,6 +6576,179 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferApiArg
     /** The sub module this request falls under */
     subModule?: string;
   };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceDailyAreaDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaApiResponse =
+  /** status 200 OK */ string;
+export type PutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaApiArg = {
+  companyId: string;
+  area: DomainEntitiesFinanceLedgerFinanceDailyArea;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerSwitchFinanceDailyAreaRequest: DomainEntitiesFinanceLedgerSwitchFinanceDailyAreaRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceDailyFactDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsApiArg = {
+  companyId: string;
+  area?: DomainEntitiesFinanceLedgerFinanceDailyArea;
+  status?: DomainEntitiesFinanceLedgerFinanceDailyStatus;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerSettleFinanceDailyFactRequest: DomainEntitiesFinanceLedgerSettleFinanceDailyFactRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceDailyCheckDto;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerRecordMissingFinanceFactRequest: DomainEntitiesFinanceLedgerRecordMissingFinanceFactRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceDailyPaymentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsApiArg = {
+  companyId: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceDailyBankAccountDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerConfirmFinancePaymentRequest: DomainEntitiesFinanceLedgerConfirmFinancePaymentRequest;
+  };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceBatchHoursDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiArg = {
+  companyId: string;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursApiArg = {
+  companyId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFinanceLedgerCreateFinanceBatchHoursRequest: DomainEntitiesFinanceLedgerCreateFinanceBatchHoursRequest;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceProductionBatchDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesApiArg = {
+  companyId: string;
+  searchQuery?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresApiResponse =
+  /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceWorkCentreDto[];
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresApiArg =
+  {
+    companyId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerFinanceDecisionRequest: DomainEntitiesFinanceLedgerFinanceDecisionRequest;
+  };
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceAssetRunsDto;
 export type GetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationApiArg = {
@@ -10349,6 +10764,244 @@ export type DomainEntitiesFinanceLedgerPostFinanceRevaluationRequest = {
   requestId?: string;
   toPost?: number;
 };
+export type DomainEntitiesFinanceLedgerFinanceDailyArea =
+  0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesFinanceLedgerFinanceDailyAreaDto = {
+  area?: DomainEntitiesFinanceLedgerFinanceDailyArea;
+  on?: boolean;
+  fromDate?: string | null;
+  switchedOnAt?: string | null;
+  switchedOnBy?: string | null;
+  usedBy?: string | null;
+  waiting?: number;
+  needsPerson?: number;
+};
+export type DomainEntitiesFinanceLedgerSwitchFinanceDailyAreaRequest = {
+  on?: boolean;
+  fromDate?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDailyKind =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18;
+export type DomainEntitiesFinanceLedgerFinanceDailyStatus =
+  0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFinanceLedgerFinanceEventType =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 18
+  | 19
+  | 20
+  | 21
+  | 22
+  | 23
+  | 30
+  | 50
+  | 60
+  | 61
+  | 62
+  | 63
+  | 64
+  | 65
+  | 66
+  | 67
+  | 80
+  | 81
+  | 82
+  | 83
+  | 84
+  | 85
+  | 86
+  | 87
+  | 88
+  | 100
+  | 101
+  | 102
+  | 103
+  | 104
+  | 105
+  | 106
+  | 107
+  | 108
+  | 109
+  | 110
+  | 111
+  | 112
+  | 113;
+export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerFinanceDailyLedgerFactDto = {
+  id?: string;
+  type?: DomainEntitiesFinanceLedgerFinanceEventType;
+  description?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceEventStatus;
+  waitReason?: string | null;
+  entry?: DomainEntitiesFinanceLedgerFinanceEntryLinkDto;
+};
+export type DomainEntitiesFinanceLedgerFinanceDailyFactDto = {
+  id?: string;
+  area?: DomainEntitiesFinanceLedgerFinanceDailyArea;
+  kind?: DomainEntitiesFinanceLedgerFinanceDailyKind;
+  sourceId?: string;
+  date?: string;
+  reference?: string | null;
+  status?: DomainEntitiesFinanceLedgerFinanceDailyStatus;
+  reason?: string | null;
+  addedLate?: boolean;
+  createdAt?: string;
+  createdBy?: string | null;
+  settledBy?: string | null;
+  settledAt?: string | null;
+  facts?: DomainEntitiesFinanceLedgerFinanceDailyLedgerFactDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceDailyFactDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceDailyFactDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceDailySettlement = 0 | 1 | 2;
+export type DomainEntitiesFinanceLedgerSettleFinanceDailyFactRequest = {
+  settlement?: DomainEntitiesFinanceLedgerFinanceDailySettlement;
+  reason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDailyProblem =
+  0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFinanceLedgerFinanceDailyFinding = {
+  problem?: DomainEntitiesFinanceLedgerFinanceDailyProblem;
+  area?: DomainEntitiesFinanceLedgerFinanceDailyArea;
+  kind?: DomainEntitiesFinanceLedgerFinanceDailyKind;
+  sourceId?: string;
+  reference?: string | null;
+  date?: string;
+  explanation?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceDailyCheckDto = {
+  id?: string;
+  ranAt?: string;
+  more?: boolean;
+  ranBy?: string | null;
+  compared?: number;
+  findings?: DomainEntitiesFinanceLedgerFinanceDailyFinding[] | null;
+};
+export type DomainEntitiesFinanceLedgerRecordMissingFinanceFactRequest = {
+  kind?: DomainEntitiesFinanceLedgerFinanceDailyKind;
+  sourceId?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceDailyPaymentDto = {
+  factId?: string;
+  reference?: string | null;
+  paidTo?: string | null;
+  for?: string | null;
+  received?: boolean;
+  amount?: number;
+  currencyId?: string;
+  currency?: string | null;
+  paymentDate?: string;
+  recordedBy?: string | null;
+  recordedById?: string;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceDailyPaymentDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceDailyPaymentDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceDailyBankAccountDto = {
+  id?: string;
+  name?: string | null;
+  currencyId?: string;
+  currency?: string | null;
+};
+export type DomainEntitiesFinanceLedgerConfirmFinancePaymentRequest = {
+  paidOn?: string;
+  bankAccountId?: string | null;
+  bankAmount?: number | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceProductionCost = 0 | 1;
+export type DomainEntitiesFinanceLedgerFinanceBatchHoursDto = {
+  id?: string;
+  productionId?: string;
+  batchNumber?: string | null;
+  product?: string | null;
+  kind?: DomainEntitiesFinanceLedgerFinanceProductionCost;
+  workCentre?: string | null;
+  hours?: number;
+  date?: string;
+  status?: DomainEntitiesFinanceLedgerFinanceDecision;
+  ownMayApprove?: boolean;
+  createdById?: string;
+  createdBy?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceBatchHoursDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceBatchHoursDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerCreateFinanceBatchHoursRequest = {
+  productionId?: string;
+  kind?: DomainEntitiesFinanceLedgerFinanceProductionCost;
+  workCentre: string;
+  hours?: number;
+  date?: string;
+};
+export type DomainEntitiesFinanceLedgerFinanceProductionBatchDto = {
+  productionId?: string;
+  batchNumber?: string | null;
+  product?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceWorkCentreDto = {
+  kind?: DomainEntitiesFinanceLedgerFinanceProductionCost;
+  workCentre?: string | null;
+  fromDate?: string;
+};
 export type DomainEntitiesFinanceLedgerFinanceAssetRunKind = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceAssetRunDto = {
   id?: string;
@@ -10540,61 +11193,6 @@ export type DomainEntitiesFinanceLedgerCountFinanceAssetRequest = {
   condition?: DomainEntitiesFinanceLedgerFinanceAssetCondition;
   note?: string | null;
 };
-export type DomainEntitiesFinanceLedgerFinanceEventType =
-  | 0
-  | 1
-  | 2
-  | 3
-  | 4
-  | 5
-  | 6
-  | 7
-  | 8
-  | 9
-  | 10
-  | 11
-  | 12
-  | 13
-  | 14
-  | 15
-  | 16
-  | 17
-  | 18
-  | 19
-  | 30
-  | 50
-  | 60
-  | 61
-  | 62
-  | 63
-  | 64
-  | 65
-  | 66
-  | 67
-  | 80
-  | 81
-  | 82
-  | 83
-  | 84
-  | 85
-  | 86
-  | 87
-  | 88
-  | 100
-  | 101
-  | 102
-  | 103
-  | 104
-  | 105
-  | 106
-  | 107
-  | 108
-  | 109
-  | 110
-  | 111
-  | 112
-  | 113;
-export type DomainEntitiesFinanceLedgerFinanceEventStatus = 0 | 1 | 2;
 export type DomainEntitiesFinanceLedgerFinanceEventDto = {
   id?: string;
   type?: DomainEntitiesFinanceLedgerFinanceEventType;
@@ -12528,7 +13126,6 @@ export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntities
     startPageIndex?: number;
     stopPageIndex?: number;
   };
-export type DomainEntitiesFinanceLedgerFinanceProductionCost = 0 | 1;
 export type DomainEntitiesFinanceLedgerFinanceProductionRateDto = {
   ownMayApprove?: boolean;
   id?: string;
@@ -13227,6 +13824,30 @@ export const {
   usePostApiV1FinanceLedgerCompaniesByCompanyIdCloseAndPeriodIdRevaluationMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdYearsAndYearTransferMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkQuery,
+  usePutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectMutation,
   useGetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationQuery,
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdDepreciationQuery,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdDepreciationMutation,
