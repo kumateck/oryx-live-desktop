@@ -55,13 +55,15 @@ export function stepPolicy({ step, currentStepId, cancelled, userId, extraMateri
     waitsFor: completedByItsRecord.find(has) ?? null,
     has: {
       bmr: has(stepAction.bmr), stockRequisition: has(stepAction.stockRequisition), fullReturn: has(stepAction.fullReturn), extraMaterial: has(stepAction.extraMaterial),
-      finalPacking: has(stepAction.finalPacking), finishedGoods: has(stepAction.finishedGoods), dispatch: has(stepAction.dispatch), atr: has(stepAction.atr),
+      finalPacking: has(stepAction.finalPacking), finishedGoods: has(stepAction.finishedGoods), dispatch: has(stepAction.dispatch), atr: has(stepAction.atr), reconciliation: has(stepAction.reconciliation),
     },
     canRequestStock: open && allowed && has(stepAction.stockRequisition) && (isNew || running),
     canFullReturn: open && allowed && has(stepAction.fullReturn) && running,
     canFinalPack: open && allowed && has(stepAction.finalPacking) && running,
     canRequestExtraMaterial: open && allowed && has(stepAction.extraMaterial) && running,
     canTransferFinishedGoods: open && allowed && has(stepAction.finishedGoods) && (isNew || running),
+    /** Recorded by the receiver and signed by a supervisor; the step is then completed by hand. */
+    canReconcile: open && allowed && has(stepAction.reconciliation) && running,
     canRequestAtr: open && allowed && has(stepAction.atr) && (isNew || running) && !atrExists,
   };
 }

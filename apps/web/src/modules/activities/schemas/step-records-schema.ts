@@ -43,12 +43,19 @@ const returns = z.object({ ...base, returnDate: text, batchNumber: text, status:
   partialReturns: z.array(z.object({ ...returnLine, material, materialBatch: z.object({ batchNumber: text, arNumber: text }).nullish(), quantity: amount, uoM: named })).nullish(),
 });
 
+const reconciliation = z.object({ id: z.string().min(1), material: named, quantity: z.number(), unit: text, numberOfContainers: z.number(), weightCheckOk: z.boolean().nullish(), labelCheckOk: z.boolean(),
+  documentationCheckOk: z.boolean(), transferredTo: text, remarks: text, status: z.number(), receivedBy: named, receivedAt: text, supervisor: named, supervisedAt: text, sentBackReason: text });
+
 /** Historical records are validated separately from the mutable action preflight. */
 export const stepRecordsSchema = z.object({
   stepId: z.string().min(1), productionScheduleProductId: z.string().min(1),
   analyticalTests: z.array(analysis), batchRecords: z.array(bmr), requisitions: z.array(requisition),
   extraMaterialRequests: z.array(extra), finalPackings: z.array(packing), transfers: z.array(transfer),
-  materialReturns: z.array(returns), batchScopedRecordIds: z.array(z.string()),
+  materialReturns: z.array(returns),
+  // A server without this record yet sends nothing.
+  rawMaterialReconciliations: z.array(reconciliation).nullish().transform((value) => value ?? []),
+  rawMaterialsToReconcile: z.array(z.object({ material: z.object({ id: z.string().min(1), name: text, code: text }), quantity: z.number(), unit: text, issued: z.boolean() })).nullish().transform((value) => value ?? []),
+  batchScopedRecordIds: z.array(z.string()),
 });
 export type StepActionRecordsData = z.infer<typeof stepRecordsSchema>;
 export type AnalysisRecord = StepActionRecordsData["analyticalTests"][number];
@@ -57,4 +64,6 @@ export type RequisitionRecord = StepActionRecordsData["requisitions"][number];
 export type PackingRecord = StepActionRecordsData["finalPackings"][number];
 export type TransferRecord = StepActionRecordsData["transfers"][number];
 export type ExtraMaterialRecord = StepActionRecordsData["extraMaterialRequests"][number];
+export type ReconciliationRecord = StepActionRecordsData["rawMaterialReconciliations"][number];
+export type ReconciliationMaterial = StepActionRecordsData["rawMaterialsToReconcile"][number];
 export type ReturnRecord = StepActionRecordsData["materialReturns"][number];
