@@ -34,6 +34,14 @@ const destinations: Partial<Record<number, string>> = {
   34: "/rnd/production-drafts",
   35: "/rnd/projects",
   37: "/qc/product-analytical-raw-data",
+  200: "/ehs/incidents",
+  201: "/ehs/observations",
+  202: "/ehs",
+  203: "/ehs",
+  204: "/ehs",
+  205: "/ehs?tab=inspections",
+  206: "/ehs?tab=inspections",
+  207: "/ehs?tab=inspections",
 };
 export function notificationLabel(type: number | null): string {
   const event = eventValues.find((value) => value === type);

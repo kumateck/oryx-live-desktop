@@ -1,4 +1,12 @@
-EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. Together with daily work and credit the contract fingerprint is `05282c71a0d8948142fd672e2cfa0f48c570618a8a31c523dbdb5031d260d799`; taking EHS set-up away restores `9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb`.
+EHS checklists and inspections (2026-12-25) add 20 paths under `/api/v1/ehs` (checklists, inspections with their closing, own inspections, and the findings and actions of an inspection), 16 schemas, the inspections in the overview and three kinds of alert (205 to 207). Import with `bun scripts/import-ehs.ts EXPORT.json`. Together with daily work and credit the contract fingerprint is `edfae4468a16609b9d56d2bf6eaa1050ad8b4622f323b2cd243a144fb5d7a560`; taking all of EHS away restores `9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb`. Adding a file that answers a question is written by hand in `report-api.ts`. One migration.
+
+EHS closing and overview (2026-12-25) add 12 paths under `/api/v1/ehs` (ask to close, close, return, open again and cancel for incidents and for observations, and the overview with its records), four schemas and seven fields on a report. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `efbad124ce435c87a84803aacc3704a701dbf43500047ff3e898a1693056fd27`; taking all of EHS away restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`. No migration.
+
+EHS findings and actions (2026-12-25) add 15 paths under `/api/v1/ehs` (findings, actions, own actions and comments), 13 schemas and five kinds of alert (200 to 204). Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `306627f8e2b804314bb0fe620d95d80d9c579ba01b05da3f7c3bb6bc036a7e68`; taking all of EHS away restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`. Adding a file to a record or a comment and opening one are written by hand in `report-api.ts`.
+
+EHS incidents and observations (2026-12-25) add 21 paths under `/api/v1/ehs` (reports with their people and history, own reports, and the choices for the forms) and 21 schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `9d37563af3738205a2ceb10850df0faa4a191677c515ab3f63b52d38ad570b35`.
+
+EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `f5fa987d20e002a39b971aa496b4f387a7b12abdc9d05a20cd3b90f5228d9954`; taking it away restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`.
 
 The four parts of the ledger below (supplier rebates to budgets) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`; taking them away one by one, in that order, restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`. Deploy the backend and its `AddFinanceFundingRebatesBudgetsAndGroups` migration first.
 
@@ -536,7 +544,6 @@ validity fields on batch/reservation DTOs. They require the coordinated companio
 backend; no deployed fingerprint is approved by this source-only review. See
 [material retest extensions](material-retest-extensions.md).
 
-
 ## Migration-only integration review (2026-11-03)
 
 The local development integration excludes White Placebo and preserves the latest
@@ -626,7 +633,6 @@ changes together. The typed source contract digest is
 Removing only the two optional context parameters reproduces the preceding
 contract exactly. The local compatibility policy records this reviewed contract;
 this change does not deploy either application or change live role grants.
-
 
 Versioned costing (2026-11-21) adds seven paths under `/api/v1/costing/price-lists`, fifteen owned schemas, optional division filtering on the legacy price lookup, and optional saved price/packing provenance on allocation and invoice inputs/outputs. Only these changes were merged from the companion backend export. Removing these additions reproduces the reviewed `3592428f01ea4a0e0e1d39c7419ff46a1728e2f473a83cf3ac20c695824110fa` contract. The resulting contract is `7fb7cdc24ac0e27cd44afd20a18568c91d900620568b0104673f6511f279088e`. See [costing](costing.md) for workflow, permissions and migration ordering.
 
