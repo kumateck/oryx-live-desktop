@@ -16,15 +16,20 @@ export const optionsOf = (labels: Record<number, string>): SelectOption[] => Obj
 export const reportKinds = {
   [incident]: {
     kind: incident, one: "incident", many: "incidents", an: "an incident", title: "Incidents", root: "/ehs/incidents", description: "Everything that went wrong, from the first report to the root cause.",
-    keys: { report: "CanReportIncident", viewAll: "CanViewAllIncidents", viewTeam: "CanViewTeamIncidents", edit: "CanEditIncident" },
+    keys: { report: "CanReportIncident", viewAll: "CanViewAllIncidents", viewTeam: "CanViewTeamIncidents", edit: "CanEditIncident",
+      askToClose: "CanRequestIncidentClosure", close: "CanCloseIncident", reopen: "CanReopenIncident", cancel: "CanCancelIncident" },
   },
   [observation]: {
     kind: observation, one: "observation", many: "observations", an: "an observation", title: "Observations", root: "/ehs/observations", description: "What people noticed before anybody was hurt.",
-    keys: { report: "CanReportObservation", viewAll: "CanViewAllObservations", viewTeam: "CanViewTeamObservations", edit: "CanEditObservation" },
+    keys: { report: "CanReportObservation", viewAll: "CanViewAllObservations", viewTeam: "CanViewTeamObservations", edit: "CanEditObservation",
+      askToClose: "CanRequestObservationClosure", close: "CanCloseObservation", reopen: "CanReopenObservation", cancel: "CanCancelObservation" },
   },
 } as const;
 export type ReportKindInfo = (typeof reportKinds)[ReportKind];
 export const canView = (info: ReportKindInfo) => ({ kind: "some", permissions: [info.keys.viewAll, info.keys.viewTeam] }) as const;
+/** The overview counts both kinds, so any of their view keys opens it. The server counts only what this person may see. */
+export const canSeeOverview = { kind: "some", permissions: Object.values(reportKinds).flatMap((info) => [info.keys.viewAll, info.keys.viewTeam]) } as const;
+export const overviewPath = "/ehs/overview";
 export const injuryKeys = { view: "CanViewInjuryDetails", edit: "CanEditInjuryDetails" } as const;
 export const fileKeys = { add: "CanAddEhsFile", remove: "CanRemoveEhsFile" } as const;
 
