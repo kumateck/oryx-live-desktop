@@ -66,7 +66,7 @@ function OneInspection({ inspection }: { inspection: Inspection }) {
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{number}</span><InspectionStatusBadge status={inspection.status} />{inspection.overdue ? <Badge variant="destructive">Overdue</Badge> : null}
       {working ? <p className="text-muted-foreground">{inspection.inspector ?? "The inspector"} still answers the questions.</p> : null}</div>
     {inspection.returnReason ? <p className="whitespace-pre-wrap break-words text-sm">Returned: {inspection.returnReason}</p> : null}
-    <ClosingState report={inspection} waiting={inspection.status === inspectionAwaitingClosure} cancelled={inspection.status === inspectionCancelled} />
+    <ClosingState report={inspection} waiting={inspection.status === inspectionAwaitingClosure} cancelled={inspection.status === inspectionCancelled} back="Back with the EHS team" />
     <Tabs label={`Parts of ${number}`} tabs={tabs} active={tab} onSelect={setTab}>
       {tab === "answers" ? <InspectionAnswers questions={inspection.questions} onFinding={record.open && has(findingKeys.add) ? setQuestionId : undefined} /> : tab === "details" ? <Details inspection={inspection} /> : tab === "findings" ? <RecordFindings record={record} /> : tab === "actions" ? <RecordActions record={record} />
         : tab === "files" ? <ReportFiles owner="Inspection" recordId={id} askInjury={false} files={inspection.files} open={working && has(inspectionKeys.edit)} /> : <History id={id} />}

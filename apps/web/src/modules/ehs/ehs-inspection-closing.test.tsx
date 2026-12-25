@@ -82,7 +82,7 @@ it("offers no step without its own key or out of turn", async () => {
     cleanup();
   }
   open([], { ...submitted, statusReason: "Add a photo" });
-  expect(await screen.findByText("Add a photo")).toBeTruthy();
+  expect(await screen.findByText("Add a photo")).toBeTruthy(); expect(screen.getByText("Back with the EHS team:")).toBeTruthy();
 });
 
 it("counts inspections in the overview, without the table for somebody who sees only those", async () => {

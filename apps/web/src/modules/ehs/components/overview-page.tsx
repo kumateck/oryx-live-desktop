@@ -10,7 +10,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
-import { formatDateTime } from "@/shared/format/dates";
+import { formatDate } from "@/shared/format/dates";
 import { useOverviewQuery, useOverviewRecordsQuery } from "../api/closing-api";
 import { reportAudit } from "../api/report-api";
 import { recordPath } from "../lib/actions";
@@ -26,14 +26,13 @@ const openStatuses = optionsOf({ [reported]: statusLabels[reported], [inProgress
 
 const column = dataTableColumns<OverviewLine>();
 const columns = column.columns([
-  column.accessor("number", { header: "Number", size: 140, cell: ({ row }) => <span className="font-medium">{row.original.number}</span> }),
+  column.accessor("number", { header: "Number", size: 130, cell: ({ row }) => <span className="font-medium">{row.original.number}</span> }),
   // Whether somebody was hurt is not in the overview.
   column.accessor("title", { header: "What happened", cell: ({ row }) => <span className="flex min-w-0 flex-wrap items-center gap-1.5"><span className="break-words">{row.original.title}</span><ReportWarnings somebodyHurt={false} stillDangerous={row.original.stillDangerous} /></span> }),
-  column.accessor("status", { header: "Status", size: 160, cell: ({ row }) => <ReportStatusBadge status={row.original.status} /> }),
-  column.accessor("openActions", { header: "Open actions", size: 150, cell: ({ row }) => <span className="flex flex-wrap items-center gap-1.5">{row.original.openActions}{row.original.overdueActions ? <Badge variant="destructive">{row.original.overdueActions} overdue</Badge> : null}</span> }),
-  column.accessor("closedActions", { header: "Closed actions", size: 120 }),
-  column.accessor("happenedAt", { header: "Happened", size: 170, cell: ({ row }) => formatDateTime(row.original.happenedAt) ?? "–" }),
-  column.accessor((row) => row.site ?? "", { id: "site", header: "Site", size: 130, cell: ({ row }) => row.original.site ?? "–" }),
+  column.accessor("status", { header: "Status", size: 155, cell: ({ row }) => <ReportStatusBadge status={row.original.status} /> }),
+  column.accessor("openActions", { header: "Actions", size: 150, cell: ({ row }) => <span className="flex flex-wrap items-center gap-1.5">{row.original.openActions} open · {row.original.closedActions} closed{row.original.overdueActions ? <Badge variant="destructive">{row.original.overdueActions} overdue</Badge> : null}</span> }),
+  column.accessor("happenedAt", { header: "Happened", size: 120, cell: ({ row }) => formatDate(row.original.happenedAt) ?? "–" }),
+  column.accessor((row) => row.site ?? "", { id: "site", header: "Site", size: 110, cell: ({ row }) => row.original.site ?? "–" }),
 ]);
 
 function Numbers() {
