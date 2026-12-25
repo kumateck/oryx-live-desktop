@@ -8,6 +8,8 @@ import { reportAudit, useEhsOptionsQuery, useEhsPeopleQuery } from "../api/repor
 import { choice, optionsSchema, peopleSchema, type Choice, type TypeChoice } from "../schemas/report-schema";
 
 export const optionOf = (item: Choice): SelectOption => ({ value: item.id, label: item.name });
+/** What can be chosen now, and before it what the record has that can no longer be chosen. */
+export const withKept = (options: readonly SelectOption[], kept: readonly SelectOption[]) => [...kept.filter((item) => !options.some((option) => option.value === item.value)), ...options];
 /** What can be chosen now: the choices that are on, and those the record already has. */
 export function openChoices(choices: readonly TypeChoice[], chosen: readonly Choice[] = []): SelectOption[] {
   return choices.filter((offered) => offered.active || chosen.some((item) => item.id === offered.id)).map(optionOf);
