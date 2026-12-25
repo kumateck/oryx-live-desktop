@@ -3623,7 +3623,8 @@ export const navigationCatalog = [
           "CanViewAttendanceHoursReport",
           "CanViewAttendanceTrendReport",
           "CanViewFinishedGoodsTransferByDepartmentReport",
-          "CanViewCustomerInvoicesReport"
+          "CanViewCustomerInvoicesReport",
+          "CanViewExpiryRiskReport"
         ]
       }
     ]

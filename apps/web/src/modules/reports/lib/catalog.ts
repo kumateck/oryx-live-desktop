@@ -54,5 +54,6 @@ export const reportCatalog = [
   { key: K.ProductSpecification, title: "Product specification", group: "quality", fields: [], description: "Choose a product specification to preview and print it." },
   { key: K.RawMaterialSpecification, title: "Raw material specification", group: "quality", fields: [], description: "Choose a raw material specification to preview and print it." },
   { key: K.PackagingMaterialSpecification, title: "Packaging material specification", group: "quality", fields: [], description: "Choose a packaging material specification to preview and print it." },
+  { key: K.ExpiryRisk, title: "Expiry risk", group: "warehouse", fields: [], description: "Stock that expired or expires in the next 3, 6 or 12 months, what it cost, and how much will probably be left at the present rate of use." },
 ] as const satisfies readonly ReportDefinition[];
 export function reportDefinition(key: K): ReportDefinition { const definition = reportCatalog.find((item) => item.key === key); if (!definition) throw new Error("Report not found"); return definition; }
