@@ -5,9 +5,14 @@ import {
 } from "@/components/ui/breadcrumb";
 import { navigationCatalog } from "../../modules/navigation/catalog.generated";
 import { navigationTrail } from "../../modules/navigation/navigation-model";
+import { withSections } from "../../modules/navigation/sections";
+import { withProductRecalls } from "../../modules/product-recalls/navigation";
 import { Skeleton } from "../skeleton/skeleton";
 import { mergeBreadcrumbTrail, type PageCrumb } from "./breadcrumb-trail";
 export type { PageCrumb } from "./breadcrumb-trail";
+
+/** The sidebar as every user would see it, so the trail names the same sections. */
+const sidebar = withSections(withProductRecalls(navigationCatalog));
 
 /**
  * Trail for a nested page. The start (group, heading, list page) comes from the sidebar entry the
@@ -16,7 +21,7 @@ export type { PageCrumb } from "./breadcrumb-trail";
  */
 export function PageBreadcrumbs({ items }: { items: readonly PageCrumb[] }) {
   const { pathname, search } = useLocation();
-  const base: PageCrumb[] = navigationTrail(navigationCatalog, pathname, search)
+  const base: PageCrumb[] = navigationTrail(sidebar, pathname, search)
     .map((crumb) => crumb.path ? { label: crumb.label, to: crumb.path } : { label: crumb.label });
   const crumbs = mergeBreadcrumbTrail(base, items);
   let trailKey = "";
