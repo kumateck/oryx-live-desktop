@@ -236,6 +236,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.staff-provisions", label: "Leave and End of Service", path: "/finance-ledger/staff-provisions", permissions: ["CanViewFinanceStaffProvisions"] },
   { id: "finance-ledger.labour-cost", label: "Labour Cost", path: "/finance-ledger/labour-cost", permissions: ["CanViewFinanceLabourCost"] },
   { id: "finance-ledger.group-dealings", label: "Group Dealings", path: "/finance-ledger/group-dealings", permissions: ["CanViewFinanceGroupDealings"] },
+  { id: "finance-ledger.group-goods", label: "Goods From the Group", path: "/finance-ledger/group-goods", permissions: ["CanViewFinanceGroupGoods"] },
   { id: "finance-ledger.groups", label: "Group Companies", path: "/finance-ledger/groups", permissions: ["CanViewFinanceGroups"] },
   { id: "finance-ledger.group-statements", label: "Combined Statements", path: "/finance-ledger/group-statements", permissions: ["CanViewFinanceGroupStatements"] },
   { id: "finance-ledger.group-balances", label: "Group Balances", path: "/finance-ledger/group-balances", permissions: ["CanViewFinanceGroupBalances"] },

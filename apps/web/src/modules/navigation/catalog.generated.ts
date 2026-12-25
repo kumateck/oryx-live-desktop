@@ -832,6 +832,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.group-goods",
+        "label": "Goods From the Group",
+        "path": "/finance-ledger/group-goods",
+        "permissions": [
+          "CanViewFinanceGroupGoods"
+        ]
+      },
+      {
         "id": "finance-ledger.groups",
         "label": "Group Companies",
         "path": "/finance-ledger/groups",

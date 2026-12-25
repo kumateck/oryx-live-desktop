@@ -87,7 +87,7 @@ export const ledgerKeys = {
   addGroupCompany: "CanAddFinanceGroupCompany", deletePracticeGroup: "CanDeleteFinancePracticeGroup", createOwnership: "CanCreateFinanceGroupOwnership", approveOwnership: "CanApproveFinanceGroupOwnership",
   rejectOwnership: "CanRejectFinanceGroupOwnership", viewGroupRates: "CanViewFinanceGroupRates", createGroupRate: "CanCreateFinanceGroupRate", approveGroupRate: "CanApproveFinanceGroupRate",
   rejectGroupRate: "CanRejectFinanceGroupRate", decideInflation: "CanDecideFinanceGroupInflation", viewGroupAccounts: "CanViewFinanceGroupAccounts", createGroupAccount: "CanCreateFinanceGroupAccount",
-  editGroupAccount: "CanEditFinanceGroupAccount", matchGroupAccounts: "CanEditFinanceGroupAccountMatches", viewDealings: "CanViewFinanceGroupDealings", createDealing: "CanCreateFinanceGroupDealing",
+  editGroupAccount: "CanEditFinanceGroupAccount", matchGroupAccounts: "CanEditFinanceGroupAccountMatches", viewGroupGoods: "CanViewFinanceGroupGoods", linkGroupGoods: "CanLinkFinanceGroupGoods", undoGroupGoodsLink: "CanUndoFinanceGroupGoodsLink", viewDealings: "CanViewFinanceGroupDealings", createDealing: "CanCreateFinanceGroupDealing",
   approveDealing: "CanApproveFinanceGroupDealing", acceptDealing: "CanAcceptFinanceGroupDealing", disputeDealing: "CanDisputeFinanceGroupDealing", withdrawDealing: "CanWithdrawFinanceGroupDealing",
   askCancellation: "CanRequestFinanceGroupDealingCancellation", answerCancellation: "CanAcceptFinanceGroupDealingCancellation", viewGroupBalances: "CanViewFinanceGroupBalances", viewGroupEntries: "CanViewFinanceGroupEntries",
   createGroupEntry: "CanCreateFinanceGroupEntry", approveGroupEntry: "CanApproveFinanceGroupEntry", rejectGroupEntry: "CanRejectFinanceGroupEntry", viewGroupStatements: "CanViewFinanceGroupStatements",
@@ -124,7 +124,7 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   leaseReport: audit("Ledger Lease Reports"),
   payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost"),
   costCentres: audit("Ledger Cost Centres"), budgets: audit("Ledger Budgets"),
-  groups: audit("Ledger Groups"), groupRates: audit("Ledger Group Rates"), groupAccounts: audit("Ledger Group Accounts"), dealings: audit("Ledger Group Dealings"), groupEntries: audit("Ledger Group Entries"), groupStatements: audit("Ledger Group Statements"),
+  groups: audit("Ledger Groups"), groupRates: audit("Ledger Group Rates"), groupAccounts: audit("Ledger Group Accounts"), dealings: audit("Ledger Group Dealings"), groupGoods: audit("Ledger Group Goods"), groupEntries: audit("Ledger Group Entries"), groupStatements: audit("Ledger Group Statements"),
   facilities: audit("Ledger Bank Facilities"), loans: audit("Ledger Loans"), credits: audit("Ledger Trade Credit"), guarantees: audit("Ledger Guarantees"), fundingPayments: audit("Ledger Funding Payments"), fundingControl: audit("Ledger Funding Control"),
   credit: audit("Ledger Credit Limits"), collections: audit("Ledger Collections"), disputes: audit("Ledger Disputes"), losses: audit("Ledger Customer Losses"),
   rebates: audit("Ledger Supplier Rebates"), trace: audit("Ledger Trace"),
@@ -138,7 +138,7 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "credit-limits" | "credit-rule" | "collections" | "customer-statements" | "disputes" | "credit-losses" | "write-offs"
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
   | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit"
-  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules" | "group-dealings" | "group-dealings/new"
+  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules" | "group-dealings" | "group-dealings/new" | "group-goods"
   | "loans" | "trade-credits" | "guarantees" | "facilities" | "funding-payments" | "funding-due" | "funding-proof" | "covenants" | "funding-settings" | "rebates" | "daily-work";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
