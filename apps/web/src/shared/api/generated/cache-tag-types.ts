@@ -278,6 +278,7 @@ export const generatedTagTypes = [
   "production-schedule/packaging",
   "production-schedule/packing-deviation",
   "production-schedule/production-status",
+  "production-schedule/raw-material-reconciliation",
   "production-schedule/return-after-production",
   "production-schedule/return-before-production",
   "production-schedule/stock-transfer",

@@ -28,7 +28,7 @@ interface Options {
 }
 function run(options: Options) {
   const current = options.current ?? { order: 3, status: 0, critical: true, mine: true };
-  const people = (current.actions ?? [8]).map((action) => ({ user: current.mine ? me : other, action,
+  const people = (current.actions ?? [99]).map((action) => ({ user: current.mine ? me : other, action,
     productAnalyticalRawData: options.ardStage === undefined ? null : { id: "ard-1", stage: options.ardStage } }));
   return { id: "a1", status: 1, startedAt: ago(200), currentStep: { id: "current" },
     productionScheduleProduct: { ...batch, cancelled: options.cancelled ?? false, reasonForCancellation: options.cancelled ? "Line down" : null },
