@@ -1,3 +1,5 @@
+import type { ResultDescription } from "@reduxjs/toolkit/query";
+import { addTags } from "@/shared/api/add-tags";
 import { ehsApi } from "@/shared/api/generated/ehs";
 import type { AttachedFile } from "@/shared/attachments/file-type";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -10,7 +12,10 @@ const headers = { Module: reportAudit.module, SubModule: reportAudit.subModule }
 // Every change also shows elsewhere: in the lists, the history and the reporter's own page. So they share one tag. A refused change
 // refreshes too, because the usual reason is that somebody else changed the record first.
 const all = [{ type: "ehs/incident" as const, id: "LIST" }];
-export const read = { providesTags: all }, change = { invalidatesTags: all };
+type Tag = (typeof all)[number]["type"];
+/** Both add the shared tag to the generated ones. */
+export function read<T extends string, R, A, E, M>(definition: { providesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.providesTags = addTags(definition.providesTags, all); }
+export function change<T extends string, R, A, E, M>(definition: { invalidatesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.invalidatesTags = addTags(definition.invalidatesTags, all); }
 const reports = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsIncidents: read, getApiV1EhsIncidentsById: read, getApiV1EhsIncidentsByIdHistory: read, getApiV1EhsObservations: read, getApiV1EhsObservationsById: read, getApiV1EhsObservationsByIdHistory: read,
   getApiV1EhsMyWorkReports: read, getApiV1EhsMyWorkReportsById: read,
@@ -20,8 +25,6 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
   postApiV1EhsObservations: change, putApiV1EhsObservationsById: change, putApiV1EhsObservationsByIdOwnReport: change, putApiV1EhsObservationsByIdStart: change, putApiV1EhsObservationsByIdMakeIncident: change,
   postApiV1EhsObservationsByIdPeople: change, putApiV1EhsObservationsByIdPeopleAndPersonId: change, deleteApiV1EhsObservationsByIdPeopleAndPersonId: change,
   deleteApiV1EhsFilesById: change,
-  // The lists behind these choices are changed on the set-up page.
-  getApiV1EhsOptions: { providesTags: [{ type: "ehs/list", id: "LIST" }] },
 } });
 
 /** What a file belongs to; the server checks who may add to it. */
@@ -30,7 +33,7 @@ export type FileOwner = "Report" | "Finding" | "Action";
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
   addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; file: File; showsInjury: boolean }>({
     query: ({ owner, recordId, commentId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/${owner}/${encodeURIComponent(recordId)}?showsInjury=${String(showsInjury)}${commentId ? `&commentId=${encodeURIComponent(commentId)}` : ""}`, method: "POST", body, headers }; },
-    ...change,
+    invalidatesTags: all,
   }),
   /** Resolves to an object URL; the caller revokes it once used. The file is private, so there is no address to share. */
   openEhsFile: build.mutation<string, { id: string }>({
