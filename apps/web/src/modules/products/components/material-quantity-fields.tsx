@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useController, type FieldPathByValue, type FieldValues, type UseFormReturn } from "react-hook-form";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,7 +21,8 @@ function QuantityInput<T extends FieldValues>({ form, field: definition, unit, e
   const { field, fieldState } = useController({ control: form.control, name: definition.name });
   const [text, setText] = useState(() => typeof field.value === "number" && Number.isFinite(field.value) ? String(convertUnit(field.value, unit.symbol, entryUnit) ?? "") : "");
   const lastValue = useRef<number>(typeof field.value === "number" ? field.value : Number.NaN);
-  useEffect(() => {
+  // The box follows a value set by the form before anyone can type in it.
+  useLayoutEffect(() => {
     if (Object.is(lastValue.current, field.value)) return;
     lastValue.current = typeof field.value === "number" ? field.value : Number.NaN;
     setText(typeof field.value === "number" && Number.isFinite(field.value) ? String(convertUnit(field.value, unit.symbol, entryUnit) ?? "") : "");

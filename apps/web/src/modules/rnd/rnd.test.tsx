@@ -108,7 +108,7 @@ it("ends a trial only with an outcome, a conclusion, a yield and a signature, an
   const sign = dialog.getByRole("button", { name: "Sign and end trial" });
   await user.click(sign);
   expect(await dialog.findByText("Choose the outcome")).toBeTruthy();
-  expect(dialog.getByText("Enter your password to sign")).toBeTruthy();
+  expect(await dialog.findByText("Enter your password to sign")).toBeTruthy();
   expect(sent).toEqual([]);
   const pick = async (label: RegExp, option: string) => { await user.click(dialog.getByRole("combobox", { name: label })); await user.click(await screen.findByRole("option", { name: option })); };
   await pick(/^Outcome/, "Met its objective");
