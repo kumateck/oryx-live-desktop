@@ -44,10 +44,14 @@ const laterSteps: Readonly<Record<number, { title: string; step: SetupStep | nul
   27: { title: "Tax returns", step: { do: "open", page: "tax-returns", label: "Open tax returns", keys: [k.viewCompanies, k.viewTaxReturns] } },
   28: { title: "Bank accounts", step: { do: "open", page: "bank-accounts", label: "Open bank accounts", keys: [k.viewCompanies, k.viewBankAccounts] } },
   29: { title: "Agreed with the bank", step: { do: "open", page: "reconciliation", label: "Open reconciliation", keys: [k.viewCompanies, k.viewBankAccounts, k.viewBank] } },
+  34: { title: "Interest of loans", step: { do: "open", page: "loans", label: "Open loans", keys: [k.viewCompanies, k.viewLoans] } },
+  35: { title: "Repayments and papers", step: { do: "open", page: "funding-due", label: "Open what is due", keys: [k.viewCompanies, k.viewFundingDue] } },
   36: { title: "Expenses", step: { do: "open", page: "expense-setup", label: "Open expense setup", keys: [k.viewCompanies, k.viewExpenseSetup] } },
   37: { title: "Advances to staff", step: { do: "open", page: "staff-advances", label: "Open advances", keys: [k.viewCompanies, k.viewAdvances] } },
   38: { title: "Payroll setup", step: { do: "open", page: "payroll-setup", label: "Open payroll setup", keys: [k.viewCompanies, k.viewPayrollSetup] } },
   30: { title: "Budget", step: { do: "open", page: "budgets", label: "Open budgets", keys: [k.viewCompanies, k.viewBudgets] } },
+  40: { title: "Group accounts", step: null },
+  41: { title: "Dealings with group companies", step: { do: "open", page: "group-dealings", label: "Open dealings", keys: [k.viewCompanies, k.viewDealings] } },
   39: { title: "Payroll debts", step: { do: "open", page: "payroll-debts", label: "Open payroll debts", keys: [k.viewCompanies, k.viewPayrollDebts] } },
 };
 export const setupStep = (check: SetupCheck) => steps[check.code] ?? laterSteps[check.code] ?? { title: "Other", step: null };

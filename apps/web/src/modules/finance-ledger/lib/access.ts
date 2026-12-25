@@ -100,3 +100,12 @@ export const groupEntriesAccess = groupPage(k.viewGroupEntries);
 /** An entry chooses among the group accounts. */
 export const newGroupEntryAccess = groupPage(k.viewGroupAccounts, k.viewGroupEntries, k.createGroupEntry);
 export const groupStatementsAccess = groupPage(k.viewGroupStatements);
+export const loansAccess = page(k.viewLoans);
+export const creditsAccess = page(k.viewCredits);
+export const guaranteesAccess = page(k.viewGuarantees);
+export const facilitiesAccess = page(k.viewFacilities);
+export const fundingPaymentsAccess = page(k.viewFundingPayments);
+export const fundingDueAccess = page(k.viewFundingDue);
+export const fundingProofAccess = page(k.viewFundingProof);
+export const covenantsAccess = page(k.viewCovenants);
+export const fundingSettingsAccess = page(k.viewFundingSettings);

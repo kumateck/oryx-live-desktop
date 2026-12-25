@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AccessRule } from "@/shared/auth/access";
-import { accountsAccess, entriesAccess, factsAccess, openItemsAccess, ratesAccess, statementsAccess, stockValueAccess } from "./access";
+import { accountsAccess, entriesAccess, factsAccess, fundingPaymentsAccess, fundingProofAccess, loansAccess, openItemsAccess, ratesAccess, statementsAccess, stockValueAccess } from "./access";
 import { chosen, ledgerPath, localDay } from "./ledger";
 
 // The numbers are the server's.
@@ -44,10 +44,11 @@ export function shownMonth(years: readonly CloseYear[], asked: string | null): C
 export const canMoveProfit = (item: CloseYear, years: readonly CloseYear[]) => !item.moved && item.transfer?.status !== 0 && item.months.every((one) => one.status === monthStatus.closed) && years.some((other) => other.year === item.year + 1);
 export const closePath = (company: string, period: string) => `${ledgerPath("close", company)}&${new URLSearchParams({ period }).toString()}`;
 
-const taskPages: Readonly<Record<string, { path: "waiting" | "entries" | "rates" | "open-items" | "stock-value" | "statements" | "accounts"; label: string; access: AccessRule }>> = {
+const taskPages: Readonly<Record<string, { path: "waiting" | "entries" | "rates" | "open-items" | "stock-value" | "statements" | "accounts" | "loans" | "funding-payments" | "funding-proof"; label: string; access: AccessRule }>> = {
   waiting: { path: "waiting", label: "Open facts", access: factsAccess }, entries: { path: "entries", label: "Open entries", access: entriesAccess }, rates: { path: "rates", label: "Open rates", access: ratesAccess },
   "open-items": { path: "open-items", label: "Open items", access: openItemsAccess }, "stock-value": { path: "stock-value", label: "Open stock value", access: stockValueAccess },
   statements: { path: "statements", label: "Open statements", access: statementsAccess }, accounts: { path: "accounts", label: "Open accounts", access: accountsAccess },
+  loans: { path: "loans", label: "Open loans", access: loansAccess }, "funding-payments": { path: "funding-payments", label: "Open bank payments", access: fundingPaymentsAccess }, "funding-proof": { path: "funding-proof", label: "Open the comparison", access: fundingProofAccess },
 };
 /** Where a task is put right. A page this version does not know, or one that is no page, gives none. */
 export const taskPage = (item: CloseTask, company: string) => { const found = item.page ? taskPages[item.page] : undefined; return found ? { to: ledgerPath(found.path, company), label: found.label, access: found.access } : null; };

@@ -456,6 +456,78 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.loans",
+        "label": "Loans",
+        "path": "/finance-ledger/loans",
+        "permissions": [
+          "CanViewFinanceLoans"
+        ]
+      },
+      {
+        "id": "finance-ledger.trade-credits",
+        "label": "Trade Credit",
+        "path": "/finance-ledger/trade-credits",
+        "permissions": [
+          "CanViewFinanceTradeCredits"
+        ]
+      },
+      {
+        "id": "finance-ledger.guarantees",
+        "label": "Guarantees",
+        "path": "/finance-ledger/guarantees",
+        "permissions": [
+          "CanViewFinanceGuarantees"
+        ]
+      },
+      {
+        "id": "finance-ledger.facilities",
+        "label": "Bank Facilities",
+        "path": "/finance-ledger/facilities",
+        "permissions": [
+          "CanViewFinanceFacilities"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-payments",
+        "label": "Bank Payments to Approve",
+        "path": "/finance-ledger/funding-payments",
+        "permissions": [
+          "CanViewFinanceFundingPayments"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-due",
+        "label": "Due to Banks",
+        "path": "/finance-ledger/funding-due",
+        "permissions": [
+          "CanViewFinanceFundingDue"
+        ]
+      },
+      {
+        "id": "finance-ledger.covenants",
+        "label": "Promises to Banks",
+        "path": "/finance-ledger/covenants",
+        "permissions": [
+          "CanViewFinanceCovenants"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-proof",
+        "label": "Loans against the Ledger",
+        "path": "/finance-ledger/funding-proof",
+        "permissions": [
+          "CanViewFinanceFundingProof"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-settings",
+        "label": "Loan and Trade Credit Settings",
+        "path": "/finance-ledger/funding-settings",
+        "permissions": [
+          "CanViewFinanceFundingSettings"
+        ]
+      },
+      {
         "id": "finance-ledger.close",
         "label": "Month Close",
         "path": "/finance-ledger/close",

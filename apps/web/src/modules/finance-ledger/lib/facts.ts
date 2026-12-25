@@ -11,12 +11,14 @@ const laterTypes: Readonly<Record<number, string>> = {
   30: "Open balances at the closing rate", 50: "Tax charged", 60: "Payment to a supplier returned", 61: "Payment to a creditor returned", 62: "Payment from a customer returned",
   63: "Money sent to another bank account", 64: "Money received from another bank account", 65: "Bank charge", 66: "Interest received", 67: "Interest paid to a bank", 80: "Asset bought",
   81: "Asset taken on", 82: "Depreciation of a month", 83: "Asset value changed", 84: "Asset sold or scrapped", 85: "Lease started", 86: "Lease interest of a month", 87: "Lease payment",
-  88: "Lease changed or ended", 100: "Expense claim approved", 101: "Advance paid to staff", 102: "Advance money given back", 103: "Expense claim paid", 104: "Petty cash spent", 105: "Petty cash moved",
+  88: "Lease changed or ended",
+  90: "Loan drawn", 91: "Interest of a loan", 92: "Loan repaid", 93: "Fee of a bank", 94: "Deposit at a bank", 95: "Import papers paid", 96: "Import papers accepted", 98: "Loans split by due date", 99: "Guarantee called",
+  100: "Expense claim approved", 101: "Advance paid to staff", 102: "Advance money given back", 103: "Expense claim paid", 104: "Petty cash spent", 105: "Petty cash moved",
   106: "Petty cash counted", 107: "Service billed", 108: "Prepaid cost used", 109: "Project finished", 110: "Payroll approved", 111: "Payroll debt paid", 112: "Difference on a payroll debt",
   113: "Leave or end of service set", 120: "Goods sold to a group company", 121: "Goods bought from a group company", 122: "Claim on a group company", 123: "Debt to a group company",
   124: "Money received from a group company", 125: "Money paid to a group company", 126: "Set-off with a group company", 127: "Share in a company bought", 128: "Share in a company sold",
 };
-const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67, 80, 81, 82, 83, 84, 85, 86, 87, 88, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 120, 121, 122, 123, 124, 125, 126, 127, 128] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90, 91, 92, 93, 94, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 120, 121, 122, 123, 124, 125, 126, 127, 128] as const;
 export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
 export const factTypeLabel = (type: number) => factTypes[type] ?? laterTypes[type] ?? "Other";
 /** "rawStock" reads as "raw stock". */

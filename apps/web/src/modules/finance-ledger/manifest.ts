@@ -1,6 +1,6 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, advancesAccess, assetClassesAccess, assetReportsAccess, assetsAccess, bankAccountsAccess, bankDetailsAccess, batchProfitAccess, billsAccess, budgetsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, comparisonAccess, costCentresAccess, countsAccess, dealingsAccess, depreciationAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, groupAccountsAccess, groupBalancesAccess, groupEntriesAccess, groupRatesAccess, groupStatementsAccess, groupsAccess, incomeTaxAccess, labourCostAccess, leaseInterestAccess, leaseReportAccess, leaseRulesAccess, leasesAccess, movementsAccess, newAssetAccess, newBillAccess, newClaimAccess, newDealingAccess, newEntryAccess, newGroupEntryAccess, newIncomeTaxAccess, newLeaseAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentSettingsAccess, paymentsAccess, payrollAccess, payrollDebtsAccess, payrollSetupAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, provisionsAccess, ratesAccess, recallAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, takeOnAssetAccess, taxAccess, taxBookAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, traceAccess, transfersAccess } from "./lib/access";
-// The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
+import { accountsAccess, advancesAccess, assetClassesAccess, assetReportsAccess, assetsAccess, bankAccountsAccess, bankDetailsAccess, batchProfitAccess, billsAccess, budgetsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, comparisonAccess, costCentresAccess, countsAccess, covenantsAccess, creditsAccess, dealingsAccess, depreciationAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, facilitiesAccess, factsAccess, fundingDueAccess, fundingPaymentsAccess, fundingProofAccess, fundingSettingsAccess, groupAccountsAccess, groupBalancesAccess, groupEntriesAccess, groupRatesAccess, groupStatementsAccess, groupsAccess, guaranteesAccess, incomeTaxAccess, labourCostAccess, leaseInterestAccess, leaseReportAccess, leaseRulesAccess, leasesAccess, loansAccess, movementsAccess, newAssetAccess, newBillAccess, newClaimAccess, newDealingAccess, newEntryAccess, newGroupEntryAccess, newIncomeTaxAccess, newLeaseAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentSettingsAccess, paymentsAccess, payrollAccess, payrollDebtsAccess, payrollSetupAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, provisionsAccess, ratesAccess, recallAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, takeOnAssetAccess, taxAccess, taxBookAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, traceAccess, transfersAccess } from "./lib/access";
+// The books of each company: accounts, exchange rates, entries, open items, stock value, loans and trade credit and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
   access: companiesAccess, routes: [
@@ -26,6 +26,18 @@ export const manifest = {
     { pattern: "/finance-ledger/recall-value/:id", access: recallAccess },
     { pattern: "/finance-ledger/batch-profit", access: batchProfitAccess },
     { pattern: "/finance-ledger/production-rates", access: productionRatesAccess },
+    { pattern: "/finance-ledger/loans", access: loansAccess },
+    { pattern: "/finance-ledger/loans/:id", access: loansAccess },
+    { pattern: "/finance-ledger/trade-credits", access: creditsAccess },
+    { pattern: "/finance-ledger/trade-credits/:id", access: creditsAccess },
+    { pattern: "/finance-ledger/guarantees", access: guaranteesAccess },
+    { pattern: "/finance-ledger/guarantees/:id", access: guaranteesAccess },
+    { pattern: "/finance-ledger/facilities", access: facilitiesAccess },
+    { pattern: "/finance-ledger/funding-payments", access: fundingPaymentsAccess },
+    { pattern: "/finance-ledger/funding-due", access: fundingDueAccess },
+    { pattern: "/finance-ledger/funding-proof", access: fundingProofAccess },
+    { pattern: "/finance-ledger/covenants", access: covenantsAccess },
+    { pattern: "/finance-ledger/funding-settings", access: fundingSettingsAccess },
     { pattern: "/finance-ledger/close", access: closeAccess },
     { pattern: "/finance-ledger/settings", access: settingsAccess },
     { pattern: "/finance-ledger/tax", access: taxAccess },
