@@ -14,8 +14,8 @@ const headers = { Module: reportAudit.module, SubModule: reportAudit.subModule }
 const all = [{ type: "ehs/incident" as const, id: "LIST" }];
 type Tag = (typeof all)[number]["type"];
 /** Both add the shared tag to the generated ones. */
-function read<T extends string, R, A, E, M>(definition: { providesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.providesTags = addTags(definition.providesTags, all); }
-function change<T extends string, R, A, E, M>(definition: { invalidatesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.invalidatesTags = addTags(definition.invalidatesTags, all); }
+export function read<T extends string, R, A, E, M>(definition: { providesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.providesTags = addTags(definition.providesTags, all); }
+export function change<T extends string, R, A, E, M>(definition: { invalidatesTags?: ResultDescription<T | Tag, R, A, E, M> | undefined }) { definition.invalidatesTags = addTags(definition.invalidatesTags, all); }
 const reports = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsIncidents: read, getApiV1EhsIncidentsById: read, getApiV1EhsIncidentsByIdHistory: read, getApiV1EhsObservations: read, getApiV1EhsObservationsById: read, getApiV1EhsObservationsByIdHistory: read,
   getApiV1EhsMyWorkReports: read, getApiV1EhsMyWorkReportsById: read,
@@ -27,10 +27,12 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
   deleteApiV1EhsFilesById: change,
 } });
 
+/** What a file belongs to; the server checks who may add to it. */
+export type FileOwner = "Report" | "Inspection" | "Finding" | "Action";
 /** An upload is multipart and a file is a download, which the generated client cannot express. */
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
-  addEhsReportFile: build.mutation<unknown, { reportId: string; file: File; showsInjury: boolean }>({
-    query: ({ reportId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/Report/${encodeURIComponent(reportId)}?showsInjury=${String(showsInjury)}`, method: "POST", body, headers }; },
+  addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; questionId?: string | undefined; file: File; showsInjury: boolean }>({
+    query: ({ owner, recordId, commentId, questionId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/${owner}/${encodeURIComponent(recordId)}?showsInjury=${String(showsInjury)}${commentId ? `&commentId=${encodeURIComponent(commentId)}` : ""}${questionId ? `&questionId=${encodeURIComponent(questionId)}` : ""}`, method: "POST", body, headers }; },
     invalidatesTags: all,
   }),
   /** Resolves to an object URL; the caller revokes it once used. The file is private, so there is no address to share. */
@@ -42,7 +44,7 @@ const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
 
 export const {
   useGetApiV1EhsOptionsQuery: useEhsOptionsQuery, useGetApiV1EhsPeopleQuery: useEhsPeopleQuery, useGetApiV1EhsMyWorkReportsQuery: useOwnReportsQuery, useGetApiV1EhsMyWorkReportsByIdQuery: useOwnReportQuery,
-  usePutApiV1EhsObservationsByIdMakeIncidentMutation: useMakeIncidentMutation, useDeleteApiV1EhsFilesByIdMutation: useRemoveFileMutation, useAddEhsReportFileMutation: useAddFileMutation,
+  usePutApiV1EhsObservationsByIdMakeIncidentMutation: useMakeIncidentMutation, useDeleteApiV1EhsFilesByIdMutation: useRemoveFileMutation, useAddEhsRecordFileMutation: useAddFileMutation,
   usePostApiV1EhsIncidentsByIdInvolvedMutation: useAddInvolvedMutation, usePutApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useEditInvolvedMutation, useDeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useRemoveInvolvedMutation,
   usePostApiV1EhsIncidentsByIdWitnessesMutation: useAddWitnessMutation, usePutApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useEditWitnessMutation, useDeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useRemoveWitnessMutation,
   usePostApiV1EhsObservationsByIdPeopleMutation: useAddObservationPersonMutation, usePutApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useEditObservationPersonMutation, useDeleteApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useRemoveObservationPersonMutation,

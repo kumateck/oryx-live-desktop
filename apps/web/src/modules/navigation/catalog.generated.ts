@@ -656,6 +656,62 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.credit-limits",
+        "label": "Credit Limits",
+        "path": "/finance-ledger/credit-limits",
+        "permissions": [
+          "CanViewFinanceCredit"
+        ]
+      },
+      {
+        "id": "finance-ledger.credit-rule",
+        "label": "Credit Rule",
+        "path": "/finance-ledger/credit-rule",
+        "permissions": [
+          "CanViewFinanceCreditRule"
+        ]
+      },
+      {
+        "id": "finance-ledger.collections",
+        "label": "Collections",
+        "path": "/finance-ledger/collections",
+        "permissions": [
+          "CanViewFinanceCollections"
+        ]
+      },
+      {
+        "id": "finance-ledger.customer-statements",
+        "label": "Customer Statements",
+        "path": "/finance-ledger/customer-statements",
+        "permissions": [
+          "CanViewFinanceCustomerStatement"
+        ]
+      },
+      {
+        "id": "finance-ledger.disputes",
+        "label": "Disputes",
+        "path": "/finance-ledger/disputes",
+        "permissions": [
+          "CanViewFinanceDisputes"
+        ]
+      },
+      {
+        "id": "finance-ledger.credit-losses",
+        "label": "Expected Losses",
+        "path": "/finance-ledger/credit-losses",
+        "permissions": [
+          "CanViewFinanceExpectedLosses"
+        ]
+      },
+      {
+        "id": "finance-ledger.write-offs",
+        "label": "Write-offs",
+        "path": "/finance-ledger/write-offs",
+        "permissions": [
+          "CanViewFinanceWriteOffs"
+        ]
+      },
+      {
         "id": "finance-ledger.assets",
         "label": "Assets",
         "path": "/finance-ledger/assets",
@@ -829,6 +885,15 @@ export const navigationCatalog = [
         "path": "/finance-ledger/payroll-setup",
         "permissions": [
           "CanViewFinancePayrollMapping"
+        ]
+      },
+      {
+        "id": "finance-ledger.daily-work",
+        "label": "Daily Work",
+        "path": "/finance-ledger/daily-work",
+        "permissions": [
+          "CanViewFinanceDailyWork",
+          "CanViewFinanceBatchHours"
         ]
       },
       {
@@ -2979,6 +3044,19 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.overview",
+        "label": "EHS Overview",
+        "path": "/ehs/overview",
+        "permissions": [
+          "CanViewAllIncidents",
+          "CanViewTeamIncidents",
+          "CanViewAllObservations",
+          "CanViewTeamObservations",
+          "CanViewAllEhsInspections",
+          "CanViewTeamEhsInspections"
+        ]
+      },
+      {
         "id": "ehs.incidents",
         "label": "Incidents",
         "path": "/ehs/incidents",
@@ -2994,6 +3072,32 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewAllObservations",
           "CanViewTeamObservations"
+        ]
+      },
+      {
+        "id": "ehs.inspections",
+        "label": "Inspections",
+        "path": "/ehs/inspections",
+        "permissions": [
+          "CanViewAllEhsInspections",
+          "CanViewTeamEhsInspections"
+        ]
+      },
+      {
+        "id": "ehs.actions",
+        "label": "EHS Actions",
+        "path": "/ehs/actions",
+        "permissions": [
+          "CanViewAllEhsActions",
+          "CanViewTeamEhsActions"
+        ]
+      },
+      {
+        "id": "ehs.checklists",
+        "label": "Checklists",
+        "path": "/ehs/settings/checklists",
+        "permissions": [
+          "CanViewEhsChecklists"
         ]
       },
       {

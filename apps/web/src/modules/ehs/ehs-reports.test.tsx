@@ -20,7 +20,7 @@ HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 const site = { id: "site", name: "Main plant" }, on = (id: string, name: string, active = true) => ({ id, name, active });
-const options = { sites: [site], departments: [{ id: "dep", name: "Stores" }], incidentTypes: [on("fall", "Fall"), on("old", "Old type", false)], observationTypes: [on("wet", "Wet floor")], severities: [on("minor", "Minor")], injuryTypes: [on("cut", "Cut")] };
+const options = { sites: [site], departments: [{ id: "dep", name: "Stores" }], incidentTypes: [on("fall", "Fall"), on("old", "Old type", false)], observationTypes: [on("wet", "Wet floor")], severities: [on("minor", "Minor")], injuryTypes: [on("cut", "Cut")], findingTypes: [], causeTypes: [], effectTypes: [] };
 const line = { id: "one", kind: 0, number: "INC-2026-0001", title: "Slipped on the stairs", happenedAt: "2026-12-01T10:00:00Z", reportedAt: "2026-12-01T11:00:00Z", reportedBy: "Ada Mensah", site: "Main plant", types: ["Fall"], severity: "Minor", somebodyHurt: true, stillDangerous: false, status: 1 };
 const own = { id: "one", kind: 0, number: "INC-2026-0001", title: "Slipped on the stairs", details: "The stairs were wet.", happenedAt: "2026-12-01T10:00:00Z", site, exactPlace: null, reportedAt: "2026-12-01T11:00:00Z", reportedForId: null, reportedFor: null, somebodyHurt: false, stillDangerous: false, status: 0, version: 3, files: [] };
 const report = { ...own, status: 1, department: null, reportedBy: "Ada Mensah", types: [{ id: "fall", name: "Fall" }], severity: null, workRelated: 0, rootCause: null, notes: null, involvedCount: 2, injuryDetailsHidden: true,
@@ -52,7 +52,7 @@ const say = async (question: string, reply: string) => { await userEvent.click(w
 
 it("shows a person's own reports and offers only what they may report", async () => {
   const calls = settingsBackend(["CanViewOwnEhsWork", "CanReportObservation"], answer());
-  mount("/ehs", "/ehs", <MyWork />);
+  mount("/ehs?tab=reports", "/ehs", <MyWork />);
   expect(await screen.findByText("Slipped on the stairs")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Report an observation" }).getAttribute("href")).toBe("/ehs/observations/new");
   expect(screen.queryByRole("link", { name: "Report an incident" })).toBeNull();
