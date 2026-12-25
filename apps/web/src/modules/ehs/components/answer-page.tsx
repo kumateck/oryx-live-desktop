@@ -68,7 +68,7 @@ function Answering({ inspection }: { inspection: Inspection }) {
   }, () => setMessage("Some answers are too long or not complete. Look at the questions marked in red."))();
   const problems = questions.filter((question, place) => problemOf(question, sentAnswer(question, answers[place])) !== null).length;
   const answered = questions.filter((question, place) => { const one = sentAnswer(question, answers[place]); return isFiled(question.type) ? question.files.length > 0 : one.answer !== null || one.choices.length > 0; }).length;
-  const ask = () => { setTried(true); setMessage(problems ? `${problems === 1 ? "One question still needs" : `${problems} questions still need`} your attention.` : ""); setOutdated(false); if (!problems) void form.trigger().then((good) => { if (good) setConfirming(true); }); };
+  const ask = () => { setTried(true); setMessage(""); setOutdated(false); if (!problems) void form.trigger().then((good) => { if (good) setConfirming(true); }); };
   return <article className="min-w-0 max-w-3xl space-y-4">
     <Heading inspection={inspection} />
     <fieldset disabled={busy || !permission.allowed} className="space-y-4">{bySection(questions).map((part) => <section key={part.questions[0]?.place ?? 0} className="ui-card border bg-card">
@@ -76,7 +76,7 @@ function Answering({ inspection }: { inspection: Inspection }) {
       <ol className="divide-y">{part.questions.map(({ question, place }) => <AnswerQuestion key={question.id} form={form} inspectionId={inspection.id} question={question} place={place} tried={tried} />)}</ol></section>)}</fieldset>
     <ReportFiles owner="Inspection" recordId={inspection.id} askInjury={false} files={inspection.files} open title="Other files" />
     <div className="sticky bottom-0 space-y-2 border-t bg-background py-3">
-      {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : null}
+      {message ? <p role="alert" className="text-sm text-destructive">{message}</p> : tried && problems ? <p role="alert" className="text-sm text-destructive">{problems === 1 ? "One question still needs" : `${problems} questions still need`} your attention.</p> : null}
       {outdated ? <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={() => { form.reset(answersOf(inspection)); setMessage(""); setOutdated(false); }}>Show the current answers</Button>
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void keep(inspection.version)}>Save mine over them</Button></div> : null}
       <div className="flex flex-wrap items-center gap-2"><Button type="button" variant="outline" disabled={busy || !isDirty || !permission.allowed} onClick={() => void keep()}>{busy ? <><Spinner />Saving…</> : <><Save />Save answers</>}</Button>

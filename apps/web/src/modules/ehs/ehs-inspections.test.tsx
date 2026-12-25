@@ -68,7 +68,9 @@ it("does not submit while a required answer or the reason for not compliant is m
   expect(await screen.findByText("Say in the comment what is not compliant")).toBeTruthy();
   await press("Submit");
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("One question still needs your attention.")).toBeTruthy();
   await fill(/^What is not compliant/, "Boxes in front of it");
+  await waitFor(() => expect(screen.queryByText(/your attention/)).toBeNull());
   await press("Submit");
   await pressInDialog("Submit");
   expect(await written(calls)).toEqual({ to: "PUT /my-work/inspections/one/submit", body: { answers: [{ questionId: "exit", answer: "NotCompliant", choices: [], comment: "Boxes in front of it" }], version: 4 } });
