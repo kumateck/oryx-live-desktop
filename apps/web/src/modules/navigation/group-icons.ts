@@ -1,5 +1,5 @@
 import {
-  BookOpen, Boxes, Calculator, ChartColumn, Handshake, ClipboardCheck, Factory, FlaskConical, Headset, LayoutDashboard, Microscope, PackageCheck,
+  BookOpen, Boxes, Calculator, ChartColumn, Handshake, ClipboardCheck, Factory, FlaskConical, HardHat, Headset, LayoutDashboard, Microscope, PackageCheck,
   Settings, ShieldCheck, ShoppingCart, Truck, Users, Wallet, Warehouse, type LucideIcon,
 } from "lucide-react";
 import type { NavigationGroupId } from "./catalog.generated";
@@ -22,6 +22,7 @@ export const groupIcons: Record<NavigationGroupId, LucideIcon> = {
   "fg-warehouse": PackageCheck,
   "inventory-and-stores": Boxes,
   "human-resource": Users,
+  ehs: HardHat,
   "it-support": Headset,
   "system-settings": Settings,
   reports: ChartColumn,
