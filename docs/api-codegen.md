@@ -1,3 +1,5 @@
+EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `ee3286ed25831198e94c9de2db26abd6633f249be383bfd58e26ad000badf456`; taking it away restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`.
+
 The seven parts of the ledger below (trace to settings) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`; taking them away one by one restores `7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202`. Deploy the backend and its `AddFinanceTaxBankAndOperations` migration before this site.
 
 Finance trace (2026-12-24) adds six paths under `/api/v1/finance-ledger` (where a trace starts, a trace, the batches and value of a recall, batch profit and its rows), all read-only, and 20 schemas.

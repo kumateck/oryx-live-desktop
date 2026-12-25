@@ -119,6 +119,16 @@ export const routes: RouteObject[] = [
           ] }
         ] }
       ] },
+      { path: "ehs", Component: Outlet, children: [
+        { path: "settings", Component: Outlet, children: [
+          { path: "lists", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/lists/page")).default }) }
+          ] },
+          { path: "rules", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/rules/page")).default }) }
+          ] }
+        ] }
+      ] },
       { path: "extrals", Component: Outlet, children: [
         { path: "available-stocks", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/extrals/available-stocks/page")).default }) },

@@ -2732,9 +2732,26 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** EHS set-up adds its own six paths and seven schemas and changes nothing else. */
+function beforeEhs() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
+  assert.equal(owned.length, 6); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
+  assert.equal(added.length, 7); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("EHS set-up adds only its own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeEhs()), "c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46");
+});
+
 /** Trace, recall value and batch profit add six paths and their schemas to the ledger. They only read. */
 function beforeFinanceTrace() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeEhs();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(trace|recall-value|batch-profit)(\/|$)/.test(name));
@@ -2746,7 +2763,7 @@ function beforeFinanceTrace() {
 }
 
 test("finance trace, recall value and batch profit add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeEhs()));
   assert.equal(contractDigest(beforeFinanceTrace()), "f7ccc06cb6627f48fbc11a36d64cca5eb8358a17054dc92b60e81c35a8888101");
 });
 
