@@ -120,7 +120,7 @@ it("keeps what was typed when the server refuses", async () => {
 
 it("shows the rule in plain words and asks for a new one", async () => {
   expect(ruleRows({ fromDate: "2026-01-01", action: 2, lateDays: 1, countDelivered: false, countOrders: true, needsLimit: true, disputedOutOfHolds: true, disputedOutOfReminders: false, reason: null }).map((row) => row.value)).toEqual(["Stop, until finance releases the customer", "1 day", "Open items, approved orders", "Is on hold", "Left out", "Asked for too"]);
-  const { writes } = open("credit-rule"); expect((await screen.findAllByText("Nothing")).length).toBeGreaterThan(0); await click("Change the rule"); await choose(/When goods leave/, /^Warn/); await fill(/On hold when an invoice/, "14"); await fill(/^Reason/, "Trial"); await pressIn("Send for approval");
+  const { writes } = open("credit-rule"); expect((await screen.findAllByText("Nothing")).length).toBeGreaterThan(0); await click("Change the rule"); await choose(/When goods leave/, /^Warn/); await fill(/^On hold after/, "14"); await fill(/^Reason/, "Trial"); await pressIn("Send for approval");
   await waitFor(() => expect(writes()[0]).toMatchObject({ path: "credit/rule", body: { action: 1, lateDays: 14, countDelivered: true, countOrders: true, needsLimit: false, disputedOutOfHolds: false, disputedOutOfReminders: true, reason: "Trial" } }));
 });
 

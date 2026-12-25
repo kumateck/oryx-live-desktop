@@ -58,6 +58,13 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Lease interest | `/finance-ledger/lease-interest` | `CanViewFinanceLeaseInterest` |
 | Lease report | `/finance-ledger/lease-report` | `CanViewFinanceLeaseReport` |
 | Lease rules | `/finance-ledger/lease-rules` | `CanViewFinanceLeaseRules` |
+| Credit limits | `/finance-ledger/credit-limits` | `CanViewFinanceCredit` |
+| Credit rule | `/finance-ledger/credit-rule` | `CanViewFinanceCreditRule` |
+| Collections | `/finance-ledger/collections` and `/:id` | `CanViewFinanceCollections` |
+| Customer statements | `/finance-ledger/customer-statements` | `CanViewFinanceCustomerStatement` and `CanViewFinanceParties` |
+| Disputes | `/finance-ledger/disputes` | `CanViewFinanceDisputes` |
+| Expected losses | `/finance-ledger/credit-losses` | `CanViewFinanceExpectedLosses` |
+| Write-offs | `/finance-ledger/write-offs` | `CanViewFinanceWriteOffs` |
 | Payroll entries | `/finance-ledger/payroll` and `/:id` | `CanViewFinancePayroll` |
 | Payroll debts | `/finance-ledger/payroll-debts` | `CanViewFinancePayrollDebts` |
 | Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
@@ -189,6 +196,20 @@ Payrolls stand in the books as totals. No answer of the server holds a name, a s
   figure may stand for changes only through a second person (`CanEditFinancePayrollPrivacy`, `CanApproveFinancePayrollPrivacy`, `CanRejectFinancePayrollPrivacy`) and keeps its history.
 - **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
 - **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
+
+## Credit, collections and customer losses
+
+The server works out every total, late day, hold and loss. The pages add nothing up. ORYX sends nothing to a customer: it prepares texts and statements, and a person prints, copies and sends them.
+
+- **Credit limits** (`?view=customers`, `limits`, `releases`, `deliveries`) shows what each customer owes in all against its limit, what that is made of and why it is on hold. A limit and a release are asked for by one person and decided by another; the asker is offered Approve on a release only when the server says the company allows it (`ownMayApprove`). A customer that finance has not met yet has no `partyId`, so it can only get a limit.
+- **Credit rule** says in plain words what counts, when a customer is on hold and what happens when goods leave (`ruleRows` in `lib/credit.ts`). The usual rule does nothing when goods leave.
+- **When a waybill is dispatched** the confirm dialog shows what finance says (`DeliveryCreditNotice`, exported in `public.ts`) to people with `CanViewFinanceDeliveryCredit`. It names no amount. Without the key, or when finance does not answer, it shows nothing and the dispatch goes on; only the server stops a delivery. There is no screen here for the older dispatch of a whole packing list, so there the server's answer is all a person sees.
+- **Collections** (`?view=customers`, `reminders`, `levels`) lists who to follow up. The page of one customer holds the notes, promises and reminders. Preparing a reminder shows the text first and says that nothing was sent; **Record as sent** is a step of its own.
+- **Customer statements** keeps the company, customer and days in the address. Print and Excel both ask the server's export address first (`CanExportFinanceCustomerStatement`), which keeps a record of who took it out.
+- **Disputes** are opened from an invoice under Open items, as write-offs are. The version a person saw goes with a change, so a change by someone else is refused.
+- **Expected losses** works a month end out before it is sent. When a day or an assessment changed after that, the first press works it out again and shows it; only the second sends what is on the screen.
+- **Write-offs** also holds what customers paid after all. An approved one waits for ORYX to post it, and the page looks again every three seconds until then.
+- The uses of an account (100 to 102), kinds of fact (140 to 142) and checks (44, 45) are looked up by number.
 
 ## Trace, recall value and batch profit
 

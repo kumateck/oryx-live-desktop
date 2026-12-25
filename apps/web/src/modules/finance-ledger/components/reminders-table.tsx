@@ -19,7 +19,7 @@ type Step = "print" | "sent" | "cancel";
 function ReminderPrint({ company, reminder, onClose }: { company: LedgerCompany; reminder: Reminder; onClose: () => void }) {
   return <PrintPreviewDialog title={reminder.levelName} note="Printing sends nothing. Send it yourself, then record that it was sent." onClose={onClose}>
     <header className="print-header"><div className="print-company"><div><strong>{company.legalName}</strong></div></div><div className="print-title"><p>{ledgerDate(reminder.date)}</p></div></header>
-    <h2>{reminder.subject}</h2><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{reminder.body}</p>
+    <h2 style={{ margin: "12pt 0", fontWeight: 700 }}>{reminder.subject}</h2><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{reminder.body}</p>
   </PrintPreviewDialog>;
 }
 

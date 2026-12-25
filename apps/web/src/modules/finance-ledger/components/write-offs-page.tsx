@@ -10,7 +10,7 @@ import { entriesAccess } from "../lib/access";
 import { recoverySchema, writeOffSchema, type Recovery, type WriteOff } from "../lib/credit";
 import { decision, entryPath, ledgerAudit, ledgerDate, ledgerKeys, type LedgerCompany } from "../lib/ledger";
 import { BookTabs } from "./book-tabs";
-import { AskedState, postedNow } from "./credit-form";
+import { AskedState, postedNow, sentence } from "./credit-form";
 import { LedgerFrame } from "./ledger-frame";
 import { RecoveryDialog } from "./loss-dialogs";
 import { PagedTable, rightCell, rightHead, twoLines } from "./paged-table";
@@ -32,7 +32,7 @@ function WriteOffs({ company }: { company: LedgerCompany }) {
   const base = { ...ledgerAudit.losses, companyId: company.id, id: acting?.row.id ?? "" };
   return <><PagedTable label="Write-offs" query={query} schema={writeOffSchema} table={table} columns={columns} unread="The write-offs could not be read." empty="Nothing is written off. Ask for it from an invoice under Open Items." />
     {acting?.step === "recover" ? <RecoveryDialog company={company} row={acting.row} onClose={() => setActing(null)} /> : null}
-    {acting && acting.step !== "recover" ? <RequestDecision title={`write off ${formatMoney(acting.row.amount, acting.row.currency.symbol)} of ${acting.row.document}`} detail={`${acting.row.customer} will not pay it: ${acting.row.reason}`} approving={acting.step === "approve"} approveKey={ledgerKeys.approveWriteOff} rejectKey={ledgerKeys.rejectWriteOff}
+    {acting && acting.step !== "recover" ? <RequestDecision title={`write off ${formatMoney(acting.row.amount, acting.row.currency.symbol)} of ${acting.row.document}`} detail={`${acting.row.customer} will not pay it: ${sentence(acting.row.reason)}`} approving={acting.step === "approve"} approveKey={ledgerKeys.approveWriteOff} rejectKey={ledgerKeys.rejectWriteOff}
       approve={() => approve(base)} reject={(reason) => reject({ ...base, domainEntitiesFinanceLedgerFinanceDecisionRequest: { reason } })} onClose={() => setActing(null)} /> : null}</>;
 }
 
@@ -47,7 +47,7 @@ function Recoveries({ company }: { company: LedgerCompany }) {
   ]), [company.id, me, navigate]);
   const base = { ...ledgerAudit.losses, companyId: company.id, id: deciding?.row.id ?? "" };
   return <><PagedTable label="Debts paid after all" query={query} schema={recoverySchema} table={table} columns={columns} unread="The recoveries could not be read." empty="No written-off debt came back" />
-    {deciding ? <RequestDecision title={`${formatMoney(deciding.row.amount, deciding.row.currency.symbol)} of ${deciding.row.document} came back`} detail={`${deciding.row.customer} owes it again, so its payment can be matched. ${deciding.row.reason}`} approving={deciding.step === "approve"} approveKey={ledgerKeys.approveRecovery} rejectKey={ledgerKeys.rejectRecovery}
+    {deciding ? <RequestDecision title={`${formatMoney(deciding.row.amount, deciding.row.currency.symbol)} of ${deciding.row.document} came back`} detail={`${deciding.row.customer} owes it again, so its payment can be matched. ${sentence(deciding.row.reason)}`} approving={deciding.step === "approve"} approveKey={ledgerKeys.approveRecovery} rejectKey={ledgerKeys.rejectRecovery}
       approve={() => approve(base)} reject={(reason) => reject({ ...base, domainEntitiesFinanceLedgerFinanceDecisionRequest: { reason } })} onClose={() => setDeciding(null)} /> : null}</>;
 }
 

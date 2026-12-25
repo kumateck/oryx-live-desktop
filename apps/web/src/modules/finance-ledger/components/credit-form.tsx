@@ -11,6 +11,9 @@ import { twoLines } from "./paged-table";
 
 export type Answer = { data?: unknown; error?: Parameters<typeof apiErrorMessage>[0] };
 /** Why the server refused, or null. */
+/** What a person typed, as a sentence that another one can follow. */
+export const sentence = (text: string) => /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
+
 export const refusal = (answer: Answer) => answer.error ? apiErrorMessage(answer.error) : null;
 
 /** One form of credit and collections. It checks the permission again, sends once, and keeps what was typed when the server refuses. */
