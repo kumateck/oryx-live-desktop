@@ -2732,9 +2732,26 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** EHS set-up adds its own six paths and seven schemas and changes nothing else. */
+function beforeEhs() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
+  assert.equal(owned.length, 6); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
+  assert.equal(added.length, 7); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("EHS set-up adds only its own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeEhs()), "5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd");
+});
+
 /** Supplier rebates add twenty paths and their schemas to the ledger, two uses of an account, four kinds of fact, one part of a cost and one readiness check. */
 function beforeFinanceRebates() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeEhs();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(rebates|rebate-accruals|rebate-claims|rebate-differences)(\/|$)/.test(name));

@@ -2967,6 +2967,28 @@ export const navigationCatalog = [
     ]
   },
   {
+    "id": "ehs",
+    "label": "EHS",
+    "items": [
+      {
+        "id": "ehs.lists",
+        "label": "EHS Lists",
+        "path": "/ehs/settings/lists",
+        "permissions": [
+          "CanViewEhsLists"
+        ]
+      },
+      {
+        "id": "ehs.rules",
+        "label": "EHS Rules",
+        "path": "/ehs/settings/rules",
+        "permissions": [
+          "CanViewEhsRules"
+        ]
+      }
+    ]
+  },
+  {
     "id": "it-support",
     "label": "IT Support",
     "items": [
