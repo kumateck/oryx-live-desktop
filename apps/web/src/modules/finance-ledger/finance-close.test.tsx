@@ -72,7 +72,7 @@ it("opens with its own key and never without it", () => {
 
 it("names the new uses and facts by the server's number", () => {
   expect([roleLabel(17), roleLabel(18), roleLabel(29), roleNumber("29")]).toEqual(["Exchange differences", "–", "Retained earnings", 29]);
-  expect([factTypeLabel(19), factTypeLabel(20), factTypeLabel(30), factTypeNumber("30")]).toEqual(["Lost or damaged stock", "Other", "Open balances at the closing rate", 30]);
+  expect([factTypeLabel(19), factTypeLabel(24), factTypeLabel(30), factTypeNumber("30")]).toEqual(["Lost or damaged stock", "Other", "Open balances at the closing rate", 30]);
 });
 
 it("chooses the month to close next, and links a task only to a page it knows", () => {
