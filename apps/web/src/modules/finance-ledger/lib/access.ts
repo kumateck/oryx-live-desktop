@@ -90,6 +90,7 @@ export const payrollSetupAccess = page(k.viewPayrollSetup);
 export const provisionsAccess = page(k.viewProvisions);
 export const labourCostAccess = page(k.viewLabourCost);
 export const dealingsAccess = page(k.viewDealings);
+export const groupGoodsAccess = page(k.viewGroupGoods);
 /** The form chooses among the other companies, the batches and the open dealings, which are read with the view key. */
 export const newDealingAccess = page(k.viewDealings, k.createDealing);
 // Pages of a group read the groups of the person, not the companies. Belonging to a group opens no company.
