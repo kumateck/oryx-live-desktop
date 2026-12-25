@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
-import { forgetSession } from "@/test/backend";
-import { mountSettings, settingsBackend } from "@/modules/settings-support/testing";
+import { ApiProvider } from "@/shared/api/api-provider";
+import { SessionProvider, useSession } from "@/shared/auth/session-provider";
+import { forgetSession, rememberSession } from "@/test/backend";
+import { settingsBackend } from "@/modules/settings-support/testing";
 import MyWork from "@/pages/(workspace)/ehs/page";
 import OwnReport from "@/pages/(workspace)/ehs/my-reports/[id]/page";
 import Incidents from "@/pages/(workspace)/ehs/incidents/page";
@@ -13,6 +15,9 @@ import Incident from "@/pages/(workspace)/ehs/incidents/[id]/page";
 import NewObservation from "@/pages/(workspace)/ehs/observations/new/page";
 import Observation from "@/pages/(workspace)/ehs/observations/[id]/page";
 
+// The test browser has no pointer capture, which the choice lists use.
+HTMLElement.prototype.hasPointerCapture = () => false;
+HTMLElement.prototype.scrollIntoView = () => {};
 afterEach(() => { cleanup(); forgetSession(); });
 const site = { id: "site", name: "Main plant" }, on = (id: string, name: string, active = true) => ({ id, name, active });
 const options = { sites: [site], departments: [{ id: "dep", name: "Stores" }], incidentTypes: [on("fall", "Fall"), on("old", "Old type", false)], observationTypes: [on("wet", "Wet floor")], severities: [on("minor", "Minor")], injuryTypes: [on("cut", "Cut")] };
@@ -32,7 +37,13 @@ const answer = (extra: Record<string, unknown> = {}) => (request: Request) => {
   if (path === "/incidents" || path === "/observations" || path === "/my-work/reports") return Response.json({ data: [line], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
   return request.method === "GET" ? new Response(null, { status: 404 }) : new Response(null, { status: 204 });
 };
-const mount = (path: string, pattern: string, element: React.ReactElement) => mountSettings(<Routes><Route path={pattern} element={element} /><Route path="*" element={<p>Somewhere else</p>} /></Routes>, path);
+/** The report form asks before it is left with unsaved changes, which needs the router the application uses. */
+function mount(path: string, pattern: string, element: React.ReactElement) {
+  rememberSession();
+  const router = createMemoryRouter([{ path: pattern, element }, { path: "*", element: <p>Somewhere else</p> }], { initialEntries: [path] });
+  return render(<SessionProvider><ApiProvider><Ready><RouterProvider router={router} /></Ready></ApiProvider></SessionProvider>);
+}
+function Ready({ children }: { children: React.ReactNode }) { return useSession().state.status === "authenticated" ? children : null; }
 const wrong = (code: string, description: string, status = 409) => Response.json({ errors: [{ code, description }] }, { status });
 const fill = async (label: RegExp, value: string) => { fireEvent.change(await screen.findByLabelText(label), { target: { value } }); };
 const choose = async (label: RegExp, option: string) => { await userEvent.click(await screen.findByRole("combobox", { name: label })); await userEvent.click(await screen.findByRole("option", { name: option })); };
@@ -51,7 +62,7 @@ it("asks for everything a report needs before it is sent", async () => {
   const calls = settingsBackend(["CanReportIncident", "CanViewOwnEhsWork"], answer());
   mount("/ehs/incidents/new", "/ehs/incidents/new", <NewIncident />);
   await userEvent.click(await screen.findByRole("button", { name: "Send report" }));
-  for (const text of ["Say in a few words what happened", "Describe what happened", "Choose the day", "Enter the time", "Choose the site", "Say whether anybody was hurt", "Say whether it is still dangerous"]) expect(await screen.findByText(text)).toBeTruthy();
+  for (const text of ["Say in a few words what happened", "Describe what happened", "Choose the day", "Enter the time", "Choose the site", "Say whether anybody was hurt", "Say whether it is still dangerous"]) expect(await screen.findByText(text, { selector: '[data-slot="field-error"]' })).toBeTruthy();
   expect(calls.some((call) => call.method !== "GET")).toBe(false);
   // Without the key to add files there is no place for them.
   expect(screen.queryByText("Photos and documents")).toBeNull();
