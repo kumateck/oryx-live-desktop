@@ -11,7 +11,7 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { FormPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { ehsAudit, useEhsRulesQuery, useSaveEhsRulesMutation } from "../api/ehs-api";
 import { ehsPermissions } from "../lib/ehs";
-import { rulesSchema, type RulesValues } from "../schemas/ehs-schema";
+import { rulesSchema, savedRulesSchema, type RulesValues } from "../schemas/ehs-schema";
 import { EhsHeader } from "./ehs-header";
 
 const fields: readonly WizardField<RulesValues>[] = [
@@ -23,15 +23,16 @@ const fields: readonly WizardField<RulesValues>[] = [
   { type: InputTypes.NUMBER, name: "remindCheckDaysBefore", label: "Days before the next check of a regulation to send a reminder", required: true, min: 0, max: 365, step: 1, description: "0 sends it on the day of the check." },
   { type: InputTypes.SWITCH, name: "tellManagerWhenOverdue", label: "Also tell the person's manager when work is overdue", description: "Uses the reporting manager in the person's employee record." },
   { type: InputTypes.SWITCH, name: "auditorsNotResponsible", label: "Auditors cannot be responsible for actions of their own audit", description: "Applies to the lead auditor and the team." },
+  { type: InputTypes.RADIO, name: "injuryRateHours", label: "Injury rates are given for", required: true, options: [{ value: "1000000", label: "1,000,000 hours worked (ILO)" }, { value: "200000", label: "200,000 hours worked (OSHA)" }], description: "Used by the KPI reports. Changing it also changes earlier periods, so rates stay comparable." },
 ];
-const start: RulesValues = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, warnLicenceDaysBefore: 90, remindCheckDaysBefore: 14, tellManagerWhenOverdue: true, auditorsNotResponsible: true, version: 0 };
+const start: RulesValues = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, warnLicenceDaysBefore: 90, remindCheckDaysBefore: 14, tellManagerWhenOverdue: true, auditorsNotResponsible: true, injuryRateHours: "1000000", version: 0 };
 const header = <EhsHeader title="EHS rules" description="How actions are checked, who may do them and when people are reminded." />;
 
 export function EhsRulesPage() {
   const query = useEhsRulesQuery(ehsAudit);
   const [save, saving] = useSaveEhsRulesMutation();
   const editing = usePermissionAction(ehsPermissions.editRules);
-  const saved = useMemo(() => { const parsed = rulesSchema.safeParse(query.data); return parsed.success ? parsed.data : null; }, [query.data]);
+  const saved = useMemo(() => { const parsed = savedRulesSchema.safeParse(query.data); return parsed.success ? parsed.data : null; }, [query.data]);
   const form = useForm<RulesValues>({ resolver: zodResolver(rulesSchema), defaultValues: start });
   const [message, setMessage] = useState("");
   const [outdated, setOutdated] = useState(false);
@@ -46,14 +47,14 @@ export function EhsRulesPage() {
     const denied = editing.check();
     setMessage(denied ?? "");
     if (denied) return;
-    const result = await save({ ...ehsAudit, domainEntitiesEhsEhsRulesDto: values });
+    const result = await save({ ...ehsAudit, domainEntitiesEhsEhsRulesDto: { ...values, injuryRateHours: Number(values.injuryRateHours) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); setOutdated(apiErrorCode(result.error) === "Ehs.Changed"); return; }
-    const parsed = rulesSchema.safeParse(result.data);
+    const parsed = savedRulesSchema.safeParse(result.data);
     form.reset(parsed.success ? parsed.data : values);
     toast.success("EHS rules saved");
   });
   const reload = async () => {
-    const parsed = rulesSchema.safeParse((await query.refetch()).data);
+    const parsed = savedRulesSchema.safeParse((await query.refetch()).data);
     if (!parsed.success) return;
     form.reset(parsed.data); setMessage(""); setOutdated(false);
   };

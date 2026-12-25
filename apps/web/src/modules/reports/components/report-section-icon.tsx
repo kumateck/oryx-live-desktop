@@ -1,12 +1,13 @@
-import { Boxes, ClipboardList, Factory, FileCheck2, PackageCheck, ShoppingCart, Store, Users, type LucideIcon } from "lucide-react";
+import { Boxes, ClipboardList, Factory, FileCheck2, Gauge, PackageCheck, ShoppingCart, Store, Users, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 import type { ReportSectionId } from "../lib/report-directory";
 
 const icons: Record<ReportSectionId, LucideIcon> = {
-  suppliers: Factory, purchasing: ShoppingCart, materials: Boxes, production: ClipboardList, products: PackageCheck, specifications: FileCheck2, stores: Store, people: Users,
+  kpis: Gauge, suppliers: Factory, purchasing: ShoppingCart, materials: Boxes, production: ClipboardList, products: PackageCheck, specifications: FileCheck2, stores: Store, people: Users,
 };
 /** Each group keeps one quiet tint so the hub can be scanned by colour as well as by name. */
 const tints: Record<ReportSectionId, string> = {
+  kpis: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
   suppliers: "bg-teal-500/10 text-teal-700 dark:text-teal-300",
   purchasing: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
   materials: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
