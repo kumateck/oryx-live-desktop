@@ -40,6 +40,7 @@ export const approvalDocuments: readonly SelectOption[] = [
 /** What removing a document's workflow means for new ones. */
 export const withoutWorkflow = (type: string) => type === "PackingDeviation"
   ? "Packing deviations still require a decision by an authorized QA reviewer."
+  : type === "EhsIncidentClosure" || type === "EhsObservationClosure" ? "Without one, anybody who may see and close the record decides, except the person who asked. The system never closes one."
   : isTestResult(type) ? "Test results need an approver: these will use the shared Test results workflow, and cannot be submitted without one."
   : Object.hasOwn(requiredApprovalLabels, type) || /^Qc[A-Z]/.test(type) ? "New ones cannot be submitted or approved until another workflow is set up."
   : "With no other workflow for them, the system approves new ones automatically.";
