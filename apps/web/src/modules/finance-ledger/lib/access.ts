@@ -111,3 +111,11 @@ export const fundingDueAccess = page(k.viewFundingDue);
 export const fundingProofAccess = page(k.viewFundingProof);
 export const covenantsAccess = page(k.viewCovenants);
 export const fundingSettingsAccess = page(k.viewFundingSettings);
+export const creditAccess = page(k.viewCredit);
+export const creditRuleAccess = page(k.viewCreditRule);
+export const collectionsAccess = page(k.viewCollections);
+/** The page searches the customer among the names of the books. */
+export const customerStatementAccess = page(k.viewParties, k.viewCustomerStatement);
+export const disputesAccess = page(k.viewDisputes);
+export const creditLossesAccess = page(k.viewLosses);
+export const writeOffsAccess = page(k.viewWriteOffs);
