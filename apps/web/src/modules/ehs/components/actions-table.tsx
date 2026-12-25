@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { ServerDataTable, dataTableColumns } from "@/shared/datatable";
+import { behind } from "../lib/records";
 import type { ActionLine } from "../schemas/action-schema";
 import { ActionStatusBadge, DueDate } from "./action-badges";
 
@@ -12,7 +13,7 @@ const responsible = column.accessor((row) => row.responsible ?? "", { id: "respo
 const last = [
   column.accessor("dueDate", { header: "Due", size: 150, cell: ({ row }) => <DueDate {...row.original} /> }),
   column.accessor("status", { header: "Status", size: 160, cell: ({ row }) => <ActionStatusBadge status={row.original.status} /> }),
-  column.accessor((row) => row.reportNumber ?? "", { id: "record", header: "Record", size: 130, cell: ({ row }) => row.original.reportNumber ?? "–" }),
+  column.accessor((row) => behind(row)?.number ?? "", { id: "record", header: "Record", size: 130, cell: ({ row }) => behind(row.original)?.number ?? "–" }),
   column.accessor((row) => row.site ?? "", { id: "site", header: "Site", size: 110, cell: ({ row }) => row.original.site ?? "–" }),
 ];
 const all = column.columns([...first, responsible, ...last]), own = column.columns([...first, ...last]);

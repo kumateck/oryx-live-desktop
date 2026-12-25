@@ -28,11 +28,11 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
 } });
 
 /** What a file belongs to; the server checks who may add to it. */
-export type FileOwner = "Report" | "Finding" | "Action";
+export type FileOwner = "Report" | "Inspection" | "Finding" | "Action";
 /** An upload is multipart and a file is a download, which the generated client cannot express. */
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
-  addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; file: File; showsInjury: boolean }>({
-    query: ({ owner, recordId, commentId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/${owner}/${encodeURIComponent(recordId)}?showsInjury=${String(showsInjury)}${commentId ? `&commentId=${encodeURIComponent(commentId)}` : ""}`, method: "POST", body, headers }; },
+  addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; questionId?: string | undefined; file: File; showsInjury: boolean }>({
+    query: ({ owner, recordId, commentId, questionId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/${owner}/${encodeURIComponent(recordId)}?showsInjury=${String(showsInjury)}${commentId ? `&commentId=${encodeURIComponent(commentId)}` : ""}${questionId ? `&questionId=${encodeURIComponent(questionId)}` : ""}`, method: "POST", body, headers }; },
     invalidatesTags: all,
   }),
   /** Resolves to an object URL; the caller revokes it once used. The file is private, so there is no address to share. */

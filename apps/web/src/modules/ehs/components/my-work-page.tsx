@@ -15,10 +15,11 @@ import { actionLinesSchema } from "../schemas/action-schema";
 import { linesSchema } from "../schemas/report-schema";
 import { ActionsTable } from "./actions-table";
 import { EhsHeader } from "./ehs-header";
+import { OwnInspections } from "./own-inspections";
 import { ReportsTable } from "./reports-table";
 
-type Part = "actions" | "finished" | "reports";
-const parts: TabItem<Part>[] = [{ id: "actions", label: "To do" }, { id: "finished", label: "Finished actions" }, { id: "reports", label: "My reports" }];
+type Part = "actions" | "inspections" | "finished" | "finished-inspections" | "reports";
+const parts: TabItem<Part>[] = [{ id: "actions", label: "Actions to do" }, { id: "inspections", label: "Inspections to do" }, { id: "finished", label: "Finished actions" }, { id: "finished-inspections", label: "Finished inspections" }, { id: "reports", label: "My reports" }];
 
 function OwnActions({ finished }: { finished: boolean }) {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ function OwnReports() {
     emptyTitle="You have not reported anything" emptyDescription="Report an incident when something went wrong, or an observation when you notice something unsafe." />;
 }
 
-/** Where everybody reports, does the actions given to them, and follows what they reported. */
+/** Where everybody reports, does the actions and inspections given to them, and follows what they reported. */
 export function MyWorkPage() {
   const [part, setPart] = useTabParam(parts, "actions");
   return <section className="page-fill">
@@ -54,7 +55,7 @@ export function MyWorkPage() {
     </EhsHeader>
     <Tabs value={part} className="min-h-0 flex-1" onValueChange={(value) => { const next = parts.find((item) => item.id === value); if (next) setPart(next.id); }}>
       <TabsList aria-label="My EHS work" className="h-auto max-w-full flex-wrap justify-start">{parts.map((item) => <TabsTrigger key={item.id} value={item.id}>{item.label}</TabsTrigger>)}</TabsList>
-      <TabsContent value={part} className="flex min-h-0 flex-col gap-3">{part === "reports" ? <OwnReports /> : <OwnActions key={part} finished={part === "finished"} />}</TabsContent>
+      <TabsContent value={part} className="flex min-h-0 flex-col gap-3">{part === "reports" ? <OwnReports /> : part === "inspections" || part === "finished-inspections" ? <OwnInspections key={part} finished={part === "finished-inspections"} /> : <OwnActions key={part} finished={part === "finished"} />}</TabsContent>
     </Tabs>
   </section>;
 }

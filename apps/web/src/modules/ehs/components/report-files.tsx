@@ -16,10 +16,10 @@ import { formatDateTime } from "@/shared/format/dates";
 import { FormDialog } from "@/shared/forms/form-dialog";
 import { InputTypes } from "@/shared/forms/input-types";
 import { reportAudit, useAddFileMutation, useEhsFile, useRemoveFileMutation, type FileOwner } from "../api/report-api";
-import { fileAccept, fileKeys, incident, largestFile, type ReportKind } from "../lib/reports";
+import { fileAccept, fileKeys, largestFile } from "../lib/reports";
 import { filesSchema, type FilesValues, type ReportFile } from "../schemas/report-schema";
 
-function AddFilesDialog({ owner, recordId, askInjury, onClose }: { owner: FileOwner; recordId: string; askInjury: boolean; onClose: () => void }) {
+function AddFilesDialog({ owner, recordId, questionId, askInjury, onClose }: { owner: FileOwner; recordId: string; questionId?: string | undefined; askInjury: boolean; onClose: () => void }) {
   const form = useForm<FilesValues>({ resolver: zodResolver(filesSchema), defaultValues: { files: [], showsInjury: false } });
   const permission = usePermissionAction(fileKeys.add);
   const [add] = useAddFileMutation();
@@ -31,7 +31,7 @@ function AddFilesDialog({ owner, recordId, askInjury, onClose }: { owner: FileOw
     setBusy(true);
     const left: File[] = [], failures: string[] = [];
     for (const file of values.files) {
-      const result = await add({ owner, recordId, file, showsInjury: askInjury && values.showsInjury });
+      const result = await add({ owner, recordId, questionId, file, showsInjury: askInjury && values.showsInjury });
       if ("error" in result) { left.push(file); failures.push(`${file.name}: ${apiErrorMessage(result.error)}`); }
     }
     setBusy(false);
@@ -46,22 +46,22 @@ function AddFilesDialog({ owner, recordId, askInjury, onClose }: { owner: FileOw
       ...(askInjury ? [{ type: InputTypes.SWITCH, name: "showsInjury", label: "These files show an injury", description: "Then only people who may see injury details can open them." } as const] : [])]} />;
 }
 
-/** The files of a report, finding or action. Each opens only for people who may see it, so there is no link to copy. */
-export function ReportFiles({ owner = "Report", recordId, kind, files, open }: { owner?: FileOwner; recordId: string; kind: ReportKind; files: readonly ReportFile[]; open: boolean }) {
+/** The files of a record, finding or action, or those that answer a question. Each opens only for people who may see it, so there is no link to copy. */
+export function ReportFiles({ owner = "Report", recordId, questionId, askInjury, files, open, addable = open, title = "Files" }: { owner?: FileOwner; recordId: string; questionId?: string | undefined; askInjury: boolean; files: readonly ReportFile[]; open: boolean; addable?: boolean; title?: string }) {
   const { has } = useAccess();
   const fileOf = useEhsFile();
   const [remove] = useRemoveFileMutation();
   const [adding, setAdding] = useState(false), [removing, setRemoving] = useState<ReportFile | null>(null);
   return <section className="space-y-3">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Files ({files.length})</h2>
-      {open && has(fileKeys.add) ? <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}><Upload />Add files</Button> : null}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">{title} ({files.length})</h2>
+      {addable && has(fileKeys.add) ? <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}><Upload />Add files</Button> : null}</div>
     {files.length ? <ul className="divide-y rounded-lg border">{files.map((file) => <li key={file.id} className="flex min-w-0 flex-wrap items-center gap-3 p-3 text-sm">
       <FileKindIcon kind={kindFromName(file.name)} className="size-9" />
       <span className="min-w-0 flex-1"><AttachmentOpener file={fileOf(file)} /><span className="block text-muted-foreground">{[file.addedBy, formatDateTime(file.addedAt)].filter(Boolean).join(" · ")}</span></span>
       {file.showsInjury ? <Badge variant="destructive">Shows an injury</Badge> : null}
       {open && has(fileKeys.remove) ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${file.name}`} onClick={() => setRemoving(file)}><Trash2 /></Button> : null}
     </li>)}</ul> : <p className="text-sm text-muted-foreground">No files you can open.</p>}
-    {adding ? <AddFilesDialog owner={owner} recordId={recordId} askInjury={kind === incident} onClose={() => setAdding(false)} /> : null}
+    {adding ? <AddFilesDialog owner={owner} recordId={recordId} questionId={questionId} askInjury={askInjury} onClose={() => setAdding(false)} /> : null}
     {removing ? <ConfirmActionDialog title="Remove file" description={`Remove ${removing.name}? Nobody can open it afterwards.`} confirmLabel="Remove" busyLabel="Removing…" require={fileKeys.remove} onClose={() => setRemoving(null)}
       onConfirm={async () => { const result = await remove({ ...reportAudit, id: removing.id }); if ("error" in result) return apiErrorMessage(result.error); toast.success("File removed"); return null; }} /> : null}
   </section>;
