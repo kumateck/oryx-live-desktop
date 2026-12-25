@@ -1,10 +1,10 @@
 # EHS
 
-Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, the overview, and the set-up pages.
+Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, the safety certificates, the overview, and the set-up pages.
 
 | Page | Opens with | Changes with |
 | --- | --- | --- |
-| `/ehs` (Actions, Inspections and Audits to do, the same three finished, My reports), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
+| `/ehs` (Actions, Inspections and Audits to do, the same three finished, My reports, My certificates), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
 | `/ehs/my-actions/:id` | `CanViewOwnEhsWork` | the same key: start, comment, done |
 | `/ehs/incidents/new`, `/ehs/observations/new` | `CanReportIncident`, `CanReportObservation` | |
 | `/ehs/incidents`, `/ehs/incidents/:id` | `CanViewAllIncidents` or `CanViewTeamIncidents` | `CanEditIncident`; people involved: `CanViewInjuryDetails` and `CanEditInjuryDetails` |
@@ -20,6 +20,7 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | `/ehs/inspections/:id/answer` | `CanViewOwnEhsWork`, the inspector only | the same key; files and signatures with `CanAddEhsFile` and `CanRemoveEhsFile` |
 | `/ehs/audits`, `/ehs/audits/:id` | `CanViewAllEhsAudits` or `CanViewTeamEhsAudits` | `CanCreateEhsAudit`, `CanEditEhsAudit`, `CanReturnEhsAudit`, `CanCancelEhsAudit` |
 | `/ehs/audits/:id/answer` | `CanViewOwnEhsWork`, the lead auditor and the team only | the same key, only the lead submits; files and signatures as for inspections |
+| `/ehs/certificates` | `CanViewSafetyCertificates` | `CanRecordSafetyCertificate`, `CanWithdrawSafetyCertificate`; files open with `CanViewEhsFile` and are added with `CanRecordSafetyCertificate` and `CanAddEhsFile` |
 | `/ehs/settings/checklists`, `/ehs/settings/checklists/:id` | `CanViewEhsChecklists` | `CanEditEhsChecklist`, `CanDeleteEhsChecklist` |
 | `/ehs/settings/checklists/new` | `CanCreateEhsChecklist` | |
 | `/ehs/settings/lists` | `CanViewEhsLists` | `CanCreateEhsListItem`, `CanEditEhsListItem`, `CanDeleteEhsListItem` |
@@ -46,6 +47,10 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - When the rule "Auditors cannot be responsible for actions of their own audit" is on, the server sends `notResponsible` and the action form leaves those people out. The server checks it again.
 - "Ask to close" shows the server's list `missingToClose` while something is missing, and the Details tab shows the same list to those who edit or ask.
 - "Close" and "Return" appear only when the server says `mayDecideClosure`: it is this person's turn and they did not ask themselves, unless a stage names them.
+- Safety certificates are HR's training records of skills marked "Safety certificate" on the Skills page. The page never shows other training. A renewal is recorded as a new certificate; the older one shows as replaced. Nothing is edited, only withdrawn with a reason.
+- A certificate can be recorded for several people at once. They then share the number, and files are added to each record afterwards. A file of a certificate cannot be removed.
+- HR's Training records page has the same fields and files with HR's keys (`shared/training`). Both pages read again after a change on the other.
+- The alert that training ends (kind 25) opens Training records with `CanViewTrainingRecords`. Without it, a safety certificate opens `/ehs/certificates` or "My certificates", and other training opens nothing.
 - My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure", "Inspection closure" and "Audit closure".
 - The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits are not counted yet. It never says that somebody was hurt.
 - Alerts of the kinds 200 to 210 open the list they belong to.

@@ -50,6 +50,14 @@ export function notificationLabel(type: number | null): string {
   const event = eventValues.find((value) => value === type);
   return event === undefined ? "Notification" : eventLabels[event];
 }
-export const notificationLink = (type: number | null, shipmentDocumentId?: string) =>
+/** What decides between several places: what the alert says about its record, and what the person who reads it may open. */
+export interface NotificationReader { status?: string | undefined; has: (permission: string) => boolean }
+/** Training that ends goes to HR, to the EHS team when it is a safety certificate, and to the person themself. Each opens the page they may see. */
+function trainingLink({ status, has }: NotificationReader): string | undefined {
+  if (has("CanViewTrainingRecords")) return destinations[25];
+  if (status !== "EndingCertificate") return undefined;
+  return has("CanViewSafetyCertificates") ? "/ehs/certificates" : has("CanViewOwnEhsWork") ? "/ehs?tab=certificates" : undefined;
+}
+export const notificationLink = (type: number | null, shipmentDocumentId?: string, reader?: NotificationReader) =>
   type === 2 && shipmentDocumentId ? `/logistics/shipment-documents/${encodeURIComponent(shipmentDocumentId)}/details`
-    : type === null ? undefined : destinations[type];
+    : type === null ? undefined : type === 25 && reader ? trainingLink(reader) : destinations[type];

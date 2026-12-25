@@ -76,6 +76,7 @@ export const generatedTagTypes = [
   "ehs",
   "ehs/action",
   "ehs/audit",
+  "ehs/certificate",
   "ehs/checklist",
   "ehs/file",
   "ehs/finding",

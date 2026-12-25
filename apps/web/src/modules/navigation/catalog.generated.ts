@@ -3093,6 +3093,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.certificates",
+        "label": "Safety Certificates",
+        "path": "/ehs/certificates",
+        "permissions": [
+          "CanViewSafetyCertificates"
+        ]
+      },
+      {
         "id": "ehs.actions",
         "label": "EHS Actions",
         "path": "/ehs/actions",

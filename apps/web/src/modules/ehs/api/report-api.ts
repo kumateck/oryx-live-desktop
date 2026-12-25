@@ -2,7 +2,7 @@ import type { ResultDescription } from "@reduxjs/toolkit/query";
 import { addTags } from "@/shared/api/add-tags";
 import { ehsApi } from "@/shared/api/generated/ehs";
 import type { AttachedFile } from "@/shared/attachments/file-type";
-import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { privateFile } from "@/shared/attachments/private-file";
 import { incident, observation, type ReportKind } from "../lib/reports";
 
 /** What the activity log files the entry under. */
@@ -28,7 +28,7 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
 } });
 
 /** What a file belongs to; the server checks who may add to it. */
-export type FileOwner = "Report" | "Inspection" | "Finding" | "Action";
+export type FileOwner = "Report" | "Inspection" | "Finding" | "Action" | "TrainingRecord";
 /** An upload is multipart and a file is a download, which the generated client cannot express. */
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
   addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; questionId?: string | undefined; file: File; showsInjury: boolean }>({
@@ -77,17 +77,8 @@ export function useReportChanges(kind: ReportKind) {
     : { report: reportObservation, correct: correctObservation, start: startObservation, save: saveObservation };
 }
 
-/** A file the shared viewer can open. It is read with the person's own sign-in each time, after the server checked who asks. */
+/** A file the shared viewer can open, for the people who may see it. */
 export function useEhsFile() {
   const [open] = filesApi.useOpenEhsFileMutation();
-  return (file: { id: string; name: string }): AttachedFile => ({ id: file.id, name: file.name, link: null, read: async (signal) => {
-    signal.throwIfAborted();
-    const request = open({ id: file.id }); const stop = () => request.abort();
-    signal.addEventListener("abort", stop, { once: true });
-    try {
-      const result = await request;
-      if ("error" in result) throw new Error(apiErrorMessage(result.error));
-      try { return await (await fetch(result.data, { signal, credentials: "omit" })).blob(); } finally { URL.revokeObjectURL(result.data); }
-    } finally { signal.removeEventListener("abort", stop); }
-  } });
+  return (file: { id: string; name: string }): AttachedFile => privateFile(file, (id) => open({ id }));
 }

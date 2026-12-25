@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
+import { useAccess } from "@/shared/auth/use-access";
 import { desktopPermission, requestDesktopPermission, type DesktopPermission } from "@/shared/notifications/announce";
 import { NotificationList } from "@/shared/notifications/notification-list";
 import { useNotifications } from "@/shared/notifications/use-notifications";
@@ -17,8 +18,9 @@ export function NotificationSheet() {
   const [busy, setBusy] = useState(false);
   const [permission, setPermission] = useState<DesktopPermission>(() => desktopPermission());
   const navigate = useNavigate();
+  const { has } = useAccess();
   const notifications = useNotifications((id, direct, shipmentDocumentId, type) => {
-    const target = direct && type !== undefined && type !== null ? notificationLink(type, shipmentDocumentId) : undefined;
+    const target = direct && type !== undefined && type !== null ? notificationLink(type, shipmentDocumentId, { status: notifications.unread.find((item) => item.id === id)?.status, has }) : undefined;
     if (target) { setOpen(false); setSelectedId(undefined); navigate(target); return; }
     setSelectedId(id); setOpen(true);
   });
