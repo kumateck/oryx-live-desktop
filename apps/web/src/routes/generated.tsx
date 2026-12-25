@@ -576,6 +576,9 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/new/page")).default }) }
           ] }
         ] },
+        { path: "group-goods", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-goods/page")).default }) }
+        ] },
         { path: "group-rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-rates/page")).default }) }
         ] },
