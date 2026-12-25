@@ -391,6 +391,39 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.budget-comparison",
+        "label": "Budget and Actual",
+        "path": "/finance-ledger/budget-comparison",
+        "permissions": [
+          "CanViewFinanceBudgets",
+          "CanViewFinanceOwnBudget"
+        ]
+      },
+      {
+        "id": "finance-ledger.budgets",
+        "label": "Budgets",
+        "path": "/finance-ledger/budgets",
+        "permissions": [
+          "CanViewFinanceBudgets"
+        ]
+      },
+      {
+        "id": "finance-ledger.budget-rules",
+        "label": "Budget Rules",
+        "path": "/finance-ledger/budget-rules",
+        "permissions": [
+          "CanViewFinanceBudgets"
+        ]
+      },
+      {
+        "id": "finance-ledger.cost-centres",
+        "label": "Cost Centres",
+        "path": "/finance-ledger/cost-centres",
+        "permissions": [
+          "CanViewFinanceCostCentres"
+        ]
+      },
+      {
         "id": "finance-ledger.trace",
         "label": "Trace Goods",
         "path": "/finance-ledger/trace",
@@ -420,6 +453,86 @@ export const navigationCatalog = [
         "path": "/finance-ledger/production-rates",
         "permissions": [
           "CanViewFinanceProductionRates"
+        ]
+      },
+      {
+        "id": "finance-ledger.loans",
+        "label": "Loans",
+        "path": "/finance-ledger/loans",
+        "permissions": [
+          "CanViewFinanceLoans"
+        ]
+      },
+      {
+        "id": "finance-ledger.trade-credits",
+        "label": "Trade Credit",
+        "path": "/finance-ledger/trade-credits",
+        "permissions": [
+          "CanViewFinanceTradeCredits"
+        ]
+      },
+      {
+        "id": "finance-ledger.guarantees",
+        "label": "Guarantees",
+        "path": "/finance-ledger/guarantees",
+        "permissions": [
+          "CanViewFinanceGuarantees"
+        ]
+      },
+      {
+        "id": "finance-ledger.facilities",
+        "label": "Bank Facilities",
+        "path": "/finance-ledger/facilities",
+        "permissions": [
+          "CanViewFinanceFacilities"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-payments",
+        "label": "Bank Payments to Approve",
+        "path": "/finance-ledger/funding-payments",
+        "permissions": [
+          "CanViewFinanceFundingPayments"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-due",
+        "label": "Due to Banks",
+        "path": "/finance-ledger/funding-due",
+        "permissions": [
+          "CanViewFinanceFundingDue"
+        ]
+      },
+      {
+        "id": "finance-ledger.covenants",
+        "label": "Promises to Banks",
+        "path": "/finance-ledger/covenants",
+        "permissions": [
+          "CanViewFinanceCovenants"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-proof",
+        "label": "Loans against the Ledger",
+        "path": "/finance-ledger/funding-proof",
+        "permissions": [
+          "CanViewFinanceFundingProof"
+        ]
+      },
+      {
+        "id": "finance-ledger.funding-settings",
+        "label": "Loan and Trade Credit Settings",
+        "path": "/finance-ledger/funding-settings",
+        "permissions": [
+          "CanViewFinanceFundingSettings"
+        ]
+      },
+      {
+        "id": "finance-ledger.rebates",
+        "label": "Supplier Rebates",
+        "path": "/finance-ledger/rebates",
+        "permissions": [
+          "CanViewFinanceRebates"
         ]
       },
       {
@@ -652,6 +765,62 @@ export const navigationCatalog = [
         "path": "/finance-ledger/labour-cost",
         "permissions": [
           "CanViewFinanceLabourCost"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-dealings",
+        "label": "Group Dealings",
+        "path": "/finance-ledger/group-dealings",
+        "permissions": [
+          "CanViewFinanceGroupDealings"
+        ]
+      },
+      {
+        "id": "finance-ledger.groups",
+        "label": "Group Companies",
+        "path": "/finance-ledger/groups",
+        "permissions": [
+          "CanViewFinanceGroups"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-statements",
+        "label": "Combined Statements",
+        "path": "/finance-ledger/group-statements",
+        "permissions": [
+          "CanViewFinanceGroupStatements"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-balances",
+        "label": "Group Balances",
+        "path": "/finance-ledger/group-balances",
+        "permissions": [
+          "CanViewFinanceGroupBalances"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-entries",
+        "label": "Group Entries",
+        "path": "/finance-ledger/group-entries",
+        "permissions": [
+          "CanViewFinanceGroupEntries"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-rates",
+        "label": "Group Rates",
+        "path": "/finance-ledger/group-rates",
+        "permissions": [
+          "CanViewFinanceGroupRates"
+        ]
+      },
+      {
+        "id": "finance-ledger.group-accounts",
+        "label": "Group Accounts",
+        "path": "/finance-ledger/group-accounts",
+        "permissions": [
+          "CanViewFinanceGroupAccounts"
         ]
       },
       {
@@ -2793,6 +2962,28 @@ export const navigationCatalog = [
         "path": "/hr/staff-cases",
         "permissions": [
           "CanViewStaffCases"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ehs",
+    "label": "EHS",
+    "items": [
+      {
+        "id": "ehs.lists",
+        "label": "EHS Lists",
+        "path": "/ehs/settings/lists",
+        "permissions": [
+          "CanViewEhsLists"
+        ]
+      },
+      {
+        "id": "ehs.rules",
+        "label": "EHS Rules",
+        "path": "/ehs/settings/rules",
+        "permissions": [
+          "CanViewEhsRules"
         ]
       }
     ]

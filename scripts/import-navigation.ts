@@ -181,10 +181,24 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.payment-files", label: "Payment Files", path: "/finance-ledger/payment-files", permissions: ["CanViewFinancePaymentFileSetups"] },
   { id: "finance-ledger.payment-settings", label: "Payment Settings", path: "/finance-ledger/payment-settings", permissions: ["CanViewFinancePaymentSettings"] },
   { id: "finance-ledger.stock-value", label: "Stock Value", path: "/finance-ledger/stock-value", permissions: ["CanViewFinanceStockValue"] },
+  { id: "finance-ledger.budget-comparison", label: "Budget and Actual", path: "/finance-ledger/budget-comparison", permissions: ["CanViewFinanceBudgets", "CanViewFinanceOwnBudget"] },
+  { id: "finance-ledger.budgets", label: "Budgets", path: "/finance-ledger/budgets", permissions: ["CanViewFinanceBudgets"] },
+  { id: "finance-ledger.budget-rules", label: "Budget Rules", path: "/finance-ledger/budget-rules", permissions: ["CanViewFinanceBudgets"] },
+  { id: "finance-ledger.cost-centres", label: "Cost Centres", path: "/finance-ledger/cost-centres", permissions: ["CanViewFinanceCostCentres"] },
   { id: "finance-ledger.trace", label: "Trace Goods", path: "/finance-ledger/trace", permissions: ["CanViewFinanceTrace"] },
   { id: "finance-ledger.recall-value", label: "Recall Value", path: "/finance-ledger/recall-value", permissions: ["CanViewFinanceRecallValue"] },
   { id: "finance-ledger.batch-profit", label: "Batch Profit", path: "/finance-ledger/batch-profit", permissions: ["CanViewFinanceBatchProfit"] },
   { id: "finance-ledger.production-rates", label: "Production Rates", path: "/finance-ledger/production-rates", permissions: ["CanViewFinanceProductionRates"] },
+  { id: "finance-ledger.loans", label: "Loans", path: "/finance-ledger/loans", permissions: ["CanViewFinanceLoans"] },
+  { id: "finance-ledger.trade-credits", label: "Trade Credit", path: "/finance-ledger/trade-credits", permissions: ["CanViewFinanceTradeCredits"] },
+  { id: "finance-ledger.guarantees", label: "Guarantees", path: "/finance-ledger/guarantees", permissions: ["CanViewFinanceGuarantees"] },
+  { id: "finance-ledger.facilities", label: "Bank Facilities", path: "/finance-ledger/facilities", permissions: ["CanViewFinanceFacilities"] },
+  { id: "finance-ledger.funding-payments", label: "Bank Payments to Approve", path: "/finance-ledger/funding-payments", permissions: ["CanViewFinanceFundingPayments"] },
+  { id: "finance-ledger.funding-due", label: "Due to Banks", path: "/finance-ledger/funding-due", permissions: ["CanViewFinanceFundingDue"] },
+  { id: "finance-ledger.covenants", label: "Promises to Banks", path: "/finance-ledger/covenants", permissions: ["CanViewFinanceCovenants"] },
+  { id: "finance-ledger.funding-proof", label: "Loans against the Ledger", path: "/finance-ledger/funding-proof", permissions: ["CanViewFinanceFundingProof"] },
+  { id: "finance-ledger.funding-settings", label: "Loan and Trade Credit Settings", path: "/finance-ledger/funding-settings", permissions: ["CanViewFinanceFundingSettings"] },
+  { id: "finance-ledger.rebates", label: "Supplier Rebates", path: "/finance-ledger/rebates", permissions: ["CanViewFinanceRebates"] },
   { id: "finance-ledger.close", label: "Month Close", path: "/finance-ledger/close", permissions: ["CanViewFinanceClose"] },
   { id: "finance-ledger.tax", label: "Tax", path: "/finance-ledger/tax", permissions: ["CanViewFinanceTaxReports"] },
   { id: "finance-ledger.tax-codes", label: "Tax Codes", path: "/finance-ledger/tax-codes", permissions: ["CanViewFinanceTaxCodes"] },
@@ -214,6 +228,13 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.payroll-debts", label: "Payroll Debts", path: "/finance-ledger/payroll-debts", permissions: ["CanViewFinancePayrollDebts"] },
   { id: "finance-ledger.staff-provisions", label: "Leave and End of Service", path: "/finance-ledger/staff-provisions", permissions: ["CanViewFinanceStaffProvisions"] },
   { id: "finance-ledger.labour-cost", label: "Labour Cost", path: "/finance-ledger/labour-cost", permissions: ["CanViewFinanceLabourCost"] },
+  { id: "finance-ledger.group-dealings", label: "Group Dealings", path: "/finance-ledger/group-dealings", permissions: ["CanViewFinanceGroupDealings"] },
+  { id: "finance-ledger.groups", label: "Group Companies", path: "/finance-ledger/groups", permissions: ["CanViewFinanceGroups"] },
+  { id: "finance-ledger.group-statements", label: "Combined Statements", path: "/finance-ledger/group-statements", permissions: ["CanViewFinanceGroupStatements"] },
+  { id: "finance-ledger.group-balances", label: "Group Balances", path: "/finance-ledger/group-balances", permissions: ["CanViewFinanceGroupBalances"] },
+  { id: "finance-ledger.group-entries", label: "Group Entries", path: "/finance-ledger/group-entries", permissions: ["CanViewFinanceGroupEntries"] },
+  { id: "finance-ledger.group-rates", label: "Group Rates", path: "/finance-ledger/group-rates", permissions: ["CanViewFinanceGroupRates"] },
+  { id: "finance-ledger.group-accounts", label: "Group Accounts", path: "/finance-ledger/group-accounts", permissions: ["CanViewFinanceGroupAccounts"] },
   { id: "finance-ledger.payroll-setup", label: "Payroll Setup", path: "/finance-ledger/payroll-setup", permissions: ["CanViewFinancePayrollMapping"] },
   { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
   { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
@@ -439,6 +460,12 @@ if (!testing.permissions || !qualityControl) throw new Error("QC Testing navigat
 testing.permissions.push("CanViewRndTestRequests");
 testing.children.push(rndEntry("quality-control.testing", "rnd-test-requests", "R&D Test Requests", "/rnd/test-requests", "CanViewRndTestRequests"));
 productionPlanning.items.push(rndEntry("production-planning", "rnd-drafts", "Drafts from R&D", "/rnd/production-drafts", "CanViewRndProductionDrafts"));
+
+// Environment, health and safety has its own group beside HR. Each entry opens with the one key of its page.
+catalog.splice(catalog.indexOf(humanResource) + 1, 0, { id: "ehs", label: "EHS", items: [
+  { id: "ehs.lists", label: "EHS Lists", path: "/ehs/settings/lists", permissions: ["CanViewEhsLists"] },
+  { id: "ehs.rules", label: "EHS Rules", path: "/ehs/settings/rules", permissions: ["CanViewEhsRules"] },
+] });
 
 await writeFile(output, `// Generated by scripts/import-navigation.ts from the Oryx Next sidebar. Do not edit.
 import type { NavigationGroup } from "./navigation-model.ts";

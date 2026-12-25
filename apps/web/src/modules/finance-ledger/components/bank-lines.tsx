@@ -9,10 +9,11 @@ import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { dataTableColumns, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { useAcceptBankSuggestionsMutation, useBankLinesQuery, useConfirmPaymentsMutation, useExplainBankLineMutation, useMatchBankLinesMutation, usePostBankCostMutation } from "../api/bank-api";
+import { useAcceptBankSuggestionsMutation, useBankLinesQuery, useConfirmPaymentsMutation, useExplainBankLineMutation, useMatchBankLinesMutation } from "../api/bank-api";
 import { candidateKind, lineName, suggestionSchema, type BankAccount, type BankCandidate, type BankLine, type BankSuggestion } from "../lib/bank";
 import { ledgerAudit, ledgerDate, ledgerKeys, type LedgerCompany } from "../lib/ledger";
 import { MatchLinesDialog } from "./match-lines-dialog";
+import { BankCostDialog } from "./bank-cost-dialog";
 import { PagedTable, rightCell, rightHead, twoLines } from "./paged-table";
 import { ReceiptDialog } from "./receipt-dialogs";
 import { statementAmount } from "../lib/statements";
@@ -23,14 +24,13 @@ type Step = { step: "accept"; line: BankLine; candidate: BankCandidate } | { ste
 
 /** One step on a bank line that needs only a yes or a reason. */
 function LineStepDialog({ company, account, step, onClose }: { company: LedgerCompany; account: BankAccount; step: Step; onClose: () => void }) {
-  const [match] = useMatchBankLinesMutation(); const [confirm] = useConfirmPaymentsMutation(); const [post] = usePostBankCostMutation(); const [explain] = useExplainBankLineMutation(); const [requestId] = useState(() => crypto.randomUUID());
+  const [match] = useMatchBankLinesMutation(); const [confirm] = useConfirmPaymentsMutation(); const [explain] = useExplainBankLineMutation(); const [requestId] = useState(() => crypto.randomUUID());
   const { line } = step; const base = { ...ledgerAudit.bank, companyId: company.id }; const shown = `${ledgerDate(line.date)}, ${statementAmount(line.amount, account.currency.symbol)}, ${lineName(line)}`;
   if (step.step === "match") return <MatchLinesDialog company={company} account={account} line={line} onClose={onClose} />;
   if (step.step === "receipt") return <ReceiptDialog company={company} from={{ account, line }} onClose={onClose} />;
   if (step.step === "explain") return <ReasonDialog title="Explain this line" description={`${shown}. It stays a difference between the bank and the books, but the account can be agreed with it.`} label="Why it is not in the books" confirmLabel="Save" busyLabel="Saving…" maxLength={500} require={ledgerKeys.explainBankLine} onClose={onClose}
     onConfirm={async (reason) => { const result = await explain({ ...base, id: line.id, domainEntitiesFinanceLedgerFinanceReasonRequest: { reason } }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Explanation saved"); return null; }} />;
-  if (step.step === "cost") return <ConfirmActionDialog title={step.cost.title} description={`${shown}. It is posted to the ledger on that day and matched with this line.`} confirmLabel="Post" busyLabel="Posting…" destructive={false} require={ledgerKeys.postBankCost} onClose={onClose}
-    onConfirm={async () => { const result = await post({ ...base, id: line.id, domainEntitiesFinanceLedgerPostFinanceBankCostRequest: { kind: step.cost.kind } }); if ("error" in result) return apiErrorMessage(result.error); toast.success("Posted and matched"); return null; }} />;
+  if (step.step === "cost") return <BankCostDialog company={company} lineId={line.id} title={step.cost.title} detail={shown} kind={step.cost.kind} onClose={onClose} />;
   if (step.step !== "accept") return null;
   const { candidate } = step; const ledger = candidate.kind === candidateKind.ledgerLine;
   return <ConfirmActionDialog title={ledger ? "Match these two?" : "Did the bank pay this?"} description={ledger ? `The bank: ${shown}. The books: ${ledgerDate(candidate.date)}, ${candidate.description}.` : `The bank: ${shown}. ORYX: ${candidate.description}. The payment is posted on the day of the bank and matched with this line.`}

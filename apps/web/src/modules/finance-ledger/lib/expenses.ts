@@ -39,7 +39,7 @@ export const documentSchema = z.object({ id: z.string(), kind: kindSchema, numbe
   settled: z.boolean().nullish().transform((value) => value ?? null) });
 export type ExpenseDocument = z.infer<typeof documentSchema>;
 const warningSchema = z.object({ key: z.string(), code: z.number(), line: maybeNumber, detail: z.string() });
-const lineSchema = z.object({ order: z.number(), date: z.string(), categoryId: z.string(), category: z.string(), projectId: text, project: text, description: text, currency: optionSchema, amount: z.number(), merchant: text, receiptNumber: text, receipt: maybeReceipt, noReceiptReason: text,
+const lineSchema = z.object({ order: z.number(), date: z.string(), categoryId: z.string(), category: z.string(), projectId: text, project: text, costCentreId: text, costCentre: text, description: text, currency: optionSchema, amount: z.number(), merchant: text, receiptNumber: text, receipt: maybeReceipt, noReceiptReason: text,
   allowanceId: text, allowance: text, allowanceIsTaxed: flag, toDate: text, days: maybeNumber, spreadMonths: maybeNumber, spreadFrom: text, account: text });
 export type ExpenseLine = z.infer<typeof lineSchema>;
 export const detailSchema = documentSchema.extend({ version: z.number(), ledgerCurrency: optionSchema, employeeId: text, isOwnWork: z.boolean(), isMine: z.boolean(), document: text, serviceMemo: text, boxId: text, box: text, advanceId: text, advance: text,
@@ -59,7 +59,7 @@ export const chosenLevel = (value: string | undefined) => ([0, 1, 2] as const).f
 export const levelLabel = (level: number | null) => level === null ? "Everybody" : staffLevels[level] ?? "Other";
 /** What one person can claim: for each place the amount of their level, or the one for everybody. */
 export const allowancesOf = (all: readonly Allowance[], level: number | null) => all.filter((item) => item.level === level || (item.level === null && !all.some((other) => other.place === item.place && level !== null && other.level === level)));
-export const choicesSchema = z.object({ ledgerCurrency: optionSchema, currencies: optionSchema.array(), categories: expenseTypeSchema.array(), allowances: allowanceSchema.array(), projects: optionSchema.array(), me: optionSchema.nullish().transform((value) => value ?? null), myLevel: maybeNumber, receiptFrom: z.number(), mostSpreadMonths: z.number() });
+export const choicesSchema = z.object({ ledgerCurrency: optionSchema, currencies: optionSchema.array(), categories: expenseTypeSchema.array(), allowances: allowanceSchema.array(), projects: optionSchema.array(), costCentres: optionSchema.array().nullish().transform((value) => value ?? []), me: optionSchema.nullish().transform((value) => value ?? null), myLevel: maybeNumber, receiptFrom: z.number(), mostSpreadMonths: z.number() });
 export type ExpenseChoices = z.infer<typeof choicesSchema>;
 export const expenseAccountSchema = z.object({ id: z.string(), name: z.string(), type: z.number() });
 export type ExpenseAccount = z.infer<typeof expenseAccountSchema>;

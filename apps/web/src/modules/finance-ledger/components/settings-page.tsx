@@ -5,7 +5,7 @@ import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { useLedgerSettingsQuery } from "../api/ledger-api";
-import { accountsAccess, companiesAccess, productionRatesAccess, ratesAccess, rulesAccess } from "../lib/access";
+import { accountsAccess, budgetsAccess, companiesAccess, productionRatesAccess, ratesAccess, rulesAccess } from "../lib/access";
 import { decision, ledgerAudit, ledgerPath, type LedgerCompany } from "../lib/ledger";
 import { settingsSchema } from "../lib/settings";
 import { LedgerFrame, ProblemNote } from "./ledger-frame";
@@ -14,7 +14,7 @@ import { CloseTasks, SettingChanges, SettingGroups } from "./setting-tables";
 const views = [{ view: "settings", label: "Settings" }, { view: "close-tasks", label: "Close tasks" }, { view: "changes", label: "Changes" }] as const;
 /** What a company sets on a page of its own. */
 const elsewhere = [{ page: "setup", label: "Company and currencies", access: companiesAccess }, { page: "accounts", label: "Accounts", access: accountsAccess }, { page: "rates", label: "Exchange rates", access: ratesAccess },
-  { page: "production-rates", label: "Production rates", access: productionRatesAccess }, { page: "rules", label: "Posting rules", access: rulesAccess }] as const;
+  { page: "production-rates", label: "Production rates", access: productionRatesAccess }, { page: "rules", label: "Posting rules", access: rulesAccess }, { page: "budget-rules", label: "Budget rules", access: budgetsAccess }] as const;
 
 function Settings({ company }: { company: LedgerCompany }) {
   const [params, setParams] = useSearchParams(); const view = views.find((item) => item.view === params.get("view"))?.view ?? "settings";
