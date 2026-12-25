@@ -60,6 +60,7 @@ export const reportViewKeys = {
   // One task: the month is a part of the year, so both views open with the same key.
   52: "CanViewCustomerInvoicesReport", // CustomerInvoicesYear
   53: "CanViewCustomerInvoicesReport", // CustomerInvoicesMonth
+  58: "CanViewExpiryRiskReport", // ExpiryRisk
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */

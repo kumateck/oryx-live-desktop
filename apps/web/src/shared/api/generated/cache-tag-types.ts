@@ -305,6 +305,7 @@ export const generatedTagTypes = [
   "report/customer-invoice",
   "report/employee-movement",
   "report/expired-material",
+  "report/expiry-risk",
   "report/fgtn",
   "report/finished-goods-dashboard",
   "report/finished-goods-transfer-detailed",

@@ -13,6 +13,7 @@ import { SelectedReport } from "./report-workbench";
 import { SpecificationReport, type SpecificationKind } from "./specification-report";
 import { ReportKey } from "../lib/report-model";
 import { DirectoryReport } from "./directory-report";
+import { ExpiryRiskReport } from "./expiry-risk-report";
 
 /** Specifications are chosen and printed one at a time instead of generated as a table. */
 const specificationKinds: Partial<Record<ReportKey, SpecificationKind>> = {
@@ -43,7 +44,8 @@ export function ReportPage({ slug }: { slug: string | undefined }) {
     {views.length > 1 ? <Tabs value={view.id} onValueChange={(value) => setParams({ view: String(value) }, { replace: true })}>
       <TabsList aria-label={`${entry.title} views`}>{views.map((candidate) => <TabsTrigger key={candidate.id} value={candidate.id}>{candidate.label}</TabsTrigger>)}</TabsList>
     </Tabs> : null}
-    {view.key === ReportKey.ApprovedVendorList ? <CurrentVendorListPrint />
+    {view.key === ReportKey.ExpiryRisk ? <ExpiryRiskReport key={`${view.key}:${user?.id}:${user?.departmentId}`} />
+      : view.key === ReportKey.ApprovedVendorList ? <CurrentVendorListPrint />
       : view.key === ReportKey.SupplierDirectory || view.key === ReportKey.ManufacturerDirectory
         ? <DirectoryReport key={`${view.key}:${user?.id}:${user?.departmentId}`} definition={definition} />
         : specificationKinds[view.key] ? <SpecificationReport key={view.key} kind={specificationKinds[view.key] ?? "product"} />
