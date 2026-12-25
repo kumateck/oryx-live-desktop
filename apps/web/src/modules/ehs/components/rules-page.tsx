@@ -19,10 +19,13 @@ const fields: readonly WizardField<RulesValues>[] = [
   { type: InputTypes.SWITCH, name: "rootCauseNeeded", label: "An incident needs a root cause before it is closed" },
   { type: InputTypes.NUMBER, name: "remindDaysBefore", label: "Days before the due date to send a reminder", required: true, min: 0, max: 60, step: 1, description: "0 sends it on the due date." },
   { type: InputTypes.NUMBER, name: "repeatOverdueDays", label: "Days between reminders of overdue work", required: true, min: 1, max: 60, step: 1 },
+  { type: InputTypes.NUMBER, name: "warnLicenceDaysBefore", label: "Days before a licence ends to warn", required: true, min: 0, max: 365, step: 1, description: "From then on the licence is shown as “ends soon”." },
+  { type: InputTypes.NUMBER, name: "remindCheckDaysBefore", label: "Days before the next check of a regulation to send a reminder", required: true, min: 0, max: 365, step: 1, description: "0 sends it on the day of the check." },
   { type: InputTypes.SWITCH, name: "tellManagerWhenOverdue", label: "Also tell the person's manager when work is overdue", description: "Uses the reporting manager in the person's employee record." },
+  { type: InputTypes.SWITCH, name: "auditorsNotResponsible", label: "Auditors cannot be responsible for actions of their own audit", description: "Applies to the lead auditor and the team." },
 ];
-const start: RulesValues = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, tellManagerWhenOverdue: true, version: 0 };
-const header = <EhsHeader title="EHS rules" description="How actions are checked and when people are reminded." />;
+const start: RulesValues = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, warnLicenceDaysBefore: 90, remindCheckDaysBefore: 14, tellManagerWhenOverdue: true, auditorsNotResponsible: true, version: 0 };
+const header = <EhsHeader title="EHS rules" description="How actions are checked, who may do them and when people are reminded." />;
 
 export function EhsRulesPage() {
   const query = useEhsRulesQuery(ehsAudit);

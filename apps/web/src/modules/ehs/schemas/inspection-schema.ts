@@ -7,11 +7,12 @@ export const inspectionStatus = status;
 const questionType = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(100)]);
 const words = z.array(z.string()).nullish().transform((value) => value ?? []);
 const line = { id: z.string(), number: z.string(), title: z.string(), checklistName: text, inspectorId: z.string(), inspector: text, sites: z.array(choice), dueDate: z.string(), overdue: z.boolean(), status };
+export { line as inspectionLine };
 export const inspectionLinesSchema = z.array(z.object(line));
 export type InspectionLine = z.output<typeof inspectionLinesSchema>[number];
 
 const question = { id: z.string(), section: text, text: z.string(), type: questionType, options: words, required: z.boolean() };
-const answered = z.object({ ...question, answer: text, choices: words, comment: text, answeredBy: text, answeredAt: text, files: z.array(file) });
+const answered = z.object({ ...question, answer: text, choices: words, comment: text, answeredBy: text, answeredAt: text, version: z.number().int(), files: z.array(file) });
 export type AnsweredQuestion = z.output<typeof answered>;
 export const inspectionSchema = z.object({
   ...line, notes: text, createdBy: text, createdAt: z.string(), submittedAt: text, returnReason: text, version: z.number().int(), isMine: z.boolean(), hasFollowUp: z.boolean(), questions: z.array(answered), files: z.array(file),
@@ -19,7 +20,7 @@ export const inspectionSchema = z.object({
 });
 export type Inspection = z.output<typeof inspectionSchema>;
 
-const checklistLine = { id: z.string(), name: z.string(), active: z.boolean(), questionCount: z.number().int(), used: z.boolean(), version: z.number().int() };
+const checklistLine = { id: z.string(), name: z.string(), active: z.boolean(), questionCount: z.number().int(), used: z.boolean(), usedFor: z.union([z.literal(0), z.literal(1), z.literal(2)]), version: z.number().int() };
 export const checklistLinesSchema = z.array(z.object(checklistLine));
 export type ChecklistLine = z.output<typeof checklistLinesSchema>[number];
 export const checklistSchema = z.object({ ...checklistLine, description: text, questions: z.array(z.object(question)) });
@@ -43,7 +44,7 @@ export type InspectionValues = z.infer<ReturnType<typeof inspectionFormSchema>>;
 /** The options are typed one on each line. */
 export const optionLines = (value: string) => value.split("\n").map((item) => item.trim()).filter(Boolean);
 export const checklistFormSchema = z.object({
-  version: z.number().int(), name: longText(200).min(1, "Give the checklist a name"), description: longText(2000), active: z.boolean(),
+  version: z.number().int(), name: longText(200).min(1, "Give the checklist a name"), description: longText(2000), usedFor: option.nullable().refine((value): boolean => value !== null, "Say what it is for"), active: z.boolean(),
   questions: z.array(z.object({ questionId: z.string().nullable(), section: longText(200), text: longText(1000).min(1, "Write the question"), type: option.nullable().refine((value): boolean => value !== null, "Choose how it is answered"), options: z.string(), required: z.boolean() })
     .superRefine((question, context) => {
       if (!question.type || !hasOptions(Number(question.type.value))) return;
@@ -57,7 +58,9 @@ export type ChecklistValues = z.infer<typeof checklistFormSchema>;
 
 /** One answer while it is filled in. Only the part that belongs to the type of the question is used. */
 export const answersFormSchema = z.object({
-  version: z.number().int(), answers: z.array(z.object({ text: longText(4000), day: z.date({ error: "Enter a day" }).nullable(), choice: z.string(), option: option.nullable(), ticks: z.array(option), comment: longText(2000) })),
+  version: z.number().int(), answers: z.array(z.object({
+    /** The version of the question that was read. Only audits use it. */
+    version: z.number().int(), text: longText(4000), day: z.date({ error: "Enter a day" }).nullable(), choice: z.string(), option: option.nullable(), ticks: z.array(option), comment: longText(2000) })),
 });
 export type AnswersValues = z.infer<typeof answersFormSchema>;
 

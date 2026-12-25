@@ -50,7 +50,7 @@ export function ActionsPage() {
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
   const error = query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned actions this app could not read." : null;
   return <section className="page-fill">
-    <EhsHeader title="EHS actions" description="What must be done, by whom and when. New actions are given on an incident or observation." />
+    <EhsHeader title="EHS actions" description="What must be done, by whom and when. New actions are given on the record they follow from." />
     <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 flex-1"><FormWizard form={form} fields={fields} className="md:grid-cols-3 xl:grid-cols-5" /></div>
       {filtered ? <Button type="button" size="sm" variant="outline" onClick={() => form.reset(none)}>Clear filters</Button> : null}</div>
     <ActionsTable label="EHS actions" rows={rows} page={table.page} pageSize={table.pageSize} totalRows={pageMeta(query.data, table, rows.length).totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
