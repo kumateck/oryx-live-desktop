@@ -49,7 +49,7 @@ export function ReportPage({ kind: opened }: { kind: ReportKind }) {
       if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
       const id = String(result.data), failures: string[] = [];
       for (const file of values.files) {
-        const added = await addFile({ reportId: id, file, showsInjury: values.somebodyHurt === "yes" && values.filesShowInjury });
+        const added = await addFile({ owner: "Report", recordId: id, file, showsInjury: values.somebodyHurt === "yes" && values.filesShowInjury });
         if ("error" in added) failures.push(`${file.name}: ${apiErrorMessage(added.error)}`);
       }
       setSent(true);

@@ -15,11 +15,11 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDateTime } from "@/shared/format/dates";
 import { FormDialog } from "@/shared/forms/form-dialog";
 import { InputTypes } from "@/shared/forms/input-types";
-import { reportAudit, useAddFileMutation, useEhsFile, useRemoveFileMutation } from "../api/report-api";
+import { reportAudit, useAddFileMutation, useEhsFile, useRemoveFileMutation, type FileOwner } from "../api/report-api";
 import { fileAccept, fileKeys, incident, largestFile, type ReportKind } from "../lib/reports";
 import { filesSchema, type FilesValues, type ReportFile } from "../schemas/report-schema";
 
-function AddFilesDialog({ reportId, askInjury, onClose }: { reportId: string; askInjury: boolean; onClose: () => void }) {
+function AddFilesDialog({ owner, recordId, askInjury, onClose }: { owner: FileOwner; recordId: string; askInjury: boolean; onClose: () => void }) {
   const form = useForm<FilesValues>({ resolver: zodResolver(filesSchema), defaultValues: { files: [], showsInjury: false } });
   const permission = usePermissionAction(fileKeys.add);
   const [add] = useAddFileMutation();
@@ -31,7 +31,7 @@ function AddFilesDialog({ reportId, askInjury, onClose }: { reportId: string; as
     setBusy(true);
     const left: File[] = [], failures: string[] = [];
     for (const file of values.files) {
-      const result = await add({ reportId, file, showsInjury: askInjury && values.showsInjury });
+      const result = await add({ owner, recordId, file, showsInjury: askInjury && values.showsInjury });
       if ("error" in result) { left.push(file); failures.push(`${file.name}: ${apiErrorMessage(result.error)}`); }
     }
     setBusy(false);
@@ -46,8 +46,8 @@ function AddFilesDialog({ reportId, askInjury, onClose }: { reportId: string; as
       ...(askInjury ? [{ type: InputTypes.SWITCH, name: "showsInjury", label: "These files show an injury", description: "Then only people who may see injury details can open them." } as const] : [])]} />;
 }
 
-/** The files of a report. Each opens only for people who may see it, so there is no link to copy. */
-export function ReportFiles({ reportId, kind, files, open }: { reportId: string; kind: ReportKind; files: readonly ReportFile[]; open: boolean }) {
+/** The files of a report, finding or action. Each opens only for people who may see it, so there is no link to copy. */
+export function ReportFiles({ owner = "Report", recordId, kind, files, open }: { owner?: FileOwner; recordId: string; kind: ReportKind; files: readonly ReportFile[]; open: boolean }) {
   const { has } = useAccess();
   const fileOf = useEhsFile();
   const [remove] = useRemoveFileMutation();
@@ -61,7 +61,7 @@ export function ReportFiles({ reportId, kind, files, open }: { reportId: string;
       {file.showsInjury ? <Badge variant="destructive">Shows an injury</Badge> : null}
       {open && has(fileKeys.remove) ? <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${file.name}`} onClick={() => setRemoving(file)}><Trash2 /></Button> : null}
     </li>)}</ul> : <p className="text-sm text-muted-foreground">No files you can open.</p>}
-    {adding ? <AddFilesDialog reportId={reportId} askInjury={kind === incident} onClose={() => setAdding(false)} /> : null}
+    {adding ? <AddFilesDialog owner={owner} recordId={recordId} askInjury={kind === incident} onClose={() => setAdding(false)} /> : null}
     {removing ? <ConfirmActionDialog title="Remove file" description={`Remove ${removing.name}? Nobody can open it afterwards.`} confirmLabel="Remove" busyLabel="Removing…" require={fileKeys.remove} onClose={() => setRemoving(null)}
       onConfirm={async () => { const result = await remove({ ...reportAudit, id: removing.id }); if ("error" in result) return apiErrorMessage(result.error); toast.success("File removed"); return null; }} /> : null}
   </section>;

@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { forgetSession } from "@/test/backend";
-import { mountSettings, settingsBackend } from "@/modules/settings-support/testing";
+import { settingsBackend } from "@/modules/settings-support/testing";
+import { mount } from "./testing";
 import MyWork from "@/pages/(workspace)/ehs/page";
 import OwnReport from "@/pages/(workspace)/ehs/my-reports/[id]/page";
 import Incidents from "@/pages/(workspace)/ehs/incidents/page";
@@ -15,7 +15,7 @@ import Observation from "@/pages/(workspace)/ehs/observations/[id]/page";
 
 afterEach(() => { cleanup(); forgetSession(); });
 const site = { id: "site", name: "Main plant" }, on = (id: string, name: string, active = true) => ({ id, name, active });
-const options = { sites: [site], departments: [{ id: "dep", name: "Stores" }], incidentTypes: [on("fall", "Fall"), on("old", "Old type", false)], observationTypes: [on("wet", "Wet floor")], severities: [on("minor", "Minor")], injuryTypes: [on("cut", "Cut")] };
+const options = { sites: [site], departments: [{ id: "dep", name: "Stores" }], incidentTypes: [on("fall", "Fall"), on("old", "Old type", false)], observationTypes: [on("wet", "Wet floor")], severities: [on("minor", "Minor")], injuryTypes: [on("cut", "Cut")], findingTypes: [], causeTypes: [], effectTypes: [] };
 const line = { id: "one", kind: 0, number: "INC-2026-0001", title: "Slipped on the stairs", happenedAt: "2026-12-01T10:00:00Z", reportedAt: "2026-12-01T11:00:00Z", reportedBy: "Ada Mensah", site: "Main plant", types: ["Fall"], severity: "Minor", somebodyHurt: true, stillDangerous: false, status: 1 };
 const own = { id: "one", kind: 0, number: "INC-2026-0001", title: "Slipped on the stairs", details: "The stairs were wet.", happenedAt: "2026-12-01T10:00:00Z", site, exactPlace: null, reportedAt: "2026-12-01T11:00:00Z", reportedForId: null, reportedFor: null, somebodyHurt: false, stillDangerous: false, status: 0, version: 3, files: [] };
 const report = { ...own, status: 1, department: null, reportedBy: "Ada Mensah", types: [{ id: "fall", name: "Fall" }], severity: null, workRelated: 0, rootCause: null, notes: null, involvedCount: 2, injuryDetailsHidden: true,
@@ -32,7 +32,6 @@ const answer = (extra: Record<string, unknown> = {}) => (request: Request) => {
   if (path === "/incidents" || path === "/observations" || path === "/my-work/reports") return Response.json({ data: [line], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
   return request.method === "GET" ? new Response(null, { status: 404 }) : new Response(null, { status: 204 });
 };
-const mount = (path: string, pattern: string, element: React.ReactElement) => mountSettings(<Routes><Route path={pattern} element={element} /><Route path="*" element={<p>Somewhere else</p>} /></Routes>, path);
 const wrong = (code: string, description: string, status = 409) => Response.json({ errors: [{ code, description }] }, { status });
 const fill = async (label: RegExp, value: string) => { fireEvent.change(await screen.findByLabelText(label), { target: { value } }); };
 const choose = async (label: RegExp, option: string) => { await userEvent.click(await screen.findByRole("combobox", { name: label })); await userEvent.click(await screen.findByRole("option", { name: option })); };
@@ -40,7 +39,7 @@ const say = async (question: string, reply: string) => { await userEvent.click(w
 
 it("shows a person's own reports and offers only what they may report", async () => {
   const calls = settingsBackend(["CanViewOwnEhsWork", "CanReportObservation"], answer());
-  mount("/ehs", "/ehs", <MyWork />);
+  mount("/ehs?tab=reports", "/ehs", <MyWork />);
   expect(await screen.findByText("Slipped on the stairs")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Report an observation" }).getAttribute("href")).toBe("/ehs/observations/new");
   expect(screen.queryByRole("link", { name: "Report an incident" })).toBeNull();
@@ -51,7 +50,7 @@ it("asks for everything a report needs before it is sent", async () => {
   const calls = settingsBackend(["CanReportIncident", "CanViewOwnEhsWork"], answer());
   mount("/ehs/incidents/new", "/ehs/incidents/new", <NewIncident />);
   await userEvent.click(await screen.findByRole("button", { name: "Send report" }));
-  for (const text of ["Say in a few words what happened", "Describe what happened", "Choose the day", "Enter the time", "Choose the site", "Say whether anybody was hurt", "Say whether it is still dangerous"]) expect(await screen.findByText(text)).toBeTruthy();
+  for (const text of ["Say in a few words what happened", "Describe what happened", "Choose the day", "Enter the time", "Choose the site", "Say whether anybody was hurt", "Say whether it is still dangerous"]) expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
   expect(calls.some((call) => call.method !== "GET")).toBe(false);
   // Without the key to add files there is no place for them.
   expect(screen.queryByText("Photos and documents")).toBeNull();

@@ -71,7 +71,7 @@ export function OwnReportPage() {
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{report.number}</span><ReportStatusBadge status={report.status} />{report.status === closed || report.status === cancelled ? null : <ReportWarnings {...report} />}<p className="text-muted-foreground">{next[report.status]}</p></div>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-4"><section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">Details</h2><p className="whitespace-pre-wrap break-words text-sm">{report.details}</p></section>
-        <ReportFiles reportId={report.id} kind={report.kind} files={report.files} open={open} /></div>
+        <ReportFiles recordId={report.id} kind={report.kind} files={report.files} open={open} /></div>
       <DetailGroup title="Your report">
         <DetailItem label="Kind" value={info.title.slice(0, -1)} /><DetailItem label="Happened" value={formatDateTime(report.happenedAt)} /><DetailItem label="Site" value={report.site?.name} /><DetailItem label="Exact place" value={report.exactPlace} />
         <DetailItem label="Reported" value={formatDateTime(report.reportedAt)} />{report.reportedFor ? <DetailItem label="Reported for" value={report.reportedFor} /> : null}

@@ -10,7 +10,7 @@ const headers = { Module: reportAudit.module, SubModule: reportAudit.subModule }
 // Every change also shows elsewhere: in the lists, the history and the reporter's own page. So they share one tag. A refused change
 // refreshes too, because the usual reason is that somebody else changed the record first.
 const all = [{ type: "ehs/incident" as const, id: "LIST" }];
-const read = { providesTags: all }, change = { invalidatesTags: all };
+export const read = { providesTags: all }, change = { invalidatesTags: all };
 const reports = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsIncidents: read, getApiV1EhsIncidentsById: read, getApiV1EhsIncidentsByIdHistory: read, getApiV1EhsObservations: read, getApiV1EhsObservationsById: read, getApiV1EhsObservationsByIdHistory: read,
   getApiV1EhsMyWorkReports: read, getApiV1EhsMyWorkReportsById: read,
@@ -24,10 +24,12 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsOptions: { providesTags: [{ type: "ehs/list", id: "LIST" }] },
 } });
 
+/** What a file belongs to; the server checks who may add to it. */
+export type FileOwner = "Report" | "Finding" | "Action";
 /** An upload is multipart and a file is a download, which the generated client cannot express. */
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
-  addEhsReportFile: build.mutation<unknown, { reportId: string; file: File; showsInjury: boolean }>({
-    query: ({ reportId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/Report/${encodeURIComponent(reportId)}?showsInjury=${String(showsInjury)}`, method: "POST", body, headers }; },
+  addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; file: File; showsInjury: boolean }>({
+    query: ({ owner, recordId, commentId, file, showsInjury }) => { const body = new FormData(); body.append("file", file, file.name); return { url: `/api/v1/ehs/files/${owner}/${encodeURIComponent(recordId)}?showsInjury=${String(showsInjury)}${commentId ? `&commentId=${encodeURIComponent(commentId)}` : ""}`, method: "POST", body, headers }; },
     ...change,
   }),
   /** Resolves to an object URL; the caller revokes it once used. The file is private, so there is no address to share. */
@@ -39,7 +41,7 @@ const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
 
 export const {
   useGetApiV1EhsOptionsQuery: useEhsOptionsQuery, useGetApiV1EhsPeopleQuery: useEhsPeopleQuery, useGetApiV1EhsMyWorkReportsQuery: useOwnReportsQuery, useGetApiV1EhsMyWorkReportsByIdQuery: useOwnReportQuery,
-  usePutApiV1EhsObservationsByIdMakeIncidentMutation: useMakeIncidentMutation, useDeleteApiV1EhsFilesByIdMutation: useRemoveFileMutation, useAddEhsReportFileMutation: useAddFileMutation,
+  usePutApiV1EhsObservationsByIdMakeIncidentMutation: useMakeIncidentMutation, useDeleteApiV1EhsFilesByIdMutation: useRemoveFileMutation, useAddEhsRecordFileMutation: useAddFileMutation,
   usePostApiV1EhsIncidentsByIdInvolvedMutation: useAddInvolvedMutation, usePutApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useEditInvolvedMutation, useDeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useRemoveInvolvedMutation,
   usePostApiV1EhsIncidentsByIdWitnessesMutation: useAddWitnessMutation, usePutApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useEditWitnessMutation, useDeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useRemoveWitnessMutation,
   usePostApiV1EhsObservationsByIdPeopleMutation: useAddObservationPersonMutation, usePutApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useEditObservationPersonMutation, useDeleteApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useRemoveObservationPersonMutation,
