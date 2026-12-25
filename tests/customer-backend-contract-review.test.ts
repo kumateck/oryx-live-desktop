@@ -2732,9 +2732,46 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Raw material reconciliation adds three paths, seven schemas, its records and raw materials on a step and the procedure action 8, and changes nothing else. */
+function beforeReconciliation() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => name.includes("raw-material-reconciliation"));
+  assert.equal(owned.length, 3); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /RawMaterial(Reconciliation|ToReconcile)/.test(name));
+  assert.equal(added.length, 7); for (const name of added) delete schemas[name];
+  const records = object(object(schemas["DOMAIN.Entities.Products.Production.ProductionStepRecordsDto"] ?? null).properties ?? null);
+  delete records.rawMaterialReconciliations; delete records.rawMaterialsToReconcile;
+  const actions = object(schemas["DOMAIN.Entities.Routes.OperationAction"] ?? null), values = actions.enum as number[];
+  assert.equal(values.at(-1), 8); actions.enum = values.slice(0, -1);
+  return contract;
+}
+
+test("raw material reconciliation adds only its own operations, schemas and procedure action", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeReconciliation()), "2995156d68fe7e70b2ba86bdb7615b6f0fb331a398878b39627148eb8f936648");
+});
+
+/** The expiry risk report adds one path and nine schemas. */
+function beforeExpiryRisk() {
+  const contract = beforeReconciliation();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  assert.ok(paths["/api/v1/report/expiry-risk"]); delete paths["/api/v1/report/expiry-risk"];
+  const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Reports.ExpiryRisk"));
+  assert.equal(added.length, 9); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the expiry risk report adds only its own operation and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeExpiryRisk()), "1ec10db837d2fcf08b5ef70f6c1ad293c6fe616b7858f4af67ea58a7dca37f98");
+});
+
 /** Goods from the group add four paths and their schemas to the ledger. */
 function beforeFinanceGroupGoods() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeExpiryRisk();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/group-goods(\/|$)/.test(name));
