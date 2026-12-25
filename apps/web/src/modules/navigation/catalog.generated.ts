@@ -2997,12 +2997,29 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.inspections",
+        "label": "Inspections",
+        "path": "/ehs/inspections",
+        "permissions": [
+          "CanViewAllEhsInspections",
+          "CanViewTeamEhsInspections"
+        ]
+      },
+      {
         "id": "ehs.actions",
         "label": "EHS Actions",
         "path": "/ehs/actions",
         "permissions": [
           "CanViewAllEhsActions",
           "CanViewTeamEhsActions"
+        ]
+      },
+      {
+        "id": "ehs.checklists",
+        "label": "Checklists",
+        "path": "/ehs/settings/checklists",
+        "permissions": [
+          "CanViewEhsChecklists"
         ]
       },
       {

@@ -20,8 +20,10 @@ export function HistoryLines({ lines, named = true }: { lines: readonly HistoryL
   </li>)}</ol>;
 }
 
-export function ReportHistory({ kind, id }: { kind: ReportKind; id: string }) {
-  const query = useReportHistoryQuery(kind, id);
+export function ReportHistory({ kind, id }: { kind: ReportKind; id: string }) { return <HistoryOf query={useReportHistoryQuery(kind, id)} />; }
+
+/** The history of any EHS record, as its own query answers it. */
+export function HistoryOf({ query }: { query: { data?: unknown; error?: unknown; isLoading: boolean; refetch: () => unknown } }) {
   const lines = useMemo(() => { const parsed = historySchema.safeParse(query.data); return parsed.success ? parsed.data : null; }, [query.data]);
   if (query.isLoading) return <SkeletonRegion label="Loading the history" className="space-y-3"><Skeleton className="h-10" /><Skeleton className="h-10" /><Skeleton className="h-10" /></SkeletonRegion>;
   if (!lines) return <div role="alert" className="space-y-2 text-sm"><p>{query.error ? apiErrorMessage(query.error) : "The server returned a history this app could not read."}</p><Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>Retry</Button></div>;

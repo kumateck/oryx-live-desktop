@@ -15,9 +15,10 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useActionQuery, useCancelActionMutation, useCloseActionMutation, useReturnActionMutation, useStartActionMutation } from "../api/action-api";
 import { reportAudit, useEhsFile } from "../api/report-api";
-import { actionDone, actionKeys, actionOpen, actionsPath, isOver, isWork, recordPath, showDay } from "../lib/actions";
+import { actionDone, actionKeys, actionOpen, actionsPath, isOver, isWork, showDay } from "../lib/actions";
 import { ehsPermissions } from "../lib/ehs";
-import { incident, inProgress, myWorkPath, reportKinds } from "../lib/reports";
+import { behind } from "../lib/records";
+import { incident, myWorkPath } from "../lib/reports";
 import { actionSchema, type Action } from "../schemas/action-schema";
 import { ActionStatusBadge } from "./action-badges";
 import { ActionDialog } from "./action-dialog";
@@ -41,7 +42,7 @@ function Comments({ action }: { action: Action }) {
 
 function useSteps(action: Action) {
   const { has } = useAccess();
-  const open = action.reportStatus === inProgress, own = open && action.isMine && has(ehsPermissions.ownWork) && isWork(action.status), team = open && action.seesRecord && !isOver(action.status);
+  const open = behind(action)?.open === true, own = open && action.isMine && has(ehsPermissions.ownWork) && isWork(action.status), team = open && action.seesRecord && !isOver(action.status);
   return {
     start: own && action.status === actionOpen, done: own, edit: team && isWork(action.status) && has(actionKeys.edit),
     comment: own ? "own" as const : team && has(actionKeys.edit) ? "team" as const : null,
@@ -66,7 +67,8 @@ function OneAction({ action, own }: { action: Action; own: boolean }) {
     ...(may.done ? [<Button key="done" type="button" size="sm" onClick={go("done")}><Check />Done</Button>] : []),
     ...(may.check ? [<Button key="return" type="button" size="sm" variant="outline" onClick={go("return")}><Undo2 />Return</Button>, <Button key="close" type="button" size="sm" onClick={go("close")}><Check />Close action</Button>] : []),
   ];
-  const record = action.reportNumber && action.reportKind !== null && action.reportId && action.seesRecord ? <Link to={recordPath(action.reportKind, action.reportId)} className="underline underline-offset-4">{action.reportNumber}</Link> : action.reportNumber;
+  const record = behind(action);
+  const number = record?.number && action.seesRecord ? <Link to={record.path} className="underline underline-offset-4">{record.number}</Link> : record?.number;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={action.title} crumbs={[back, { label: action.number }]} actions={buttons.length ? buttons : undefined} />
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{action.number}</span><ActionStatusBadge status={action.status} />{action.overdue ? <Badge variant="destructive">Overdue</Badge> : null}
@@ -75,18 +77,18 @@ function OneAction({ action, own }: { action: Action; own: boolean }) {
       <div className="min-w-0 space-y-4">
         <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">Description</h2><p className={`whitespace-pre-wrap break-words text-sm ${action.description ? "" : "text-muted-foreground"}`}>{action.description ?? "–"}</p></section>
         <Comments action={action} />
-        <ReportFiles owner="Action" recordId={id} kind={action.reportKind ?? incident} files={action.files} open={may.comment !== null} />
+        <ReportFiles owner="Action" recordId={id} askInjury={action.reportKind === incident} files={action.files} open={may.comment !== null} />
         <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">History</h2><HistoryLines lines={action.history} named={false} /></section>
       </div>
       <DetailGroup title="Facts">
         <DetailItem label="Responsible" value={action.responsible} /><DetailItem label="Due" value={showDay(action.dueDate)} />
-        <DetailItem label={action.reportKind === null ? "Record" : reportKinds[action.reportKind].title.slice(0, -1)} value={record} /><DetailItem label="What happened" value={action.reportTitle} /><DetailItem label="Site" value={action.site} />
+        <DetailItem label={record?.label ?? "Record"} value={number} /><DetailItem label={record?.on === "inspection" ? "Title" : "What happened"} value={record?.title} /><DetailItem label="Site" value={action.site} />
         {action.finding ? <DetailItem label="Finding" value={action.finding} /> : null}
         <DetailItem label="Given by" value={action.givenBy} /><DetailItem label="Given" value={formatDateTime(action.givenAt)} />
         {action.doneAt ? <DetailItem label="Done" value={formatDateTime(action.doneAt)} /> : null}{action.closedAt ? <DetailItem label="Closed" value={[formatDateTime(action.closedAt), action.closedBy].filter(Boolean).join(" · ")} /> : null}
       </DetailGroup>
     </div>
-    {step?.name === "edit" && action.reportId ? <ActionDialog reportId={action.reportId} recordNumber={action.reportNumber ?? ""} action={action} onClose={end} /> : null}
+    {step?.name === "edit" && record ? <ActionDialog record={{ on: record.on, id: record.id, number: record.number ?? "" }} action={action} onClose={end} /> : null}
     {step?.name === "comment" && may.comment ? <CommentDialog action={action} as={may.comment} onClose={end} /> : null}
     {step?.name === "done" ? <CommentDialog action={action} as="done" onClose={end} /> : null}
     {step?.name === "start" ? <ConfirmActionDialog title={`Start ${action.number}`} description="The EHS team sees that you are working on it." confirmLabel="Start" busyLabel="Starting…" destructive={false} require={ehsPermissions.ownWork} onClose={end}

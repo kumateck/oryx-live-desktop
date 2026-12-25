@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { inspectionStatus } from "./inspection-schema";
 import { choice, file, historySchema, kind, longText, option, text } from "./report-schema";
 
 const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 const line = {
   id: z.string(), number: z.string(), title: z.string(), status, dueDate: z.string(), overdue: z.boolean(), responsibleId: z.string(), responsible: text, findingId: text,
   reportId: text, reportKind: kind.nullish().transform((value) => value ?? null), reportNumber: text, reportTitle: text, reportStatus: status.nullish().transform((value) => value ?? null), site: text,
+  inspectionId: text, inspectionNumber: text, inspectionTitle: text, inspectionStatus: inspectionStatus.nullish().transform((value) => value ?? null),
 };
 export const actionLinesSchema = z.array(z.object(line));
 export type ActionLine = z.output<typeof actionLinesSchema>[number];
@@ -17,13 +19,13 @@ export type Action = z.output<typeof actionSchema>;
 
 export const findingsSchema = z.array(z.object({
   id: z.string(), title: z.string(), description: text, type: choice, sites: z.array(choice), cause: text, causeTypes: z.array(choice), effect: text, effectTypes: z.array(choice),
-  criteria: text, recommendation: text, actionCount: z.number().int(), files: z.array(file),
+  criteria: text, recommendation: text, actionCount: z.number().int(), questionId: text, question: text, files: z.array(file),
 }));
 export type Finding = z.output<typeof findingsSchema>[number];
 
 // What people fill in. The server checks the same, and is the one that counts.
 export const findingSchema = z.object({
-  title: longText(200).min(1, "Give the finding a title"), description: longText(4000).min(1, "Describe the finding"), type: option.nullable().refine((value): boolean => value !== null, "Choose the type"), sites: z.array(option),
+  title: longText(200).min(1, "Give the finding a title"), description: longText(4000).min(1, "Describe the finding"), type: option.nullable().refine((value): boolean => value !== null, "Choose the type"), sites: z.array(option), question: option.nullable(),
   cause: longText(2000), causeTypes: z.array(option), effect: longText(2000), effectTypes: z.array(option), criteria: longText(2000), recommendation: longText(2000),
 });
 export type FindingValues = z.infer<typeof findingSchema>;

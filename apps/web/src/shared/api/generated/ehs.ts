@@ -53,6 +53,19 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1EhsActionsOfInspectionByInspectionId: build.query<
+      GetApiV1EhsActionsOfInspectionByInspectionIdApiResponse,
+      GetApiV1EhsActionsOfInspectionByInspectionIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/action", id: queryArg.inspectionId }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/actions/of-inspection/${queryArg.inspectionId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     getApiV1EhsActionsById: build.query<
       GetApiV1EhsActionsByIdApiResponse,
       GetApiV1EhsActionsByIdApiArg
@@ -148,6 +161,92 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/ehs/actions/${queryArg.id}/comments`,
         method: "POST",
         body: queryArg.domainEntitiesEhsAddEhsCommentRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsChecklists: build.query<
+      GetApiV1EhsChecklistsApiResponse,
+      GetApiV1EhsChecklistsApiArg
+    >({
+      providesTags: [{ type: "ehs/checklist", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1EhsChecklists: build.mutation<
+      PostApiV1EhsChecklistsApiResponse,
+      PostApiV1EhsChecklistsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/checklist", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsSaveEhsChecklistRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsChecklistsById: build.query<
+      GetApiV1EhsChecklistsByIdApiResponse,
+      GetApiV1EhsChecklistsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/checklist", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsChecklistsById: build.mutation<
+      PutApiV1EhsChecklistsByIdApiResponse,
+      PutApiV1EhsChecklistsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/checklist", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/checklist", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists/${queryArg.id}`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsSaveEhsChecklistRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    deleteApiV1EhsChecklistsById: build.mutation<
+      DeleteApiV1EhsChecklistsByIdApiResponse,
+      DeleteApiV1EhsChecklistsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/checklist", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/checklist", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists/${queryArg.id}`,
+        method: "DELETE",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          version: queryArg.version,
+        },
+      }),
+    }),
+    getApiV1EhsChecklistsByIdHistory: build.query<
+      GetApiV1EhsChecklistsByIdHistoryApiResponse,
+      GetApiV1EhsChecklistsByIdHistoryApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/checklist", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/checklists/${queryArg.id}/history`,
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
@@ -255,6 +354,7 @@ const injectedRtkApi = api.injectEndpoints({
         params: {
           showsInjury: queryArg.showsInjury,
           commentId: queryArg.commentId,
+          questionId: queryArg.questionId,
         },
       }),
     }),
@@ -292,6 +392,19 @@ const injectedRtkApi = api.injectEndpoints({
       providesTags: (_result, _error, queryArg) => [{ type: "ehs/finding", id: queryArg.reportId }],
       query: (queryArg) => ({
         url: `/api/v1/ehs/findings/of-report/${queryArg.reportId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsFindingsOfInspectionByInspectionId: build.query<
+      GetApiV1EhsFindingsOfInspectionByInspectionIdApiResponse,
+      GetApiV1EhsFindingsOfInspectionByInspectionIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/finding", id: queryArg.inspectionId }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/findings/of-inspection/${queryArg.inspectionId}`,
         headers: {
           Module: queryArg["module"],
           SubModule: queryArg.subModule,
@@ -546,6 +659,203 @@ const injectedRtkApi = api.injectEndpoints({
         },
         params: {
           version: queryArg.version,
+        },
+      }),
+    }),
+    getApiV1EhsInspections: build.query<
+      GetApiV1EhsInspectionsApiResponse,
+      GetApiV1EhsInspectionsApiArg
+    >({
+      providesTags: [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          search: queryArg.search,
+          status: queryArg.status,
+          overdue: queryArg.overdue,
+          inspectorId: queryArg.inspectorId,
+          siteId: queryArg.siteId,
+          from: queryArg["from"],
+          to: queryArg.to,
+        },
+      }),
+    }),
+    postApiV1EhsInspections: build.mutation<
+      PostApiV1EhsInspectionsApiResponse,
+      PostApiV1EhsInspectionsApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsCreateEhsInspectionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsInspectionsById: build.query<
+      GetApiV1EhsInspectionsByIdApiResponse,
+      GetApiV1EhsInspectionsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/inspection", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsInspectionsById: build.mutation<
+      PutApiV1EhsInspectionsByIdApiResponse,
+      PutApiV1EhsInspectionsByIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/inspection", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsUpdateEhsInspectionRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsInspectionsByIdHistory: build.query<
+      GetApiV1EhsInspectionsByIdHistoryApiResponse,
+      GetApiV1EhsInspectionsByIdHistoryApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/inspection", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}/history`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsInspectionsChecklists: build.query<
+      GetApiV1EhsInspectionsChecklistsApiResponse,
+      GetApiV1EhsInspectionsChecklistsApiArg
+    >({
+      providesTags: [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/checklists`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsInspectionsPeople: build.query<
+      GetApiV1EhsInspectionsPeopleApiResponse,
+      GetApiV1EhsInspectionsPeopleApiArg
+    >({
+      providesTags: [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/people`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsInspectionsByIdReturn: build.mutation<
+      PutApiV1EhsInspectionsByIdReturnApiResponse,
+      PutApiV1EhsInspectionsByIdReturnApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/inspection", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}/return`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsEhsReasonRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsInspectionsByIdCancel: build.mutation<
+      PutApiV1EhsInspectionsByIdCancelApiResponse,
+      PutApiV1EhsInspectionsByIdCancelApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/inspection", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}/cancel`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsEhsReasonRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsMyWorkInspections: build.query<
+      GetApiV1EhsMyWorkInspectionsApiResponse,
+      GetApiV1EhsMyWorkInspectionsApiArg
+    >({
+      providesTags: [{ type: "ehs/my-work", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/my-work/inspections`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          finished: queryArg.finished,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    getApiV1EhsMyWorkInspectionsById: build.query<
+      GetApiV1EhsMyWorkInspectionsByIdApiResponse,
+      GetApiV1EhsMyWorkInspectionsByIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/my-work", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/my-work/inspections/${queryArg.id}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsMyWorkInspectionsByIdAnswers: build.mutation<
+      PutApiV1EhsMyWorkInspectionsByIdAnswersApiResponse,
+      PutApiV1EhsMyWorkInspectionsByIdAnswersApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/my-work", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/my-work", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/my-work/inspections/${queryArg.id}/answers`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsSaveEhsAnswersRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsMyWorkInspectionsByIdSubmit: build.mutation<
+      PutApiV1EhsMyWorkInspectionsByIdSubmitApiResponse,
+      PutApiV1EhsMyWorkInspectionsByIdSubmitApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/my-work", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/my-work", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/my-work/inspections/${queryArg.id}/submit`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsSaveEhsAnswersRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
         },
       }),
     }),
@@ -878,6 +1188,15 @@ export type GetApiV1EhsActionsOfReportByReportIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type GetApiV1EhsActionsOfInspectionByInspectionIdApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsActionLineDto[];
+export type GetApiV1EhsActionsOfInspectionByInspectionIdApiArg = {
+  inspectionId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1EhsActionsByIdApiResponse =
   /** status 200 OK */ DomainEntitiesEhsEhsActionDto;
 export type GetApiV1EhsActionsByIdApiArg = {
@@ -941,6 +1260,58 @@ export type PostApiV1EhsActionsByIdCommentsApiArg = {
   subModule?: string;
   domainEntitiesEhsAddEhsCommentRequest: DomainEntitiesEhsAddEhsCommentRequest;
 };
+export type GetApiV1EhsChecklistsApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsChecklistLineDto[];
+export type GetApiV1EhsChecklistsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1EhsChecklistsApiResponse = /** status 200 OK */ string;
+export type PostApiV1EhsChecklistsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsChecklistRequest: DomainEntitiesEhsSaveEhsChecklistRequest;
+};
+export type GetApiV1EhsChecklistsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsChecklistDto;
+export type GetApiV1EhsChecklistsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsChecklistsByIdApiResponse = void;
+export type PutApiV1EhsChecklistsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsChecklistRequest: DomainEntitiesEhsSaveEhsChecklistRequest;
+};
+export type DeleteApiV1EhsChecklistsByIdApiResponse = void;
+export type DeleteApiV1EhsChecklistsByIdApiArg = {
+  id: string;
+  version?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsChecklistsByIdHistoryApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsHistoryDto[];
+export type GetApiV1EhsChecklistsByIdHistoryApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1EhsListsByKindApiResponse =
   /** status 200 OK */ DomainEntitiesEhsEhsListItemDto[];
 export type GetApiV1EhsListsByKindApiArg = {
@@ -999,6 +1370,7 @@ export type PostApiV1EhsFilesByOwnerAndRecordIdApiArg = {
   recordId: string;
   showsInjury?: boolean;
   commentId?: string;
+  questionId?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -1027,6 +1399,15 @@ export type GetApiV1EhsFindingsOfReportByReportIdApiResponse =
   /** status 200 OK */ DomainEntitiesEhsEhsFindingDto[];
 export type GetApiV1EhsFindingsOfReportByReportIdApiArg = {
   reportId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsFindingsOfInspectionByInspectionIdApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsFindingDto[];
+export type GetApiV1EhsFindingsOfInspectionByInspectionIdApiArg = {
+  inspectionId: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -1185,6 +1566,130 @@ export type DeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type GetApiV1EhsInspectionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsInspectionLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1EhsInspectionsApiArg = {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: DomainEntitiesEhsEhsInspectionStatus;
+  overdue?: boolean;
+  inspectorId?: string;
+  siteId?: string;
+  from?: string;
+  to?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1EhsInspectionsApiResponse = /** status 200 OK */ string;
+export type PostApiV1EhsInspectionsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsCreateEhsInspectionRequest: DomainEntitiesEhsCreateEhsInspectionRequest;
+};
+export type GetApiV1EhsInspectionsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsInspectionDto;
+export type GetApiV1EhsInspectionsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsInspectionsByIdApiResponse = void;
+export type PutApiV1EhsInspectionsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsUpdateEhsInspectionRequest: DomainEntitiesEhsUpdateEhsInspectionRequest;
+};
+export type GetApiV1EhsInspectionsByIdHistoryApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsHistoryDto[];
+export type GetApiV1EhsInspectionsByIdHistoryApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsInspectionsChecklistsApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsChoiceDto[];
+export type GetApiV1EhsInspectionsChecklistsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsInspectionsPeopleApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsPersonChoiceDto[];
+export type GetApiV1EhsInspectionsPeopleApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsInspectionsByIdReturnApiResponse = void;
+export type PutApiV1EhsInspectionsByIdReturnApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsEhsReasonRequest: DomainEntitiesEhsEhsReasonRequest;
+};
+export type PutApiV1EhsInspectionsByIdCancelApiResponse = void;
+export type PutApiV1EhsInspectionsByIdCancelApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsEhsReasonRequest: DomainEntitiesEhsEhsReasonRequest;
+};
+export type GetApiV1EhsMyWorkInspectionsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsInspectionLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1EhsMyWorkInspectionsApiArg = {
+  finished?: boolean;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsMyWorkInspectionsByIdApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsInspectionDto;
+export type GetApiV1EhsMyWorkInspectionsByIdApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsMyWorkInspectionsByIdAnswersApiResponse = void;
+export type PutApiV1EhsMyWorkInspectionsByIdAnswersApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsAnswersRequest: DomainEntitiesEhsSaveEhsAnswersRequest;
+};
+export type PutApiV1EhsMyWorkInspectionsByIdSubmitApiResponse = void;
+export type PutApiV1EhsMyWorkInspectionsByIdSubmitApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsAnswersRequest: DomainEntitiesEhsSaveEhsAnswersRequest;
 };
 export type PostApiV1EhsObservationsApiResponse = /** status 200 OK */ string;
 export type PostApiV1EhsObservationsApiArg = {
@@ -1371,6 +1876,7 @@ export type GetApiV1EhsPeopleApiArg = {
 export type DomainEntitiesEhsEhsActionStatus = 0 | 1 | 2 | 3 | 4;
 export type DomainEntitiesEhsEhsReportKind = 0 | 1;
 export type DomainEntitiesEhsEhsReportStatus = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesEhsEhsInspectionStatus = 0 | 1 | 2 | 3 | 4 | 5;
 export type DomainEntitiesEhsEhsActionLineDto = {
   id?: string;
   number?: string | null;
@@ -1386,6 +1892,10 @@ export type DomainEntitiesEhsEhsActionLineDto = {
   reportNumber?: string | null;
   reportTitle?: string | null;
   reportStatus?: DomainEntitiesEhsEhsReportStatus;
+  inspectionId?: string | null;
+  inspectionNumber?: string | null;
+  inspectionTitle?: string | null;
+  inspectionStatus?: DomainEntitiesEhsEhsInspectionStatus;
   site?: string | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsActionLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
@@ -1413,7 +1923,8 @@ export type DomainEntitiesEhsCreateEhsActionRequest = {
   findingId?: string | null;
   responsibleId?: string;
   dueDate?: string;
-  reportId?: string;
+  reportId?: string | null;
+  inspectionId?: string | null;
 };
 export type DomainEntitiesEhsEhsReportFileDto = {
   id?: string;
@@ -1456,6 +1967,10 @@ export type DomainEntitiesEhsEhsActionDto = {
   reportNumber?: string | null;
   reportTitle?: string | null;
   reportStatus?: DomainEntitiesEhsEhsReportStatus;
+  inspectionId?: string | null;
+  inspectionNumber?: string | null;
+  inspectionTitle?: string | null;
+  inspectionStatus?: DomainEntitiesEhsEhsInspectionStatus;
   site?: string | null;
   description?: string | null;
   finding?: string | null;
@@ -1495,6 +2010,49 @@ export type DomainEntitiesEhsEhsReasonRequest = {
 };
 export type DomainEntitiesEhsAddEhsCommentRequest = {
   text?: string | null;
+};
+export type DomainEntitiesEhsEhsChecklistLineDto = {
+  id?: string;
+  name?: string | null;
+  active?: boolean;
+  questionCount?: number;
+  used?: boolean;
+  version?: number;
+};
+export type DomainEntitiesEhsEhsQuestionType =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 100;
+export type DomainEntitiesEhsSaveEhsQuestionRequest = {
+  id?: string | null;
+  section?: string | null;
+  text?: string | null;
+  type?: DomainEntitiesEhsEhsQuestionType;
+  options?: string[] | null;
+  required?: boolean;
+};
+export type DomainEntitiesEhsSaveEhsChecklistRequest = {
+  name?: string | null;
+  description?: string | null;
+  active?: boolean;
+  questions?: DomainEntitiesEhsSaveEhsQuestionRequest[] | null;
+  version?: number;
+};
+export type DomainEntitiesEhsEhsQuestionDto = {
+  id?: string;
+  section?: string | null;
+  text?: string | null;
+  type?: DomainEntitiesEhsEhsQuestionType;
+  options?: string[] | null;
+  required?: boolean;
+};
+export type DomainEntitiesEhsEhsChecklistDto = {
+  id?: string;
+  name?: string | null;
+  active?: boolean;
+  questionCount?: number;
+  used?: boolean;
+  version?: number;
+  description?: string | null;
+  questions?: DomainEntitiesEhsEhsQuestionDto[] | null;
 };
 export type DomainEntitiesEhsEhsListKind = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type DomainEntitiesEhsEhsListItemDto = {
@@ -1546,6 +2104,8 @@ export type DomainEntitiesEhsEhsFindingDto = {
   effectTypes?: DomainEntitiesEhsEhsChoiceDto[] | null;
   criteria?: string | null;
   recommendation?: string | null;
+  questionId?: string | null;
+  question?: string | null;
   actionCount?: number;
   files?: DomainEntitiesEhsEhsReportFileDto[] | null;
 };
@@ -1560,8 +2120,10 @@ export type DomainEntitiesEhsCreateEhsFindingRequest = {
   effectTypeIds?: string[] | null;
   criteria?: string | null;
   recommendation?: string | null;
+  questionId?: string | null;
   version?: number;
-  reportId?: string;
+  reportId?: string | null;
+  inspectionId?: string | null;
 };
 export type DomainEntitiesEhsSaveEhsFindingRequest = {
   title?: string | null;
@@ -1574,6 +2136,7 @@ export type DomainEntitiesEhsSaveEhsFindingRequest = {
   effectTypeIds?: string[] | null;
   criteria?: string | null;
   recommendation?: string | null;
+  questionId?: string | null;
   version?: number;
 };
 export type DomainEntitiesEhsReportEhsRequest = {
@@ -1681,6 +2244,91 @@ export type DomainEntitiesEhsSaveEhsWitnessRequest = {
   company?: string | null;
   version?: number;
 };
+export type DomainEntitiesEhsEhsInspectionLineDto = {
+  id?: string;
+  number?: string | null;
+  title?: string | null;
+  checklistName?: string | null;
+  inspectorId?: string;
+  inspector?: string | null;
+  sites?: DomainEntitiesEhsEhsChoiceDto[] | null;
+  dueDate?: string;
+  overdue?: boolean;
+  status?: DomainEntitiesEhsEhsInspectionStatus;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsInspectionLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesEhsEhsInspectionLineDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesEhsCreateEhsInspectionRequest = {
+  title?: string | null;
+  siteIds?: string[] | null;
+  inspectorId?: string;
+  dueDate?: string;
+  notes?: string | null;
+  checklistId?: string;
+};
+export type DomainEntitiesEhsEhsInspectionAnswerDto = {
+  id?: string;
+  section?: string | null;
+  text?: string | null;
+  type?: DomainEntitiesEhsEhsQuestionType;
+  options?: string[] | null;
+  required?: boolean;
+  answer?: string | null;
+  choices?: string[] | null;
+  comment?: string | null;
+  answeredBy?: string | null;
+  answeredAt?: string | null;
+  files?: DomainEntitiesEhsEhsReportFileDto[] | null;
+};
+export type DomainEntitiesEhsEhsInspectionDto = {
+  id?: string;
+  number?: string | null;
+  title?: string | null;
+  checklistName?: string | null;
+  inspectorId?: string;
+  inspector?: string | null;
+  sites?: DomainEntitiesEhsEhsChoiceDto[] | null;
+  dueDate?: string;
+  overdue?: boolean;
+  status?: DomainEntitiesEhsEhsInspectionStatus;
+  notes?: string | null;
+  createdBy?: string | null;
+  createdAt?: string;
+  submittedAt?: string | null;
+  returnReason?: string | null;
+  version?: number;
+  isMine?: boolean;
+  hasFollowUp?: boolean;
+  questions?: DomainEntitiesEhsEhsInspectionAnswerDto[] | null;
+  files?: DomainEntitiesEhsEhsReportFileDto[] | null;
+};
+export type DomainEntitiesEhsUpdateEhsInspectionRequest = {
+  title?: string | null;
+  siteIds?: string[] | null;
+  inspectorId?: string;
+  dueDate?: string;
+  notes?: string | null;
+  reason?: string | null;
+  version?: number;
+};
+export type DomainEntitiesEhsEhsAnswerRequest = {
+  questionId?: string;
+  answer?: string | null;
+  choices?: string[] | null;
+  comment?: string | null;
+};
+export type DomainEntitiesEhsSaveEhsAnswersRequest = {
+  answers?: DomainEntitiesEhsEhsAnswerRequest[] | null;
+  version?: number;
+};
 export type DomainEntitiesEhsSaveEhsObservationPersonRequest = {
   employeeId?: string | null;
   name?: string | null;
@@ -1732,6 +2380,8 @@ export const {
   usePostApiV1EhsActionsMutation,
   useGetApiV1EhsActionsOfReportByReportIdQuery,
   useLazyGetApiV1EhsActionsOfReportByReportIdQuery,
+  useGetApiV1EhsActionsOfInspectionByInspectionIdQuery,
+  useLazyGetApiV1EhsActionsOfInspectionByInspectionIdQuery,
   useGetApiV1EhsActionsByIdQuery,
   useLazyGetApiV1EhsActionsByIdQuery,
   usePutApiV1EhsActionsByIdMutation,
@@ -1741,6 +2391,15 @@ export const {
   usePutApiV1EhsActionsByIdReturnMutation,
   usePutApiV1EhsActionsByIdCancelMutation,
   usePostApiV1EhsActionsByIdCommentsMutation,
+  useGetApiV1EhsChecklistsQuery,
+  useLazyGetApiV1EhsChecklistsQuery,
+  usePostApiV1EhsChecklistsMutation,
+  useGetApiV1EhsChecklistsByIdQuery,
+  useLazyGetApiV1EhsChecklistsByIdQuery,
+  usePutApiV1EhsChecklistsByIdMutation,
+  useDeleteApiV1EhsChecklistsByIdMutation,
+  useGetApiV1EhsChecklistsByIdHistoryQuery,
+  useLazyGetApiV1EhsChecklistsByIdHistoryQuery,
   useGetApiV1EhsListsByKindQuery,
   useLazyGetApiV1EhsListsByKindQuery,
   usePostApiV1EhsListsMutation,
@@ -1755,6 +2414,8 @@ export const {
   useDeleteApiV1EhsFilesByIdMutation,
   useGetApiV1EhsFindingsOfReportByReportIdQuery,
   useLazyGetApiV1EhsFindingsOfReportByReportIdQuery,
+  useGetApiV1EhsFindingsOfInspectionByInspectionIdQuery,
+  useLazyGetApiV1EhsFindingsOfInspectionByInspectionIdQuery,
   usePostApiV1EhsFindingsMutation,
   usePutApiV1EhsFindingsByIdMutation,
   useDeleteApiV1EhsFindingsByIdMutation,
@@ -1774,6 +2435,26 @@ export const {
   usePostApiV1EhsIncidentsByIdWitnessesMutation,
   usePutApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation,
   useDeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation,
+  useGetApiV1EhsInspectionsQuery,
+  useLazyGetApiV1EhsInspectionsQuery,
+  usePostApiV1EhsInspectionsMutation,
+  useGetApiV1EhsInspectionsByIdQuery,
+  useLazyGetApiV1EhsInspectionsByIdQuery,
+  usePutApiV1EhsInspectionsByIdMutation,
+  useGetApiV1EhsInspectionsByIdHistoryQuery,
+  useLazyGetApiV1EhsInspectionsByIdHistoryQuery,
+  useGetApiV1EhsInspectionsChecklistsQuery,
+  useLazyGetApiV1EhsInspectionsChecklistsQuery,
+  useGetApiV1EhsInspectionsPeopleQuery,
+  useLazyGetApiV1EhsInspectionsPeopleQuery,
+  usePutApiV1EhsInspectionsByIdReturnMutation,
+  usePutApiV1EhsInspectionsByIdCancelMutation,
+  useGetApiV1EhsMyWorkInspectionsQuery,
+  useLazyGetApiV1EhsMyWorkInspectionsQuery,
+  useGetApiV1EhsMyWorkInspectionsByIdQuery,
+  useLazyGetApiV1EhsMyWorkInspectionsByIdQuery,
+  usePutApiV1EhsMyWorkInspectionsByIdAnswersMutation,
+  usePutApiV1EhsMyWorkInspectionsByIdSubmitMutation,
   usePostApiV1EhsObservationsMutation,
   useGetApiV1EhsObservationsQuery,
   useLazyGetApiV1EhsObservationsQuery,

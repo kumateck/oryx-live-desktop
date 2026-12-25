@@ -13,6 +13,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { reportAudit, useMakeIncidentMutation, useReportChanges, useReportQuery } from "../api/report-api";
 import { incident, inProgress, observation, reported, reportKinds, workRelatedLabels, type ReportKind } from "../lib/reports";
+import { ofReport } from "../lib/records";
 import { reportSchema, type Report } from "../schemas/report-schema";
 import { EditReportDialog } from "./edit-report-dialog";
 import { RecordActions } from "./record-actions";
@@ -61,7 +62,7 @@ function Record({ report }: { report: Report }) {
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{report.number}</span><ReportStatusBadge status={report.status} /><ReportWarnings {...report} />
       {report.status === reported ? <p className="text-muted-foreground">Nobody has started on this yet.</p> : null}</div>
     <Tabs label={`Parts of ${report.number}`} tabs={tabs} active={tab} onSelect={setTab}>
-      {tab === "details" ? <Details report={report} /> : tab === "people" ? <ReportPeople report={report} /> : tab === "findings" ? <RecordFindings report={report} /> : tab === "actions" ? <RecordActions report={report} /> : tab === "files" ? <ReportFiles recordId={report.id} kind={report.kind} files={report.files} open={open && mayEdit} /> : <ReportHistory kind={report.kind} id={report.id} />}
+      {tab === "details" ? <Details report={report} /> : tab === "people" ? <ReportPeople report={report} /> : tab === "findings" ? <RecordFindings record={ofReport(report)} /> : tab === "actions" ? <RecordActions record={ofReport(report)} /> : tab === "files" ? <ReportFiles recordId={report.id} askInjury={report.kind === incident} files={report.files} open={open && mayEdit} /> : <ReportHistory kind={report.kind} id={report.id} />}
     </Tabs>
     {dialog === "edit" ? <EditReportDialog report={report} onClose={() => setDialog(null)} /> : null}
     {dialog === "start" ? <ConfirmActionDialog title={`Start on ${report.number}`} description="From now on the EHS team changes this report, and the person who reported it can only follow it." confirmLabel="Start" busyLabel="Starting…" destructive={false} require={info.keys.edit} onClose={() => setDialog(null)}
