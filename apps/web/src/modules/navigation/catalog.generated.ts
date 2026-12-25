@@ -3635,7 +3635,8 @@ export const navigationCatalog = [
           "CanViewFinancialKpiReport",
           "CanViewEhsKpiReport",
           "CanViewGlobalKpiReport",
-          "CanViewProductProfitabilityReport"
+          "CanViewProductProfitabilityReport",
+          "CanViewExpiryRiskReport"
         ]
       }
     ]

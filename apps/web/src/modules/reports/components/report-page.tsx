@@ -16,6 +16,7 @@ import { DirectoryReport } from "./directory-report";
 import { KpiReport } from "./kpi-report";
 import { ProductProfitability } from "./product-profitability";
 import type { KpiReportKind } from "../lib/kpi-report";
+import { ExpiryRiskReport } from "./expiry-risk-report";
 
 /** Specifications are chosen and printed one at a time instead of generated as a table. */
 const specificationKinds: Partial<Record<ReportKey, SpecificationKind>> = {
@@ -51,6 +52,7 @@ export function ReportPage({ slug }: { slug: string | undefined }) {
     </Tabs> : null}
     {kpiKinds[view.key] ? <KpiReport key={`${view.key}:${user?.id}`} kind={kpiKinds[view.key] ?? "global"} />
       : view.key === ReportKey.ProductProfitability ? <ProductProfitability key={user?.id} />
+      : view.key === ReportKey.ExpiryRisk ? <ExpiryRiskReport key={`${view.key}:${user?.id}:${user?.departmentId}`} />
       : view.key === ReportKey.ApprovedVendorList ? <CurrentVendorListPrint />
       : view.key === ReportKey.SupplierDirectory || view.key === ReportKey.ManufacturerDirectory
         ? <DirectoryReport key={`${view.key}:${user?.id}:${user?.departmentId}`} definition={definition} />

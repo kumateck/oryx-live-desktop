@@ -3199,6 +3199,51 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    recordRawMaterialReconciliation: build.mutation<
+      RecordRawMaterialReconciliationApiResponse,
+      RecordRawMaterialReconciliationApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "production-schedule/activity-step", id: "LIST" }, { type: "production-schedule", id: "LIST" }, { type: "production-schedule/activity-step", id: queryArg.stepId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/activity-step/${queryArg.stepId}/raw-material-reconciliation`,
+        method: "POST",
+        body: queryArg.domainEntitiesProductsProductionRecordRawMaterialReconciliationRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    confirmRawMaterialReconciliation: build.mutation<
+      ConfirmRawMaterialReconciliationApiResponse,
+      ConfirmRawMaterialReconciliationApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "production-schedule/activity-step", id: "LIST" }, { type: "production-schedule", id: "LIST" }, { type: "production-schedule/activity-step", id: queryArg.stepId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/activity-step/${queryArg.stepId}/raw-material-reconciliation/confirm`,
+        method: "PUT",
+        body: queryArg.domainEntitiesProductsProductionConfirmRawMaterialReconciliationRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    sendBackRawMaterialReconciliation: build.mutation<
+      SendBackRawMaterialReconciliationApiResponse,
+      SendBackRawMaterialReconciliationApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "production-schedule/raw-material-reconciliation", id: "LIST" }, { type: "production-schedule", id: "LIST" }, { type: "production-schedule/raw-material-reconciliation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/production-schedule/raw-material-reconciliation/${queryArg.id}/send-back`,
+        method: "PUT",
+        body: queryArg.domainEntitiesProductsProductionSendBackRawMaterialReconciliationRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -5316,6 +5361,34 @@ export type PutApiV1FinishedGoodsRepackagingByIdCompleteApiArg = {
   subModule?: string;
   domainEntitiesFinishedGoodsCompleteRepackagingRequest: DomainEntitiesFinishedGoodsCompleteRepackagingRequest;
 };
+export type RecordRawMaterialReconciliationApiResponse =
+  /** status 200 OK */ string[];
+export type RecordRawMaterialReconciliationApiArg = {
+  stepId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductsProductionRecordRawMaterialReconciliationRequest: DomainEntitiesProductsProductionRecordRawMaterialReconciliationRequest;
+};
+export type ConfirmRawMaterialReconciliationApiResponse = void;
+export type ConfirmRawMaterialReconciliationApiArg = {
+  stepId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductsProductionConfirmRawMaterialReconciliationRequest: DomainEntitiesProductsProductionConfirmRawMaterialReconciliationRequest;
+};
+export type SendBackRawMaterialReconciliationApiResponse = void;
+export type SendBackRawMaterialReconciliationApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductsProductionSendBackRawMaterialReconciliationRequest: DomainEntitiesProductsProductionSendBackRawMaterialReconciliationRequest;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -5852,7 +5925,8 @@ export type DomainEntitiesProductAnalyticalRawDataProductAnalyticalRawDataDto =
     isVerified?: boolean;
     coaItems?: DomainEntitiesQualityRoutinesCommercialCoaItemRequest[] | null;
   };
-export type DomainEntitiesRoutesOperationAction = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type DomainEntitiesRoutesOperationAction =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type DomainEntitiesProductsProductionProductionActivityStepUserDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -6866,6 +6940,32 @@ export type DomainEntitiesMaterialsMaterialReturnNoteDtoRead = {
   isFullReturn?: boolean;
   signers?: DomainEntitiesReviewsDocumentSignerDto[] | null;
 };
+export type DomainEntitiesProductsProductionRawMaterialReconciliationStatus =
+  0 | 1 | 2;
+export type DomainEntitiesProductsProductionRawMaterialReconciliationDto = {
+  id?: string;
+  material?: SharedCollectionItemDto;
+  quantity?: number;
+  unit?: string | null;
+  numberOfContainers?: number;
+  weightCheckOk?: boolean | null;
+  labelCheckOk?: boolean;
+  documentationCheckOk?: boolean;
+  transferredTo?: string | null;
+  remarks?: string | null;
+  status?: DomainEntitiesProductsProductionRawMaterialReconciliationStatus;
+  receivedBy?: SharedCollectionItemDto;
+  receivedAt?: string;
+  supervisor?: SharedCollectionItemDto;
+  supervisedAt?: string | null;
+  sentBackReason?: string | null;
+};
+export type DomainEntitiesProductsProductionRawMaterialToReconcileDto = {
+  material?: SharedCollectionItemDto;
+  quantity?: number;
+  unit?: string | null;
+  issued?: boolean;
+};
 export type DomainEntitiesProductsProductionProductionStepRecordsDto = {
   stepId?: string;
   productionScheduleProductId?: string;
@@ -6880,6 +6980,10 @@ export type DomainEntitiesProductsProductionProductionStepRecordsDto = {
     DomainEntitiesProductionSchedulesPackingFinalPackingDto[] | null;
   transfers?: DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto[] | null;
   materialReturns?: DomainEntitiesMaterialsMaterialReturnNoteDto[] | null;
+  rawMaterialReconciliations?:
+    DomainEntitiesProductsProductionRawMaterialReconciliationDto[] | null;
+  rawMaterialsToReconcile?:
+    DomainEntitiesProductsProductionRawMaterialToReconcileDto[] | null;
   batchScopedRecordIds?: string[] | null;
 };
 export type DomainEntitiesProductsProductionProductionStepRecordsDtoRead = {
@@ -6896,6 +7000,10 @@ export type DomainEntitiesProductsProductionProductionStepRecordsDtoRead = {
     DomainEntitiesProductionSchedulesPackingFinalPackingDto[] | null;
   transfers?: DomainEntitiesMaterialsBatchFinishedGoodsTransferNoteDto[] | null;
   materialReturns?: DomainEntitiesMaterialsMaterialReturnNoteDtoRead[] | null;
+  rawMaterialReconciliations?:
+    DomainEntitiesProductsProductionRawMaterialReconciliationDto[] | null;
+  rawMaterialsToReconcile?:
+    DomainEntitiesProductsProductionRawMaterialToReconcileDto[] | null;
   batchScopedRecordIds?: string[] | null;
 };
 export type DomainEntitiesProductionSchedulesCreateProductionScheduleProduct = {
@@ -8999,6 +9107,30 @@ export type DomainEntitiesFinishedGoodsCompleteRepackagingRequest = {
   repackedPacks?: number;
   notes?: string | null;
 };
+export type DomainEntitiesProductsProductionRawMaterialReconciliationLine = {
+  materialId?: string;
+  numberOfContainers?: number;
+  weightCheckOk?: boolean | null;
+  labelCheckOk?: boolean | null;
+  documentationCheckOk?: boolean | null;
+  remarks?: string | null;
+};
+export type DomainEntitiesProductsProductionRecordRawMaterialReconciliationRequest =
+  {
+    materials?:
+      DomainEntitiesProductsProductionRawMaterialReconciliationLine[] | null;
+    transferToStepId?: string;
+    signingReason?: string | null;
+  };
+export type DomainEntitiesProductsProductionConfirmRawMaterialReconciliationRequest =
+  {
+    ids?: string[] | null;
+    signingReason?: string | null;
+  };
+export type DomainEntitiesProductsProductionSendBackRawMaterialReconciliationRequest =
+  {
+    reason?: string | null;
+  };
 export const {
   usePostApiV1ProductionOrdersMutation,
   useGetApiV1ProductionOrdersQuery,
@@ -9316,4 +9448,7 @@ export const {
   usePutApiV1FinishedGoodsExceptionsShipmentsByIdDispatchMutation,
   usePutApiV1FinishedGoodsExceptionsShipmentsByIdDeliverMutation,
   usePutApiV1FinishedGoodsRepackagingByIdCompleteMutation,
+  useRecordRawMaterialReconciliationMutation,
+  useConfirmRawMaterialReconciliationMutation,
+  useSendBackRawMaterialReconciliationMutation,
 } = injectedRtkApi;

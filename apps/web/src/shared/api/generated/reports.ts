@@ -2077,6 +2077,26 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ReportExpiryRisk: build.query<
+      GetApiV1ReportExpiryRiskApiResponse,
+      GetApiV1ReportExpiryRiskApiArg
+    >({
+      providesTags: [{ type: "report/expiry-risk", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/expiry-risk`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          departmentId: queryArg.departmentId,
+          warehouseId: queryArg.warehouseId,
+          kind: queryArg.kind,
+          months: queryArg.months,
+          useMonths: queryArg.useMonths,
+        },
+      }),
+    }),
     getApiV1ReportKpiReportsChoices: build.query<
       GetApiV1ReportKpiReportsChoicesApiResponse,
       GetApiV1ReportKpiReportsChoicesApiArg
@@ -3488,6 +3508,19 @@ export type GetCustomerInvoicesReportApiArg = {
   customerId: string;
   year: number;
   month?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportExpiryRiskApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsExpiryRiskReportDto;
+export type GetApiV1ReportExpiryRiskApiArg = {
+  departmentId?: string;
+  warehouseId?: string;
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  months?: number;
+  useMonths?: number;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -6295,6 +6328,106 @@ export type DomainEntitiesReportsCustomerInvoicesReportDto = {
   generatedAt?: string;
   rows?: DomainEntitiesReportsCustomerInvoiceRowDto[] | null;
 };
+export type DomainEntitiesReportsExpiryRiskKind = 0 | 1 | 2;
+export type DomainEntitiesReportsExpiryRiskGroup = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesReportsExpiryRiskTotalDto = {
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  batches?: number;
+  value?: number | null;
+  notCosted?: number;
+  leftValue?: number | null;
+  leftNotCosted?: number;
+  notEstimated?: number;
+  notEstimatedValue?: number | null;
+};
+export type DomainEntitiesReportsExpiryRiskBasis = 0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesReportsExpiryRiskRowDto = {
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  itemId?: string;
+  code?: string | null;
+  name?: string | null;
+  packingStyle?: string | null;
+  batchId?: string;
+  batchNumber?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  issuedToProduction?: boolean;
+  expiryDate?: string | null;
+  retest?: boolean;
+  daysLeft?: number | null;
+  quantity?: number;
+  unit?: string | null;
+  unitCost?: number | null;
+  value?: number | null;
+  notCosted?: string | null;
+  basis?: DomainEntitiesReportsExpiryRiskBasis;
+  usedInPeriod?: number | null;
+  useDays?: number | null;
+  usePer30Days?: number | null;
+  leftQuantity?: number | null;
+  leftValue?: number | null;
+};
+export type DomainEntitiesReportsExpiryRiskHeldRowDto = {
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  itemId?: string;
+  code?: string | null;
+  name?: string | null;
+  packingStyle?: string | null;
+  batchId?: string;
+  batchNumber?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  issuedToProduction?: boolean;
+  expiryDate?: string | null;
+  retest?: boolean;
+  daysLeft?: number | null;
+  quantity?: number;
+  unit?: string | null;
+  unitCost?: number | null;
+  value?: number | null;
+  notCosted?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesReportsExpiryRiskUsePeriodDto = {
+  departmentId?: string | null;
+  departmentName?: string | null;
+  finishedGoods?: boolean;
+  from?: string | null;
+  days?: number;
+  shortened?: boolean;
+  tooShort?: boolean;
+};
+export type DomainEntitiesReportsExpiryRiskChoiceDto = {
+  id?: string;
+  name?: string | null;
+  departmentId?: string | null;
+};
+export type DomainEntitiesReportsExpiryRiskReportDto = {
+  generatedAt?: string;
+  asOf?: string;
+  months?: number;
+  useMonths?: number;
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  currency?: string | null;
+  groups?: DomainEntitiesReportsExpiryRiskTotalDto[] | null;
+  rows?: DomainEntitiesReportsExpiryRiskRowDto[] | null;
+  notReleased?: DomainEntitiesReportsExpiryRiskHeldRowDto[] | null;
+  usePeriods?: DomainEntitiesReportsExpiryRiskUsePeriodDto[] | null;
+  laterBatches?: number;
+  unlimitedMaterials?: number;
+  departments?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
+  warehouses?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
+};
 export type DomainEntitiesReportsKpisKpiChoiceDto = {
   id?: string;
   name?: string | null;
@@ -6741,6 +6874,8 @@ export const {
   useLazyGetFinishedGoodsTransfersByDepartmentQuery,
   useGetCustomerInvoicesReportQuery,
   useLazyGetCustomerInvoicesReportQuery,
+  useGetApiV1ReportExpiryRiskQuery,
+  useLazyGetApiV1ReportExpiryRiskQuery,
   useGetApiV1ReportKpiReportsChoicesQuery,
   useLazyGetApiV1ReportKpiReportsChoicesQuery,
   useGetApiV1ReportKpiReportsFinancialByCompanyIdQuery,

@@ -38,6 +38,18 @@ and cost per unit and its customers. The totals are those of **Batch profit** in
 ledger accounts. A margin without sales is N/A, never zero. The period fields are shared with the KPI reports (`lib/report-period.ts`). Print is in
 landscape; Excel and CSV have a sheet each for products, customers and the ledger. The definitions are in the backend's `docs/product-profitability.md`.
 
+## Expiry risk
+
+`/reports/expiry-risk` (`CanViewExpiryRiskReport`, granted to nobody by default) shows released stock that has expired or expires within
+3, 6 or 12 months, its landed cost in US dollars, and how much will probably be left at the present rate of use. The server works out every
+figure; the formulas and limits are in the backend's `docs/expiry-risk-report.md` and are written on the report itself.
+
+- One request (`GET report/expiry-risk`) returns the figures and the choices for the filters. Screen, print, Excel and CSV use that same snapshot.
+- Expiry dates are month and year. A cost is shown per the unit of the quantity beside it, such as per kg.
+- A missing cost, estimate or date is said in words and counted, never shown as zero. In the spreadsheet the cell stays empty, with the reason in a column.
+- Only money is added up, because quantities are in many units. The total on the screen adds the server's groups.
+- A person sees their own department unless they also hold `CanViewExpiryAcrossDepartments`.
+
 ## Approved manufacturer list
 
 `/reports/approved-manufacturer-list` is built from the supplier–manufacturer–material mappings

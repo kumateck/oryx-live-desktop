@@ -11,6 +11,9 @@ export const batchTaskPermissions = {
   finalPacking: "CanRecordFinalPacking",
   finishedGoods: "CanCreateFgtn",
   extraMaterial: "CanRequestExtraPacking",
+  recordReconciliation: "CanRecordRawMaterialReconciliation",
+  confirmReconciliation: "CanConfirmRawMaterialReconciliation",
+  sendBackReconciliation: "CanSendBackRawMaterialReconciliation",
 } as const;
 export const batchTask = (permission: string) => ({ kind: "all", permissions: [permission], departmentType: 0 } as const);
 

@@ -58,5 +58,6 @@ export const reportCatalog = [
   { key: K.FinancialKpis, title: "Financial KPIs", group: "kpis", fields: [], description: "Profitability, liquidity, working capital and debt of one finance company, from its posted entries." },
   { key: K.EhsKpis, title: "EHS KPIs", group: "kpis", fields: [], description: "Injury rates, lost days, prevention and compliance, for one site or all of them." },
   { key: K.ProductProfitability, title: "Product profitability", group: "kpis", fields: [], description: "Sales less the actual cost of what was sold, for each product: why the profit changed, what the cost is made of and who bought it." },
+  { key: K.ExpiryRisk, title: "Expiry risk", group: "warehouse", fields: [], description: "Stock that expired or expires in the next 3, 6 or 12 months, what it cost, and how much will probably be left at the present rate of use." },
 ] as const satisfies readonly ReportDefinition[];
 export function reportDefinition(key: K): ReportDefinition { const definition = reportCatalog.find((item) => item.key === key); if (!definition) throw new Error("Report not found"); return definition; }
