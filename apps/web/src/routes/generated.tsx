@@ -811,6 +811,9 @@ export const routes: RouteObject[] = [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/home/page")).default }) }
       ] },
       { path: "hr", Component: Outlet, children: [
+        { path: "attendance-corrections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-corrections/page")).default }) }
+        ] },
         { path: "attendance-report-summary", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-report-summary/page")).default }) },
           { path: ":departmentName", Component: Outlet, children: [
@@ -1744,6 +1747,9 @@ export const routes: RouteObject[] = [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/approvals/edit/[id]/page")).default }) }
             ] }
           ] }
+        ] },
+        { path: "attendance-settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/attendance-settings/page")).default }) }
         ] },
         { path: "change-password", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/change-password/page")).default }) }
