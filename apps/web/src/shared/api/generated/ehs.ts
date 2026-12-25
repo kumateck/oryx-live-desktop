@@ -464,6 +464,96 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1EhsCertificates: build.query<
+      GetApiV1EhsCertificatesApiResponse,
+      GetApiV1EhsCertificatesApiArg
+    >({
+      providesTags: [{ type: "ehs/certificate", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/certificates`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+          searchQuery: queryArg.searchQuery,
+          skillId: queryArg.skillId,
+          departmentId: queryArg.departmentId,
+          state: queryArg.state,
+        },
+      }),
+    }),
+    postApiV1EhsCertificates: build.mutation<
+      PostApiV1EhsCertificatesApiResponse,
+      PostApiV1EhsCertificatesApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/certificate", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/certificates`,
+        method: "POST",
+        body: queryArg.domainEntitiesStaffTrainingCreateTrainingRecordsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsCertificatesOptions: build.query<
+      GetApiV1EhsCertificatesOptionsApiResponse,
+      GetApiV1EhsCertificatesOptionsApiArg
+    >({
+      providesTags: [{ type: "ehs/certificate", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/certificates/options`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsCertificatesPeople: build.query<
+      GetApiV1EhsCertificatesPeopleApiResponse,
+      GetApiV1EhsCertificatesPeopleApiArg
+    >({
+      providesTags: [{ type: "ehs/certificate", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/certificates/people`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsCertificatesByIdWithdraw: build.mutation<
+      PutApiV1EhsCertificatesByIdWithdrawApiResponse,
+      PutApiV1EhsCertificatesByIdWithdrawApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/certificate", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/certificate", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/certificates/${queryArg.id}/withdraw`,
+        method: "PUT",
+        body: queryArg.domainEntitiesStaffTrainingWithdrawTrainingRecordRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsMyWorkCertificates: build.query<
+      GetApiV1EhsMyWorkCertificatesApiResponse,
+      GetApiV1EhsMyWorkCertificatesApiArg
+    >({
+      providesTags: [{ type: "ehs/my-work", id: "LIST" }, { type: "ehs", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/my-work/certificates`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     getApiV1EhsChecklists: build.query<
       GetApiV1EhsChecklistsApiResponse,
       GetApiV1EhsChecklistsApiArg
@@ -2342,6 +2432,61 @@ export type PutApiV1EhsMyWorkAuditsByIdSubmitApiArg = {
   subModule?: string;
   domainEntitiesEhsSubmitEhsAuditRequest: DomainEntitiesEhsSubmitEhsAuditRequest;
 };
+export type GetApiV1EhsCertificatesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsCertificateDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1EhsCertificatesApiArg = {
+  page?: number;
+  pageSize?: number;
+  searchQuery?: string;
+  skillId?: string;
+  departmentId?: string;
+  state?: DomainEntitiesStaffTrainingTrainingState;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1EhsCertificatesApiResponse = /** status 200 OK */ string[];
+export type PostApiV1EhsCertificatesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesStaffTrainingCreateTrainingRecordsRequest: DomainEntitiesStaffTrainingCreateTrainingRecordsRequest;
+};
+export type GetApiV1EhsCertificatesOptionsApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsCertificateOptionsDto;
+export type GetApiV1EhsCertificatesOptionsApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsCertificatesPeopleApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsPersonChoiceDto[];
+export type GetApiV1EhsCertificatesPeopleApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsCertificatesByIdWithdrawApiResponse = void;
+export type PutApiV1EhsCertificatesByIdWithdrawApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesStaffTrainingWithdrawTrainingRecordRequest: DomainEntitiesStaffTrainingWithdrawTrainingRecordRequest;
+};
+export type GetApiV1EhsMyWorkCertificatesApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsOwnCertificateDto[];
+export type GetApiV1EhsMyWorkCertificatesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
 export type GetApiV1EhsChecklistsApiResponse =
   /** status 200 OK */ DomainEntitiesEhsEhsChecklistLineDto[];
 export type GetApiV1EhsChecklistsApiArg = {
@@ -3613,6 +3758,77 @@ export type DomainEntitiesEhsSubmitEhsAuditRequest = {
   closingNotes?: string | null;
   version?: number;
 };
+export type DomainEntitiesStaffTrainingTrainingState = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesEhsEhsFileDto = {
+  id?: string;
+  name?: string | null;
+  contentType?: string | null;
+  size?: number;
+  showsInjury?: boolean;
+};
+export type DomainEntitiesEhsEhsCertificateDto = {
+  id?: string;
+  skillId?: string;
+  certificate?: string | null;
+  completedOn?: string;
+  expiresOn?: string | null;
+  documentNumber?: string | null;
+  issuedBy?: string | null;
+  state?: DomainEntitiesStaffTrainingTrainingState;
+  files?: DomainEntitiesEhsEhsFileDto[] | null;
+  employeeId?: string;
+  name?: string | null;
+  department?: string | null;
+  left?: boolean;
+  trainer?: string | null;
+  note?: string | null;
+  recordedBy?: string | null;
+  withdrawnReason?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsCertificateDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesEhsEhsCertificateDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesStaffTrainingCreateTrainingRecordsRequest = {
+  skillId?: string;
+  employeeIds?: string[] | null;
+  completedOn?: string;
+  expiresOn?: string | null;
+  trainer?: string | null;
+  note?: string | null;
+  documentNumber?: string | null;
+  issuedBy?: string | null;
+};
+export type DomainEntitiesEhsEhsCertificateKindDto = {
+  id?: string;
+  name?: string | null;
+  validMonths?: number | null;
+  usuallyIssuedBy?: string | null;
+};
+export type DomainEntitiesEhsEhsCertificateOptionsDto = {
+  certificates?: DomainEntitiesEhsEhsCertificateKindDto[] | null;
+  departments?: DomainEntitiesEhsEhsChoiceDto[] | null;
+};
+export type DomainEntitiesStaffTrainingWithdrawTrainingRecordRequest = {
+  reason?: string | null;
+};
+export type DomainEntitiesEhsEhsOwnCertificateDto = {
+  id?: string;
+  skillId?: string;
+  certificate?: string | null;
+  completedOn?: string;
+  expiresOn?: string | null;
+  documentNumber?: string | null;
+  issuedBy?: string | null;
+  state?: DomainEntitiesStaffTrainingTrainingState;
+  files?: DomainEntitiesEhsEhsFileDto[] | null;
+};
 export type DomainEntitiesEhsEhsChecklistUse = 0 | 1 | 2;
 export type DomainEntitiesEhsEhsChecklistLineDto = {
   id?: string;
@@ -3687,14 +3903,7 @@ export type DomainEntitiesEhsEhsRulesDto = {
   remindCheckDaysBefore?: number | null;
   version?: number;
 };
-export type DomainEntitiesEhsEhsFileDto = {
-  id?: string;
-  name?: string | null;
-  contentType?: string | null;
-  size?: number;
-  showsInjury?: boolean;
-};
-export type DomainEntitiesEhsEhsFileOwner = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesEhsEhsFileOwner = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type DomainEntitiesEhsEhsFindingDto = {
   id?: string;
   title?: string | null;
@@ -4256,6 +4465,16 @@ export const {
   useLazyGetApiV1EhsMyWorkAuditsByIdQuery,
   usePutApiV1EhsMyWorkAuditsByIdAnswersMutation,
   usePutApiV1EhsMyWorkAuditsByIdSubmitMutation,
+  useGetApiV1EhsCertificatesQuery,
+  useLazyGetApiV1EhsCertificatesQuery,
+  usePostApiV1EhsCertificatesMutation,
+  useGetApiV1EhsCertificatesOptionsQuery,
+  useLazyGetApiV1EhsCertificatesOptionsQuery,
+  useGetApiV1EhsCertificatesPeopleQuery,
+  useLazyGetApiV1EhsCertificatesPeopleQuery,
+  usePutApiV1EhsCertificatesByIdWithdrawMutation,
+  useGetApiV1EhsMyWorkCertificatesQuery,
+  useLazyGetApiV1EhsMyWorkCertificatesQuery,
   useGetApiV1EhsChecklistsQuery,
   useLazyGetApiV1EhsChecklistsQuery,
   usePostApiV1EhsChecklistsMutation,

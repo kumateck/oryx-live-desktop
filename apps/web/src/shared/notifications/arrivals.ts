@@ -1,4 +1,4 @@
-export interface Unread { id: string; message: string; type: number | null; sentAt?: string; priority?: string; shipmentDocumentId?: string }
+export interface Unread { id: string; message: string; type: number | null; sentAt?: string; priority?: string; shipmentDocumentId?: string; status?: string }
 
 /**
  * Which unread notifications are new since the last look. The first look only sets the baseline:

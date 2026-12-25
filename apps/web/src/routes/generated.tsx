@@ -136,6 +136,9 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "certificates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/certificates/page")).default }) }
+        ] },
         { path: "incidents", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
           { path: ":id", Component: Outlet, children: [
