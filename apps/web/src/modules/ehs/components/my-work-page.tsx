@@ -9,7 +9,7 @@ import { useTabParam, type TabItem } from "@/shared/detail/tabs";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useOwnActionsQuery } from "../api/action-api";
 import { reportAudit, useOwnReportsQuery } from "../api/report-api";
-import { actionPath } from "../lib/actions";
+import { myActionPath } from "../lib/actions";
 import { incident, myReportPath, observation, reportKinds } from "../lib/reports";
 import { actionLinesSchema } from "../schemas/action-schema";
 import { linesSchema } from "../schemas/report-schema";
@@ -28,7 +28,7 @@ function OwnActions({ finished }: { finished: boolean }) {
   const rows = parsed?.success ? parsed.data : [];
   const error = query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned actions this app could not read." : null;
   return <ActionsTable mine label={finished ? "Finished actions" : "Actions to do"} rows={rows} page={table.page} pageSize={table.pageSize} totalRows={pageMeta(query.data, table, rows.length).totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
-    loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} error={error} onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(actionPath(row.id))}
+    loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} error={error} onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(myActionPath(row.id))}
     emptyTitle={finished ? "No finished actions" : "Nothing to do"} emptyDescription={finished ? "Actions you finished appear here." : "You get a message when somebody gives you an action."} />;
 }
 

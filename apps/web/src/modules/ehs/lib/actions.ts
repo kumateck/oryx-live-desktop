@@ -19,6 +19,8 @@ const recordKeys = Object.values(reportKinds).flatMap((info) => [info.keys.viewA
 export const canOpenAction = { kind: "some", permissions: ["CanViewOwnEhsWork", actionKeys.viewAll, actionKeys.viewTeam, ...recordKeys] } as const;
 
 export const actionsPath = "/ehs/actions", actionPath = (id: string) => `${actionsPath}/${id}` as const;
+/** The same page for the person who must do it, reached from their own work. */
+export const myActionPath = (id: string) => `/ehs/my-actions/${id}` as const;
 export const recordPath = (kind: ReportKind, id: string) => `${reportKinds[kind].root}/${id}`;
 
 /** Due dates are days without a time, so a time zone must not move them. */

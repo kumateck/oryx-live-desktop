@@ -15,7 +15,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useActionQuery, useCancelActionMutation, useCloseActionMutation, useReturnActionMutation, useStartActionMutation } from "../api/action-api";
 import { reportAudit, useEhsFile } from "../api/report-api";
-import { actionDone, actionKeys, actionOpen, actionsPath, canListActions, isOver, isWork, recordPath, showDay } from "../lib/actions";
+import { actionDone, actionKeys, actionOpen, actionsPath, isOver, isWork, recordPath, showDay } from "../lib/actions";
 import { ehsPermissions } from "../lib/ehs";
 import { incident, inProgress, myWorkPath, reportKinds } from "../lib/reports";
 import { actionSchema, type Action } from "../schemas/action-schema";
@@ -49,8 +49,7 @@ function useSteps(action: Action) {
   };
 }
 
-function OneAction({ action }: { action: Action }) {
-  const { has, allows } = useAccess();
+function OneAction({ action, own }: { action: Action; own: boolean }) {
   const may = useSteps(action);
   const [step, setStep] = useState<{ name: Step; version: number } | null>(null);
   const [start] = useStartActionMutation(), [closeAction] = useCloseActionMutation(), [returnAction] = useReturnActionMutation(), [cancelAction] = useCancelActionMutation();
@@ -58,7 +57,7 @@ function OneAction({ action }: { action: Action }) {
   const go = (name: Step) => () => setStep({ name, version: action.version });
   const end = () => setStep(null), id = action.id;
   const finished = (result: { error?: unknown }, text: string) => { if (result.error) return apiErrorMessage(result.error); toast.success(text); return null; };
-  const back = action.isMine && has(ehsPermissions.ownWork) ? { label: "My EHS work", to: myWorkPath } : allows(canListActions) ? { label: "EHS actions", to: actionsPath } : null;
+  const back = own ? { label: "My EHS work", to: myWorkPath } : { label: "EHS actions", to: actionsPath };
   const buttons = [
     ...(may.cancel ? [<Button key="cancel" type="button" size="sm" variant="outline" onClick={go("cancel")}><Ban />Cancel action</Button>] : []),
     ...(may.edit ? [<Button key="edit" type="button" size="sm" variant="outline" onClick={go("edit")}><Pencil />Edit</Button>] : []),
@@ -69,7 +68,7 @@ function OneAction({ action }: { action: Action }) {
   ];
   const record = action.reportNumber && action.reportKind !== null && action.reportId && action.seesRecord ? <Link to={recordPath(action.reportKind, action.reportId)} className="underline underline-offset-4">{action.reportNumber}</Link> : action.reportNumber;
   return <article className="min-w-0 space-y-4">
-    <PageHeader title={action.title} crumbs={[...(back ? [back] : []), { label: action.number }]} actions={buttons.length ? buttons : undefined} />
+    <PageHeader title={action.title} crumbs={[back, { label: action.number }]} actions={buttons.length ? buttons : undefined} />
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{action.number}</span><ActionStatusBadge status={action.status} />{action.overdue ? <Badge variant="destructive">Overdue</Badge> : null}
       {action.status === actionDone && action.isMine && !action.mayCheck ? <p className="text-muted-foreground">Somebody else checks your work now.</p> : null}</div>
     <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -77,7 +76,7 @@ function OneAction({ action }: { action: Action }) {
         <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">Description</h2><p className={`whitespace-pre-wrap break-words text-sm ${action.description ? "" : "text-muted-foreground"}`}>{action.description ?? "–"}</p></section>
         <Comments action={action} />
         <ReportFiles owner="Action" recordId={id} kind={action.reportKind ?? incident} files={action.files} open={may.comment !== null} />
-        <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">History</h2><HistoryLines lines={action.history} /></section>
+        <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">History</h2><HistoryLines lines={action.history} named={false} /></section>
       </div>
       <DetailGroup title="Facts">
         <DetailItem label="Responsible" value={action.responsible} /><DetailItem label="Due" value={showDay(action.dueDate)} />
@@ -101,12 +100,12 @@ function OneAction({ action }: { action: Action }) {
   </article>;
 }
 
-/** One action, for the person who must do it and for people who may see it. */
-export function ActionPage() {
+/** One action, for people who may see it; with `own` as the person who must do it reaches it from their own work. */
+export function ActionPage({ own = false }: { own?: boolean }) {
   const { id = "" } = useParams();
   const query = useActionQuery({ ...reportAudit, id }, { skip: !id });
   const action = useMemo(() => { const parsed = actionSchema.safeParse(query.data); return parsed.success ? parsed.data : null; }, [query.data]);
   if (query.isLoading) return <DetailPageSkeleton label="Loading the action" groups={3} />;
-  if (!action) return <RecordProblem title="This action is unavailable" message={query.error ? apiErrorMessage(query.error) : "The server returned an action this app could not read."} back={{ to: myWorkPath, label: "My EHS work" }} onRetry={() => void query.refetch()} />;
-  return <OneAction action={action} />;
+  if (!action) return <RecordProblem title="This action is unavailable" message={query.error ? apiErrorMessage(query.error) : "The server returned an action this app could not read."} back={own ? { to: myWorkPath, label: "My EHS work" } : { to: actionsPath, label: "EHS actions" }} onRetry={() => void query.refetch()} />;
+  return <OneAction action={action} own={own} />;
 }

@@ -6,6 +6,7 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | --- | --- | --- |
 | `/ehs` (To do, Finished actions, My reports) | `CanViewOwnEhsWork` | `CanReportIncident`, `CanReportObservation` |
 | `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the key to report that kind, until the team starts |
+| `/ehs/my-actions/:id` | `CanViewOwnEhsWork` | the same key: start, comment, done |
 | `/ehs/incidents`, `/ehs/incidents/:id` | `CanViewAllIncidents` or `CanViewTeamIncidents` | `CanEditIncident`; people hurt with `CanViewInjuryDetails` and `CanEditInjuryDetails` |
 | `/ehs/observations`, `/ehs/observations/:id` | `CanViewAllObservations` or `CanViewTeamObservations` | `CanEditObservation` |
 | Findings tab of a record | as the record | `CanCreateEhsFinding`, `CanEditEhsFinding`, `CanDeleteEhsFinding` |

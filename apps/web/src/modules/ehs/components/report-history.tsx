@@ -10,10 +10,10 @@ import { historySchema, type HistoryLine } from "../schemas/report-schema";
 /** The server keeps one moment as text; it is shown in the time zone of this computer like every other. */
 const shown = (line: HistoryLine, value: string | null) => value === null ? "empty" : line.change === "Happened at" ? formatDateTime(value) ?? value : value;
 
-/** What changed, the newest first. A line about a finding or an action names it. */
-export function HistoryLines({ lines }: { lines: readonly HistoryLine[] }) {
+/** What changed, the newest first. A line about a finding or an action names it, unless `named` is off. */
+export function HistoryLines({ lines, named = true }: { lines: readonly HistoryLine[]; named?: boolean }) {
   return <ol className="divide-y">{lines.map((line) => <li key={line.id} className="space-y-1 py-2.5 text-sm">
-    <p className="flex flex-wrap justify-between gap-x-4"><span className="min-w-0 break-words"><span className="font-medium">{line.change}</span>{line.part ? <span className="text-muted-foreground"> · {line.part}</span> : null}</span><span className="text-muted-foreground">{[line.by, formatDateTime(line.at)].filter(Boolean).join(" · ")}</span></p>
+    <p className="flex flex-wrap justify-between gap-x-4"><span className="min-w-0 break-words"><span className="font-medium">{line.change}</span>{named && line.part ? <span className="text-muted-foreground"> · {line.part}</span> : null}</span><span className="text-muted-foreground">{[line.by, formatDateTime(line.at)].filter(Boolean).join(" · ")}</span></p>
     {line.oldValue !== null || line.newValue !== null ? <p className="whitespace-pre-wrap break-words text-muted-foreground"><span className="line-through decoration-1">{shown(line, line.oldValue)}</span> → <span className="text-foreground">{shown(line, line.newValue)}</span></p> : null}
     {line.reason ? <p className="break-words">Reason: {line.reason}</p> : null}
   </li>)}</ol>;
