@@ -22,6 +22,8 @@ const days = (from: number, to = 60) => {
 };
 /** `version` is the one the form was filled from, so the server notices a change by somebody else since then. */
 export const rulesSchema = z.object({
-  actionsAreChecked: z.boolean(), rootCauseNeeded: z.boolean(), remindDaysBefore: days(0), repeatOverdueDays: days(1), warnLicenceDaysBefore: days(0, 365), remindCheckDaysBefore: days(0, 365), tellManagerWhenOverdue: z.boolean(), auditorsNotResponsible: z.boolean(), version: z.number().int(),
+  actionsAreChecked: z.boolean(), rootCauseNeeded: z.boolean(), remindDaysBefore: days(0), repeatOverdueDays: days(1), warnLicenceDaysBefore: days(0, 365), remindCheckDaysBefore: days(0, 365), tellManagerWhenOverdue: z.boolean(), auditorsNotResponsible: z.boolean(), injuryRateHours: z.string(), version: z.number().int(),
 });
 export type RulesValues = z.infer<typeof rulesSchema>;
+/** What the server sends. The form keeps the hours as the text of its choice. */
+export const savedRulesSchema = rulesSchema.extend({ injuryRateHours: z.number().int().transform(String) });

@@ -3134,6 +3134,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.hours",
+        "label": "Hours Worked",
+        "path": "/ehs/hours",
+        "permissions": [
+          "CanViewEhsHours"
+        ]
+      },
+      {
         "id": "ehs.checklists",
         "label": "Checklists",
         "path": "/ehs/settings/checklists",
@@ -3623,7 +3631,11 @@ export const navigationCatalog = [
           "CanViewAttendanceHoursReport",
           "CanViewAttendanceTrendReport",
           "CanViewFinishedGoodsTransferByDepartmentReport",
-          "CanViewCustomerInvoicesReport"
+          "CanViewCustomerInvoicesReport",
+          "CanViewFinancialKpiReport",
+          "CanViewEhsKpiReport",
+          "CanViewGlobalKpiReport",
+          "CanViewProductProfitabilityReport"
         ]
       }
     ]

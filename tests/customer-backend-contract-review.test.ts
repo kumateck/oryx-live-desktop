@@ -2732,9 +2732,31 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** The KPI reports add four paths and nine schemas. The hours worked add three EHS paths and six schemas, and three EHS schemas gain fields. */
+function beforeKpiReports() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/(report\/(kpi-reports|product-profitability)|ehs\/hours)(\/|$)/.test(name));
+  assert.equal(owned.length, 9); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Reports\.(Kpis|Profitability)\./.test(name) || /DOMAIN\.Entities\.Ehs\.(EhsHours\w*|SaveEhsHoursRequest|EhsClockedHoursDto|EhsWorkers|EhsInjuryOutcome)$/.test(name));
+  assert.equal(added.length, 22); for (const name of added) delete schemas[name];
+  const injury = ["contractor", "outcome", "daysAway", "daysRestricted"];
+  for (const [name, mine] of [["EhsPersonDto", injury], ["SaveEhsInvolvedRequest", injury], ["EhsRulesDto", ["injuryRateHours"]]] as const) {
+    const fields = object(object(schemas[`DOMAIN.Entities.Ehs.${name}`] ?? null).properties ?? null);
+    for (const field of mine) { assert.ok(fields[field], `${name}.${field}`); delete fields[field]; }
+  }
+  return contract;
+}
+
+test("the KPI reports, product profitability and the hours worked add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeKpiReports()), "1ec10db837d2fcf08b5ef70f6c1ad293c6fe616b7858f4af67ea58a7dca37f98");
+});
+
 /** Goods from the group add four paths and their schemas to the ledger. */
 function beforeFinanceGroupGoods() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeKpiReports();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/group-goods(\/|$)/.test(name));

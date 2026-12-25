@@ -54,5 +54,9 @@ export const reportCatalog = [
   { key: K.ProductSpecification, title: "Product specification", group: "quality", fields: [], description: "Choose a product specification to preview and print it." },
   { key: K.RawMaterialSpecification, title: "Raw material specification", group: "quality", fields: [], description: "Choose a raw material specification to preview and print it." },
   { key: K.PackagingMaterialSpecification, title: "Packaging material specification", group: "quality", fields: [], description: "Choose a packaging material specification to preview and print it." },
+  { key: K.GlobalKpis, title: "Global KPI report", group: "kpis", fields: [], description: "The whole company on one page: finance, safety, quality, production, supply and people. Finance and safety also need their own permissions." },
+  { key: K.FinancialKpis, title: "Financial KPIs", group: "kpis", fields: [], description: "Profitability, liquidity, working capital and debt of one finance company, from its posted entries." },
+  { key: K.EhsKpis, title: "EHS KPIs", group: "kpis", fields: [], description: "Injury rates, lost days, prevention and compliance, for one site or all of them." },
+  { key: K.ProductProfitability, title: "Product profitability", group: "kpis", fields: [], description: "Sales less the actual cost of what was sold, for each product: why the profit changed, what the cost is made of and who bought it." },
 ] as const satisfies readonly ReportDefinition[];
 export function reportDefinition(key: K): ReportDefinition { const definition = reportCatalog.find((item) => item.key === key); if (!definition) throw new Error("Report not found"); return definition; }
