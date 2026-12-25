@@ -6,14 +6,14 @@ import { activityAudit, boardRefreshMs } from "../lib/activity-access";
 import { stepRecordsSchema } from "../schemas/step-records-schema";
 
 /** Read evidence for the selected step; never mounts the mutable action controller. */
-export function useStepActionRecords({ activityId, stepId, batchId, completed }: {
-  activityId: string; stepId: string; batchId: string | null; completed: boolean;
+export function useStepActionRecords({ activityId, stepId, batchId, completed, enabled = true }: {
+  activityId: string; stepId: string; batchId: string | null; completed: boolean; enabled?: boolean;
 }) {
   const visible = useDesktopTabVisible();
   const access = useAccess();
   const allowed = access.allows({ kind: "all", permissions: ["CanViewPlannedProducts"], departmentType: 0 });
   const query = useGetProductionStepRecordsQuery({ ...activityAudit, activityId, stepId }, {
-    skip: !allowed || !batchId, pollingInterval: completed || !visible ? 0 : boardRefreshMs,
+    skip: !enabled || !allowed || !batchId, pollingInterval: completed || !visible ? 0 : boardRefreshMs,
     skipPollingIfUnfocused: true, refetchOnFocus: visible, refetchOnReconnect: visible,
   });
   const retry = () => { void query.refetch(); };

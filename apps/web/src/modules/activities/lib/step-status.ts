@@ -4,8 +4,8 @@ const labels = ["Not started", "In progress", "Completed", "Delayed", "Cancelled
 export function stepStatusLabel(status: number | null | undefined): string { return typeof status === "number" ? labels[status] ?? "Unknown" : "Unknown"; }
 
 /** What a responsible person is asked to do at a step. The numbers are the backend's. */
-export const stepAction = { bmr: 0, stockRequisition: 1, fullReturn: 2, extraMaterial: 3, finalPacking: 4, finishedGoods: 5, dispatch: 6, atr: 7 } as const;
-const actionLabels = ["BMR and BPR requisition", "Stock requisition", "Full return", "Extra material request", "Final packing", "Finished goods transfer", "Dispatch", "Analytical test request"] as const;
+export const stepAction = { bmr: 0, stockRequisition: 1, fullReturn: 2, extraMaterial: 3, finalPacking: 4, finishedGoods: 5, dispatch: 6, atr: 7, reconciliation: 8 } as const;
+const actionLabels = ["BMR and BPR requisition", "Stock requisition", "Full return", "Extra material request", "Final packing", "Finished goods transfer", "Dispatch", "Analytical test request", "Raw material reconciliation"] as const;
 export function stepActionLabel(action: number | null | undefined): string { return typeof action === "number" ? actionLabels[action] ?? "Other" : "Other"; }
 
 const requisition = ["New", "Pending", "Sourced", "Completed", "Rejected"] as const;

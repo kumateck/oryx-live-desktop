@@ -16,6 +16,7 @@ it("labels stages and actions, and totals packaging quantities", () => {
   expect(testStageLabel(9)).toBeNull();
   expect(operationActionLabel(0)).toBe("BMR and BPR requisition or issue");
   expect(operationActionLabel(7)).toBe("Analytical test request");
+  expect(operationActionLabel(8)).toBe("Raw material reconciliation");
   expect(operationActionLabel(null)).toBeNull();
   expect(packageTotal(100, 5)).toBe(105);
   expect(packageTotal(100, null)).toBe(100);
