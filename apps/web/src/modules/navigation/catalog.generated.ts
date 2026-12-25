@@ -3092,6 +3092,31 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.audits",
+        "label": "EHS Audits",
+        "path": "/ehs/audits",
+        "permissions": [
+          "CanViewAllEhsAudits",
+          "CanViewTeamEhsAudits"
+        ]
+      },
+      {
+        "id": "ehs.regulations",
+        "label": "Regulations",
+        "path": "/ehs/regulations",
+        "permissions": [
+          "CanViewEhsRegulations"
+        ]
+      },
+      {
+        "id": "ehs.licences",
+        "label": "Licences and Permits",
+        "path": "/ehs/licences",
+        "permissions": [
+          "CanViewEhsLicences"
+        ]
+      },
+      {
         "id": "ehs.actions",
         "label": "EHS Actions",
         "path": "/ehs/actions",

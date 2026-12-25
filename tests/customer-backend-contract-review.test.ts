@@ -2746,20 +2746,20 @@ function beforeFinanceGroupGoods() {
 
 test("goods from the group add only their own operations and schemas", () => {
   checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
-  assert.equal(contractDigest(beforeFinanceGroupGoods()), "edfae4468a16609b9d56d2bf6eaa1050ad8b4622f323b2cd243a144fb5d7a560");
+  assert.equal(contractDigest(beforeFinanceGroupGoods()), "a6292c4ce01bc0e074b07c5082eff3bc4044de8041ae4647a7030410d588b8a4");
 });
 
-/** EHS adds its own 74 paths and 61 schemas and eight kinds of alert (200 to 207), and changes nothing else. */
+/** EHS adds its own 109 paths and 93 schemas and thirteen kinds of alert (200 to 212), and changes nothing else. */
 function beforeEhs() {
   const contract = beforeFinanceGroupGoods();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
-  assert.equal(owned.length, 74); for (const name of owned) delete paths[name];
+  assert.equal(owned.length, 109); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
-  assert.equal(added.length, 61); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 93); for (const name of added) delete schemas[name];
   const kinds = object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null), values = kinds.enum as number[];
-  assert.deepEqual(values.slice(-8), [200, 201, 202, 203, 204, 205, 206, 207]); kinds.enum = values.slice(0, -8);
+  assert.deepEqual(values.slice(-13), [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]); kinds.enum = values.slice(0, -13);
   return contract;
 }
 

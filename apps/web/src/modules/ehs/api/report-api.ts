@@ -28,7 +28,7 @@ const reports = ehsApi.enhanceEndpoints({ endpoints: {
 } });
 
 /** What a file belongs to; the server checks who may add to it. */
-export type FileOwner = "Report" | "Inspection" | "Finding" | "Action";
+export type FileOwner = "Report" | "Inspection" | "Finding" | "Action" | "Regulation" | "Assessment" | "LicenceTerm";
 /** An upload is multipart and a file is a download, which the generated client cannot express. */
 const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
   addEhsRecordFile: build.mutation<unknown, { owner: FileOwner; recordId: string; commentId?: string | undefined; questionId?: string | undefined; file: File; showsInjury: boolean }>({
