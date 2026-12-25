@@ -403,14 +403,38 @@ export const routes: RouteObject[] = [
         { path: "close", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/close/page")).default }) }
         ] },
+        { path: "collections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/collections/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/collections/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "cost-centres", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cost-centres/page")).default }) }
         ] },
         { path: "covenants", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/covenants/page")).default }) }
         ] },
+        { path: "credit-limits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-limits/page")).default }) }
+        ] },
+        { path: "credit-losses", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-losses/page")).default }) }
+        ] },
+        { path: "credit-rule", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-rule/page")).default }) }
+        ] },
+        { path: "customer-statements", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/customer-statements/page")).default }) }
+        ] },
+        { path: "daily-work", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/daily-work/page")).default }) }
+        ] },
         { path: "depreciation", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/depreciation/page")).default }) }
+        ] },
+        { path: "disputes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/disputes/page")).default }) }
         ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
@@ -689,6 +713,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "waiting", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }
+        ] },
+        { path: "write-offs", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/write-offs/page")).default }) }
         ] }
       ] },
       { path: "formula", Component: Outlet, children: [

@@ -1,4 +1,4 @@
-EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `f5fa987d20e002a39b971aa496b4f387a7b12abdc9d05a20cd3b90f5228d9954`; taking it away restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`.
+EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. Together with daily work and credit the contract fingerprint is `05282c71a0d8948142fd672e2cfa0f48c570618a8a31c523dbdb5031d260d799`; taking EHS set-up away restores `9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb`.
 
 The four parts of the ledger below (supplier rebates to budgets) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`; taking them away one by one, in that order, restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`. Deploy the backend and its `AddFinanceFundingRebatesBudgetsAndGroups` migration first.
 
@@ -9,6 +9,12 @@ Finance loans and trade credit (2026-12-24) add 73 paths under `/api/v1/finance-
 Group companies (2026-12-24) add 35 paths under `/api/v1/finance-ledger` (`groups` and `companies/{companyId}/group-dealings`), 57 schemas, five account uses, nine kinds of fact and two readiness checks.
 
 Finance cost centres and budgets (2026-12-24) add 31 paths under `/api/v1/finance-ledger` (cost centres, budgets with their versions, lines, sheet and decisions, moves, forecasts, the comparison with the ledger, budget rules and held money), 37 schemas, `costCentreId` on an entry line, an expense line and a bank cost, `needsCostCentre` on an account, three choices for the lines of an account and one readiness check (30).
+
+The two parts of the ledger below (credit and collections, daily work) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb`; taking them away in that order restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`. Deploy the backend and its `AddFinanceDailyWorkAndCredit` migration first.
+
+Finance credit, collections and customer losses (2026-12-25) add 42 paths under `/api/v1/finance-ledger` (credit limits, the credit rule, releases, what finance says about one delivery, collections with notes, promises, reminders and customer statements, disputes, loss rates, expected losses, write-offs and what is paid after all), 58 schemas, three kinds of fact (140 to 142), three uses of an account (100 to 102) and two readiness checks (44, 45).
+
+Finance daily work (2026-12-25) adds 14 paths under `/api/v1/finance-ledger` (areas of daily work and their switches, daily records and settling them, the nightly check and bringing a record in, payments to confirm with the bank accounts, and hours of batches with approve and reject), 23 schemas and four kinds of fact (20 to 23).
 
 The seven parts of the ledger below (trace to settings) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`; taking them away one by one restores `7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202`. Deploy the backend and its `AddFinanceTaxBankAndOperations` migration before this site.
 

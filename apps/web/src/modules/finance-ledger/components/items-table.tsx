@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { FileText, History, Link2 } from "lucide-react";
+import { Eraser, FileText, History, Link2, MessageSquareWarning } from "lucide-react";
 import { useNavigate } from "react-router";
 import { TableMenu } from "@/shared/actions";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
@@ -33,6 +33,7 @@ export function ItemsTable({ company, choice, party, onStep }: { company: Ledger
       column.accessor("open", { header: () => right("Still open"), size: 125, cell: ({ row: { original: item } }) => item.open === 0 ? <div className="text-right text-muted-foreground">Settled</div> : both(item, item.currencyOpen, item.open) }),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: item } }) => <TableMenu label={`Actions for ${itemName(item)}`} items={[
         ...(item.open === 0 ? [] : [{ id: "match", label: item.isDocument ? "Match with a payment or credit" : `Match with ${view.documents}`, icon: Link2, require: ledgerKeys.matchItems, onSelect: () => onStep({ kind: "match", item }) }]),
+        ...(view.view === "customers" && item.isDocument && item.open !== 0 ? [{ id: "dispute", label: "The customer disputes it", icon: MessageSquareWarning, require: ledgerKeys.createDispute, onSelect: () => onStep({ kind: "dispute", item }) }, { id: "write-off", label: "Ask to write it off", icon: Eraser, require: ledgerKeys.createWriteOff, onSelect: () => onStep({ kind: "write-off", item }) }] : []),
         { id: "history", label: "See what it was matched with", icon: History, require: view.key, onSelect: () => onStep({ kind: "history", item }) },
         { id: "entry", label: "Open the entry", icon: FileText, require: entriesAccess, onSelect: () => void navigate(entryPath(item.entryId, company.id)) },
       ]} /> }),
