@@ -76,6 +76,15 @@ export const ledgerKeys = {
   createForecast: "CanCreateFinanceForecast", editForecast: "CanEditFinanceForecast", submitForecast: "CanSubmitFinanceForecast", approveForecast: "CanApproveFinanceForecast", rejectForecast: "CanRejectFinanceForecast",
   editBudgetRules: "CanEditFinanceBudgetRules", approveBudgetRules: "CanApproveFinanceBudgetRules", rejectBudgetRules: "CanRejectFinanceBudgetRules", approveOverBudget: "CanApproveFinanceOverBudget",
   viewTrace: "CanViewFinanceTrace", viewRecall: "CanViewFinanceRecallValue", viewBatchProfit: "CanViewFinanceBatchProfit",
+  viewGroups: "CanViewFinanceGroups", createGroup: "CanCreateFinanceGroup", editGroup: "CanEditFinanceGroupSettings", assignGroupPeople: "CanAssignFinanceGroupAccess",
+  addGroupCompany: "CanAddFinanceGroupCompany", deletePracticeGroup: "CanDeleteFinancePracticeGroup", createOwnership: "CanCreateFinanceGroupOwnership", approveOwnership: "CanApproveFinanceGroupOwnership",
+  rejectOwnership: "CanRejectFinanceGroupOwnership", viewGroupRates: "CanViewFinanceGroupRates", createGroupRate: "CanCreateFinanceGroupRate", approveGroupRate: "CanApproveFinanceGroupRate",
+  rejectGroupRate: "CanRejectFinanceGroupRate", decideInflation: "CanDecideFinanceGroupInflation", viewGroupAccounts: "CanViewFinanceGroupAccounts", createGroupAccount: "CanCreateFinanceGroupAccount",
+  editGroupAccount: "CanEditFinanceGroupAccount", matchGroupAccounts: "CanEditFinanceGroupAccountMatches", viewDealings: "CanViewFinanceGroupDealings", createDealing: "CanCreateFinanceGroupDealing",
+  approveDealing: "CanApproveFinanceGroupDealing", acceptDealing: "CanAcceptFinanceGroupDealing", disputeDealing: "CanDisputeFinanceGroupDealing", withdrawDealing: "CanWithdrawFinanceGroupDealing",
+  askCancellation: "CanRequestFinanceGroupDealingCancellation", answerCancellation: "CanAcceptFinanceGroupDealingCancellation", viewGroupBalances: "CanViewFinanceGroupBalances", viewGroupEntries: "CanViewFinanceGroupEntries",
+  createGroupEntry: "CanCreateFinanceGroupEntry", approveGroupEntry: "CanApproveFinanceGroupEntry", rejectGroupEntry: "CanRejectFinanceGroupEntry", viewGroupStatements: "CanViewFinanceGroupStatements",
+  prepareGroupReport: "CanPrepareFinanceGroupReport", publishGroupReport: "CanPublishFinanceGroupReport", rejectGroupReport: "CanRejectFinanceGroupReport", exportGroupStatements: "CanExportFinanceGroupStatements",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
@@ -92,6 +101,7 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   leaseReport: audit("Ledger Lease Reports"),
   payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost"),
   costCentres: audit("Ledger Cost Centres"), budgets: audit("Ledger Budgets"),
+  groups: audit("Ledger Groups"), groupRates: audit("Ledger Group Rates"), groupAccounts: audit("Ledger Group Accounts"), dealings: audit("Ledger Group Dealings"), groupEntries: audit("Ledger Group Entries"), groupStatements: audit("Ledger Group Statements"),
   trace: audit("Ledger Trace") };
 
 export const ledgerRoot = "/finance-ledger";
@@ -101,7 +111,7 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances"
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
   | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit"
-  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules";
+  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules" | "group-dealings" | "group-dealings/new";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
@@ -124,7 +134,9 @@ const laterRoles = [
   { value: "75", label: "Owed to staff for expenses" }, { value: "76", label: "Advances to staff" }, { value: "77", label: "Petty cash" }, { value: "78", label: "Costs paid ahead" },
   { value: "80", label: "Net pay owed" }, { value: "81", label: "Income tax of staff" }, { value: "82", label: "Social security" }, { value: "83", label: "Second-tier pension" },
   { value: "84", label: "Third-tier pension" }, { value: "85", label: "Other pay deductions" }, { value: "86", label: "Loans to staff" }, { value: "87", label: "Leave owed to staff" },
-  { value: "88", label: "End of service owed" }, { value: "89", label: "Staff costs" }
+  { value: "88", label: "End of service owed" }, { value: "89", label: "Staff costs" },
+  { value: "90", label: "Shares in group companies" }, { value: "91", label: "Owed by group companies" }, { value: "92", label: "Owed to group companies" }, { value: "93", label: "Income from group companies" },
+  { value: "94", label: "Costs from group companies" }
 ] as const;
 export const accountRoles = [...named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
   "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]), ...laterRoles];
@@ -141,7 +153,7 @@ export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
 export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
 /** The places an account of this type may have. The server refuses any other. */
 export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] as const;
+const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
 export const entryStatusLabel = (status: number) => status === decision.approved ? "Posted" : status === decision.rejected ? "Rejected" : "Awaiting approval";

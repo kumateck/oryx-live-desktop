@@ -87,3 +87,16 @@ export const payrollDebtsAccess = page(k.viewPayrollDebts);
 export const payrollSetupAccess = page(k.viewPayrollSetup);
 export const provisionsAccess = page(k.viewProvisions);
 export const labourCostAccess = page(k.viewLabourCost);
+export const dealingsAccess = page(k.viewDealings);
+/** The form chooses among the other companies, the batches and the open dealings, which are read with the view key. */
+export const newDealingAccess = page(k.viewDealings, k.createDealing);
+// Pages of a group read the groups of the person, not the companies. Belonging to a group opens no company.
+const groupPage = (...permissions: string[]): AccessRule => ({ kind: "all", permissions: [k.viewGroups, ...permissions] });
+export const groupsAccess = groupPage();
+export const groupRatesAccess = groupPage(k.viewGroupRates);
+export const groupAccountsAccess = groupPage(k.viewGroupAccounts);
+export const groupBalancesAccess = groupPage(k.viewGroupBalances);
+export const groupEntriesAccess = groupPage(k.viewGroupEntries);
+/** An entry chooses among the group accounts. */
+export const newGroupEntryAccess = groupPage(k.viewGroupAccounts, k.viewGroupEntries, k.createGroupEntry);
+export const groupStatementsAccess = groupPage(k.viewGroupStatements);
