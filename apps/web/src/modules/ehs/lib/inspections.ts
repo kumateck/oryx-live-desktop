@@ -23,7 +23,7 @@ export const notCompliant = "NotCompliant";
 
 /** One key for each task, as the server checks them. */
 export const inspectionKeys = { viewAll: "CanViewAllEhsInspections", viewTeam: "CanViewTeamEhsInspections", create: "CanCreateEhsInspection", edit: "CanEditEhsInspection", giveBack: "CanReturnEhsInspection", cancel: "CanCancelEhsInspection",
-  askToClose: "CanRequestEhsInspectionClosure", close: "CanCloseEhsInspection", reopen: "CanReopenEhsInspection" } as const;
+  askToClose: "CanRequestEhsInspectionClosure", close: "CanCloseEhsInspection", reopen: "CanReopenEhsInspection", print: "CanPrintEhsInspection" } as const;
 /** What a checklist is offered for. */
 export const checklistUses = { 0: "Inspections", 1: "Audits", 2: "Inspections and audits" } as const;
 export type ChecklistUse = keyof typeof checklistUses;

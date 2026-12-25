@@ -13,6 +13,7 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | Findings tab of a record | as the record | `CanCreateEhsFinding`, `CanEditEhsFinding`, `CanDeleteEhsFinding` |
 | Actions tab of a record | as the record | `CanCreateEhsAction` |
 | closing a record, on its own page | as the record | ask: `CanRequestIncidentClosure`, `CanRequestObservationClosure`; close and return: `CanCloseIncident`, `CanCloseObservation`; open again: `CanReopenIncident`, `CanReopenObservation`; cancel: `CanCancelIncident`, `CanCancelObservation`; for inspections `CanRequestEhsInspectionClosure`, `CanCloseEhsInspection`, `CanReopenEhsInspection`, `CanCancelEhsInspection`; for audits `CanRequestEhsAuditClosure`, `CanCloseEhsAudit`, `CanReopenEhsAudit`, `CanCancelEhsAudit` |
+| "Print" on the page of a record | as the record | `CanPrintIncident`, `CanPrintObservation`, `CanPrintEhsInspection`, `CanPrintEhsAudit`; photos also `CanViewEhsFile`, injury details also `CanViewInjuryDetails` |
 | `/ehs/overview` | any key to view incidents, observations or inspections | – |
 | `/ehs/actions` | `CanViewAllEhsActions` or `CanViewTeamEhsActions` | – |
 | `/ehs/actions/:id` | any of `CanViewOwnEhsWork`, the two keys above, and the keys to view records | `CanEditEhsAction`, `CanCloseEhsAction`, `CanCancelEhsAction`; the responsible person starts, comments and finishes with `CanViewOwnEhsWork` |
@@ -49,4 +50,7 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure", "Inspection closure" and "Audit closure".
 - The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits are not counted yet. It never says that somebody was hurt.
 - Alerts of the kinds 200 to 210 open the list they belong to.
+- "Print" asks whether photos and injury details must be on the sheet, then calls the server once. The server puts the sheet together and records it in the history, so the sheet is never fetched when a page or dialog opens. The sheet shows only that answer (`printed-record.tsx`).
+- Injury details and pictures of injuries are not in the answer unless they were asked for, and the sheet says so. With them, "Confidential" is at the top of every printed page: `runningHead` of `PrintPreviewDialog` is the head of a table around the sheet, which the printer repeats.
+- Photos are read with the person's own sign-in, at most three at a time, and made small enough for paper (`lib/pictures.ts`). Printing waits for them. One that cannot be shown is named on the sheet. Other files are only listed.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.

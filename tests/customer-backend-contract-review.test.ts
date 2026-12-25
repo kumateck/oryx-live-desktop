@@ -2732,15 +2732,15 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
-/** EHS adds its own 91 paths and 73 schemas and eleven kinds of alert (200 to 210), and changes nothing else. */
+/** EHS adds its own 95 paths and 78 schemas and eleven kinds of alert (200 to 210), and changes nothing else. */
 function beforeEhs() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
-  assert.equal(owned.length, 91); for (const name of owned) delete paths[name];
+  assert.equal(owned.length, 95); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
-  assert.equal(added.length, 73); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 78); for (const name of added) delete schemas[name];
   const kinds = object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null), values = kinds.enum as number[];
   assert.deepEqual(values.slice(-11), [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210]); kinds.enum = values.slice(0, -11);
   return contract;
