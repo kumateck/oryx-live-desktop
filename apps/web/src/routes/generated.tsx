@@ -164,6 +164,9 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/new/page")).default }) }
           ] }
         ] },
+        { path: "overview", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/overview/page")).default }) }
+        ] },
         { path: "settings", Component: Outlet, children: [
           { path: "checklists", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/page")).default }) },

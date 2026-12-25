@@ -84,6 +84,7 @@ export const generatedTagTypes = [
   "ehs/my-work",
   "ehs/observation",
   "ehs/option",
+  "ehs/overview",
   "ehs/people",
   "ehs/rule",
   "employee",

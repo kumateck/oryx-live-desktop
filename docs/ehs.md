@@ -1,6 +1,6 @@
 # EHS
 
-Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections with their checklists, and the set-up pages.
+Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections with their checklists, the closing of all three, the overview, and the set-up pages.
 
 | Page | Opens with | Changes with |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | files in a report, finding, action or comment | `CanViewEhsFile` | `CanAddEhsFile`, `CanRemoveEhsFile` |
 | Findings tab of a record | as the record | `CanCreateEhsFinding`, `CanEditEhsFinding`, `CanDeleteEhsFinding` |
 | Actions tab of a record | as the record | `CanCreateEhsAction` |
+| closing a record, on its own page | as the record | ask: `CanRequestIncidentClosure`, `CanRequestObservationClosure`; close and return: `CanCloseIncident`, `CanCloseObservation`; open again: `CanReopenIncident`, `CanReopenObservation`; cancel: `CanCancelIncident`, `CanCancelObservation`; for inspections `CanRequestEhsInspectionClosure`, `CanCloseEhsInspection`, `CanReopenEhsInspection`, `CanCancelEhsInspection` |
+| `/ehs/overview` | any key to view incidents, observations or inspections | – |
 | `/ehs/actions` | `CanViewAllEhsActions` or `CanViewTeamEhsActions` | – |
 | `/ehs/actions/:id` | any of `CanViewOwnEhsWork`, the two keys above, and the keys to view records | `CanEditEhsAction`, `CanCloseEhsAction`, `CanCancelEhsAction`; the responsible person starts, comments and finishes with `CanViewOwnEhsWork` |
 | `/ehs/inspections`, `/ehs/inspections/:id` | `CanViewAllEhsInspections` or `CanViewTeamEhsInspections` | `CanCreateEhsInspection`, `CanEditEhsInspection`, `CanReturnEhsInspection`, `CanCancelEhsInspection` |
@@ -34,5 +36,9 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - When somebody else changed the inspection meanwhile, the page keeps what was typed and offers the current answers, or saves the changed answers over them.
 - "Submit" first shows under each question what is still missing. The server checks the same again.
 - "I carry it out myself now" makes the inspection for the person who is signed in, due today, and opens the answers.
+- "Ask to close" shows the server's list `missingToClose` while something is missing, and the Details tab shows the same list to those who edit or ask.
+- "Close" and "Return" appear only when the server says `mayDecideClosure`: it is this person's turn and they did not ask themselves, unless a stage names them.
+- My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure" and "Inspection closure".
+- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. It never says that somebody was hurt.
 - Alerts of the kinds 200 to 207 open the list they belong to.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.

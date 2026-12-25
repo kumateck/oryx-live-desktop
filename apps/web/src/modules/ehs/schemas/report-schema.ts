@@ -5,7 +5,7 @@ import { momentOf, observation, type ReportKind } from "../lib/reports";
 export const text = z.string().nullish().transform((value) => value?.trim() || null);
 export const choice = z.object({ id: z.string(), name: z.string().nullish().transform((value) => value?.trim() || "Unnamed") });
 const typeChoice = choice.extend({ active: z.boolean() });
-const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
+export const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 export const kind = z.union([z.literal(0), z.literal(1)]);
 export type Choice = z.output<typeof choice>;
 export type TypeChoice = z.output<typeof typeChoice>;
@@ -38,6 +38,7 @@ const shared = {
 export const reportSchema = z.object({
   ...shared, department: choice.nullish().transform((value) => value ?? null), reportedBy: text, types: z.array(choice), severity: choice.nullish().transform((value) => value ?? null),
   workRelated: z.union([z.literal(0), z.literal(1), z.literal(2)]), rootCause: text, notes: text, involvedCount: z.number().int(), people: z.array(person), injuryDetailsHidden: z.boolean(),
+  missingToClose: z.array(z.string()).nullish().transform((value) => value ?? []), closureRequestedAt: text, closureRequestedBy: text, mayDecideClosure: z.boolean().nullish().transform((value) => value === true), closedAt: text, closedBy: text, statusReason: text,
 });
 export type Report = z.output<typeof reportSchema>;
 export const ownReportSchema = z.object({ ...shared, reportedForId: text });

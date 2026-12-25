@@ -135,27 +135,27 @@ it("starts an inspection for the person who is signed in and opens its questions
 
 it("offers each step only with its key and only while it can be taken", async () => {
   open(teamKeys, handedIn);
-  expect(await screen.findByRole("button", { name: "Return" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Return to the inspector" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Cancel inspection" })).toBeTruthy();
   noButtons(["Edit"]);
   cleanup();
   open(teamKeys, { ...handedIn, hasFollowUp: true });
   await screen.findByText("Not compliant");
-  noButtons(["Return", "Edit"]);
+  noButtons(["Return to the inspector", "Edit"]);
   cleanup();
   open(["CanViewAllEhsInspections"], handedIn);
   await screen.findByText("Not compliant");
-  noButtons(["Return", "Cancel inspection", "Edit", "Add a finding from question 1"]);
+  noButtons(["Return to the inspector", "Cancel inspection", "Edit", "Add a finding from question 1"]);
   cleanup();
   open(teamKeys, { ...inspection, isMine: false });
   expect(await screen.findByRole("button", { name: "Edit" })).toBeTruthy();
-  noButtons(["Return", "Add a finding from question 1"]);
+  noButtons(["Return to the inspector", "Add a finding from question 1"]);
   expect(screen.queryByRole("link", { name: "Answer the questions" })).toBeNull();
 });
 
 it("returns an inspection with a reason", async () => {
   const calls = open(teamKeys, handedIn);
-  await press("Return");
+  await press("Return to the inspector");
   await fill(/What must be corrected/, "Photo is missing");
   await pressInDialog("Return");
   expect(await written(calls)).toEqual({ to: "PUT /inspections/one/return", body: { reason: "Photo is missing", version: 4 } });

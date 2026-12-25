@@ -22,7 +22,8 @@ export const complianceLabels = { Compliant: "Compliant", NotCompliant: "Not com
 export const notCompliant = "NotCompliant";
 
 /** One key for each task, as the server checks them. */
-export const inspectionKeys = { viewAll: "CanViewAllEhsInspections", viewTeam: "CanViewTeamEhsInspections", create: "CanCreateEhsInspection", edit: "CanEditEhsInspection", giveBack: "CanReturnEhsInspection", cancel: "CanCancelEhsInspection" } as const;
+export const inspectionKeys = { viewAll: "CanViewAllEhsInspections", viewTeam: "CanViewTeamEhsInspections", create: "CanCreateEhsInspection", edit: "CanEditEhsInspection", giveBack: "CanReturnEhsInspection", cancel: "CanCancelEhsInspection",
+  askToClose: "CanRequestEhsInspectionClosure", close: "CanCloseEhsInspection", reopen: "CanReopenEhsInspection" } as const;
 export const checklistKeys = { view: "CanViewEhsChecklists", create: "CanCreateEhsChecklist", edit: "CanEditEhsChecklist", remove: "CanDeleteEhsChecklist" } as const;
 export const canViewInspections = { kind: "some", permissions: [inspectionKeys.viewAll, inspectionKeys.viewTeam] } as const;
 export const canAnswer = { kind: "all", permissions: [ehsPermissions.ownWork] } as const;

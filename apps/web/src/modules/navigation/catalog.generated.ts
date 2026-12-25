@@ -2979,6 +2979,19 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.overview",
+        "label": "EHS Overview",
+        "path": "/ehs/overview",
+        "permissions": [
+          "CanViewAllIncidents",
+          "CanViewTeamIncidents",
+          "CanViewAllObservations",
+          "CanViewTeamObservations",
+          "CanViewAllEhsInspections",
+          "CanViewTeamEhsInspections"
+        ]
+      },
+      {
         "id": "ehs.incidents",
         "label": "Incidents",
         "path": "/ehs/incidents",

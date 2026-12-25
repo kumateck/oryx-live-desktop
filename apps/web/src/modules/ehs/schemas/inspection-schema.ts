@@ -15,6 +15,7 @@ const answered = z.object({ ...question, answer: text, choices: words, comment: 
 export type AnsweredQuestion = z.output<typeof answered>;
 export const inspectionSchema = z.object({
   ...line, notes: text, createdBy: text, createdAt: z.string(), submittedAt: text, returnReason: text, version: z.number().int(), isMine: z.boolean(), hasFollowUp: z.boolean(), questions: z.array(answered), files: z.array(file),
+  missingToClose: z.array(z.string()).nullish().transform((value) => value ?? []), closureRequestedAt: text, closureRequestedBy: text, mayDecideClosure: z.boolean().nullish().transform((value) => value === true), closedAt: text, closedBy: text, statusReason: text,
 });
 export type Inspection = z.output<typeof inspectionSchema>;
 
