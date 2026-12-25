@@ -18,12 +18,12 @@ import { actionFormSchema, findingsSchema, type Action, type ActionValues } from
 
 const wide = "md:col-span-2";
 /** Gives somebody an action on a record, or changes one. */
-export function ActionDialog({ record, action = null, finding = null, onClose }: { record: Pick<FollowedRecord, "on" | "id" | "number">; action?: Action | null; finding?: SelectOption | null; onClose: () => void }) {
+export function ActionDialog({ record, action = null, finding = null, onClose }: { record: Pick<FollowedRecord, "on" | "id" | "number"> & Partial<Pick<FollowedRecord, "notResponsible">>; action?: Action | null; finding?: SelectOption | null; onClose: () => void }) {
   // Kept from when the dialog opened: a change by somebody else since then must be refused, not overwritten.
   const [before] = useState(() => action ? { version: action.version, responsibleId: action.responsibleId, dueDate: action.dueDate.slice(0, 10) } : null);
   const [give] = useGiveActionMutation(), [edit] = useEditActionMutation();
   const permission = usePermissionAction(action ? actionKeys.edit : actionKeys.give);
-  const people = useResponsiblePeople();
+  const everybody = useResponsiblePeople(), excluded = record.notResponsible ?? [], people = everybody.filter((person) => !excluded.includes(person.value));
   const found = useFindingsQuery(record);
   const findings = useMemo(() => { const parsed = findingsSchema.safeParse(found.data); return parsed.success ? parsed.data.map((item) => ({ value: item.id, label: item.title })) : []; }, [found.data]);
   const schema = useMemo(() => actionFormSchema(before, dayValue), [before]);
@@ -36,7 +36,7 @@ export function ActionDialog({ record, action = null, finding = null, onClose }:
   const fields: WizardField<ActionValues>[] = [
     { type: InputTypes.TEXT, name: "title", label: "What must be done", required: true, className: wide, description: "The responsible person reads this. Do not write the names of people who were hurt." },
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 3, className: wide },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "responsible", label: "Responsible person", required: true, options: now && !people.some((person) => person.value === now.value) ? [now, ...people] : people, placeholder: "Choose who must do it" },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "responsible", label: "Responsible person", required: true, options: now && !people.some((person) => person.value === now.value) ? [now, ...people] : people, placeholder: "Choose who must do it", ...(excluded.length ? { description: "The auditors of this audit are not in the list. The EHS rules decide that." } : {}) },
     { type: InputTypes.DATE, name: "dueDate", label: "Due date", required: true },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "finding", label: "For a finding", options: findings, placeholder: "Not for one finding", className: wide },
     ...(moved ? [{ type: InputTypes.TEXTAREA, name: "reason", label: "Reason for another person or due date", required: true, rows: 2, className: wide }] satisfies WizardField<ActionValues>[] : []),

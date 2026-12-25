@@ -1,4 +1,5 @@
 import { formatDate } from "@/shared/format/dates";
+import { auditKeys } from "./audits";
 import { inspectionKeys } from "./inspections";
 import { reportKinds, type ReportKind } from "./reports";
 
@@ -15,7 +16,7 @@ export const findingKeys = { add: "CanCreateEhsFinding", edit: "CanEditEhsFindin
 export const actionKeys = { viewAll: "CanViewAllEhsActions", viewTeam: "CanViewTeamEhsActions", give: "CanCreateEhsAction", edit: "CanEditEhsAction", check: "CanCloseEhsAction", cancel: "CanCancelEhsAction" } as const;
 /** The list serves two tasks: everybody's actions, and those of the people below a manager. The server decides which rows come. */
 export const canListActions = { kind: "some", permissions: [actionKeys.viewAll, actionKeys.viewTeam] } as const;
-const recordKeys = [...Object.values(reportKinds).flatMap((info) => [info.keys.viewAll, info.keys.viewTeam]), inspectionKeys.viewAll, inspectionKeys.viewTeam];
+const recordKeys = [...Object.values(reportKinds).flatMap((info) => [info.keys.viewAll, info.keys.viewTeam]), inspectionKeys.viewAll, inspectionKeys.viewTeam, auditKeys.viewAll, auditKeys.viewTeam];
 /** One action opens for the person who must do it, and for people who may see it or its record. The server decides which one. */
 export const canOpenAction = { kind: "some", permissions: ["CanViewOwnEhsWork", actionKeys.viewAll, actionKeys.viewTeam, ...recordKeys] } as const;
 

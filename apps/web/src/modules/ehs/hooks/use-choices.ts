@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { z } from "zod";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { useActionPeopleQuery } from "../api/action-api";
+import { auditAudit, useAuditChecklistsQuery, useAuditorsQuery } from "../api/audit-api";
 import { inspectionAudit, useChecklistChoicesQuery, useInspectorsQuery } from "../api/inspection-api";
 import { reportAudit, useEhsOptionsQuery, useEhsPeopleQuery } from "../api/report-api";
 import { choice, optionsSchema, peopleSchema, type Choice, type TypeChoice } from "../schemas/report-schema";
@@ -36,8 +37,19 @@ export function useInspectors(): SelectOption[] {
   const { data } = useInspectorsQuery(inspectionAudit);
   return useMemo(() => personOptions(data), [data]);
 }
+/** The users who can lead an audit or be in its team. */
+export function useAuditors(): SelectOption[] {
+  const { data } = useAuditorsQuery(auditAudit);
+  return useMemo(() => personOptions(data), [data]);
+}
+const choiceOptions = (data: unknown): SelectOption[] => { const parsed = z.array(choice).safeParse(data); return parsed.success ? parsed.data.map(optionOf) : []; };
+/** The checklists a new audit can use. */
+export function useAuditChecklists(skip = false): SelectOption[] {
+  const { data } = useAuditChecklistsQuery(auditAudit, { skip });
+  return useMemo(() => choiceOptions(data), [data]);
+}
 /** The checklists a new inspection can use. */
 export function useChecklistChoices(skip = false): SelectOption[] {
   const { data } = useChecklistChoicesQuery(inspectionAudit, { skip });
-  return useMemo(() => { const parsed = z.array(choice).safeParse(data); return parsed.success ? parsed.data.map(optionOf) : []; }, [data]);
+  return useMemo(() => choiceOptions(data), [data]);
 }

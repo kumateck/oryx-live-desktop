@@ -127,6 +127,15 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/[id]/page")).default }) }
           ] }
         ] },
+        { path: "audits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/page")).default }) },
+            { path: "answer", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/answer/page")).default }) }
+            ] }
+          ] }
+        ] },
         { path: "incidents", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
           { path: ":id", Component: Outlet, children: [
