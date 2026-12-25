@@ -14,7 +14,8 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { FormPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { inspectionAudit, useAddChecklistMutation, useChecklistHistoryQuery, useChecklistQuery, useEditChecklistMutation } from "../api/inspection-api";
-import { checklistKeys, checklistPath, checklistsPath, hasOptions, questionTypeOption, type QuestionType } from "../lib/inspections";
+import { checklistKeys, checklistPath, checklistsPath, checklistUses, hasOptions, questionTypeOption, type ChecklistUse, type QuestionType } from "../lib/inspections";
+import { optionsOf } from "../lib/reports";
 import { checklistFormSchema, checklistSchema, optionLines, type Checklist, type ChecklistValues } from "../schemas/inspection-schema";
 import { newQuestion, QuestionsEditor } from "./questions-editor";
 import { RecordProblem } from "./record-problem";
@@ -22,9 +23,10 @@ import { HistoryOf } from "./report-history";
 
 type TabId = "questions" | "history";
 const tabs: TabItem<TabId>[] = [{ id: "questions", label: "Questions" }, { id: "history", label: "History" }];
-const valuesOf = (checklist: Checklist | null): ChecklistValues => ({ version: checklist?.version ?? 0, name: checklist?.name ?? "", description: checklist?.description ?? "", active: checklist?.active ?? true,
+const uses = optionsOf(checklistUses);
+const valuesOf = (checklist: Checklist | null): ChecklistValues => ({ version: checklist?.version ?? 0, name: checklist?.name ?? "", description: checklist?.description ?? "", usedFor: uses.find((item) => item.value === String(checklist?.usedFor ?? 0)) ?? null, active: checklist?.active ?? true,
   questions: checklist?.questions.map((item) => ({ questionId: item.id, section: item.section ?? "", text: item.text, type: questionTypeOption(item.type), options: item.options.join("\n"), required: item.required })) ?? [newQuestion()] });
-const sentOf = (values: ChecklistValues) => ({ name: values.name, description: values.description || null, active: values.active, version: values.version, questions: values.questions.map((item) => {
+const sentOf = (values: ChecklistValues) => ({ name: values.name, description: values.description || null, usedFor: Number(values.usedFor?.value) as ChecklistUse, active: values.active, version: values.version, questions: values.questions.map((item) => {
   const type = Number(item.type?.value) as QuestionType;
   return { id: item.questionId, section: item.section || null, text: item.text, type, options: hasOptions(type) ? optionLines(item.options) : [], required: item.required };
 }) });
@@ -43,7 +45,8 @@ function Editor({ checklist }: { checklist: Checklist | null }) {
   useEffect(() => { if (checklist && !form.formState.isDirty) form.reset(valuesOf(checklist)); }, [checklist, form]);
   useEffect(() => { if (made) void navigate(checklistPath(made), { replace: true }); }, [made, navigate]);
   const fields: WizardField<ChecklistValues>[] = [
-    { type: InputTypes.TEXT, name: "name", label: "Name", required: true, disabled: !editable }, { type: InputTypes.SWITCH, name: "active", label: "New inspections can use it", disabled: !editable, description: "When off, inspections already made go on as they are." },
+    { type: InputTypes.TEXT, name: "name", label: "Name", required: true, disabled: !editable }, { type: InputTypes.SWITCH, name: "active", label: "New inspections or audits can use it", disabled: !editable, description: "When off, those already made go on as they are." },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "usedFor", label: "Used for", required: true, options: uses, disabled: !editable },
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 2, disabled: !editable, className: "md:col-span-2" },
   ];
   const submit = form.handleSubmit(async (values) => {
@@ -68,7 +71,7 @@ function Editor({ checklist }: { checklist: Checklist | null }) {
   </form>;
   return <section className="min-w-0 space-y-4">
     <PageHeader title={checklist?.name ?? "New checklist"} crumbs={[{ label: "Checklists", to: checklistsPath }, { label: checklist?.name ?? "New" }]} />
-    {checklist?.used ? <p className="text-sm text-muted-foreground">Inspections were made from this checklist. They keep the questions they have.</p> : null}
+    {checklist?.used ? <p className="text-sm text-muted-foreground">Inspections or audits were made from this checklist. They keep the questions they have.</p> : null}
     {checklist ? <Tabs label={`Parts of ${checklist.name}`} tabs={tabs} active={tab} onSelect={setTab}>{tab === "questions" ? editor : <History id={checklist.id} />}</Tabs> : editor}
     <UnsavedChangesGuard when={isDirty} />
   </section>;

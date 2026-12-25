@@ -7,10 +7,12 @@ import { ConfirmActionDialog } from "@/shared/actions/confirm-action-dialog";
 import { ReasonDialog } from "@/shared/actions/reason-dialog";
 import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { useClosingSteps, useInspectionClosingSteps } from "../api/closing-api";
+import { useAuditClosingSteps, useClosingSteps, useInspectionClosingSteps } from "../api/closing-api";
 import { reportAudit } from "../api/report-api";
+import { auditKeys } from "../lib/audits";
 import { awaitingClosure, closed, inProgress, reported, reportKinds } from "../lib/reports";
 import { inspectionAwaitingClosure, inspectionClosed, inspectionKeys, isAnswering, submitted } from "../lib/inspections";
+import type { Audit } from "../schemas/audit-schema";
 import type { Inspection } from "../schemas/inspection-schema";
 import type { Report } from "../schemas/report-schema";
 import { MissingList } from "./record-closing";
@@ -19,7 +21,7 @@ type StepName = "ask" | "close" | "return" | "reopen" | "cancel";
 /** A step belongs to what was on the screen when its button was pressed. */
 interface Step { name: StepName; version: number; missing: readonly string[] }
 
-/** A report or an inspection, as far as its end goes. "early" is before the EHS team works on it, "over" when it is cancelled. */
+/** A report, an inspection or an audit, as far as its end goes. "early" is before the EHS team works on it, "over" when it is cancelled. */
 interface Ending {
   id: string; number: string; version: number; missingToClose: readonly string[]; mayDecideClosure: boolean; one: string; cancelText: string;
   state: "early" | "open" | "waiting" | "closed" | "over"; keys: { askToClose: string; close: string; reopen: string; cancel: string };
@@ -29,9 +31,11 @@ const endingOfReport = (report: Report): Ending => ({ ...report, ...reportKinds[
 const endingOfInspection = (inspection: Inspection): Ending => ({ ...inspection, one: "inspection", keys: { askToClose: inspectionKeys.askToClose, close: inspectionKeys.close, reopen: inspectionKeys.reopen, cancel: inspectionKeys.cancel },
   state: isAnswering(inspection.status) ? "early" : inspection.status === submitted ? "open" : inspection.status === inspectionAwaitingClosure ? "waiting" : inspection.status === inspectionClosed ? "closed" : "over",
   cancelText: "Nobody has to carry it out any more, and its unfinished actions are cancelled too. It stays in the list as cancelled with your reason. This cannot be undone." });
+const endingOfAudit = (audit: Audit): Ending => ({ ...endingOfInspection(audit), one: "audit", keys: { askToClose: auditKeys.askToClose, close: auditKeys.close, reopen: auditKeys.reopen, cancel: auditKeys.cancel } });
 
 export const useRecordSteps = (report: Report) => useSteps(endingOfReport(report));
 export const useInspectionSteps = (inspection: Inspection) => useSteps(endingOfInspection(inspection));
+export const useAuditSteps = (audit: Audit) => useSteps(endingOfAudit(audit));
 
 /** The buttons for ending a record or opening it again, for this person and this moment. */
 function useSteps(report: Ending) {
@@ -60,8 +64,9 @@ function NotReady({ number, missing, onClose }: { number: string; missing: reado
 interface DialogProps { step: Step | null; onClose: () => void }
 export function RecordStepDialog({ report, ...rest }: DialogProps & { report: Report }) { return <StepDialog report={endingOfReport(report)} send={useClosingSteps(report.kind)} {...rest} />; }
 export function InspectionStepDialog({ inspection, ...rest }: DialogProps & { inspection: Inspection }) { return <StepDialog report={endingOfInspection(inspection)} send={useInspectionClosingSteps()} {...rest} />; }
+export function AuditStepDialog({ audit, ...rest }: DialogProps & { audit: Audit }) { return <StepDialog report={endingOfAudit(audit)} send={useAuditClosingSteps()} {...rest} />; }
 
-function StepDialog({ report, send, step, onClose }: DialogProps & { report: Ending; send: ReturnType<typeof useClosingSteps> | ReturnType<typeof useInspectionClosingSteps> }) {
+function StepDialog({ report, send, step, onClose }: DialogProps & { report: Ending; send: ReturnType<typeof useClosingSteps> | ReturnType<typeof useInspectionClosingSteps> | ReturnType<typeof useAuditClosingSteps> }) {
   const { keys, one, number } = report;
   if (!step) return null;
   const finished = (result: { error?: unknown }, text: string) => { if (result.error) return apiErrorMessage(result.error); toast.success(text); return null; };

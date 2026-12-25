@@ -21,6 +21,7 @@ const direct = {
   EhsIncidentClosure: { label: "Incident closure", place: "EHS, under incidents", staged: true, page: (id) => `/ehs/incidents/${id}` },
   EhsObservationClosure: { label: "Observation closure", place: "EHS, under observations", staged: true, page: (id) => `/ehs/observations/${id}` },
   EhsInspectionClosure: { label: "Inspection closure", place: "EHS, under inspections", staged: true, page: (id) => `/ehs/inspections/${id}` },
+  EhsAuditClosure: { label: "EHS audit closure", place: "EHS, under audits", staged: true, page: (id) => `/ehs/audits/${id}` },
   StaffCase: { label: "Staff case", place: "Human resources, under staff cases", staged: false, page: (id) => `/hr/staff-cases/${id}` },
   JobExecution: { label: "Finished job", place: "Stores, under job requests", staged: false, page: (id, parentId) => `/extrals/job-requests/${parentId ?? id}/details` },
   JobOrderExecution: { label: "Finished job order", place: "Stores, under job orders", staged: false, page: (id, parentId) => `/extrals/job-orders/${parentId ?? id}/details` },

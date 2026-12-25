@@ -5,7 +5,7 @@ import { change, read, reportAudit } from "./report-api";
 // Findings and actions show on the record, in the lists and in the history, so they refresh together with the reports.
 const actions = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsFindingsOfReportByReportId: read, postApiV1EhsFindings: change, putApiV1EhsFindingsById: change, deleteApiV1EhsFindingsById: change,
-  getApiV1EhsFindingsOfInspectionByInspectionId: read, getApiV1EhsActionsOfInspectionByInspectionId: read,
+  getApiV1EhsFindingsOfInspectionByInspectionId: read, getApiV1EhsActionsOfInspectionByInspectionId: read, getApiV1EhsFindingsOfAuditByAuditId: read, getApiV1EhsActionsOfAuditByAuditId: read,
   getApiV1EhsActions: read, getApiV1EhsActionsOfReportByReportId: read, getApiV1EhsActionsById: read, getApiV1EhsMyWorkActions: read,
   postApiV1EhsActions: change, putApiV1EhsActionsById: change, putApiV1EhsActionsByIdClose: change, putApiV1EhsActionsByIdReturn: change, putApiV1EhsActionsByIdCancel: change, postApiV1EhsActionsByIdComments: change,
   putApiV1EhsMyWorkActionsByIdStart: change, putApiV1EhsMyWorkActionsByIdDone: change, postApiV1EhsMyWorkActionsByIdComments: change,
@@ -23,10 +23,12 @@ export const {
 export function useFindingsQuery({ on, id }: Pick<FollowedRecord, "on" | "id">) {
   const report = actions.useGetApiV1EhsFindingsOfReportByReportIdQuery({ ...reportAudit, reportId: id }, { skip: on !== "report" });
   const inspection = actions.useGetApiV1EhsFindingsOfInspectionByInspectionIdQuery({ ...reportAudit, inspectionId: id }, { skip: on !== "inspection" });
-  return on === "report" ? report : inspection;
+  const audit = actions.useGetApiV1EhsFindingsOfAuditByAuditIdQuery({ ...reportAudit, auditId: id }, { skip: on !== "audit" });
+  return on === "report" ? report : on === "audit" ? audit : inspection;
 }
 export function useRecordActionsQuery({ on, id }: Pick<FollowedRecord, "on" | "id">) {
   const report = actions.useGetApiV1EhsActionsOfReportByReportIdQuery({ ...reportAudit, reportId: id }, { skip: on !== "report" });
   const inspection = actions.useGetApiV1EhsActionsOfInspectionByInspectionIdQuery({ ...reportAudit, inspectionId: id }, { skip: on !== "inspection" });
-  return on === "report" ? report : inspection;
+  const audit = actions.useGetApiV1EhsActionsOfAuditByAuditIdQuery({ ...reportAudit, auditId: id }, { skip: on !== "audit" });
+  return on === "report" ? report : on === "audit" ? audit : inspection;
 }

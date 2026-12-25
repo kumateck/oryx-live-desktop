@@ -48,7 +48,7 @@ export function FindingDialog({ record, finding, questionId = null, onClose }: {
     if (denied) return;
     setBusy(true);
     const sent = { title: values.title, description: values.description, typeId: values.type?.value ?? "", siteIds: values.sites.map((site) => site.value), cause: values.cause || null, causeTypeIds: values.causeTypes.map((type) => type.value),
-      effect: values.effect || null, effectTypeIds: values.effectTypes.map((type) => type.value), criteria: values.criteria || null, recommendation: values.recommendation || null, version, ...(record.on === "inspection" ? { questionId: values.question?.value ?? null } : {}) };
+      effect: values.effect || null, effectTypeIds: values.effectTypes.map((type) => type.value), criteria: values.criteria || null, recommendation: values.recommendation || null, version, ...(record.on !== "report" ? { questionId: values.question?.value ?? null } : {}) };
     const result = finding ? await edit({ ...reportAudit, id: finding.id, domainEntitiesEhsSaveEhsFindingRequest: sent }) : await add({ ...reportAudit, domainEntitiesEhsCreateEhsFindingRequest: { ...sent, ...(record.on === "report" ? { reportId: record.id } : { inspectionId: record.id }) } });
     setBusy(false);
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }

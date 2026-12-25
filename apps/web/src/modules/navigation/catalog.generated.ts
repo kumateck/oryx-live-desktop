@@ -3019,6 +3019,15 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.audits",
+        "label": "EHS Audits",
+        "path": "/ehs/audits",
+        "permissions": [
+          "CanViewAllEhsAudits",
+          "CanViewTeamEhsAudits"
+        ]
+      },
+      {
         "id": "ehs.actions",
         "label": "EHS Actions",
         "path": "/ehs/actions",

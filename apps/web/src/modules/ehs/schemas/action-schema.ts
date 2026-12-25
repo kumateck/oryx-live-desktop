@@ -6,7 +6,7 @@ const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), 
 const line = {
   id: z.string(), number: z.string(), title: z.string(), status, dueDate: z.string(), overdue: z.boolean(), responsibleId: z.string(), responsible: text, findingId: text,
   reportId: text, reportKind: kind.nullish().transform((value) => value ?? null), reportNumber: text, reportTitle: text, reportStatus: status.nullish().transform((value) => value ?? null), site: text,
-  inspectionId: text, inspectionNumber: text, inspectionTitle: text, inspectionStatus: inspectionStatus.nullish().transform((value) => value ?? null),
+  inspectionId: text, inspectionNumber: text, inspectionTitle: text, inspectionStatus: inspectionStatus.nullish().transform((value) => value ?? null), inspectionKind: z.union([z.literal(0), z.literal(1)]).nullish().transform((value) => value ?? null),
 };
 export const actionLinesSchema = z.array(z.object(line));
 export type ActionLine = z.output<typeof actionLinesSchema>[number];
