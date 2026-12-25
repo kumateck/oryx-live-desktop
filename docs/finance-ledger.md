@@ -23,6 +23,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Payment files | `/finance-ledger/payment-files` | `CanViewFinancePaymentFileSetups`, `CanViewFinanceBankAccounts` |
 | Payment settings | `/finance-ledger/payment-settings` | `CanViewFinancePaymentSettings` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
+| Daily work | `/finance-ledger/daily-work` | `CanViewFinanceDailyWork`; `CanViewFinanceBatchHours` for the hours of batches |
 | Trace goods | `/finance-ledger/trace` and `/:id` | `CanViewFinanceTrace` |
 | Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
 | Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
@@ -266,6 +267,17 @@ What suppliers promised to give back when enough is bought. A rebate lowers the 
 - **Claim** (`CanCreateFinanceRebateClaim`) takes what is earned, recorded and not claimed. A claim takes credit notes (`CanCreateFinanceRebateCredit`) and differences (`CanCreateFinanceRebateDifference`), which another person approves (`CanApproveFinanceRebateDifference`) or rejects (`CanRejectFinanceRebateDifference`).
 - One change waits at a time. Until it is decided, recording, claiming, ending and settling a difference are off; credit notes can still be recorded.
 - Each form that makes a record sends one request number, so sending again after a lost answer does not make a second one.
+
+## Daily work
+
+One page with five views (`?view=records`, `payments`, `check`, `hours`; without it, what is connected). The daily screens themselves do not change and know nothing of it.
+
+- **What is connected** lists the areas of daily work. Connecting (`CanSwitchFinanceDailyWork`) takes a first day, today or later; disconnecting needs a reason. An area another company uses offers nothing.
+- **Records** opens on those that need a person. Each says what became of it, with its entries. A person can have it read again, close it without an entry, or write off goods that did not arrive (`CanSettleFinanceDailyFact`).
+- **Payments to confirm** (`CanConfirmFinancePaymentPaid`, the key of payment runs) asks for the day the money moved, the bank account when the company has one, and the amount on the account when that keeps another currency. The person who recorded a payment is not offered it.
+- **Nightly check** shows what the last comparison found. A missing record can be brought in (`CanRecordMissingFinanceFact`), and the comparison started by hand (`CanRunFinanceDailyCheck`).
+- **Hours of batches** are entered against a work centre with an approved rate (`CanCreateFinanceBatchHours`) and decided by another person (`CanApproveFinanceBatchHours`, `CanRejectFinanceBatchHours`).
+- The numbers in `lib/daily.ts` follow the server's order. The month close links its task "Daily records are in the books" to this page.
 
 ## Financial statements
 

@@ -8,7 +8,7 @@ const factTypes = ["Money introduced", "Goods received", "Supplier invoice", "Qu
   "Goods delivered", "Overhead not shared", "Late cost added", "Supplier paid", "Supplier credit", "Creditor paid", "Customer paid", "Exchange difference on matching", "Material returned from a batch", "Lost or damaged stock"] as const;
 // By the server's number, because other parts of the ledger bring numbers of their own.
 const laterTypes: Readonly<Record<number, string>> = {
-  30: "Open balances at the closing rate", 50: "Tax charged", 60: "Payment to a supplier returned", 61: "Payment to a creditor returned", 62: "Payment from a customer returned",
+  20: "Material found", 21: "Customer credited", 22: "Customer credit cancelled", 23: "Purchase cost taken back", 30: "Open balances at the closing rate", 50: "Tax charged", 60: "Payment to a supplier returned", 61: "Payment to a creditor returned", 62: "Payment from a customer returned",
   63: "Money sent to another bank account", 64: "Money received from another bank account", 65: "Bank charge", 66: "Interest received", 67: "Interest paid to a bank", 80: "Asset bought",
   81: "Asset taken on", 82: "Depreciation of a month", 83: "Asset value changed", 84: "Asset sold or scrapped", 85: "Lease started", 86: "Lease interest of a month", 87: "Lease payment",
   88: "Lease changed or ended",
@@ -19,7 +19,7 @@ const laterTypes: Readonly<Record<number, string>> = {
   124: "Money received from a group company", 125: "Money paid to a group company", 126: "Set-off with a group company", 127: "Share in a company bought", 128: "Share in a company sold",
   130: "Supplier rebate recorded", 131: "Supplier rebate claimed", 132: "Supplier rebate credited", 133: "Supplier rebate claim reduced",
 };
-const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90, 91, 92, 93, 94, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 120, 121, 122, 123, 124, 125, 126, 127, 128, 130, 131, 132, 133] as const;
+const factTypeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 30, 50, 60, 61, 62, 63, 64, 65, 66, 67, 80, 81, 82, 83, 84, 85, 86, 87, 88, 90, 91, 92, 93, 94, 95, 96, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 120, 121, 122, 123, 124, 125, 126, 127, 128, 130, 131, 132, 133] as const;
 export const factTypeNumber = (value: string | undefined) => factTypeNumbers.find((item) => String(item) === value);
 export const factTypeLabel = (type: number) => factTypes[type] ?? laterTypes[type] ?? "Other";
 /** "rawStock" reads as "raw stock". */

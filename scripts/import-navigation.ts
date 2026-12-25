@@ -236,6 +236,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.group-rates", label: "Group Rates", path: "/finance-ledger/group-rates", permissions: ["CanViewFinanceGroupRates"] },
   { id: "finance-ledger.group-accounts", label: "Group Accounts", path: "/finance-ledger/group-accounts", permissions: ["CanViewFinanceGroupAccounts"] },
   { id: "finance-ledger.payroll-setup", label: "Payroll Setup", path: "/finance-ledger/payroll-setup", permissions: ["CanViewFinancePayrollMapping"] },
+  { id: "finance-ledger.daily-work", label: "Daily Work", path: "/finance-ledger/daily-work", permissions: ["CanViewFinanceDailyWork", "CanViewFinanceBatchHours"] },
   { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
   { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
   { id: "finance-ledger.statements", label: "Financial Statements", path: "/finance-ledger/statements", permissions: ["CanViewFinanceStatements"] },

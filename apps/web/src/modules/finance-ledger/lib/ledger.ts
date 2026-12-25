@@ -88,6 +88,8 @@ export const ledgerKeys = {
   viewRebates: "CanViewFinanceRebates", createRebate: "CanCreateFinanceRebateAgreement", approveRebate: "CanApproveFinanceRebateAgreement", rejectRebate: "CanRejectFinanceRebateAgreement", endRebate: "CanEndFinanceRebateAgreement",
   recordRebate: "CanCreateFinanceRebateAccrual", approveRebateRecord: "CanApproveFinanceRebateAccrual", rejectRebateRecord: "CanRejectFinanceRebateAccrual", claimRebate: "CanCreateFinanceRebateClaim", creditRebate: "CanCreateFinanceRebateCredit",
   differRebate: "CanCreateFinanceRebateDifference", approveRebateDifference: "CanApproveFinanceRebateDifference", rejectRebateDifference: "CanRejectFinanceRebateDifference",
+  viewDaily: "CanViewFinanceDailyWork", switchDaily: "CanSwitchFinanceDailyWork", runDailyCheck: "CanRunFinanceDailyCheck", recordMissing: "CanRecordMissingFinanceFact", settleDaily: "CanSettleFinanceDailyFact",
+  viewBatchHours: "CanViewFinanceBatchHours", createBatchHours: "CanCreateFinanceBatchHours", approveBatchHours: "CanApproveFinanceBatchHours", rejectBatchHours: "CanRejectFinanceBatchHours",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
   viewLoans: "CanViewFinanceLoans", createLoan: "CanCreateFinanceLoan", approveLoan: "CanApproveFinanceLoan", rejectLoan: "CanRejectFinanceLoan", editLoanTerms: "CanEditFinanceLoanTerms", approveLoanTerms: "CanApproveFinanceLoanTerms", rejectLoanTerms: "CanRejectFinanceLoanTerms",
   closeLoan: "CanCloseFinanceLoan", drawLoan: "CanRecordFinanceLoanDrawing", repayLoan: "CanCreateFinanceLoanRepayment", postInterest: "CanPostFinanceLoanInterest",
@@ -117,7 +119,8 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   costCentres: audit("Ledger Cost Centres"), budgets: audit("Ledger Budgets"),
   groups: audit("Ledger Groups"), groupRates: audit("Ledger Group Rates"), groupAccounts: audit("Ledger Group Accounts"), dealings: audit("Ledger Group Dealings"), groupEntries: audit("Ledger Group Entries"), groupStatements: audit("Ledger Group Statements"),
   facilities: audit("Ledger Bank Facilities"), loans: audit("Ledger Loans"), credits: audit("Ledger Trade Credit"), guarantees: audit("Ledger Guarantees"), fundingPayments: audit("Ledger Funding Payments"), fundingControl: audit("Ledger Funding Control"),
-  rebates: audit("Ledger Supplier Rebates"), trace: audit("Ledger Trace") };
+  rebates: audit("Ledger Supplier Rebates"), trace: audit("Ledger Trace"),
+  daily: audit("Ledger Daily Work"), batchHours: audit("Ledger Batch Hours") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
@@ -127,7 +130,7 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
   | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit"
   | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules" | "group-dealings" | "group-dealings/new"
-  | "loans" | "trade-credits" | "guarantees" | "facilities" | "funding-payments" | "funding-due" | "funding-proof" | "covenants" | "funding-settings" | "rebates";
+  | "loans" | "trade-credits" | "guarantees" | "facilities" | "funding-payments" | "funding-due" | "funding-proof" | "covenants" | "funding-settings" | "rebates" | "daily-work";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 

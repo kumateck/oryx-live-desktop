@@ -1,0 +1,21 @@
+import { financeLedgerApi } from "@/shared/api/generated/finance-ledger";
+
+// Daily work that reaches the books. A change refreshes the other ledger pages too, through the tags generated from the addresses.
+export const {
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkQuery: useDailyAreasQuery,
+  usePutApiV1FinanceLedgerCompaniesByCompanyIdDailyWorkAndAreaMutation: useSwitchDailyAreaMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsQuery: useDailyFactsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyFactsAndIdSettleMutation: useSettleDailyFactMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckQuery: useDailyCheckQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckMutation: useRunDailyCheckMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyCheckRecordMutation: useRecordMissingFactMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsQuery: useDailyPaymentsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsBankAccountsQuery: useDailyBankAccountsQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdDailyPaymentsAndIdConfirmMutation: useConfirmDailyPaymentMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursQuery: useBatchHoursQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursBatchesQuery: useLazyProductionBatchesQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursWorkCentresQuery: useWorkCentresQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursMutation: useCreateBatchHoursMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdApproveMutation: useApproveBatchHoursMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdBatchHoursAndIdRejectMutation: useRejectBatchHoursMutation,
+} = financeLedgerApi;
