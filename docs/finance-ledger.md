@@ -23,6 +23,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Payment files | `/finance-ledger/payment-files` | `CanViewFinancePaymentFileSetups`, `CanViewFinanceBankAccounts` |
 | Payment settings | `/finance-ledger/payment-settings` | `CanViewFinancePaymentSettings` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
+| Daily work | `/finance-ledger/daily-work` | `CanViewFinanceDailyWork`; `CanViewFinanceBatchHours` for the hours of batches |
 | Trace goods | `/finance-ledger/trace` and `/:id` | `CanViewFinanceTrace` |
 | Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
 | Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
@@ -200,6 +201,17 @@ Three pages that only read. Every figure comes from the server; the pages add no
 - **Recall value** (`/recall-value/:id`, `asOf`) shows what a batch, and every batch it was used in, is worth in stock and in production, what was sold, and what customers still owe on those invoices. It starts no recall.
 - **Batch profit** (`from`, `to`, `view=batch` or `product`) is sales less the actual cost of the goods sold. Goods rejected or lost stand beside it. Below the totals are the ledger accounts; if they ever differ, the page says so in red.
 - Links between the pages follow the keys: an entry needs `CanViewFinanceEntries`, a trace `CanViewFinanceTrace`, a recall value `CanViewFinanceRecallValue`. Without the key the number stays as text.
+
+## Daily work
+
+One page with five views (`?view=records`, `payments`, `check`, `hours`; without it, what is connected). The daily screens themselves do not change and know nothing of it.
+
+- **What is connected** lists the areas of daily work. Connecting (`CanSwitchFinanceDailyWork`) takes a first day, today or later; disconnecting needs a reason. An area another company uses offers nothing.
+- **Records** opens on those that need a person. Each says what became of it, with its entries. A person can have it read again, close it without an entry, or write off goods that did not arrive (`CanSettleFinanceDailyFact`).
+- **Payments to confirm** (`CanConfirmFinancePaymentPaid`, the key of payment runs) asks for the day the money moved, the bank account when the company has one, and the amount on the account when that keeps another currency. The person who recorded a payment is not offered it.
+- **Nightly check** shows what the last comparison found. A missing record can be brought in (`CanRecordMissingFinanceFact`), and the comparison started by hand (`CanRunFinanceDailyCheck`).
+- **Hours of batches** are entered against a work centre with an approved rate (`CanCreateFinanceBatchHours`) and decided by another person (`CanApproveFinanceBatchHours`, `CanRejectFinanceBatchHours`).
+- The numbers in `lib/daily.ts` follow the server's order. The month close links its task "Daily records are in the books" to this page.
 
 ## Financial statements
 

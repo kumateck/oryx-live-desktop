@@ -215,6 +215,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.staff-provisions", label: "Leave and End of Service", path: "/finance-ledger/staff-provisions", permissions: ["CanViewFinanceStaffProvisions"] },
   { id: "finance-ledger.labour-cost", label: "Labour Cost", path: "/finance-ledger/labour-cost", permissions: ["CanViewFinanceLabourCost"] },
   { id: "finance-ledger.payroll-setup", label: "Payroll Setup", path: "/finance-ledger/payroll-setup", permissions: ["CanViewFinancePayrollMapping"] },
+  { id: "finance-ledger.daily-work", label: "Daily Work", path: "/finance-ledger/daily-work", permissions: ["CanViewFinanceDailyWork", "CanViewFinanceBatchHours"] },
   { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
   { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
   { id: "finance-ledger.statements", label: "Financial Statements", path: "/finance-ledger/statements", permissions: ["CanViewFinanceStatements"] },

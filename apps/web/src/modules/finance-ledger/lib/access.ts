@@ -17,6 +17,7 @@ export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCo
 export const partiesAccess = page(k.viewParties);
 export const stockValueAccess = page(k.viewStockValue);
 export const traceAccess = page(k.viewTrace);
+export const dailyWorkAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewDaily, k.viewBatchHours] };
 export const recallAccess = page(k.viewRecall);
 export const batchProfitAccess = page(k.viewBatchProfit);
 export const productionRatesAccess = page(k.viewProductionRates);

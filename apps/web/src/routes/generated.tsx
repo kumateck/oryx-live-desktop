@@ -381,6 +381,9 @@ export const routes: RouteObject[] = [
         { path: "close", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/close/page")).default }) }
         ] },
+        { path: "daily-work", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/daily-work/page")).default }) }
+        ] },
         { path: "depreciation", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/depreciation/page")).default }) }
         ] },

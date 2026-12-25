@@ -663,6 +663,15 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.daily-work",
+        "label": "Daily Work",
+        "path": "/finance-ledger/daily-work",
+        "permissions": [
+          "CanViewFinanceDailyWork",
+          "CanViewFinanceBatchHours"
+        ]
+      },
+      {
         "id": "finance-ledger.waiting",
         "label": "Waiting Facts",
         "path": "/finance-ledger/waiting",
