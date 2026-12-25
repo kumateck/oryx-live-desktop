@@ -110,9 +110,9 @@ it("gives an inspection to somebody with a checklist", async () => {
   expect(dialog.queryByRole("switch")).toBeNull();
   await userEvent.click(dialog.getByRole("button", { name: "Give inspection" }));
   expect(await dialog.findByText("Give the inspection a title")).toBeTruthy();
-  for (const text of ["Choose a checklist", "Choose at least one site", "Choose the due date"]) expect(dialog.getByText(text)).toBeTruthy();
+  for (const text of ["Choose a checklist", "Choose at least one site", "Choose the due date"]) expect(await dialog.findByText(text)).toBeTruthy();
   // The placeholder says the same.
-  expect(dialog.getAllByText("Choose who carries it out").length).toBe(2);
+  await waitFor(() => expect(dialog.getAllByText("Choose who carries it out").length).toBe(2));
   expect(writes(calls)).toEqual([]);
 });
 
