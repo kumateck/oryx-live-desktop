@@ -469,8 +469,12 @@ testing.permissions.push("CanViewRndTestRequests");
 testing.children.push(rndEntry("quality-control.testing", "rnd-test-requests", "R&D Test Requests", "/rnd/test-requests", "CanViewRndTestRequests"));
 productionPlanning.items.push(rndEntry("production-planning", "rnd-drafts", "Drafts from R&D", "/rnd/production-drafts", "CanViewRndProductionDrafts"));
 
-// Environment, health and safety has its own group beside HR. Each entry opens with the one key of its page.
+// Environment, health and safety has its own group beside HR. Each entry opens with a key of its page.
 catalog.splice(catalog.indexOf(humanResource) + 1, 0, { id: "ehs", label: "EHS", items: [
+  { id: "ehs.my-work", label: "My EHS Work", path: "/ehs", permissions: ["CanViewOwnEhsWork"] },
+  { id: "ehs.incidents", label: "Incidents", path: "/ehs/incidents", permissions: ["CanViewAllIncidents", "CanViewTeamIncidents"] },
+  { id: "ehs.observations", label: "Observations", path: "/ehs/observations", permissions: ["CanViewAllObservations", "CanViewTeamObservations"] },
+  { id: "ehs.actions", label: "EHS Actions", path: "/ehs/actions", permissions: ["CanViewAllEhsActions", "CanViewTeamEhsActions"] },
   { id: "ehs.lists", label: "EHS Lists", path: "/ehs/settings/lists", permissions: ["CanViewEhsLists"] },
   { id: "ehs.rules", label: "EHS Rules", path: "/ehs/settings/rules", permissions: ["CanViewEhsRules"] },
 ] });

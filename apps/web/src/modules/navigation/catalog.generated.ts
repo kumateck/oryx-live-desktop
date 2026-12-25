@@ -3036,6 +3036,41 @@ export const navigationCatalog = [
     "label": "EHS",
     "items": [
       {
+        "id": "ehs.my-work",
+        "label": "My EHS Work",
+        "path": "/ehs",
+        "permissions": [
+          "CanViewOwnEhsWork"
+        ]
+      },
+      {
+        "id": "ehs.incidents",
+        "label": "Incidents",
+        "path": "/ehs/incidents",
+        "permissions": [
+          "CanViewAllIncidents",
+          "CanViewTeamIncidents"
+        ]
+      },
+      {
+        "id": "ehs.observations",
+        "label": "Observations",
+        "path": "/ehs/observations",
+        "permissions": [
+          "CanViewAllObservations",
+          "CanViewTeamObservations"
+        ]
+      },
+      {
+        "id": "ehs.actions",
+        "label": "EHS Actions",
+        "path": "/ehs/actions",
+        "permissions": [
+          "CanViewAllEhsActions",
+          "CanViewTeamEhsActions"
+        ]
+      },
+      {
         "id": "ehs.lists",
         "label": "EHS Lists",
         "path": "/ehs/settings/lists",
