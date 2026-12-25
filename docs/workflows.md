@@ -134,7 +134,7 @@ A shift calendar shows whether the roster is a draft, waiting for approval or pu
 
 My shifts shows a person their own published shifts, lets them ask a colleague to take or exchange one, and lists swaps waiting for their answer. Shift swaps is where a supervisor decides them. Roster rules, in settings, holds whether approval is required, the days of notice, and who may swap.
 
-Skills and Staffing needs, in settings, say what each batch step and each line needs. Training records, under Human resources, lists who is trained and what is running out; a wrong record is withdrawn with a reason. A shift calendar lists the days that are short of people.
+Skills and Staffing needs, in settings, say what each batch step and each line needs. Training records, under Human resources, lists who is trained and what is running out; a wrong record is withdrawn with a reason. A record can have a number, an issuer and private files. A skill marked as a safety certificate also shows on the [EHS pages](ehs.md). A shift calendar lists the days that are short of people.
 
 When the signing rules are on, starting or completing a step, recording final packing and transferring finished goods can be refused because the person is off shift or not trained. The page says why and lets them give a reason and sign, or ask for an exception, as the rules allow. Nothing is sent again without their action. Step exceptions, under Production, is where someone else decides.
 

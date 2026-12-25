@@ -16,12 +16,12 @@ export const choiceSchema = (others: readonly Choice[], places: number) => {
 };
 export type ChoiceValues = z.infer<ReturnType<typeof choiceSchema>>;
 
-const days = (from: number) => {
-  const text = `Enter whole days, ${from} to 60`;
-  return z.number({ error: text }).int(text).min(from, text).max(60, text);
+const days = (from: number, to = 60) => {
+  const text = `Enter whole days, ${from} to ${to}`;
+  return z.number({ error: text }).int(text).min(from, text).max(to, text);
 };
 /** `version` is the one the form was filled from, so the server notices a change by somebody else since then. */
 export const rulesSchema = z.object({
-  actionsAreChecked: z.boolean(), rootCauseNeeded: z.boolean(), remindDaysBefore: days(0), repeatOverdueDays: days(1), tellManagerWhenOverdue: z.boolean(), version: z.number().int(),
+  actionsAreChecked: z.boolean(), rootCauseNeeded: z.boolean(), remindDaysBefore: days(0), repeatOverdueDays: days(1), warnLicenceDaysBefore: days(0, 365), remindCheckDaysBefore: days(0, 365), tellManagerWhenOverdue: z.boolean(), auditorsNotResponsible: z.boolean(), version: z.number().int(),
 });
 export type RulesValues = z.infer<typeof rulesSchema>;

@@ -82,7 +82,7 @@ function OneAction({ action, own }: { action: Action; own: boolean }) {
       </div>
       <DetailGroup title="Facts">
         <DetailItem label="Responsible" value={action.responsible} /><DetailItem label="Due" value={showDay(action.dueDate)} />
-        <DetailItem label={record?.label ?? "Record"} value={number} /><DetailItem label={record?.on === "inspection" ? "Title" : "What happened"} value={record?.title} /><DetailItem label="Site" value={action.site} />
+        <DetailItem label={record?.label ?? "Record"} value={number} />{record?.on === "licence" ? null : <DetailItem label={record && record.on !== "report" ? "Title" : "What happened"} value={record?.title} />}<DetailItem label="Site" value={action.site} />
         {action.finding ? <DetailItem label="Finding" value={action.finding} /> : null}
         <DetailItem label="Given by" value={action.givenBy} /><DetailItem label="Given" value={formatDateTime(action.givenAt)} />
         {action.doneAt ? <DetailItem label="Done" value={formatDateTime(action.doneAt)} /> : null}{action.closedAt ? <DetailItem label="Closed" value={[formatDateTime(action.closedAt), action.closedBy].filter(Boolean).join(" · ")} /> : null}

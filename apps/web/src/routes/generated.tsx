@@ -127,6 +127,18 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/[id]/page")).default }) }
           ] }
         ] },
+        { path: "audits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/page")).default }) },
+            { path: "answer", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/answer/page")).default }) }
+            ] }
+          ] }
+        ] },
+        { path: "certificates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/certificates/page")).default }) }
+        ] },
         { path: "incidents", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -143,6 +155,12 @@ export const routes: RouteObject[] = [
             { path: "answer", Component: Outlet, children: [
               { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/[id]/answer/page")).default }) }
             ] }
+          ] }
+        ] },
+        { path: "licences", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/[id]/page")).default }) }
           ] }
         ] },
         { path: "my-actions", Component: Outlet, children: [
@@ -166,6 +184,12 @@ export const routes: RouteObject[] = [
         ] },
         { path: "overview", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/overview/page")).default }) }
+        ] },
+        { path: "regulations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/[id]/page")).default }) }
+          ] }
         ] },
         { path: "settings", Component: Outlet, children: [
           { path: "checklists", Component: Outlet, children: [
@@ -551,6 +575,9 @@ export const routes: RouteObject[] = [
           { path: "new", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/new/page")).default }) }
           ] }
+        ] },
+        { path: "group-goods", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-goods/page")).default }) }
         ] },
         { path: "group-rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-rates/page")).default }) }

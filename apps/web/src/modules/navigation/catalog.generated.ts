@@ -832,6 +832,14 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "finance-ledger.group-goods",
+        "label": "Goods From the Group",
+        "path": "/finance-ledger/group-goods",
+        "permissions": [
+          "CanViewFinanceGroupGoods"
+        ]
+      },
+      {
         "id": "finance-ledger.groups",
         "label": "Group Companies",
         "path": "/finance-ledger/groups",
@@ -3081,6 +3089,39 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewAllEhsInspections",
           "CanViewTeamEhsInspections"
+        ]
+      },
+      {
+        "id": "ehs.audits",
+        "label": "EHS Audits",
+        "path": "/ehs/audits",
+        "permissions": [
+          "CanViewAllEhsAudits",
+          "CanViewTeamEhsAudits"
+        ]
+      },
+      {
+        "id": "ehs.regulations",
+        "label": "Regulations",
+        "path": "/ehs/regulations",
+        "permissions": [
+          "CanViewEhsRegulations"
+        ]
+      },
+      {
+        "id": "ehs.licences",
+        "label": "Licences and Permits",
+        "path": "/ehs/licences",
+        "permissions": [
+          "CanViewEhsLicences"
+        ]
+      },
+      {
+        "id": "ehs.certificates",
+        "label": "Safety Certificates",
+        "path": "/ehs/certificates",
+        "permissions": [
+          "CanViewSafetyCertificates"
         ]
       },
       {

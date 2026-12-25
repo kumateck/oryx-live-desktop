@@ -4072,6 +4072,73 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdGroupGoods: build.query<
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsApiResponse,
+      GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "finance-ledger/company", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/group-goods`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          open: queryArg.open,
+          searchQuery: queryArg.searchQuery,
+          page: queryArg.page,
+          pageSize: queryArg.pageSize,
+        },
+      }),
+    }),
+    getApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatches:
+      build.query<
+        GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesApiResponse,
+        GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/group-goods/${queryArg.lotId}/received-batches`,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+          params: {
+            searchQuery: queryArg.searchQuery,
+            page: queryArg.page,
+            pageSize: queryArg.pageSize,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinks:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinksApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinksApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/group-goods/${queryArg.lotId}/links`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerLinkFinanceGroupGoodsRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
+    postApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndo:
+      build.mutation<
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndoApiResponse,
+        PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndoApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/api/v1/finance-ledger/companies/${queryArg.companyId}/group-goods/links/${queryArg.id}/undo`,
+          method: "POST",
+          body: queryArg.domainEntitiesFinanceLedgerUndoFinanceGroupGoodsLinkRequest,
+          headers: {
+            Module: queryArg["module"],
+            SubModule: queryArg.subModule,
+          },
+        }),
+      }),
     getApiV1FinanceLedgerGroups: build.query<
       GetApiV1FinanceLedgerGroupsApiResponse,
       GetApiV1FinanceLedgerGroupsApiArg
@@ -12166,6 +12233,57 @@ export type PostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndApiArg =
     subModule?: string;
     domainEntitiesFinanceLedgerCloseFinanceFacilityRequest: DomainEntitiesFinanceLedgerCloseFinanceFacilityRequest;
   };
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceGroupGoodsDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsApiArg = {
+  companyId: string;
+  open?: boolean;
+  searchQuery?: string;
+  page?: number;
+  pageSize?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesApiResponse =
+  /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceReceivedBatchDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
+export type GetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesApiArg =
+  {
+    companyId: string;
+    lotId: string;
+    searchQuery?: string;
+    page?: number;
+    pageSize?: number;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinksApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinksApiArg =
+  {
+    companyId: string;
+    lotId: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerLinkFinanceGroupGoodsRequest: DomainEntitiesFinanceLedgerLinkFinanceGroupGoodsRequest;
+  };
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndoApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndoApiArg =
+  {
+    companyId: string;
+    id: string;
+    /** The module this request falls under */
+    module?: string;
+    /** The sub module this request falls under */
+    subModule?: string;
+    domainEntitiesFinanceLedgerUndoFinanceGroupGoodsLinkRequest: DomainEntitiesFinanceLedgerUndoFinanceGroupGoodsLinkRequest;
+  };
 export type GetApiV1FinanceLedgerGroupsApiResponse =
   /** status 200 OK */ DomainEntitiesFinanceLedgerFinanceGroupDto[];
 export type GetApiV1FinanceLedgerGroupsApiArg = {
@@ -18831,6 +18949,70 @@ export type DomainEntitiesFinanceLedgerConfirmFinanceCovenantRequest = {
   testedOn?: string;
   note?: string | null;
 };
+export type DomainEntitiesFinanceLedgerFinanceGroupGoodsLinkDto = {
+  id?: string;
+  batchId?: string;
+  batchNumber?: string | null;
+  material?: string | null;
+  grnNumber?: string | null;
+  quantity?: number;
+  note?: string | null;
+  createdAt?: string;
+  createdBy?: string | null;
+  undoneAt?: string | null;
+  undoneBy?: string | null;
+  undoReason?: string | null;
+};
+export type DomainEntitiesFinanceLedgerFinanceGroupGoodsDto = {
+  lotId?: string;
+  number?: string | null;
+  itemName?: string | null;
+  unit?: string | null;
+  seller?: string | null;
+  bought?: number;
+  linked?: number;
+  inQuarantine?: number;
+  links?: DomainEntitiesFinanceLedgerFinanceGroupGoodsLinkDto[] | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceGroupGoodsDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceGroupGoodsDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerFinanceReceivedBatchDto = {
+  batchId?: string;
+  batchNumber?: string | null;
+  material?: string | null;
+  grnNumber?: string | null;
+  receivedOn?: string;
+  quantity?: number;
+  unit?: string | null;
+  inLedgerUnit?: number | null;
+  needsNote?: boolean;
+  refusal?: string | null;
+};
+export type AppUtilsPaginateable601SystemCollectionsGenericList601DomainEntitiesFinanceLedgerFinanceReceivedBatchDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
+  {
+    data?: DomainEntitiesFinanceLedgerFinanceReceivedBatchDto[] | null;
+    pageIndex?: number;
+    pageCount?: number;
+    totalRecordCount?: number;
+    numberOfPagesToShow?: number;
+    startPageIndex?: number;
+    stopPageIndex?: number;
+  };
+export type DomainEntitiesFinanceLedgerLinkFinanceGroupGoodsRequest = {
+  batchId?: string;
+  note?: string | null;
+};
+export type DomainEntitiesFinanceLedgerUndoFinanceGroupGoodsLinkRequest = {
+  reason?: string | null;
+};
 export type DomainEntitiesFinanceLedgerFinanceOwnershipChangeDto = {
   id?: string;
   date?: string;
@@ -22371,6 +22553,12 @@ export const {
   useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdCovenantsOptionsQuery,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdTestsMutation,
   usePostApiV1FinanceLedgerCompaniesByCompanyIdCovenantsAndIdEndMutation,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsQuery,
+  useGetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesQuery,
+  useLazyGetApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdReceivedBatchesQuery,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsAndLotIdLinksMutation,
+  usePostApiV1FinanceLedgerCompaniesByCompanyIdGroupGoodsLinksAndIdUndoMutation,
   useGetApiV1FinanceLedgerGroupsQuery,
   useLazyGetApiV1FinanceLedgerGroupsQuery,
   usePostApiV1FinanceLedgerGroupsMutation,

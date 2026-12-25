@@ -11,7 +11,7 @@ import { checklistFormSchema } from "./schemas/inspection-schema";
 import { mount } from "./testing";
 
 afterEach(() => { cleanup(); forgetSession(); });
-const line = { id: "yard", name: "Yard", active: true, questionCount: 2, used: true, version: 3 };
+const line = { id: "yard", name: "Yard", active: true, questionCount: 2, used: true, usedFor: 0, version: 3 };
 const checklist = { ...line, description: "Each month", questions: [{ id: "a", section: "Exits", text: "Is the exit free?", type: 100, options: [], required: true }, { id: "b", section: null, text: "Colour of the tag", type: 5, options: ["Red", "Green"], required: false }] };
 const answer = (request: Request) => {
   const path = new URL(request.url).pathname.replace("/api/v1/ehs", "");
@@ -40,7 +40,7 @@ it("sends every question in its order with the version that was read", async () 
   await userEvent.click(await screen.findByRole("button", { name: "Move question 2 up" }));
   fireEvent.change(await screen.findByLabelText(/^Options/), { target: { value: "Red\n Green \n\nBlue" } });
   await userEvent.click(screen.getByRole("button", { name: "Save checklist" }));
-  expect(await written(calls)).toEqual({ to: "PUT /checklists/yard", body: { name: "Yard", description: "Each month", active: true, version: 3, questions: [
+  expect(await written(calls)).toEqual({ to: "PUT /checklists/yard", body: { name: "Yard", description: "Each month", usedFor: 0, active: true, version: 3, questions: [
     { id: "b", section: null, text: "Colour of the tag", type: 5, options: ["Red", "Green", "Blue"], required: false }, { id: "a", section: "Exits", text: "Is the exit free?", type: 100, options: [], required: true }] } });
 });
 
@@ -57,11 +57,11 @@ it("adds a checklist and opens it", async () => {
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Fire round" } });
   fireEvent.change(await screen.findByLabelText(/^Question 1/), { target: { value: "Is the alarm tested?" } });
   await userEvent.click(screen.getByRole("button", { name: "Add checklist" }));
-  expect(await written(calls)).toEqual({ to: "POST /checklists", body: { name: "Fire round", description: null, active: true, version: 0, questions: [{ id: null, section: null, text: "Is the alarm tested?", type: 100, options: [], required: true }] } });
+  expect(await written(calls)).toEqual({ to: "POST /checklists", body: { name: "Fire round", description: null, usedFor: 0, active: true, version: 0, questions: [{ id: null, section: null, text: "Is the alarm tested?", type: 100, options: [], required: true }] } });
   expect(await screen.findByText("Somewhere else")).toBeTruthy();
 });
 
 it("refuses options that cannot be told apart", () => {
-  const check = (options: string, type = "5") => checklistFormSchema.safeParse({ version: 0, name: "Yard", description: "", active: true, questions: [{ questionId: null, section: "", text: "Tag", type: { value: type, label: "" }, options, required: true }] }).success;
+  const check = (options: string, type = "5") => checklistFormSchema.safeParse({ version: 0, name: "Yard", description: "", usedFor: { value: "0", label: "" }, active: true, questions: [{ questionId: null, section: "", text: "Tag", type: { value: type, label: "" }, options, required: true }] }).success;
   expect([check("Red\nGreen"), check("Red"), check("Red\nred"), check(""), check("", "0")]).toEqual([true, false, false, false, true]);
 });

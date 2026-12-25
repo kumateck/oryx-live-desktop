@@ -1,10 +1,10 @@
 # EHS
 
-Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections with their checklists, the closing of all three, the overview, and the set-up pages.
+Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, regulations with their checks, licences and permits, the safety certificates, the overview, and the set-up pages.
 
 | Page | Opens with | Changes with |
 | --- | --- | --- |
-| `/ehs` (Actions to do, Inspections to do, Finished actions, Finished inspections, My reports), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
+| `/ehs` (Actions, Inspections and Audits to do, the same three finished, My reports, My certificates), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
 | `/ehs/my-actions/:id` | `CanViewOwnEhsWork` | the same key: start, comment, done |
 | `/ehs/incidents/new`, `/ehs/observations/new` | `CanReportIncident`, `CanReportObservation` | |
 | `/ehs/incidents`, `/ehs/incidents/:id` | `CanViewAllIncidents` or `CanViewTeamIncidents` | `CanEditIncident`; people involved: `CanViewInjuryDetails` and `CanEditInjuryDetails` |
@@ -12,12 +12,17 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | files in a report, finding, action or comment | `CanViewEhsFile` | `CanAddEhsFile`, `CanRemoveEhsFile` |
 | Findings tab of a record | as the record | `CanCreateEhsFinding`, `CanEditEhsFinding`, `CanDeleteEhsFinding` |
 | Actions tab of a record | as the record | `CanCreateEhsAction` |
-| closing a record, on its own page | as the record | ask: `CanRequestIncidentClosure`, `CanRequestObservationClosure`; close and return: `CanCloseIncident`, `CanCloseObservation`; open again: `CanReopenIncident`, `CanReopenObservation`; cancel: `CanCancelIncident`, `CanCancelObservation`; for inspections `CanRequestEhsInspectionClosure`, `CanCloseEhsInspection`, `CanReopenEhsInspection`, `CanCancelEhsInspection` |
+| closing a record, on its own page | as the record | ask: `CanRequestIncidentClosure`, `CanRequestObservationClosure`; close and return: `CanCloseIncident`, `CanCloseObservation`; open again: `CanReopenIncident`, `CanReopenObservation`; cancel: `CanCancelIncident`, `CanCancelObservation`; for inspections `CanRequestEhsInspectionClosure`, `CanCloseEhsInspection`, `CanReopenEhsInspection`, `CanCancelEhsInspection`; for audits `CanRequestEhsAuditClosure`, `CanCloseEhsAudit`, `CanReopenEhsAudit`, `CanCancelEhsAudit` |
 | `/ehs/overview` | any key to view incidents, observations or inspections | – |
 | `/ehs/actions` | `CanViewAllEhsActions` or `CanViewTeamEhsActions` | – |
 | `/ehs/actions/:id` | any of `CanViewOwnEhsWork`, the two keys above, and the keys to view records | `CanEditEhsAction`, `CanCloseEhsAction`, `CanCancelEhsAction`; the responsible person starts, comments and finishes with `CanViewOwnEhsWork` |
 | `/ehs/inspections`, `/ehs/inspections/:id` | `CanViewAllEhsInspections` or `CanViewTeamEhsInspections` | `CanCreateEhsInspection`, `CanEditEhsInspection`, `CanReturnEhsInspection`, `CanCancelEhsInspection` |
 | `/ehs/inspections/:id/answer` | `CanViewOwnEhsWork`, the inspector only | the same key; files and signatures with `CanAddEhsFile` and `CanRemoveEhsFile` |
+| `/ehs/audits`, `/ehs/audits/:id` | `CanViewAllEhsAudits` or `CanViewTeamEhsAudits` | `CanCreateEhsAudit`, `CanEditEhsAudit`, `CanReturnEhsAudit`, `CanCancelEhsAudit` |
+| `/ehs/audits/:id/answer` | `CanViewOwnEhsWork`, the lead auditor and the team only | the same key, only the lead submits; files and signatures as for inspections |
+| `/ehs/regulations`, `/ehs/regulations/:id` | `CanViewEhsRegulations` | `CanCreateEhsRegulation`, `CanEditEhsRegulation` (also end and put back), `CanAssessEhsRegulation`, `CanDeleteEhsRegulation` |
+| `/ehs/licences`, `/ehs/licences/:id` | `CanViewEhsLicences` | `CanCreateEhsLicence`, `CanEditEhsLicence` (also end and needed again), `CanRenewEhsLicence` (terms and "renewal applied for"), `CanWithdrawEhsLicenceTerm`, `CanDeleteEhsLicence` |
+| `/ehs/certificates` | `CanViewSafetyCertificates` | `CanRecordSafetyCertificate`, `CanWithdrawSafetyCertificate`; files open with `CanViewEhsFile` and are added with `CanRecordSafetyCertificate` and `CanAddEhsFile` |
 | `/ehs/settings/checklists`, `/ehs/settings/checklists/:id` | `CanViewEhsChecklists` | `CanEditEhsChecklist`, `CanDeleteEhsChecklist` |
 | `/ehs/settings/checklists/new` | `CanCreateEhsChecklist` | |
 | `/ehs/settings/lists` | `CanViewEhsLists` | `CanCreateEhsListItem`, `CanEditEhsListItem`, `CanDeleteEhsListItem` |
@@ -30,15 +35,31 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - Files are private: they are read with the person's own sign-in each time, so there is no link to copy.
 - Every change sends the version the dialog was opened with. When somebody else saved first, the dialog stays open with what was typed.
 - The page of an action opens for several kinds of people; the server decides who sees which one, and says with `isMine`, `seesRecord` and `mayCheck` what this person is to it.
-- Findings and actions change only while a report is in progress or an inspection is submitted. `lib/records.ts` says what a finding or action belongs to, so both share their pages. A finding is saved with the version of the record, an action with its own.
+- Findings and actions change only while a report is in progress or an inspection or audit is submitted. `lib/records.ts` says what a finding or action belongs to, so both share their pages. A finding is saved with the version of the record, an action with its own.
 - "Done" with files sends the comment first, then the files, then finishes, because nothing can be added to a finished action. When a file is refused, the action stays open and only that file is left to send again.
 - The answers are saved together and only the changed ones are sent. A file or signature is sent at once, because it does not change the version of the inspection.
 - When somebody else changed the inspection meanwhile, the page keeps what was typed and offers the current answers, or saves the changed answers over them.
 - "Submit" first shows under each question what is still missing. The server checks the same again.
 - "I carry it out myself now" makes the inspection for the person who is signed in, due today, and opens the answers.
+- An audit is an inspection of another kind on the server, but has its own addresses and keys here. No key of inspections opens an audit, and the reverse. These audits have nothing to do with the quality audits under QA.
+- An internal audit needs a checklist. One by a customer, supplier or authority can do without; then "Submit" asks for closing notes. The checklist's "Used for" says where it is offered: inspections, audits or both.
+- The answers of an audit carry the version of each question. Colleagues can answer different questions at the same time: after every save and refusal `followAudit` (`lib/answers.ts`) takes in what others saved and keeps what is typed. When both changed the same question, the page says which one, and offers the current answers or to save over them.
+- Auditors from outside are typed one on each line: name, comma, organisation.
+- Another lead auditor or other days need a reason.
+- When the rule "Auditors cannot be responsible for actions of their own audit" is on, the server sends `notResponsible` and the action form leaves those people out. The server checks it again.
 - "Ask to close" shows the server's list `missingToClose` while something is missing, and the Details tab shows the same list to those who edit or ask.
 - "Close" and "Return" appear only when the server says `mayDecideClosure`: it is this person's turn and they did not ask themselves, unless a stage names them.
-- My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure" and "Inspection closure".
-- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. It never says that somebody was hurt.
-- Alerts of the kinds 200 to 207 open the list they belong to.
+- Safety certificates are HR's training records of skills marked "Safety certificate" on the Skills page. The page never shows other training. A renewal is recorded as a new certificate; the older one shows as replaced. Nothing is edited, only withdrawn with a reason.
+- A certificate can be recorded for several people at once. They then share the number, and files are added to each record afterwards. A file of a certificate cannot be removed.
+- HR's Training records page has the same fields and files with HR's keys (`shared/training`). Both pages read again after a change on the other.
+- The alert that training ends (kind 25) opens Training records with `CanViewTrainingRecords`. Without it, a safety certificate opens `/ehs/certificates` or "My certificates", and other training opens nothing.
+- My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure", "Inspection closure" and "Audit closure".
+- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits, regulations and licences are not counted yet. It never says that somebody was hurt.
+- The server works out the status of a regulation and of a licence each time. The pages only show it (`lib/compliance.ts`), and never work out a day themselves.
+- Both lists show what is in force unless "Show" asks for more. Licences come in the order of the server: the one that ends first at the top.
+- The Licences tab of a regulation, and the names of those that ran out, need `CanViewEhsLicences`. A licence links to its regulation only for people who may open it.
+- A check and a term cannot be edited. Their files are sent after they are saved; when one is refused, the dialog stays open and only that file is left to send again (`hooks/use-files-after.ts`).
+- A new term starts the day after the last one. The server refuses days that overlap, and the dialog keeps what was typed.
+- Ending one locks it. Its actions show, but nothing can be done with them (`recordEnded`).
+- Alerts of the kinds 200 to 212 open the list they belong to.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.
