@@ -5,10 +5,10 @@ import { toast } from "sonner";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormDialog } from "@/shared/forms/form-dialog";
-import type { SelectOption, WizardField } from "@/shared/forms/form-wizard-types";
+import type { WizardField } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
 import { auditAudit, useEditAuditMutation, usePlanAuditMutation } from "../api/audit-api";
-import { optionOf, useAuditChecklists, useAuditors, useEhsOptions } from "../hooks/use-choices";
+import { optionOf, useAuditChecklists, useAuditors, useEhsOptions, withKept } from "../hooks/use-choices";
 import { useDiscard } from "../hooks/use-discard";
 import { dayDate, dayValue } from "../lib/actions";
 import { auditKeys, auditTypeLabels, internalAudit, outsiderLines, outsidersOf, type AuditType } from "../lib/audits";
@@ -16,7 +16,6 @@ import { optionsOf } from "../lib/reports";
 import { auditFormSchema, isMoved, type Audit, type AuditValues } from "../schemas/audit-schema";
 
 const wide = "md:col-span-2", types = optionsOf(auditTypeLabels);
-const withKept = (options: readonly SelectOption[], kept: readonly SelectOption[]) => [...kept.filter((item) => !options.some((option) => option.value === item.value)), ...options];
 
 /** Plans an audit, or changes one that is not submitted. */
 export function AuditDialog({ audit = null, onClose }: { audit?: Audit | null; onClose: () => void }) {

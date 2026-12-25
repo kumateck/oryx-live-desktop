@@ -17,6 +17,8 @@ import type { FollowedRecord } from "../lib/records";
 import { actionFormSchema, findingsSchema, type Action, type ActionValues } from "../schemas/action-schema";
 
 const wide = "md:col-span-2";
+/** An audit is an inspection of another kind on the server. */
+const belongsTo = { report: "reportId", inspection: "inspectionId", audit: "inspectionId", regulation: "regulationId", licence: "licenceId" } as const;
 /** Gives somebody an action on a record, or changes one. */
 export function ActionDialog({ record, action = null, finding = null, onClose }: { record: Pick<FollowedRecord, "on" | "id" | "number"> & Partial<Pick<FollowedRecord, "notResponsible">>; action?: Action | null; finding?: SelectOption | null; onClose: () => void }) {
   // Kept from when the dialog opened: a change by somebody else since then must be refused, not overwritten.
@@ -38,7 +40,7 @@ export function ActionDialog({ record, action = null, finding = null, onClose }:
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", rows: 3, className: wide },
     { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "responsible", label: "Responsible person", required: true, options: now && !people.some((person) => person.value === now.value) ? [now, ...people] : people, placeholder: "Choose who must do it", ...(excluded.length ? { description: "The auditors of this audit are not in the list. The EHS rules decide that." } : {}) },
     { type: InputTypes.DATE, name: "dueDate", label: "Due date", required: true },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "finding", label: "For a finding", options: findings, placeholder: "Not for one finding", className: wide },
+    ...(record.on === "regulation" || record.on === "licence" ? [] : [{ type: InputTypes.SELECT, mode: "single", source: "sync", name: "finding", label: "For a finding", options: findings, placeholder: "Not for one finding", className: wide }] satisfies WizardField<ActionValues>[]),
     ...(moved ? [{ type: InputTypes.TEXTAREA, name: "reason", label: "Reason for another person or due date", required: true, rows: 2, className: wide }] satisfies WizardField<ActionValues>[] : []),
   ];
   const submit = form.handleSubmit(async (values) => {
@@ -48,7 +50,7 @@ export function ActionDialog({ record, action = null, finding = null, onClose }:
     setBusy(true);
     const sent = { title: values.title, description: values.description || null, findingId: values.finding?.value ?? null, responsibleId: values.responsible.value, dueDate: dayValue(values.dueDate) };
     const result = action && before ? await edit({ ...reportAudit, id: action.id, domainEntitiesEhsUpdateEhsActionRequest: { ...sent, reason: moved ? values.reason : null, version: before.version } })
-      : await give({ ...reportAudit, domainEntitiesEhsCreateEhsActionRequest: { ...sent, ...(record.on === "report" ? { reportId: record.id } : { inspectionId: record.id }) } });
+      : await give({ ...reportAudit, domainEntitiesEhsCreateEhsActionRequest: { ...sent, [belongsTo[record.on]]: record.id } });
     setBusy(false);
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success(action ? "Action saved" : "Action given");
