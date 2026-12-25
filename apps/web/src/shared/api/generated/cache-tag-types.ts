@@ -84,6 +84,7 @@ export const generatedTagTypes = [
   "finance-ledger",
   "finance-ledger/company",
   "finance-ledger/currency",
+  "finance-ledger/delivery",
   "finance-ledger/event-type",
   "finance-ledger/pack",
   "finished-good",
