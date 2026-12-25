@@ -27,8 +27,10 @@ export const reportKinds = {
 } as const;
 export type ReportKindInfo = (typeof reportKinds)[ReportKind];
 export const canView = (info: ReportKindInfo) => ({ kind: "some", permissions: [info.keys.viewAll, info.keys.viewTeam] }) as const;
-/** The overview counts both kinds, so any of their view keys opens it. The server counts only what this person may see. */
-export const canSeeOverview = { kind: "some", permissions: Object.values(reportKinds).flatMap((info) => [info.keys.viewAll, info.keys.viewTeam]) } as const;
+/** The table of the overview has incidents and observations only. */
+export const reportViewKeys: readonly string[] = Object.values(reportKinds).flatMap((info) => [info.keys.viewAll, info.keys.viewTeam]);
+/** The overview counts every kind of record, so any of their view keys opens it. The server counts only what this person may see. */
+export const canSeeOverview = { kind: "some", permissions: [...reportViewKeys, "CanViewAllEhsInspections", "CanViewTeamEhsInspections"] } as const;
 export const overviewPath = "/ehs/overview";
 export const injuryKeys = { view: "CanViewInjuryDetails", edit: "CanEditInjuryDetails" } as const;
 export const fileKeys = { add: "CanAddEhsFile", remove: "CanRemoveEhsFile" } as const;

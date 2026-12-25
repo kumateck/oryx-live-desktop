@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MetricGrid, MetricTile } from "@/shared/dashboard/dashboard-kit";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
+import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
@@ -13,7 +14,8 @@ import { formatDate } from "@/shared/format/dates";
 import { useOverviewQuery, useOverviewRecordsQuery } from "../api/closing-api";
 import { reportAudit } from "../api/report-api";
 import { recordPath } from "../lib/actions";
-import { awaitingClosure, inProgress, optionsOf, reported, reportKinds, statusLabels, type ReportKind, type ReportStatus } from "../lib/reports";
+import { inspectionsPath } from "../lib/inspections";
+import { awaitingClosure, inProgress, optionsOf, reported, reportKinds, reportViewKeys, statusLabels, type ReportKind, type ReportStatus } from "../lib/reports";
 import { overviewLinesSchema, overviewSchema, type OverviewLine } from "../schemas/overview-schema";
 import { EhsHeader } from "./ehs-header";
 import { ReportStatusBadge, ReportWarnings } from "./report-badges";
@@ -38,9 +40,10 @@ function Numbers() {
   const parsed = useMemo(() => { const result = overviewSchema.safeParse(query.data); return result.success ? result.data : null; }, [query.data]);
   if (!query.isLoading && !parsed) return <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>{query.error ? apiErrorMessage(query.error) : "The server returned numbers this app could not read."}</span><Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>Retry</Button></div>;
   const loading = !parsed, kinds = parsed?.kinds ?? [];
-  const waiting = kinds.reduce((sum, item) => sum + item.awaitingClosure, 0);
-  return <MetricGrid columns="xl:grid-cols-5">
+  const inspections = parsed?.inspections, waiting = kinds.reduce((sum, item) => sum + item.awaitingClosure, inspections?.awaitingClosure ?? 0);
+  return <MetricGrid columns="xl:grid-cols-6">
     {kinds.map((item) => <MetricTile key={item.kind} label={`Open ${reportKinds[item.kind].many}`} value={item.reported + item.inProgress + item.awaitingClosure} note={`${item.reported} not started · ${item.inProgress} in progress`} to={reportKinds[item.kind].root} />)}
+    {inspections ? <MetricTile label="Open inspections" value={inspections.toDo + inspections.submitted + inspections.awaitingClosure} note={`${inspections.toDo} to do · ${inspections.overdue} overdue · ${inspections.submitted} submitted`} to={inspectionsPath} /> : null}
     <MetricTile label="Waiting to be closed" value={waiting} note="Somebody has to decide" loading={loading} />
     <MetricTile label="Open actions" value={parsed?.openActions ?? 0} note={`${parsed?.actionsToCheck ?? 0} waiting to be checked`} loading={loading} />
     <MetricTile label="Overdue actions" value={parsed?.overdueActions ?? 0} note="Past their due date" loading={loading} tone={parsed?.overdueActions ? "danger" : "none"} />
@@ -49,6 +52,15 @@ function Numbers() {
 
 /** How the open work stands, over the records this person may see. */
 export function OverviewPage() {
+  const { can } = useAccess();
+  return <section className="page-fill">
+    <EhsHeader title="EHS overview" description="Open incidents, observations and inspections with their actions. In the table, records with overdue work come first." />
+    <Numbers />
+    {can({ kind: "some", permissions: reportViewKeys }) ? <OpenRecords /> : null}
+  </section>;
+}
+
+function OpenRecords() {
   const navigate = useNavigate();
   const form = useForm<Filters>({ defaultValues: none });
   const filters = useWatch({ control: form.control }) as Filters;
@@ -66,13 +78,11 @@ export function OverviewPage() {
   const rows = parsed?.success ? parsed.data : [];
   const filtered = Object.values(filters).some(Boolean);
   const error = query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned records this app could not read." : null;
-  return <section className="page-fill">
-    <EhsHeader title="EHS overview" description="Open incidents and observations with their actions. Records with overdue work come first." />
-    <Numbers />
+  return <>
     <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 flex-1"><FormWizard form={form} fields={fields} className="md:grid-cols-3" /></div>
       {filtered ? <Button type="button" size="sm" variant="outline" onClick={() => form.reset(none)}>Clear filters</Button> : null}</div>
     <ServerDataTable label="Open records" columns={columns} getRowId={(row) => row.id} rows={rows} page={table.page} pageSize={table.pageSize} totalRows={pageMeta(query.data, table, rows.length).totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} error={error} onRetry={() => void query.refetch()} onRowOpen={(row) => void navigate(recordPath(row.kind, row.id))}
       emptyTitle={filtered ? "No records match" : "Nothing is open"} emptyDescription={filtered ? "Try other filters." : "Incidents and observations appear here until they are closed or cancelled."} />
-  </section>;
+  </>;
 }

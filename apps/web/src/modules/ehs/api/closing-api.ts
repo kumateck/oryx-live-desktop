@@ -5,6 +5,7 @@ import { change, read } from "./report-api";
 const closing = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsOverview: read, getApiV1EhsOverviewRecords: read,
   putApiV1EhsIncidentsByIdRequestClosure: change, putApiV1EhsIncidentsByIdClose: change, putApiV1EhsIncidentsByIdReturn: change, putApiV1EhsIncidentsByIdReopen: change, putApiV1EhsIncidentsByIdCancel: change,
+  putApiV1EhsInspectionsByIdRequestClosure: change, putApiV1EhsInspectionsByIdClose: change, putApiV1EhsInspectionsByIdReturnClosure: change, putApiV1EhsInspectionsByIdReopen: change, putApiV1EhsInspectionsByIdCancel: change,
   putApiV1EhsObservationsByIdRequestClosure: change, putApiV1EhsObservationsByIdClose: change, putApiV1EhsObservationsByIdReturn: change, putApiV1EhsObservationsByIdReopen: change, putApiV1EhsObservationsByIdCancel: change,
 } });
 
@@ -19,4 +20,11 @@ export function useClosingSteps(kind: ReportKind) {
   const [cancelIncident] = closing.usePutApiV1EhsIncidentsByIdCancelMutation(), [cancelObservation] = closing.usePutApiV1EhsObservationsByIdCancelMutation();
   return kind === incident ? { ask: askIncident, close: closeIncident, giveBack: returnIncident, reopen: reopenIncident, cancel: cancelIncident }
     : { ask: askObservation, close: closeObservation, giveBack: returnObservation, reopen: reopenObservation, cancel: cancelObservation };
+}
+
+/** The same steps for an inspection. Its "return" goes to the inspector, so returning the closing has an address of its own. */
+export function useInspectionClosingSteps() {
+  const [ask] = closing.usePutApiV1EhsInspectionsByIdRequestClosureMutation(), [close] = closing.usePutApiV1EhsInspectionsByIdCloseMutation(), [giveBack] = closing.usePutApiV1EhsInspectionsByIdReturnClosureMutation();
+  const [reopen] = closing.usePutApiV1EhsInspectionsByIdReopenMutation(), [cancel] = closing.usePutApiV1EhsInspectionsByIdCancelMutation();
+  return { ask, close, giveBack, reopen, cancel };
 }

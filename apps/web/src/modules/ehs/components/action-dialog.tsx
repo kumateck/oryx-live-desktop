@@ -13,17 +13,18 @@ import { reportAudit } from "../api/report-api";
 import { useResponsiblePeople } from "../hooks/use-choices";
 import { useDiscard } from "../hooks/use-discard";
 import { actionKeys, dayDate, dayValue } from "../lib/actions";
+import type { FollowedRecord } from "../lib/records";
 import { actionFormSchema, findingsSchema, type Action, type ActionValues } from "../schemas/action-schema";
 
 const wide = "md:col-span-2";
-/** Gives somebody an action on a report, or changes one. */
-export function ActionDialog({ reportId, recordNumber, action = null, finding = null, onClose }: { reportId: string; recordNumber: string; action?: Action | null; finding?: SelectOption | null; onClose: () => void }) {
+/** Gives somebody an action on a record, or changes one. */
+export function ActionDialog({ record, action = null, finding = null, onClose }: { record: Pick<FollowedRecord, "on" | "id" | "number">; action?: Action | null; finding?: SelectOption | null; onClose: () => void }) {
   // Kept from when the dialog opened: a change by somebody else since then must be refused, not overwritten.
   const [before] = useState(() => action ? { version: action.version, responsibleId: action.responsibleId, dueDate: action.dueDate.slice(0, 10) } : null);
   const [give] = useGiveActionMutation(), [edit] = useEditActionMutation();
   const permission = usePermissionAction(action ? actionKeys.edit : actionKeys.give);
   const people = useResponsiblePeople();
-  const found = useFindingsQuery({ ...reportAudit, reportId });
+  const found = useFindingsQuery(record);
   const findings = useMemo(() => { const parsed = findingsSchema.safeParse(found.data); return parsed.success ? parsed.data.map((item) => ({ value: item.id, label: item.title })) : []; }, [found.data]);
   const schema = useMemo(() => actionFormSchema(before, dayValue), [before]);
   const [now] = useState<SelectOption | null>(() => action ? { value: action.responsibleId, label: action.responsible ?? "Unnamed" } : null);
@@ -47,12 +48,12 @@ export function ActionDialog({ reportId, recordNumber, action = null, finding = 
     setBusy(true);
     const sent = { title: values.title, description: values.description || null, findingId: values.finding?.value ?? null, responsibleId: values.responsible.value, dueDate: dayValue(values.dueDate) };
     const result = action && before ? await edit({ ...reportAudit, id: action.id, domainEntitiesEhsUpdateEhsActionRequest: { ...sent, reason: moved ? values.reason : null, version: before.version } })
-      : await give({ ...reportAudit, domainEntitiesEhsCreateEhsActionRequest: { ...sent, reportId } });
+      : await give({ ...reportAudit, domainEntitiesEhsCreateEhsActionRequest: { ...sent, ...(record.on === "report" ? { reportId: record.id } : { inspectionId: record.id }) } });
     setBusy(false);
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success(action ? "Action saved" : "Action given");
     onClose();
   });
-  return <FormDialog allowed={permission.allowed} title={action ? `Edit ${action.number}` : "Give an action"} description={action ? "Every change is kept in the history." : `Somebody must do this for ${recordNumber}. They get a message about it.`} form={form} fields={fields} submitLabel={action ? "Save action" : "Give action"} busy={busy} message={message} footnote={notice}
+  return <FormDialog allowed={permission.allowed} title={action ? `Edit ${action.number}` : "Give an action"} description={action ? "Every change is kept in the history." : `Somebody must do this for ${record.number}. They get a message about it.`} form={form} fields={fields} submitLabel={action ? "Save action" : "Give action"} busy={busy} message={message} footnote={notice}
     onClose={close} onSubmit={(event) => { void submit(event); }} />;
 }

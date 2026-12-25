@@ -3,6 +3,7 @@ import { kind, status, text } from "./report-schema";
 
 const count = z.number().int();
 export const overviewSchema = z.object({
+  inspections: z.object({ toDo: count, overdue: count, submitted: count, awaitingClosure: count }).nullish().transform((value) => value ?? null),
   kinds: z.array(z.object({ kind, reported: count, inProgress: count, awaitingClosure: count })), openActions: count, overdueActions: count, actionsToCheck: count,
 });
 export const overviewLinesSchema = z.array(z.object({

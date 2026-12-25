@@ -136,6 +136,15 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/new/page")).default }) }
           ] }
         ] },
+        { path: "inspections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/[id]/page")).default }) },
+            { path: "answer", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/[id]/answer/page")).default }) }
+            ] }
+          ] }
+        ] },
         { path: "my-actions", Component: Outlet, children: [
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-actions/[id]/page")).default }) }
@@ -159,6 +168,15 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/overview/page")).default }) }
         ] },
         { path: "settings", Component: Outlet, children: [
+          { path: "checklists", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/page")).default }) },
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/[id]/page")).default }) }
+            ] },
+            { path: "new", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/new/page")).default }) }
+            ] }
+          ] },
           { path: "lists", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/lists/page")).default }) }
           ] },
