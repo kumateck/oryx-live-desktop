@@ -57,7 +57,7 @@ export const navigationSections: Readonly<Record<string, readonly NavigationSect
   ],
   ehs: [
     { label: "My Work", items: ["my-work", "overview"] },
-    { label: "Events", items: ["incidents", "observations", "actions"] },
+    { label: "Events", items: ["incidents", "observations", "actions", "hours"] },
     { label: "Checks & Audits", items: ["inspections", "audits"] },
     { label: "Compliance", items: ["regulations", "licences", "certificates"] },
     { label: "Setup", items: ["checklists", "lists", "rules"] },
