@@ -74,7 +74,7 @@ function open(address: string, permissions: string[], answers: Answers = {}) {
     if (path === "event-types") return Response.json([{ type: 1, amounts: ["value"] }, { type: 13, amounts: ["settled", "paid"] }]);
     if (path === "packs") return Response.json(packs);
     if (path === "readiness") return Response.json(readiness);
-    if (path.startsWith("packs/")) return Response.json({ added: [{ number: "1220", name: "Work in progress" }], skipped: [{ number: "1000", name: "Bank", reason: "1000 Main bank already has this use." }], rulesAdded: [1, 13], rulesUpdated: [12], grouped: [{ number: "1999", name: "Old bank", type: 0, group: 1 }] });
+    if (path.startsWith("packs/")) return Response.json({ added: [{ number: "1220", name: "Work in progress" }], skipped: [{ number: "1000", name: "Bank", reason: "1000 Main bank already has this use." }], rulesAdded: [1, 13], rulesUpdated: [12], usesGiven: [{ number: "2300", name: "Our VAT", role: 36 }], taxCodes: ["VAT-SALE"], grouped: [{ number: "1999", name: "Old bank", type: 0, group: 1 }] });
     if (path === "members") return Response.json([{ userId: testUserId, name: "Ada Mensah", isMember: true }, { userId: other, name: "Kofi Example", isMember: false }]);
     if (path === "trial-balance") return Response.json({ currency: dollar, totalDebit: 20000, totalCredit: 20000, lines: [
       { accountId: "bank", number: "1000", name: "Main bank", type: 0, debit: 20000, credit: 0 }, { accountId: "equity", number: "3000", name: "Owner equity", type: 2, debit: 0, credit: 20000 }] });
@@ -273,7 +273,7 @@ it("says when the ledger is off, and never swaps in another company's books", as
 it("keeps ledger days and totals exact", () => {
   expect(ledgerDate("2026-01-15")).toContain("15");
   expect(dayInBooks(company, new Date(2027, 4, 1)).getMonth()).toBe(11); expect(dayInBooks(company, new Date(2025, 4, 1)).getDate()).toBe(1);
-  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "", named: false, party: null, document: "", dueDate: null });
+  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "", named: false, party: null, document: "", dueDate: null, centre: null, needsCentre: false });
   expect(entryTotals([line("0", 0.1), line("0", 0.2), line("1", 0.3)], "usd")).toEqual({ debit: 0.3, credit: 0.3 });
   expect(entryTotals([line("0", 12, "ghs"), line("1", 1)], "usd")).toBeNull();
 });
@@ -320,7 +320,7 @@ it("saves settings against the version the person saw", async () => {
 it("shows what a pack adds and leaves alone before applying it", async () => {
   const calls = open("/setup?company=c1", [k.editSettings]);
   await click("Country pack");
-  expect(await screen.findByText("Adds 1 account")).toBeTruthy(); expect(screen.getByText(/already has this use/)).toBeTruthy(); expect(screen.getByText("Adds 2 posting rules")).toBeTruthy(); expect(screen.getByText("Gives 1 posting rule its next version")).toBeTruthy(); expect(screen.getByText(/^Late cost added\. Entries already posted/)).toBeTruthy(); expect(within(screen.getByRole("region", { name: "Accounts to place" })).getByText(/Current assets/)).toBeTruthy(); expect(screen.getByText("Goods received, Supplier paid")).toBeTruthy(); expect(screen.getByText(/Not checked by an adviser yet/)).toBeTruthy();
+  expect(await screen.findByText("Adds 1 account")).toBeTruthy(); expect(screen.getByText(/already has this use/)).toBeTruthy(); expect(screen.getByText("Adds 2 posting rules")).toBeTruthy(); expect(screen.getByText("Gives 1 account a tax use")).toBeTruthy(); expect(screen.getByText("Adds 1 tax code")).toBeTruthy(); expect(screen.getByText("Gives 1 posting rule its next version")).toBeTruthy(); expect(screen.getByText(/^Late cost added\. Entries already posted/)).toBeTruthy(); expect(within(screen.getByRole("region", { name: "Accounts to place" })).getByText(/Current assets/)).toBeTruthy(); expect(screen.getByText("Goods received, Supplier paid")).toBeTruthy(); expect(screen.getByText(/Not checked by an adviser yet/)).toBeTruthy();
   expect(writes(calls)).toEqual([]);
   await click("Apply pack");
   await waitFor(() => expect(writes(calls)).toEqual([{ method: "POST", path: "packs", body: { key: "ghana", packVersion: 2, version: 4 } }]));

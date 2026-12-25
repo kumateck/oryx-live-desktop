@@ -13,7 +13,7 @@ import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useLedgerEntryQuery } from "../api/ledger-api";
 import { useLedgerCompany } from "../hooks/use-ledger-company";
 import { factTypeLabel } from "../lib/facts";
-import { decision, entryPath, entrySchema, entryStatusLabel, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, rateText, type LedgerCompany, type LedgerEntry } from "../lib/ledger";
+import { decision, entryPath, entrySchema, entryStatusLabel, ledgerAudit, ledgerDate, ledgerKeys, ledgerPath, rateText, type LedgerCompany, type LedgerEntry, needsAnother } from "../lib/ledger";
 import { EntryBatches } from "./entry-batches";
 import { EntryStepDialog, type EntryStep } from "./entry-step-dialog";
 import { PreviewBadge, ProblemNote, StatusBadge } from "./ledger-frame";
@@ -23,7 +23,7 @@ function EntryLines({ entry, company }: { entry: LedgerEntry; company: LedgerCom
   return <div className="rounded-lg border bg-card"><Table aria-label="Lines" className="table-fixed">
     <TableHeader><TableRow><TableHead className="w-[40%]">Account</TableHead><TableHead className="w-[28%]">Entered as</TableHead><TableHead className="w-[16%] text-right">Debit</TableHead><TableHead className="w-[16%] text-right">Credit</TableHead></TableRow></TableHeader>
     <TableBody>{entry.lines.map((line) => <TableRow key={line.id}>
-      <TableCell className="whitespace-normal break-words"><div className="font-medium">{line.accountNumber} {line.accountName}</div>{line.party || line.document ? <div className="text-xs">{[line.party, line.document, line.dueDate ? `due ${ledgerDate(line.dueDate)}` : null].filter(Boolean).join(" · ")}</div> : null}{line.note ? <div className="text-xs text-muted-foreground">{line.note}</div> : null}</TableCell>
+      <TableCell className="whitespace-normal break-words"><div className="font-medium">{line.accountNumber} {line.accountName}</div>{line.party || line.document ? <div className="text-xs">{[line.party, line.document, line.dueDate ? `due ${ledgerDate(line.dueDate)}` : null].filter(Boolean).join(" · ")}</div> : null}{line.costCentre ? <div className="text-xs">Cost centre {line.costCentre}</div> : null}{line.note ? <div className="text-xs text-muted-foreground">{line.note}</div> : null}</TableCell>
       <TableCell className="whitespace-normal">{formatMoney(line.currencyAmount, line.currency.symbol)}{line.rate ? <div className="text-xs text-muted-foreground">Rate {rateText(line.rate)}{line.rateDate ? ` of ${ledgerDate(line.rateDate)}` : ""}</div> : null}</TableCell>
       <TableCell className="text-right">{money(line.debit)}</TableCell><TableCell className="text-right">{money(line.credit)}</TableCell></TableRow>)}</TableBody>
     <TableFooter><TableRow><TableCell colSpan={2}>Total</TableCell><TableCell className="text-right">{money(entry.lines.reduce((sum, line) => sum + line.debit, 0))}</TableCell><TableCell className="text-right">{money(entry.lines.reduce((sum, line) => sum + line.credit, 0))}</TableCell></TableRow></TableFooter>
@@ -40,7 +40,7 @@ function EntryDetail({ id, company }: { id: string; company: LedgerCompany }) {
   if (query.error || !parsed?.success) return <article className="space-y-4"><PageHeader title="Entry" crumbs={crumbs} /><ProblemNote message={query.error ? apiErrorMessage(query.error) : "The entry could not be read."} onRetry={() => void query.refetch()} /></article>;
   const entry = parsed.data;
   const title = entry.number ? `Entry ${entry.number}` : "Entry";
-  const waiting = entry.status === decision.waiting; const mine = entry.createdById === me?.id;
+  const waiting = entry.status === decision.waiting; const mine = needsAnother(entry, me?.id);
   const link = (other: { id: string; number: number | null }) => <Link className="underline" to={entryPath(other.id, company.id)}>{other.number ? `entry ${other.number}` : "an entry awaiting approval"}</Link>;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={title} crumbs={[...crumbs, { label: title }]} actions={<>
