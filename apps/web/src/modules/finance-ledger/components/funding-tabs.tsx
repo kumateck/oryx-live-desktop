@@ -7,7 +7,7 @@ import { useCurrentUser } from "@/shared/auth/session-provider";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { formatMoney } from "@/shared/procurement/price";
 import { acceptKey, canRefuse, dayBases, everyMonths, fundingPath, guaranteeTypes, isRunning, kindLabel, labelOf, papersStatus, paymentLabel, percent, plan, registerOf, registers, repaymentPlans, stepLabel, type Funding, type FundingTerms, type Register, type TradePapers } from "../lib/funding";
-import { decision, ledgerDate, ledgerKeys as k, rateStatusLabel, roleLabel, type LedgerCompany } from "../lib/ledger";
+import { decision, ledgerDate, ledgerKeys as k, needsAnother, rateStatusLabel, roleLabel, type LedgerCompany } from "../lib/ledger";
 import { EntryLink, Muted, PapersBadge } from "./funding-parts";
 import { StatusBadge } from "./ledger-frame";
 
@@ -29,7 +29,7 @@ export function PapersTab({ funding, onAct }: TabProps & { onAct: (action: Paper
   if (!funding.documents.length) return <Nothing>No papers arrived yet.</Nothing>;
   return <Table aria-label="Papers" className="table-fixed"><TableHeader><TableRow><TableHead className="w-[28%]">Papers</TableHead><TableHead className="w-[17%] text-right">Amount</TableHead><TableHead className="w-[26%]">Shipment</TableHead><TableHead className="w-[23%]">Status</TableHead><TableHead className="w-12"><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
     <TableBody>{funding.documents.map((item) => {
-      const waiting = item.status === papersStatus.waiting; const paying = funding.payments.some((payment) => payment.documentsId === item.id && payment.status === decision.waiting); const mine = item.createdById === me?.id;
+      const waiting = item.status === papersStatus.waiting; const paying = funding.payments.some((payment) => payment.documentsId === item.id && payment.status === decision.waiting); const mine = needsAnother(item, me?.id);
       return <TableRow key={item.id}><TableCell className={cell}><div className="font-medium">{item.reference}</div><Muted>Arrived {ledgerDate(item.receivedOn)}</Muted>{item.differences.length ? <ul className="list-disc pl-4 text-xs text-destructive">{item.differences.map((text) => <li key={text}>{text}</li>)}</ul> : null}</TableCell>
         <TableCell className={right}>{formatMoney(item.amount, funding.currency.symbol)}</TableCell>
         <TableCell className={cell}>{item.shipment ? <><div>{item.shipment.code ?? item.shipment.invoice}</div><Muted>{item.shipment.arrivedOn ? `At the warehouse ${ledgerDate(item.shipment.arrivedOn)}` : item.shipment.clearedOn ? `Cleared ${ledgerDate(item.shipment.clearedOn)}` : item.shipment.atPortOn ? `At the port ${ledgerDate(item.shipment.atPortOn)}` : "On its way"}</Muted></> : "Not linked"}</TableCell>
@@ -73,9 +73,9 @@ export function TermsTab({ register, funding, onAct }: TabProps & { onAct: (acti
     <TableBody>{funding.terms.map((item) => <TableRow key={item.id}><TableCell className={cell}><div className="font-medium">{item.version}</div><Muted>From {ledgerDate(item.fromDate)}</Muted></TableCell>
       <TableCell className={cell}><div>{formatMoney(item.amount, funding.currency.symbol)}</div><Muted>Until {ledgerDate(item.endDate)}{register === registers.loans ? `, ${percent(item.rate)} a year` : item.tolerancePercent ? `, tolerance ${percent(item.tolerancePercent)}` : ""}</Muted></TableCell>
       <TableCell className={cell}>{item.reason}</TableCell>
-      <TableCell className={cell}>{item.waitsForBank ? <StatusBadge status={decision.waiting} label="Waits for the bank" /> : <StatusBadge status={item.status} label={rateStatusLabel(item.status)} />}<Muted>{item.decisionReason ?? (item.confirmedOn ? `Confirmed ${ledgerDate(item.confirmedOn)}, ${item.confirmationReference ?? ""}` : item.status === decision.waiting && item.createdById === me?.id ? "Another person must approve it" : null)}</Muted></TableCell>
+      <TableCell className={cell}>{item.waitsForBank ? <StatusBadge status={decision.waiting} label="Waits for the bank" /> : <StatusBadge status={item.status} label={rateStatusLabel(item.status)} />}<Muted>{item.decisionReason ?? (item.confirmedOn ? `Confirmed ${ledgerDate(item.confirmedOn)}, ${item.confirmationReference ?? ""}` : item.status === decision.waiting && needsAnother(item, me?.id) ? "Another person must approve it" : null)}</Muted></TableCell>
       <TableCell className="align-top">{running && (item.status === decision.waiting || item.waitsForBank) ? <TableMenu label={`Actions for version ${item.version}`} items={[
-        item.status === decision.waiting && item.createdById !== me?.id && { id: "approve", label: "Approve", icon: ThumbsUp, require: keys.approveTerms, onSelect: () => onAct({ terms: item, act: "approve" }) },
+        item.status === decision.waiting && !needsAnother(item, me?.id) && { id: "approve", label: "Approve", icon: ThumbsUp, require: keys.approveTerms, onSelect: () => onAct({ terms: item, act: "approve" }) },
         item.status === decision.waiting && { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: keys.rejectTerms, onSelect: () => onAct({ terms: item, act: "reject" }) },
         item.waitsForBank && keys.bankStep !== null && { id: "confirm", label: "Confirmed by the bank", icon: Check, require: keys.bankStep, onSelect: () => onAct({ terms: item, act: "confirm" }) },
       ]} /> : null}</TableCell></TableRow>)}</TableBody></Table>;

@@ -198,6 +198,7 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "
   { id: "finance-ledger.covenants", label: "Promises to Banks", path: "/finance-ledger/covenants", permissions: ["CanViewFinanceCovenants"] },
   { id: "finance-ledger.funding-proof", label: "Loans against the Ledger", path: "/finance-ledger/funding-proof", permissions: ["CanViewFinanceFundingProof"] },
   { id: "finance-ledger.funding-settings", label: "Loan and Trade Credit Settings", path: "/finance-ledger/funding-settings", permissions: ["CanViewFinanceFundingSettings"] },
+  { id: "finance-ledger.rebates", label: "Supplier Rebates", path: "/finance-ledger/rebates", permissions: ["CanViewFinanceRebates"] },
   { id: "finance-ledger.close", label: "Month Close", path: "/finance-ledger/close", permissions: ["CanViewFinanceClose"] },
   { id: "finance-ledger.tax", label: "Tax", path: "/finance-ledger/tax", permissions: ["CanViewFinanceTaxReports"] },
   { id: "finance-ledger.tax-codes", label: "Tax Codes", path: "/finance-ledger/tax-codes", permissions: ["CanViewFinanceTaxCodes"] },

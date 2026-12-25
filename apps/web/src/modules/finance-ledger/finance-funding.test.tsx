@@ -245,4 +245,8 @@ it("does not let a person approve what they prepared", async () => {
   const same = { createdById: testUserId }; const own = async (address: string, answers: Answers, menu: string, settled: string | RegExp) => { open(address, all, answers); await offers(null, "none", settled); const button = screen.queryByRole("button", { name: menu }); if (button) await userEvent.click(button); const has = screen.queryByRole("menuitem", { name: /^Approve/ }); cleanup(); return { button, has }; };
   expect((await own("funding-payments", { payment: { ...payment, ...same } }, "Actions for repayment for LOAN-1", "LOAN-1")).has).toBeNull(); expect((await own("facilities", { facility: { ...facility, limits: [{ ...limit, ...waits, ...same }] } }, "Actions for Import line", "Import line")).has).toBeNull();
   expect((await own("funding-settings", { settings: { ...settings, versions: [{ ...version, ...same }] } }, "Actions for version 1", "Settings now")).has).toBeNull(); expect((await own("loans/f1", { record: { ...loan, status: 0, ...same } }, "Approve", /^LOAN-1$/)).button).toBeNull();
+  // The company let one person decide these. A payment of the bank and the settings always take two.
+  const alone = { ...same, ownMayApprove: true };
+  expect((await own("loans/f1", { record: { ...loan, status: 0, ...alone } }, "Approve", /^LOAN-1$/)).button).toBeTruthy(); expect((await own("facilities", { facility: { ...facility, limits: [{ ...limit, ...waits, ...alone }] } }, "Actions for Import line", "Import line")).has).toBeTruthy();
+  expect((await own("funding-payments", { payment: { ...payment, ...alone } }, "Actions for repayment for LOAN-1", "LOAN-1")).has).toBeNull();
 });

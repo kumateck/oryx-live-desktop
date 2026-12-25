@@ -12,7 +12,7 @@ import { formatMoney } from "@/shared/procurement/price";
 import { Skeleton } from "@/shared/skeleton/skeleton";
 import { useFacilitiesQuery } from "../api/ledger-api";
 import { facilitySchema, fundingPath, kindLabel, registerOf, type Facility, type FacilityLimit } from "../lib/funding";
-import { dateText, dayInBooks, decision, ledgerAudit, ledgerDate, ledgerKeys as k, type LedgerCompany } from "../lib/ledger";
+import { dateText, dayInBooks, decision, ledgerAudit, ledgerDate, ledgerKeys as k, needsAnother, type LedgerCompany } from "../lib/ledger";
 import { BankStepDialog } from "./bank-step-dialog";
 import { CloseFacilityDialog, DecideLimitDialog, FacilityDialog, LimitDialog } from "./facility-dialogs";
 import { Muted } from "./funding-parts";
@@ -27,9 +27,9 @@ function FacilityRow({ company, facility, onStep }: { company: LedgerCompany; fa
       {facility.uses.length ? <ul className="mt-1 text-xs">{facility.uses.map((use) => { const register = registerOf(use.kind); return <li key={use.fundingId}><PermissionGuard require={register.keys.view} fallback={use.number}><Link className="underline" to={fundingPath(register, use.fundingId, company.id)}>{use.number}</Link></PermissionGuard> <span className="text-muted-foreground">{kindLabel(use.kind).toLowerCase()}, <span className="whitespace-nowrap">{formatMoney(use.used + use.reserved, use.currency.symbol)}</span></span></li>; })}</ul> : null}</TableCell>
     <TableCell className={right}>{money(facility.limit)}{facility.expiresOn ? <Muted>until {ledgerDate(facility.expiresOn)}</Muted> : null}</TableCell><TableCell className={right}>{money(facility.used)}</TableCell><TableCell className={right}>{money(facility.reserved)}</TableCell><TableCell className={right}>{money(facility.available)}</TableCell>
     <TableCell className={cell}>{!open ? <><Badge variant="outline">Closed</Badge><Muted>{ledgerDate(facility.closedOn ?? "")}</Muted></> : facility.limit === null ? <Badge variant="secondary">No limit yet</Badge> : facility.warn ? <Badge variant="destructive">Nearly used</Badge> : <Badge>Open</Badge>}
-      {facility.rateMissing ? <Muted>No exchange rate for {facility.rateMissing}</Muted> : null}{waiting ? <Muted>{money(waiting.limit)} waits for approval{waiting.createdById === me?.id ? " by another person" : ""}</Muted> : null}</TableCell>
+      {facility.rateMissing ? <Muted>No exchange rate for {facility.rateMissing}</Muted> : null}{waiting ? <Muted>{money(waiting.limit)} waits for approval{needsAnother(waiting, me?.id) ? " by another person" : ""}</Muted> : null}</TableCell>
     <TableCell className="align-top">{open ? <TableMenu label={`Actions for ${facility.name}`} items={[
-      waiting && waiting.createdById !== me?.id && { id: "approve", label: "Approve the limit", icon: ThumbsUp, require: k.approveFacilityLimit, onSelect: () => onStep({ facility, kind: "decide", limit: waiting, approving: true }) },
+      waiting && !needsAnother(waiting, me?.id) && { id: "approve", label: "Approve the limit", icon: ThumbsUp, require: k.approveFacilityLimit, onSelect: () => onStep({ facility, kind: "decide", limit: waiting, approving: true }) },
       waiting && { id: "reject", label: "Reject the limit", icon: ThumbsDown, destructive: true, require: k.rejectFacilityLimit, onSelect: () => onStep({ facility, kind: "decide", limit: waiting, approving: false }) },
       !waiting && { id: "limit", label: "Change the limit", icon: Pencil, require: k.editFacilityLimit, onSelect: () => onStep({ facility, kind: "limit" }) },
       { id: "fee", label: "Record a fee of the bank", icon: Landmark, require: k.bankFee, onSelect: () => onStep({ facility, kind: "fee" }) },

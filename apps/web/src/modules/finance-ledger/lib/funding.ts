@@ -50,7 +50,7 @@ const maybeNumber = z.number().nullish().transform((value) => value ?? null);
 const flag = z.boolean().nullish().transform((value) => value ?? false);
 const listOf = <T extends z.ZodType>(item: T) => z.array(item).nullish().transform((value) => value ?? []);
 const currency = z.object({ id: z.string(), name: text, symbol: text });
-const decided = { status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text };
+const decided = { status: z.number(), createdById: z.string(), ownMayApprove: flag, createdBy: text, decidedBy: text, decisionReason: text };
 
 const limit = z.object({ id: z.string(), version: z.number(), fromDate: z.string(), limit: z.number(), expiresOn: z.string(), reason: text, ...decided });
 export type FacilityLimit = z.infer<typeof limit>;
@@ -67,7 +67,7 @@ const link = z.object({ id: z.string(), number: z.string(), kind: z.number(), st
 export const fundingPaymentSchema = z.object({ id: z.string(), kind: z.number(), fundingId: text, fundingKind: maybeNumber, facilityId: text, documentsId: text, for: z.string(), bank: text, date: z.string(), amount: z.number(), currency: text, bankAmount: maybeNumber, bankCurrency: text, reference: text, note: text,
   parts: listOf(z.object({ name: z.string(), amount: z.number() })), createdAt: z.string(), ...decided });
 export type FundingPayment = z.infer<typeof fundingPaymentSchema>;
-const papers = z.object({ id: z.string(), reference: z.string(), receivedOn: z.string(), replyBy: z.string(), amount: z.number(), differences: listOf(z.string()), status: z.number(), answeredOn: text, dueOn: text, answerReason: text, createdById: z.string(), createdBy: text, answeredBy: text,
+const papers = z.object({ id: z.string(), reference: z.string(), receivedOn: z.string(), replyBy: z.string(), amount: z.number(), differences: listOf(z.string()), status: z.number(), answeredOn: text, dueOn: text, answerReason: text, createdById: z.string(), ownMayApprove: flag, createdBy: text, answeredBy: text,
   shipment: z.object({ id: z.string(), code: text, invoice: text, atPortOn: text, clearedOn: text, arrivedOn: text }).nullish().transform((value) => value ?? null) });
 export type TradePapers = z.infer<typeof papers>;
 const order = z.object({ purchaseOrderId: z.string(), code: text, supplier: text, total: z.number(), currency: text, changes: listOf(z.string()) });
@@ -75,7 +75,7 @@ export type FundingOrder = z.infer<typeof order>;
 const step = z.object({ id: z.string(), kind: z.number(), date: z.string(), amount: z.number(), interestFrom: text, interestTo: text, reference: text, note: text, undone: flag, undoes: flag, createdBy: text, entryId: z.string(), entryNumber: maybeNumber });
 export type FundingStep = z.infer<typeof step>;
 export const fundingSchema = fundingRowSchema.extend({ bankReference: text, facilityId: text, facility: text, security: text, relatedParty: flag, variable: flag, revolving: flag, dayBasis: z.number(), plan: z.number(), repayEveryMonths: z.number(), interestEveryMonths: z.number(),
-  pays: link.nullish().transform((value) => value ?? null), paidBy: listOf(link), deferredDays: z.number(), marginPercent: z.number(), papers: listOf(z.string()), guarantee: maybeNumber, appliedOn: text, issuedOn: text, closedOn: text, closingEvidence: text, createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text,
+  pays: link.nullish().transform((value) => value ?? null), paidBy: listOf(link), deferredDays: z.number(), marginPercent: z.number(), papers: listOf(z.string()), guarantee: maybeNumber, appliedOn: text, issuedOn: text, closedOn: text, closingEvidence: text, createdById: z.string(), ownMayApprove: flag, createdBy: text, decidedBy: text, decisionReason: text,
   current: terms, terms: listOf(terms), ledgerCurrency: currency, balances: listOf(z.object({ role: z.number(), amount: z.number(), ledger: z.number() })), interestThrough: text,
   schedule: listOf(z.object({ dueOn: z.string(), principal: z.number(), interest: z.number(), left: z.number() })), steps: listOf(step), payments: listOf(fundingPaymentSchema), currencies: listOf(currency), documents: listOf(papers), orders: listOf(order) });
 export type Funding = z.infer<typeof fundingSchema>;

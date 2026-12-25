@@ -16,7 +16,7 @@ import { useLedgerCompany } from "../hooks/use-ledger-company";
 import { fundingPaymentsAccess } from "../lib/access";
 import { depositHeld, fundingSchema, fundingStatus, nextSteps, percent, registers, waitingPayments, type Funding, type Register } from "../lib/funding";
 import type { BankStep } from "../lib/funding-forms";
-import { ledgerDate, ledgerKeys as k, ledgerPath, type LedgerCompany } from "../lib/ledger";
+import { ledgerDate, ledgerKeys as k, ledgerPath, needsAnother, type LedgerCompany } from "../lib/ledger";
 import { BankStepDialog } from "./bank-step-dialog";
 import { FundingStatusBadge } from "./funding-parts";
 import { AnswerPapersDialog, BankProgressDialog, CloseFundingDialog, DecideFundingDialog, InterestDialog, ReceivePapersDialog, TermsDialog } from "./funding-step-dialogs";
@@ -33,7 +33,7 @@ function Actions({ register, funding, onOpen }: { register: Register; funding: F
   const me = useCurrentUser(); const { keys } = register; const can = nextSteps(funding); const waiting = funding.status === fundingStatus.waiting;
   const bank = (step: BankStep) => () => onOpen({ kind: "bank", step });
   return <>
-    {waiting && funding.createdById !== me?.id ? <PermissionGuard require={keys.approve}><Button size="sm" onClick={() => onOpen({ kind: "approve" })}><ThumbsUp />Approve</Button></PermissionGuard> : null}
+    {waiting && !needsAnother(funding, me?.id) ? <PermissionGuard require={keys.approve}><Button size="sm" onClick={() => onOpen({ kind: "approve" })}><ThumbsUp />Approve</Button></PermissionGuard> : null}
     {waiting ? <PermissionGuard require={keys.reject}><Button size="sm" variant="outline" className="text-destructive" onClick={() => onOpen({ kind: "reject" })}><ThumbsDown />Reject</Button></PermissionGuard> : null}
     <DropdownButton label="Record" icon={Landmark} variant="default" items={[
       can.apply && keys.bankStep !== null && { id: "apply", label: "Sent to the bank", require: keys.bankStep, onSelect: () => onOpen({ kind: "apply" }) },
@@ -75,7 +75,7 @@ function FundingDetail({ id, company, register }: { id: string; company: LedgerC
   return <article className="min-w-0 space-y-4">
     <PageHeader title={funding.number} crumbs={[...crumbs, { label: funding.number }]} actions={<Actions register={register} funding={funding} onOpen={setOpen} />} />
     <div className="flex flex-wrap items-center gap-2 text-sm"><FundingStatusBadge status={funding.status} /><PreviewBadge /><span className="text-muted-foreground">{[funding.purpose, funding.bank].filter(Boolean).join(" · ")}</span></div>
-    {funding.status === fundingStatus.waiting && funding.createdById === me?.id ? <p className="text-sm text-muted-foreground">You prepared this, so another person must approve it.</p> : null}
+    {funding.status === fundingStatus.waiting && needsAnother(funding, me?.id) ? <p className="text-sm text-muted-foreground">You prepared this, so another person must approve it.</p> : null}
     {funding.decisionReason ? <p className="text-sm">{funding.decidedBy ?? "–"}: {funding.decisionReason}</p> : null}
     {payments ? <p className="rounded-md bg-muted p-2 text-sm">{payments === 1 ? "One bank payment waits" : `${payments} bank payments wait`} for approval and {payments === 1 ? "is" : "are"} not in these figures. <PermissionGuard require={fundingPaymentsAccess}><Link className="underline" to={ledgerPath("funding-payments", company.id)}>Open bank payments</Link></PermissionGuard></p> : null}
     {changed ? <p role="alert" className="rounded-md border border-destructive/40 p-2 text-sm">A purchase order changed after the terms were agreed. See the purchase orders below.</p> : null}

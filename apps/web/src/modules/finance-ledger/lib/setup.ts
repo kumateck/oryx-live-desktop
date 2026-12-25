@@ -52,6 +52,7 @@ const laterSteps: Readonly<Record<number, { title: string; step: SetupStep | nul
   30: { title: "Budget", step: { do: "open", page: "budgets", label: "Open budgets", keys: [k.viewCompanies, k.viewBudgets] } },
   40: { title: "Group accounts", step: null },
   41: { title: "Dealings with group companies", step: { do: "open", page: "group-dealings", label: "Open dealings", keys: [k.viewCompanies, k.viewDealings] } },
+  42: { title: "Supplier rebates", step: { do: "open", page: "rebates", label: "Open rebates", keys: [k.viewCompanies, k.viewRebates] } },
   39: { title: "Payroll debts", step: { do: "open", page: "payroll-debts", label: "Open payroll debts", keys: [k.viewCompanies, k.viewPayrollDebts] } },
 };
 export const setupStep = (check: SetupCheck) => steps[check.code] ?? laterSteps[check.code] ?? { title: "Other", step: null };

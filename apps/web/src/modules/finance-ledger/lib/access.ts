@@ -62,6 +62,7 @@ export const newLeaseAccess = page(k.viewLeases, k.createLease);
 export const leaseInterestAccess = page(k.viewLeaseInterest);
 export const leaseReportAccess = page(k.viewLeaseReport);
 export const leaseRulesAccess = page(k.viewLeaseRules);
+export const rebatesAccess = page(k.viewRebates);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);
 export const ownExpensesAccess = page(k.viewOwnExpenses);
