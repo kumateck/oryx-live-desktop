@@ -37,6 +37,7 @@ const answer = (extra: Record<string, unknown> = {}) => (request: Request) => {
   if (path === "/incidents" || path === "/observations" || path === "/my-work/reports") return Response.json({ data: [line], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
   return request.method === "GET" ? new Response(null, { status: 404 }) : new Response(null, { status: 204 });
 };
+const toMinutes = (clock: string) => { const [hours, minutes] = clock.split(":").map(Number); return (hours ?? 0) * 60 + (minutes ?? 0); };
 /** The report form asks before it is left with unsaved changes, which needs the router the application uses. */
 function mount(path: string, pattern: string, element: React.ReactElement) {
   rememberSession();
@@ -66,6 +67,21 @@ it("asks for everything a report needs before it is sent", async () => {
   expect(calls.some((call) => call.method !== "GET")).toBe(false);
   // Without the key to add files there is no place for them.
   expect(screen.queryByText("Photos and documents")).toBeNull();
+});
+
+it("sends a whole report with the day and the time of this computer", async () => {
+  const calls = settingsBackend(["CanReportIncident", "CanViewOwnEhsWork"], answer({ "POST /incidents": "new" }));
+  mount("/ehs/incidents/new", "/ehs/incidents/new", <NewIncident />);
+  await fill(/^What happened/, "Slipped"); await fill(/^Details/, "Wet stairs"); await fill(/^Time/, "14:15");
+  await userEvent.click(await screen.findByLabelText(/^Day/));
+  const today = new Date(); const first = new Date(today.getFullYear(), today.getMonth(), 1, 14, 15);
+  await userEvent.click(within(await screen.findByRole("grid")).getAllByRole("button").find((button) => button.textContent === "1") as HTMLElement);
+  await choose(/^Site/, "Main plant"); await say("Was anybody hurt", "Yes"); await say("Is it still dangerous", "No");
+  await userEvent.click(screen.getByRole("button", { name: "Send report" }));
+  expect(await screen.findByText("Somewhere else")).toBeTruthy();
+  const sent = calls.find((call) => call.method === "POST");
+  expect(sent?.path).toBe("/api/v1/ehs/incidents");
+  expect(JSON.parse(sent?.body ?? "null")).toMatchObject({ title: "Slipped", details: "Wet stairs", happenedAt: first.toISOString(), siteId: "site", somebodyHurt: true, stillDangerous: false, version: 0 });
 });
 
 it("turns an observation in which somebody was hurt into an incident and keeps what was typed", async () => {
@@ -136,6 +152,7 @@ it("keeps the form open and its version when somebody else saved first", async (
   const calls = settingsBackend(["CanViewAllIncidents", "CanEditIncident"], answer({ "GET /incidents/one": report, "PUT /incidents/one": wrong("Ehs.Changed", "Somebody else changed this in the meantime. Reload it and try again.") }));
   mount("/ehs/incidents/one", "/ehs/incidents/:id", <Incident />);
   await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));
+  expect(toMinutes((await screen.findByLabelText<HTMLInputElement>(/^Time/)).value)).toBe(new Date(report.happenedAt).getHours() * 60 + new Date(report.happenedAt).getMinutes());
   await fill(/^Root cause/, "No handrail");
   await userEvent.click(screen.getByRole("button", { name: "Save details" }));
   expect(await screen.findByText(/Somebody else changed this/)).toBeTruthy();

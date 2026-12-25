@@ -8,7 +8,7 @@ import type { ReportKind } from "../lib/reports";
 import { historySchema, type HistoryLine } from "../schemas/report-schema";
 
 /** The server keeps one moment as text; it is shown in the time zone of this computer like every other. */
-const shown = (line: HistoryLine, value: string | null) => value === null ? "empty" : line.change === "Happened at" ? formatDateTime(value) ?? value : value;
+const shown = (line: HistoryLine, value: string) => line.change === "Happened at" ? formatDateTime(value) ?? value : value;
 
 export function ReportHistory({ kind, id }: { kind: ReportKind; id: string }) {
   const query = useReportHistoryQuery(kind, id);
@@ -17,7 +17,8 @@ export function ReportHistory({ kind, id }: { kind: ReportKind; id: string }) {
   if (!lines) return <div role="alert" className="space-y-2 text-sm"><p>{query.error ? apiErrorMessage(query.error) : "The server returned a history this app could not read."}</p><Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>Retry</Button></div>;
   return <ol className="divide-y">{lines.map((line) => <li key={line.id} className="space-y-1 py-2.5 text-sm">
     <p className="flex flex-wrap justify-between gap-x-4"><span className="font-medium">{line.change}</span><span className="text-muted-foreground">{[line.by, formatDateTime(line.at)].filter(Boolean).join(" · ")}</span></p>
-    {line.oldValue !== null || line.newValue !== null ? <p className="whitespace-pre-wrap break-words text-muted-foreground"><span className="line-through decoration-1">{shown(line, line.oldValue)}</span> → <span className="text-foreground">{shown(line, line.newValue)}</span></p> : null}
+    {line.oldValue !== null || line.newValue !== null ? <p className="whitespace-pre-wrap break-words text-muted-foreground">
+      {line.oldValue !== null ? <><span className="line-through decoration-1">{shown(line, line.oldValue)}</span> → </> : null}<span className="text-foreground">{line.newValue !== null ? shown(line, line.newValue) : "Removed"}</span></p> : null}
     {line.reason ? <p className="break-words">Reason: {line.reason}</p> : null}
   </li>)}</ol>;
 }
