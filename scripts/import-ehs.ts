@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { object, parse, type Json } from "../deploy/customer-server/data.ts";
 
-// EHS set-up (2026-12-25). Imports only the ehs operations and their schemas.
+// EHS (2026-12-25). Imports only the ehs operations and their schemas.
 // Run it again when EHS grows: its own schemas are replaced, everyone else's are left as they are.
 const sourcePath = process.argv[2];
 if (!sourcePath) throw new Error("Pass a metadata-only backend OpenAPI export.");
@@ -32,7 +32,7 @@ function copy(value: Json): void {
 }
 
 const added = Object.keys(sourcePaths).filter((name) => owned.test(name));
-if (added.length !== 6) throw new Error(`Expected 6 EHS paths, found ${added.length}.`);
+if (added.length !== 27) throw new Error(`Expected 27 EHS paths, found ${added.length}.`);
 for (const name of added) {
   const path = object(sourcePaths[name] ?? null);
   // The backend declares its audit headers without a type; record them as strings, as scripts/export-openapi.ts does.

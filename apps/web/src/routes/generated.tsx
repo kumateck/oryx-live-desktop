@@ -120,6 +120,30 @@ export const routes: RouteObject[] = [
         ] }
       ] },
       { path: "ehs", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/page")).default }) },
+        { path: "incidents", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/new/page")).default }) }
+          ] }
+        ] },
+        { path: "my-reports", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-reports/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "observations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/new/page")).default }) }
+          ] }
+        ] },
         { path: "settings", Component: Outlet, children: [
           { path: "lists", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/lists/page")).default }) }

@@ -1,3 +1,5 @@
+EHS incidents and observations (2026-12-25) add 21 paths under `/api/v1/ehs` (reports with their people and history, own reports, and the choices for the forms) and 21 schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `9d37563af3738205a2ceb10850df0faa4a191677c515ab3f63b52d38ad570b35`.
+
 EHS set-up (2026-12-25) adds six paths under `/api/v1/ehs` (the lists, the rules and the files) and seven schemas. Import with `bun scripts/import-ehs.ts EXPORT.json`. The contract fingerprint is `f5fa987d20e002a39b971aa496b4f387a7b12abdc9d05a20cd3b90f5228d9954`; taking it away restores `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`.
 
 The four parts of the ledger below (supplier rebates to budgets) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`; taking them away one by one, in that order, restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`. Deploy the backend and its `AddFinanceFundingRebatesBudgetsAndGroups` migration first.
