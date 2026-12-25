@@ -3093,6 +3093,22 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.regulations",
+        "label": "Regulations",
+        "path": "/ehs/regulations",
+        "permissions": [
+          "CanViewEhsRegulations"
+        ]
+      },
+      {
+        "id": "ehs.licences",
+        "label": "Licences and Permits",
+        "path": "/ehs/licences",
+        "permissions": [
+          "CanViewEhsLicences"
+        ]
+      },
+      {
         "id": "ehs.certificates",
         "label": "Safety Certificates",
         "path": "/ehs/certificates",

@@ -157,6 +157,12 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "licences", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "my-actions", Component: Outlet, children: [
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-actions/[id]/page")).default }) }
@@ -178,6 +184,12 @@ export const routes: RouteObject[] = [
         ] },
         { path: "overview", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/overview/page")).default }) }
+        ] },
+        { path: "regulations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/[id]/page")).default }) }
+          ] }
         ] },
         { path: "settings", Component: Outlet, children: [
           { path: "checklists", Component: Outlet, children: [

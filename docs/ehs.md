@@ -1,6 +1,6 @@
 # EHS
 
-Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, the safety certificates, the overview, and the set-up pages.
+Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, regulations with their checks, licences and permits, the safety certificates, the overview, and the set-up pages.
 
 | Page | Opens with | Changes with |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | `/ehs/inspections/:id/answer` | `CanViewOwnEhsWork`, the inspector only | the same key; files and signatures with `CanAddEhsFile` and `CanRemoveEhsFile` |
 | `/ehs/audits`, `/ehs/audits/:id` | `CanViewAllEhsAudits` or `CanViewTeamEhsAudits` | `CanCreateEhsAudit`, `CanEditEhsAudit`, `CanReturnEhsAudit`, `CanCancelEhsAudit` |
 | `/ehs/audits/:id/answer` | `CanViewOwnEhsWork`, the lead auditor and the team only | the same key, only the lead submits; files and signatures as for inspections |
+| `/ehs/regulations`, `/ehs/regulations/:id` | `CanViewEhsRegulations` | `CanCreateEhsRegulation`, `CanEditEhsRegulation` (also end and put back), `CanAssessEhsRegulation`, `CanDeleteEhsRegulation` |
+| `/ehs/licences`, `/ehs/licences/:id` | `CanViewEhsLicences` | `CanCreateEhsLicence`, `CanEditEhsLicence` (also end and needed again), `CanRenewEhsLicence` (terms and "renewal applied for"), `CanWithdrawEhsLicenceTerm`, `CanDeleteEhsLicence` |
 | `/ehs/certificates` | `CanViewSafetyCertificates` | `CanRecordSafetyCertificate`, `CanWithdrawSafetyCertificate`; files open with `CanViewEhsFile` and are added with `CanRecordSafetyCertificate` and `CanAddEhsFile` |
 | `/ehs/settings/checklists`, `/ehs/settings/checklists/:id` | `CanViewEhsChecklists` | `CanEditEhsChecklist`, `CanDeleteEhsChecklist` |
 | `/ehs/settings/checklists/new` | `CanCreateEhsChecklist` | |
@@ -52,6 +54,12 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - HR's Training records page has the same fields and files with HR's keys (`shared/training`). Both pages read again after a change on the other.
 - The alert that training ends (kind 25) opens Training records with `CanViewTrainingRecords`. Without it, a safety certificate opens `/ehs/certificates` or "My certificates", and other training opens nothing.
 - My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure", "Inspection closure" and "Audit closure".
-- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits are not counted yet. It never says that somebody was hurt.
-- Alerts of the kinds 200 to 210 open the list they belong to.
+- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits, regulations and licences are not counted yet. It never says that somebody was hurt.
+- The server works out the status of a regulation and of a licence each time. The pages only show it (`lib/compliance.ts`), and never work out a day themselves.
+- Both lists show what is in force unless "Show" asks for more. Licences come in the order of the server: the one that ends first at the top.
+- The Licences tab of a regulation, and the names of those that ran out, need `CanViewEhsLicences`. A licence links to its regulation only for people who may open it.
+- A check and a term cannot be edited. Their files are sent after they are saved; when one is refused, the dialog stays open and only that file is left to send again (`hooks/use-files-after.ts`).
+- A new term starts the day after the last one. The server refuses days that overlap, and the dialog keeps what was typed.
+- Ending one locks it. Its actions show, but nothing can be done with them (`recordEnded`).
+- Alerts of the kinds 200 to 212 open the list they belong to.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.

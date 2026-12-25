@@ -45,6 +45,8 @@ const destinations: Partial<Record<number, string>> = {
   208: "/ehs?tab=audits",
   209: "/ehs?tab=audits",
   210: "/ehs?tab=audits",
+  211: "/ehs/licences",
+  212: "/ehs/regulations",
 };
 export function notificationLabel(type: number | null): string {
   const event = eventValues.find((value) => value === type);

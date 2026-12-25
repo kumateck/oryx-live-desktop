@@ -31,13 +31,10 @@ import { RecordProblem } from "./record-problem";
 import { AuditStepDialog, useAuditSteps } from "./record-steps";
 import { ReportFiles } from "./report-files";
 import { HistoryOf } from "./report-history";
+import { Words } from "./words";
 
 type TabId = "answers" | "details" | "findings" | "actions" | "files" | "history";
 const tabs: TabItem<TabId>[] = [{ id: "answers", label: "Answers" }, { id: "details", label: "Details" }, { id: "findings", label: "Findings" }, { id: "actions", label: "Actions" }, { id: "files", label: "Files" }, { id: "history", label: "History" }];
-
-function Words({ title, text }: { title: string; text: string | null }) {
-  return <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">{title}</h2><p className={`whitespace-pre-wrap break-words text-sm ${text ? "" : "text-muted-foreground"}`}>{text ?? "–"}</p></section>;
-}
 
 function Details({ audit }: { audit: Audit }) {
   const { has } = useAccess();
