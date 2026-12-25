@@ -24,6 +24,6 @@ export function ClosingNote({ report }: { report: Report }) {
   return <div role="status" className="space-y-1.5 rounded-md border bg-muted/50 p-3 text-sm">
     {waiting ? <><p>{report.closureRequestedBy ?? "Somebody"} asked to close this{report.closureRequestedAt ? ` on ${formatDateTime(report.closureRequestedAt)}` : ""}. {report.mayDecideClosure ? "You can close it or return it." : "It cannot be changed until somebody has decided."}</p>
       {report.missingToClose.length ? <><p className="font-medium">It cannot be closed as it is now, so it must be returned first:</p><MissingList items={report.missingToClose} /></> : null}</>
-      : <p className="whitespace-pre-wrap break-words"><span className="font-medium">{report.status === cancelled ? "Cancelled" : "Not closed"}:</span> {report.statusReason}</p>}
+      : <p className="whitespace-pre-wrap break-words"><span className="font-medium">{report.status === cancelled ? "Cancelled" : "Back in progress"}:</span> {report.statusReason}</p>}
   </div>;
 }

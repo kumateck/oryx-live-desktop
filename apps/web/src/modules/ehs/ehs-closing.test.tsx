@@ -118,6 +118,7 @@ it("counts the open work and filters its records", async () => {
   // Only the kinds the server sends get a number.
   expect(screen.queryByText("Open observations")).toBeNull();
   expect(await screen.findByText("2 overdue")).toBeTruthy();
+  expect(screen.getByText(/3 open · 4 closed/)).toBeTruthy();
   await userEvent.click(await screen.findByRole("switch", { name: "Only with overdue actions" }));
   await waitFor(() => expect(calls.some((call) => call.path.endsWith("/overview/records") && new URLSearchParams(call.query).get("overdue") === "true")).toBe(true));
 });
