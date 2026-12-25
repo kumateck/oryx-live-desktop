@@ -43,6 +43,7 @@ export const reportEntries: readonly ReportEntry[] = [
   paired("material-stock", "materials", "Material stock", "Material quantities by department, down to batch, expiry and storage location.", K.MaterialStockSummary, K.MaterialStockDetail),
   single("stock-count-sheet", "materials", K.CurrentStock, "Stock count sheet"),
   single("expired-stock", "materials", K.ExpiredStock, "Expired stock"),
+  single("expiry-risk", "materials", K.ExpiryRisk),
   single("inventory-valuation", "materials", K.InventoryValuation, "Inventory valuation"),
   single("monthly-production-schedule", "production", K.MonthlySchedule),
   single("daily-production-schedule", "production", K.DailySchedule),
