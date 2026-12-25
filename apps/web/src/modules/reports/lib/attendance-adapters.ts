@@ -8,11 +8,16 @@ export const dailyAttendanceSheet = (name: string, rows: readonly DomainEntities
   { label: "Clock Out Time", read: (row) => row.clockOutTime },
   { label: "Work Hours", read: (row) => row.workHours },
 ]);
-export const departmentAttendanceSheet = (name: string, rows: readonly DomainEntitiesAttendanceRecordsGeneralAttendanceReportDtoRead[]) => reportSheet(name, rows, [
+/** Newer than the last API export; drop these once the generated types carry them. */
+type DepartmentRow = DomainEntitiesAttendanceRecordsGeneralAttendanceReportDtoRead & { permanentPresent?: number; casualPresent?: number; presentWithoutShift?: number; approvedAbsences?: number; unpaidLeaves?: number; officialDuties?: number; notRecorded?: number };
+interface NewStatistics { numberOfPermanentUnpaidLeaves?: number; numberOfCasualUnpaidLeaves?: number; numberOfPermanentApprovedAbsences?: number; numberOfCasualApprovedAbsences?: number }
+export const departmentAttendanceSheet = (name: string, rows: readonly DepartmentRow[]) => reportSheet(name, rows, [
   { label: "Department Name", read: (row) => row.departmentName },
   { label: "Permanent Staff", read: (row) => row.permanentStaff },
   { label: "Casual Staff", read: (row) => row.casualStaff },
   { label: "Total Staff", read: (row) => row.totalStaff },
+  { label: "Permanent Present", read: (row) => row.permanentPresent },
+  { label: "Casual Present", read: (row) => row.casualPresent },
   { label: "Permanent Early Morning", read: (row) => row.permanentEarlyMorning },
   { label: "Permanent Morning", read: (row) => row.permanentMorning },
   { label: "Permanent Afternoon", read: (row) => row.permanentAfternoon },
@@ -21,19 +26,28 @@ export const departmentAttendanceSheet = (name: string, rows: readonly DomainEnt
   { label: "Casual Morning", read: (row) => row.casualMorning },
   { label: "Casual Afternoon", read: (row) => row.casualAfternoon },
   { label: "Casual Night", read: (row) => row.casualNight },
-  { label: "Approved Leaves", read: (row) => row.approvedLeaves },
-  { label: "Absences", read: (row) => row.absences },
+  { label: "Present Without A Shift", read: (row) => row.presentWithoutShift },
+  { label: "Absent", read: (row) => row.absences },
+  { label: "Permission", read: (row) => row.approvedAbsences },
+  { label: "Leave", read: (row) => row.approvedLeaves },
+  { label: "Unpaid Leave", read: (row) => row.unpaidLeaves },
+  { label: "Official Duty", read: (row) => row.officialDuties },
   { label: "Suspensions", read: (row) => row.suspensions },
   { label: "Sick Leaves", read: (row) => row.sickLeaves },
   { label: "Maternity Leaves", read: (row) => row.maternityLeaves },
+  { label: "Not Recorded", read: (row) => row.notRecorded },
 ]);
-export const attendanceExceptionsSheet = (name: string, rows: readonly DomainEntitiesAttendanceRecordsSystemGeneralStaffCountDto[]) => reportSheet(name, rows, [
+export const attendanceExceptionsSheet = (name: string, rows: readonly (DomainEntitiesAttendanceRecordsSystemGeneralStaffCountDto & NewStatistics)[]) => reportSheet(name, rows, [
   { label: "Number Of Permanent Leaves", read: (row) => row.numberOfPermanentLeaves },
   { label: "Number Of Casual Leaves", read: (row) => row.numberOfCasualLeaves },
   { label: "Number Of Permanent Sick Leaves", read: (row) => row.numberOfPermanentSickLeaves },
   { label: "Number Of Casual Sick Leaves", read: (row) => row.numberOfCasualSickLeaves },
   { label: "Number Of Permanent Maternity Leave", read: (row) => row.numberOfPermanentMaternityLeave },
   { label: "Number Of Casual Maternity Leave", read: (row) => row.numberOfCasualMaternityLeave },
+  { label: "Number Of Permanent Unpaid Leaves", read: (row) => row.numberOfPermanentUnpaidLeaves },
+  { label: "Number Of Casual Unpaid Leaves", read: (row) => row.numberOfCasualUnpaidLeaves },
+  { label: "Number Of Permanent Permissions", read: (row) => row.numberOfPermanentApprovedAbsences },
+  { label: "Number Of Casual Permissions", read: (row) => row.numberOfCasualApprovedAbsences },
   { label: "Number Of Permanent Absent Employees", read: (row) => row.numberOfPermanentAbsentEmployees },
   { label: "Number Of Casual Absent Employees", read: (row) => row.numberOfCasualAbsentEmployees },
   { label: "Number Of Permanent Official Duty", read: (row) => row.numberOfPermanentOfficialDuty },
@@ -42,13 +56,17 @@ export const attendanceExceptionsSheet = (name: string, rows: readonly DomainEnt
   { label: "Number Of Casual Suspensions", read: (row) => row.numberOfCasualSuspensions },
   { label: "Department", read: (row) => row.department },
 ]);
-export const attendanceTotalsSheet = (name: string, rows: readonly DomainEntitiesAttendanceRecordsSystemGeneralStats[]) => reportSheet(name, rows, [
+export const attendanceTotalsSheet = (name: string, rows: readonly (DomainEntitiesAttendanceRecordsSystemGeneralStats & NewStatistics)[]) => reportSheet(name, rows, [
   { label: "Number Of Permanent Leaves", read: (row) => row.numberOfPermanentLeaves },
   { label: "Number Of Casual Leaves", read: (row) => row.numberOfCasualLeaves },
   { label: "Number Of Permanent Sick Leaves", read: (row) => row.numberOfPermanentSickLeaves },
   { label: "Number Of Casual Sick Leaves", read: (row) => row.numberOfCasualSickLeaves },
   { label: "Number Of Permanent Maternity Leave", read: (row) => row.numberOfPermanentMaternityLeave },
   { label: "Number Of Casual Maternity Leave", read: (row) => row.numberOfCasualMaternityLeave },
+  { label: "Number Of Permanent Unpaid Leaves", read: (row) => row.numberOfPermanentUnpaidLeaves },
+  { label: "Number Of Casual Unpaid Leaves", read: (row) => row.numberOfCasualUnpaidLeaves },
+  { label: "Number Of Permanent Permissions", read: (row) => row.numberOfPermanentApprovedAbsences },
+  { label: "Number Of Casual Permissions", read: (row) => row.numberOfCasualApprovedAbsences },
   { label: "Number Of Permanent Absent Employees", read: (row) => row.numberOfPermanentAbsentEmployees },
   { label: "Number Of Casual Absent Employees", read: (row) => row.numberOfCasualAbsentEmployees },
   { label: "Number Of Permanent Official Duty", read: (row) => row.numberOfPermanentOfficialDuty },

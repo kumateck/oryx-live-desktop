@@ -2752,7 +2752,9 @@ export const navigationCatalog = [
         "label": "Attendance & Schedule",
         "permissions": [
           "CanViewAttendanceReportUpload",
-          "CanViewOvertimeManagement"
+          "CanViewOvertimeManagement",
+          "CanViewAttendanceCorrections",
+          "CanViewAttendanceSettings"
         ],
         "children": [
           {
@@ -2769,6 +2771,22 @@ export const navigationCatalog = [
             "path": "/hr/overtime-management",
             "permissions": [
               "CanViewOvertimeManagement"
+            ]
+          },
+          {
+            "id": "human-resource.attendance-and-schedule.attendance-corrections",
+            "label": "Attendance Corrections",
+            "path": "/hr/attendance-corrections",
+            "permissions": [
+              "CanViewAttendanceCorrections"
+            ]
+          },
+          {
+            "id": "human-resource.attendance-and-schedule.attendance-settings",
+            "label": "Attendance Settings",
+            "path": "/settings/attendance-settings",
+            "permissions": [
+              "CanViewAttendanceSettings"
             ]
           }
         ]

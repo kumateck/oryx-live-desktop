@@ -433,6 +433,14 @@ leaveMenu.children.push(
   { id: "human-resource.leave-management.leave-balances", label: "Leave Balances", path: "/hr/leave-balances", permissions: ["CanViewLeaveBalances"] },
   { id: "human-resource.leave-management.leave-rules", label: "Leave Rules", path: "/settings/leave-rules", permissions: ["CanViewLeaveRules"] });
 
+// Completing missed clock-ins and setting the lateness limits sit with the attendance they change.
+const attendanceMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.attendance-and-schedule");
+if (!attendanceMenu?.children || !attendanceMenu.permissions) throw new Error("Attendance & Schedule navigation entry is missing.");
+attendanceMenu.permissions.push("CanViewAttendanceCorrections", "CanViewAttendanceSettings");
+attendanceMenu.children.push(
+  { id: "human-resource.attendance-and-schedule.attendance-corrections", label: "Attendance Corrections", path: "/hr/attendance-corrections", permissions: ["CanViewAttendanceCorrections"] },
+  { id: "human-resource.attendance-and-schedule.attendance-settings", label: "Attendance Settings", path: "/settings/attendance-settings", permissions: ["CanViewAttendanceSettings"] });
+
 // Everyone sees their own shifts and leave, so these pages are not under a department's group.
 main.items.push({ id: "main.my-shifts", label: "My Shifts", path: "/my-shifts", permissions: ["CanViewOwnShifts"] },
   { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] });
