@@ -2748,12 +2748,52 @@ function beforeEhs() {
 
 test("EHS adds only its own operations, schemas and kinds of alert", () => {
   checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
-  assert.equal(contractDigest(beforeEhs()), "5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd");
+  assert.equal(contractDigest(beforeEhs()), "9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb");
+});
+
+/** Credit, collections and customer losses add their paths and schemas to the ledger, three kinds of fact, three uses of an account and two readiness checks. */
+function beforeFinanceCredit() {
+  const contract = beforeEhs();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/(companies\/\{companyId\}\/(credit|credit-losses|collections|disputes|write-offs|write-off-recoveries)|deliveries)(\/|$)/.test(name));
+  assert.equal(owned.length, 42); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceCredit|FinanceCollection|FinancePromise|FinanceReminder|FinanceCustomerStatement|FinanceDelivery|FinanceDispute|FinanceExposure|FinanceLoss|FinanceWriteOff)/.test(name));
+  assert.equal(added.length, 58); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [140, 141, 142]], ["FinanceAccountRole", [100, 101, 102]], ["FinanceCheckCode", [44, 45]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("finance credit, collections and customer losses add only their own operations, schemas and numbers", () => {
+  assert.equal(contractDigest(beforeFinanceCredit()), "894e48b001b4986295cdd7f95d73b1b83344459872d610a85ebbdbc32e86191a");
+});
+
+/** Daily work adds fourteen paths and their schemas to the ledger, and four kinds of fact. */
+function beforeFinanceDaily() {
+  const contract = beforeFinanceCredit();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(daily-[a-z]+|batch-hours)(\/|$)/.test(name));
+  assert.equal(owned.length, 14); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceDaily|FinanceBatchHours|FinanceWorkCentre|FinanceProductionBatch|MissingFinanceFact|ConfirmFinancePaymentRequest)/.test(name));
+  assert.equal(added.length, 23); for (const name of added) delete schemas[name];
+  const kinds = object(schemas["DOMAIN.Entities.FinanceLedger.FinanceEventType"] ?? null);
+  assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => ![20, 21, 22, 23].some((item) => item === value));
+  assert.equal(kinds.enum.length - left.length, 4); kinds.enum = left;
+  return contract;
+}
+
+test("finance daily work adds only its own operations, schemas and numbers", () => {
+  assert.equal(contractDigest(beforeFinanceDaily()), "5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd");
 });
 
 /** Supplier rebates add twenty paths and their schemas to the ledger, two uses of an account, four kinds of fact, one part of a cost and one readiness check. */
 function beforeFinanceRebates() {
-  const contract = beforeEhs();
+  const contract = beforeFinanceDaily();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(rebates|rebate-accruals|rebate-claims|rebate-differences)(\/|$)/.test(name));
@@ -2769,7 +2809,7 @@ function beforeFinanceRebates() {
 }
 
 test("finance supplier rebates add only their own operations, schemas and numbers", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceDaily()));
   assert.equal(contractDigest(beforeFinanceRebates()), "eb1113c5f81f31f4a3a4e299df806648bbbe44176621d96ca28bb4f179b4dd3c");
 });
 

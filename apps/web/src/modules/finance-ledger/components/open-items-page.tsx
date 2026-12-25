@@ -9,12 +9,13 @@ import { useItemChoice } from "../hooks/use-open-items";
 import { dateText, localDay, type LedgerCompany } from "../lib/ledger";
 import { itemViews, type ItemView, type OpenItem } from "../lib/open-items";
 import { AgeingTable } from "./ageing-table";
+import { DisputeDialog, WriteOffDialog } from "./dispute-dialogs";
 import { ItemHistoryDialog } from "./item-history-dialog";
 import { ItemsTable } from "./items-table";
 import { LedgerFrame } from "./ledger-frame";
 import { MatchDialog } from "./match-dialog";
 
-export type ItemStep = { kind: "match" | "history"; item: OpenItem };
+export type ItemStep = { kind: "match" | "history" | "dispute" | "write-off"; item: OpenItem };
 
 /** Tabs of open items with their ageing, items and matching. The views say whose. */
 export function OpenItems({ company, views = itemViews }: { company: LedgerCompany; views?: readonly ItemView[] }) {
@@ -33,6 +34,8 @@ export function OpenItems({ company, views = itemViews }: { company: LedgerCompa
     </div>
     {choice.party ? <ItemsTable key={choice.party} company={company} choice={choice} party={choice.party} onStep={setStep} /> : <AgeingTable company={company} choice={choice} />}
     {step?.kind === "match" ? <MatchDialog company={company} view={choice.view} item={step.item} onClose={close} /> : null}
+    {step?.kind === "dispute" ? <DisputeDialog company={company} item={step.item} onClose={close} /> : null}
+    {step?.kind === "write-off" ? <WriteOffDialog company={company} item={step.item} onClose={close} /> : null}
     {step?.kind === "history" ? <ItemHistoryDialog company={company} view={choice.view} item={step.item} onClose={close} /> : null}
   </>;
 }

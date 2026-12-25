@@ -5,6 +5,7 @@ import { ConfirmActionDialog, TableMenu, TableMenuHeader } from "@/shared/action
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatDate } from "@/shared/format/dates";
+import { DeliveryCreditNotice } from "@/modules/finance-ledger/public";
 import { usePutApiV1ShippingWaybillsByIdDispatchMutation, useGetApiV1ShippingWaybillsQuery } from "../api/shipping-api";
 import { deliveryMethodLabel, shipmentStatusLabel, shippingAudit, shippingKeys, waybillStatuses, waybillsSchema, type Waybill } from "../lib/shipping";
 import { PodDialog } from "./pod-dialog";
@@ -51,7 +52,7 @@ export function WaybillsTab({ search }: { search: string }) {
     {dispatching ? <ConfirmActionDialog title={`Dispatch ${dispatching.code ?? "waybill"}?`} destructive={false} require={shippingKeys.dispatch}
       description={`${dispatching.totalLoaded.toLocaleString()} packs leave finished goods stock for ${dispatching.customerName ?? "the customer"}. This cannot be undone.`}
       confirmLabel="Dispatch" busyLabel="Dispatching…" onClose={() => setDispatching(null)}
-      onConfirm={async () => { const result = await dispatch({ ...shippingAudit, id: dispatching.id }); return "error" in result ? apiErrorMessage(result.error) : null; }} /> : null}
+      onConfirm={async () => { const result = await dispatch({ ...shippingAudit, id: dispatching.id }); return "error" in result ? apiErrorMessage(result.error) : null; }}><DeliveryCreditNotice waybillId={dispatching.id} /></ConfirmActionDialog> : null}
     {printing ? <WaybillPrint waybill={printing} onClose={() => setPrinting(null)} /> : null}
     {recording ? <PodDialog waybill={recording} onClose={() => setRecording(null)} /> : null}
   </>;
