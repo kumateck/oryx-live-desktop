@@ -15,13 +15,15 @@ import { reportAudit, useMakeIncidentMutation, useReportChanges, useReportQuery 
 import { incident, inProgress, observation, reported, reportKinds, workRelatedLabels, type ReportKind } from "../lib/reports";
 import { reportSchema, type Report } from "../schemas/report-schema";
 import { EditReportDialog } from "./edit-report-dialog";
+import { RecordActions } from "./record-actions";
+import { RecordFindings } from "./record-findings";
 import { RecordProblem } from "./record-problem";
 import { ReportStatusBadge, ReportWarnings } from "./report-badges";
 import { ReportFiles } from "./report-files";
 import { ReportHistory } from "./report-history";
 import { ReportPeople } from "./report-people";
 
-type TabId = "details" | "people" | "files" | "history";
+type TabId = "details" | "people" | "findings" | "actions" | "files" | "history";
 
 function Text({ title, value }: { title: string; value: string | null }) {
   return <section className="ui-card border bg-card"><h2 className="mb-2 text-sm font-semibold">{title}</h2><p className={`whitespace-pre-wrap break-words text-sm ${value ? "" : "text-muted-foreground"}`}>{value ?? "–"}</p></section>;
@@ -46,7 +48,7 @@ function Record({ report }: { report: Report }) {
   const { start } = useReportChanges(report.kind);
   const [makeIncident] = useMakeIncidentMutation();
   const [dialog, setDialog] = useState<"start" | "edit" | "incident" | null>(null);
-  const tabs: TabItem<TabId>[] = [{ id: "details", label: "Details" }, { id: "people", label: `People (${report.injuryDetailsHidden ? report.involvedCount + report.people.length : report.people.length})` }, { id: "files", label: `Files (${report.files.length})` }, { id: "history", label: "History" }];
+  const tabs: TabItem<TabId>[] = [{ id: "details", label: "Details" }, { id: "people", label: `People (${report.injuryDetailsHidden ? report.involvedCount + report.people.length : report.people.length})` }, { id: "findings", label: "Findings" }, { id: "actions", label: "Actions" }, { id: "files", label: `Files (${report.files.length})` }, { id: "history", label: "History" }];
   const [tab, setTab] = useTabParam(tabs, "details");
   const mayEdit = has(info.keys.edit), mayTurn = report.kind === observation && report.status === inProgress && mayEdit && has(reportKinds[incident].keys.edit);
   const actions = [
@@ -59,7 +61,7 @@ function Record({ report }: { report: Report }) {
     <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium text-muted-foreground">{report.number}</span><ReportStatusBadge status={report.status} /><ReportWarnings {...report} />
       {report.status === reported ? <p className="text-muted-foreground">Nobody has started on this yet.</p> : null}</div>
     <Tabs label={`Parts of ${report.number}`} tabs={tabs} active={tab} onSelect={setTab}>
-      {tab === "details" ? <Details report={report} /> : tab === "people" ? <ReportPeople report={report} /> : tab === "files" ? <ReportFiles reportId={report.id} kind={report.kind} files={report.files} open={open && mayEdit} /> : <ReportHistory kind={report.kind} id={report.id} />}
+      {tab === "details" ? <Details report={report} /> : tab === "people" ? <ReportPeople report={report} /> : tab === "findings" ? <RecordFindings report={report} /> : tab === "actions" ? <RecordActions report={report} /> : tab === "files" ? <ReportFiles recordId={report.id} kind={report.kind} files={report.files} open={open && mayEdit} /> : <ReportHistory kind={report.kind} id={report.id} />}
     </Tabs>
     {dialog === "edit" ? <EditReportDialog report={report} onClose={() => setDialog(null)} /> : null}
     {dialog === "start" ? <ConfirmActionDialog title={`Start on ${report.number}`} description="From now on the EHS team changes this report, and the person who reported it can only follow it." confirmLabel="Start" busyLabel="Starting…" destructive={false} require={info.keys.edit} onClose={() => setDialog(null)}

@@ -121,6 +121,12 @@ export const routes: RouteObject[] = [
       ] },
       { path: "ehs", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/page")).default }) },
+        { path: "actions", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "incidents", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -128,6 +134,11 @@ export const routes: RouteObject[] = [
           ] },
           { path: "new", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/new/page")).default }) }
+          ] }
+        ] },
+        { path: "my-actions", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-actions/[id]/page")).default }) }
           ] }
         ] },
         { path: "my-reports", Component: Outlet, children: [

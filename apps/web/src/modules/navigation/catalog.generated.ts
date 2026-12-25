@@ -2997,6 +2997,15 @@ export const navigationCatalog = [
         ]
       },
       {
+        "id": "ehs.actions",
+        "label": "EHS Actions",
+        "path": "/ehs/actions",
+        "permissions": [
+          "CanViewAllEhsActions",
+          "CanViewTeamEhsActions"
+        ]
+      },
+      {
         "id": "ehs.lists",
         "label": "EHS Lists",
         "path": "/ehs/settings/lists",

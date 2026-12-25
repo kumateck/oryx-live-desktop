@@ -2732,19 +2732,21 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
-/** EHS adds its own 27 paths and 28 schemas and changes nothing else. */
+/** EHS adds its own 42 paths and 41 schemas and five kinds of alert (200 to 204), and changes nothing else. */
 function beforeEhs() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
-  assert.equal(owned.length, 27); for (const name of owned) delete paths[name];
+  assert.equal(owned.length, 42); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
-  assert.equal(added.length, 28); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 41); for (const name of added) delete schemas[name];
+  const kinds = object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null), values = kinds.enum as number[];
+  assert.deepEqual(values.slice(-5), [200, 201, 202, 203, 204]); kinds.enum = values.slice(0, -5);
   return contract;
 }
 
-test("EHS adds only its own operations and schemas", () => {
+test("EHS adds only its own operations, schemas and kinds of alert", () => {
   checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
   assert.equal(contractDigest(beforeEhs()), "5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd");
 });

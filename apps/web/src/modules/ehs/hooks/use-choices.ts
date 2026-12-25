@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
+import { useActionPeopleQuery } from "../api/action-api";
 import { reportAudit, useEhsOptionsQuery, useEhsPeopleQuery } from "../api/report-api";
 import { optionsSchema, peopleSchema, type Choice, type TypeChoice } from "../schemas/report-schema";
 
@@ -15,10 +16,16 @@ export function useEhsOptions() {
   return { options, failed: !query.isFetching && !options, retry: () => { void query.refetch(); } };
 }
 
+const personOptions = (data: unknown): SelectOption[] => {
+  const parsed = peopleSchema.safeParse(data);
+  return parsed.success ? parsed.data.map((person) => ({ value: person.id, label: person.department ? `${person.name} · ${person.department}` : person.name })) : [];
+};
 export function useColleagues(skip = false): SelectOption[] {
-  const query = useEhsPeopleQuery(reportAudit, { skip });
-  return useMemo(() => {
-    const parsed = peopleSchema.safeParse(query.data);
-    return parsed.success ? parsed.data.map((person) => ({ value: person.id, label: person.department ? `${person.name} · ${person.department}` : person.name })) : [];
-  }, [query.data]);
+  const { data } = useEhsPeopleQuery(reportAudit, { skip });
+  return useMemo(() => personOptions(data), [data]);
+}
+/** The users who can be given an action. These are not the employees: an action needs somebody who can sign in. */
+export function useResponsiblePeople(): SelectOption[] {
+  const { data } = useActionPeopleQuery(reportAudit);
+  return useMemo(() => personOptions(data), [data]);
 }

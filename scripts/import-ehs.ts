@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { object, parse, type Json } from "../deploy/customer-server/data.ts";
 
-// EHS (2026-12-25). Imports only the ehs operations and their schemas.
+// EHS set-up (2026-12-25). Imports only the ehs operations, their schemas and their kinds of alert.
 // Run it again when EHS grows: its own schemas are replaced, everyone else's are left as they are.
 const sourcePath = process.argv[2];
 if (!sourcePath) throw new Error("Pass a metadata-only backend OpenAPI export.");
@@ -32,7 +32,7 @@ function copy(value: Json): void {
 }
 
 const added = Object.keys(sourcePaths).filter((name) => owned.test(name));
-if (added.length !== 27) throw new Error(`Expected 27 EHS paths, found ${added.length}.`);
+if (added.length !== 42) throw new Error(`Expected 42 EHS paths, found ${added.length}.`);
 for (const name of added) {
   const path = object(sourcePaths[name] ?? null);
   // The backend declares its audit headers without a type; record them as strings, as scripts/export-openapi.ts does.
@@ -43,4 +43,9 @@ for (const name of added) {
   paths[name] = path;
   copy(path);
 }
+// The kinds of alert that EHS sends start at 200. Kinds of other parts come with their own import.
+const kindsName = "DOMAIN.Entities.Notifications.NotificationType";
+const kinds = (from: typeof schemas) => object(from[kindsName] ?? null).enum as number[];
+const isEhs = (kind: number) => kind >= 200 && kind < 300;
+object(schemas[kindsName] ?? null).enum = [...kinds(schemas).filter((kind) => !isEhs(kind)), ...kinds(sourceSchemas).filter(isEhs)].sort((one, other) => one - other);
 await writeFile(target, JSON.stringify(document, null, 2));

@@ -2,16 +2,17 @@ import { z } from "zod";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 import { momentOf, observation, type ReportKind } from "../lib/reports";
 
-const text = z.string().nullish().transform((value) => value?.trim() || null);
-const choice = z.object({ id: z.string(), name: z.string().nullish().transform((value) => value?.trim() || "Unnamed") });
+export const text = z.string().nullish().transform((value) => value?.trim() || null);
+export const choice = z.object({ id: z.string(), name: z.string().nullish().transform((value) => value?.trim() || "Unnamed") });
 const typeChoice = choice.extend({ active: z.boolean() });
 const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
-const kind = z.union([z.literal(0), z.literal(1)]);
+export const kind = z.union([z.literal(0), z.literal(1)]);
 export type Choice = z.output<typeof choice>;
 export type TypeChoice = z.output<typeof typeChoice>;
 
 export const optionsSchema = z.object({
   sites: z.array(choice), departments: z.array(choice), incidentTypes: z.array(typeChoice), observationTypes: z.array(typeChoice), severities: z.array(typeChoice), injuryTypes: z.array(typeChoice),
+  findingTypes: z.array(typeChoice), causeTypes: z.array(typeChoice), effectTypes: z.array(typeChoice),
 });
 export type EhsOptions = z.output<typeof optionsSchema>;
 export const peopleSchema = z.array(choice.extend({ department: text }));
@@ -23,7 +24,7 @@ export const linesSchema = z.array(z.object({
 }));
 export type ReportLine = z.output<typeof linesSchema>[number];
 
-const file = z.object({ id: z.string(), name: z.string(), size: z.number(), showsInjury: z.boolean(), addedBy: text, addedAt: z.string() });
+export const file = z.object({ id: z.string(), name: z.string(), size: z.number(), showsInjury: z.boolean(), addedBy: text, addedAt: z.string() });
 export type ReportFile = z.output<typeof file>;
 const person = z.object({
   id: z.string(), role: z.union([z.literal(0), z.literal(1)]), employeeId: text, name: z.string().nullish().transform((value) => value?.trim() || "Unnamed"), company: text, fatal: z.boolean(), injuries: z.array(choice),
@@ -42,17 +43,17 @@ export type Report = z.output<typeof reportSchema>;
 export const ownReportSchema = z.object({ ...shared, reportedForId: text });
 export type OwnReport = z.output<typeof ownReportSchema>;
 
-export const historySchema = z.array(z.object({ id: z.string(), change: z.string(), oldValue: text, newValue: text, reason: text, by: text, at: z.string() }));
+export const historySchema = z.array(z.object({ id: z.string(), change: z.string(), part: text, oldValue: text, newValue: text, reason: text, by: text, at: z.string() }));
 export type HistoryLine = z.output<typeof historySchema>[number];
 
 // What people fill in. The server checks the same, and is the one that counts.
-const option = z.custom<SelectOption>((value) => typeof value === "object" && value !== null && "value" in value);
-const longText = (most: number) => z.string().trim().max(most, `Keep it to ${most} characters or fewer`);
-const yesNo = (question: string) => z.enum(["", "yes", "no"]).refine((value) => value !== "", question);
+export const option = z.custom<SelectOption>((value) => typeof value === "object" && value !== null && "value" in value);
+export const longText = (most: number) => z.string().trim().max(most, `Keep it to ${most} characters or fewer`);
+const yesNo = (question: string) => z.enum(["", "yes", "no"]).refine((value): boolean => value !== "", question);
 const basics = {
   title: longText(200).min(1, "Say in a few words what happened"), details: longText(4000).min(1, "Describe what happened"),
-  day: z.date({ error: "Choose the day" }).nullable().refine((value) => value !== null, "Choose the day"), time: z.string().nullable().refine((value) => Boolean(value), "Enter the time"),
-  site: option.nullable().refine((value) => value !== null, "Choose the site"), exactPlace: longText(300),
+  day: z.date({ error: "Choose the day" }).nullable().refine((value): boolean => value !== null, "Choose the day"), time: z.string().nullable().refine((value) => Boolean(value), "Enter the time"),
+  site: option.nullable().refine((value): boolean => value !== null, "Choose the site"), exactPlace: longText(300),
   somebodyHurt: yesNo("Say whether anybody was hurt"), stillDangerous: yesNo("Say whether it is still dangerous"),
 };
 interface Checked { day: Date | null; time: string | null; somebodyHurt: "" | "yes" | "no" }
