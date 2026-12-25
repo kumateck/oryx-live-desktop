@@ -1,3 +1,13 @@
+The four parts of the ledger below (supplier rebates to budgets) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd`; taking them away one by one, in that order, restores `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`. Deploy the backend and its `AddFinanceFundingRebatesBudgetsAndGroups` migration first.
+
+Finance supplier rebates (2026-12-24) add 20 paths under `/api/v1/finance-ledger` (agreements with their purchases, late rebates, the comparison with the ledger, choices for the form, approving, rejecting and ending, recording a rebate, claims, credit notes and differences), 33 schemas, two uses of an account, four kinds of fact, one part of a cost and one readiness check.
+
+Finance loans and trade credit (2026-12-24) add 73 paths under `/api/v1/finance-ledger` (loans, trade credits with their papers, guarantees, bank facilities, bank payments to approve, what is due, promises to banks, the comparison with the ledger and settings), 64 schemas, ten uses of an account, nine kinds of fact and two readiness checks.
+
+Group companies (2026-12-24) add 35 paths under `/api/v1/finance-ledger` (`groups` and `companies/{companyId}/group-dealings`), 57 schemas, five account uses, nine kinds of fact and two readiness checks.
+
+Finance cost centres and budgets (2026-12-24) add 31 paths under `/api/v1/finance-ledger` (cost centres, budgets with their versions, lines, sheet and decisions, moves, forecasts, the comparison with the ledger, budget rules and held money), 37 schemas, `costCentreId` on an entry line, an expense line and a bank cost, `needsCostCentre` on an account, three choices for the lines of an account and one readiness check (30).
+
 The seven parts of the ledger below (trace to settings) come in one release. Import with `bun scripts/import-finance-ledger.ts EXPORT.json`. The contract fingerprint is `c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46`; taking them away one by one restores `7dfbcd39ef0c1a4b7820dd611d8d0298bbb0f89c21ac38c3f28ddee247c99202`. Deploy the backend and its `AddFinanceTaxBankAndOperations` migration before this site.
 
 Finance trace (2026-12-24) adds six paths under `/api/v1/finance-ledger` (where a trace starts, a trace, the batches and value of a recall, batch profit and its rows), all read-only, and 20 schemas.
