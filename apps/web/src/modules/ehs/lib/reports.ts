@@ -1,3 +1,4 @@
+import { formatClockValue, parseClockValue } from "@/shared/forms/time-value";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
 
 /** The numbers are the server's. */
@@ -34,7 +35,7 @@ export const fileAccept = ".png,.jpg,.jpeg,.webp,.pdf,.docx,.xlsx", largestFile 
 
 /** The day and the time as one moment, in the time zone of this computer. */
 export function momentOf(day: Date, time: string): Date {
-  const [hours, minutes] = time.split(":").map(Number);
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours ?? 0, minutes ?? 0);
+  const clock = parseClockValue(time);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), clock?.hour ?? 0, clock?.minute ?? 0);
 }
-export const clockOf = (moment: Date) => `${String(moment.getHours()).padStart(2, "0")}:${String(moment.getMinutes()).padStart(2, "0")}`;
+export const clockOf = (moment: Date) => formatClockValue({ days: 0, hour: moment.getHours(), minute: moment.getMinutes() });

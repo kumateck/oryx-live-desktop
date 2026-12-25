@@ -16,6 +16,10 @@ export const movementsAccess = page(k.viewEntries);
 export const openItemsAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewReceivables, k.viewPayables] };
 export const partiesAccess = page(k.viewParties);
 export const stockValueAccess = page(k.viewStockValue);
+export const costCentresAccess = page(k.viewCostCentres);
+export const budgetsAccess = page(k.viewBudgets);
+/** Finance sees every figure and a manager their own cost centres; either key opens the page and the server answers for that key. */
+export const comparisonAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewBudgets, k.viewOwnBudget] };
 export const traceAccess = page(k.viewTrace);
 export const recallAccess = page(k.viewRecall);
 export const batchProfitAccess = page(k.viewBatchProfit);
@@ -58,6 +62,7 @@ export const newLeaseAccess = page(k.viewLeases, k.createLease);
 export const leaseInterestAccess = page(k.viewLeaseInterest);
 export const leaseReportAccess = page(k.viewLeaseReport);
 export const leaseRulesAccess = page(k.viewLeaseRules);
+export const rebatesAccess = page(k.viewRebates);
 export const factsAccess = page(k.viewFacts);
 export const rulesAccess = page(k.viewRules);
 export const ownExpensesAccess = page(k.viewOwnExpenses);
@@ -83,3 +88,25 @@ export const payrollDebtsAccess = page(k.viewPayrollDebts);
 export const payrollSetupAccess = page(k.viewPayrollSetup);
 export const provisionsAccess = page(k.viewProvisions);
 export const labourCostAccess = page(k.viewLabourCost);
+export const dealingsAccess = page(k.viewDealings);
+/** The form chooses among the other companies, the batches and the open dealings, which are read with the view key. */
+export const newDealingAccess = page(k.viewDealings, k.createDealing);
+// Pages of a group read the groups of the person, not the companies. Belonging to a group opens no company.
+const groupPage = (...permissions: string[]): AccessRule => ({ kind: "all", permissions: [k.viewGroups, ...permissions] });
+export const groupsAccess = groupPage();
+export const groupRatesAccess = groupPage(k.viewGroupRates);
+export const groupAccountsAccess = groupPage(k.viewGroupAccounts);
+export const groupBalancesAccess = groupPage(k.viewGroupBalances);
+export const groupEntriesAccess = groupPage(k.viewGroupEntries);
+/** An entry chooses among the group accounts. */
+export const newGroupEntryAccess = groupPage(k.viewGroupAccounts, k.viewGroupEntries, k.createGroupEntry);
+export const groupStatementsAccess = groupPage(k.viewGroupStatements);
+export const loansAccess = page(k.viewLoans);
+export const creditsAccess = page(k.viewCredits);
+export const guaranteesAccess = page(k.viewGuarantees);
+export const facilitiesAccess = page(k.viewFacilities);
+export const fundingPaymentsAccess = page(k.viewFundingPayments);
+export const fundingDueAccess = page(k.viewFundingDue);
+export const fundingProofAccess = page(k.viewFundingProof);
+export const covenantsAccess = page(k.viewCovenants);
+export const fundingSettingsAccess = page(k.viewFundingSettings);

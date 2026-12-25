@@ -67,12 +67,12 @@ export const shortReportSchema = (reportKind: ReportKind) => z.object({
   together(reportKind)(values, context);
   if (values.forSomebodyElse && !values.reportedFor && !values.reportedForName) context.addIssue({ code: "custom", path: ["reportedFor"], message: "Choose your colleague, or type the name below" });
 });
-export type ShortReportValues = z.infer<ReturnType<typeof shortReportSchema>>;
+export type ShortReportValues = z.input<ReturnType<typeof shortReportSchema>>;
 
 export const fullReportSchema = (reportKind: ReportKind) => z.object({
   ...basics, department: option.nullable(), types: z.array(option), severity: option.nullable(), workRelated: z.string(), rootCause: longText(4000), notes: longText(4000),
 }).superRefine((values, context) => { together(reportKind)(values, context); });
-export type FullReportValues = z.infer<ReturnType<typeof fullReportSchema>>;
+export type FullReportValues = z.input<ReturnType<typeof fullReportSchema>>;
 
 export const personSchema = z.object({
   from: z.enum(["staff", "outside"]), employee: option.nullable(), name: longText(200), company: longText(200), role: z.string(), injuries: z.array(option), fatal: z.boolean(),

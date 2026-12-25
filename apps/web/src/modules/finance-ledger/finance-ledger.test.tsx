@@ -273,7 +273,7 @@ it("says when the ledger is off, and never swaps in another company's books", as
 it("keeps ledger days and totals exact", () => {
   expect(ledgerDate("2026-01-15")).toContain("15");
   expect(dayInBooks(company, new Date(2027, 4, 1)).getMonth()).toBe(11); expect(dayInBooks(company, new Date(2025, 4, 1)).getDate()).toBe(1);
-  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "", named: false, party: null, document: "", dueDate: null });
+  const line = (side: "0" | "1", amount: number, currencyId = "usd") => ({ account: null, side, currencyId, amount, note: "", named: false, party: null, document: "", dueDate: null, centre: null, needsCentre: false });
   expect(entryTotals([line("0", 0.1), line("0", 0.2), line("1", 0.3)], "usd")).toEqual({ debit: 0.3, credit: 0.3 });
   expect(entryTotals([line("0", 12, "ghs"), line("1", 1)], "usd")).toBeNull();
 });

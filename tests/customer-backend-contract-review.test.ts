@@ -2748,12 +2748,103 @@ function beforeEhs() {
 
 test("EHS adds only its own operations, schemas and kinds of alert", () => {
   checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
-  assert.equal(contractDigest(beforeEhs()), "c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46");
+  assert.equal(contractDigest(beforeEhs()), "5e747adb23c1e1462611d585a34d2597c2ab77dfea02576b222a514eb0cae7fd");
+});
+
+/** Supplier rebates add twenty paths and their schemas to the ledger, two uses of an account, four kinds of fact, one part of a cost and one readiness check. */
+function beforeFinanceRebates() {
+  const contract = beforeEhs();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(rebates|rebate-accruals|rebate-claims|rebate-differences)(\/|$)/.test(name));
+  assert.equal(owned.length, 20); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*FinanceRebate/.test(name));
+  assert.equal(added.length, 33); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [130, 131, 132, 133]], ["FinanceAccountRole", [95, 96]], ["FinanceCostPart", [130]], ["FinanceCheckCode", [42]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("finance supplier rebates add only their own operations, schemas and numbers", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceRebates()), "eb1113c5f81f31f4a3a4e299df806648bbbe44176621d96ca28bb4f179b4dd3c");
+});
+
+/** Loans and trade credit add 73 paths and their schemas to the ledger, ten uses of an account, nine kinds of fact and two readiness checks. */
+function beforeFinanceFunding() {
+  const contract = beforeFinanceRebates();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(facilities|loans|trade-credits|guarantees|covenants|funding-(payments|due|proof|settings))(\/|$)/.test(name));
+  assert.equal(owned.length, 73); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceFunding|FinanceFacility|FinanceCovenant|FinanceLoan|FinanceGuarantee|FinanceMargin|FinanceDocuments|FinanceDue|FinanceInterest|FinanceBankFee|FinanceFeeUse|FinanceDayBasis|FinanceInstalment|FinanceRepaymentPlan|FinanceShipmentLink|FinanceMonthEnd|FinanceNameDto)/.test(name));
+  assert.equal(added.length, 64); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [90, 91, 92, 93, 94, 95, 96, 98, 99]], ["FinanceAccountRole", [65, 66, 67, 68, 69, 70, 71, 72, 73, 74]], ["FinanceCheckCode", [34, 35]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("finance loans and trade credit add only their own operations, schemas and numbers", () => {
+  assert.equal(contractDigest(beforeFinanceFunding()), "960a3062ea73e31ed53c96dea3180cddf14af99d33db1c92fe2b4c09e644a01c");
+});
+
+/** Group companies add their own paths and schemas, five uses of an account, nine kinds of fact and two readiness checks. */
+function beforeFinanceGroups() {
+  const contract = beforeFinanceFunding();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/(groups|companies\/\{companyId\}\/group-dealings)(\/|$)/.test(name));
+  assert.equal(owned.length, 35); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceGroup|FinanceDealing|FinanceOwnership)/.test(name));
+  assert.equal(added.length, 57); for (const name of added) delete schemas[name];
+  for (const [name, mine] of [["FinanceEventType", [120, 121, 122, 123, 124, 125, 126, 127, 128]], ["FinanceAccountRole", [90, 91, 92, 93, 94]], ["FinanceCheckCode", [40, 41]]] as const) {
+    const kinds = object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null);
+    assert.ok(Array.isArray(kinds.enum)); const left = kinds.enum.filter((value) => !mine.some((item) => item === value));
+    assert.equal(kinds.enum.length - left.length, mine.length); kinds.enum = left;
+  }
+  return contract;
+}
+
+test("group companies add only their own operations, schemas and numbers", () => {
+  assert.equal(contractDigest(beforeFinanceGroups()), "aed206051d562239dd1b66024330406e2ee898669e092e1af0b9f68747e97795");
+});
+
+/** Cost centres and budgets add their own paths and schemas, a cost centre on the lines that can name one, a rule on an account, and three choices for the lines of an account. */
+function beforeFinanceBudgets() {
+  const contract = beforeFinanceGroups();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(cost-centres|budget)/.test(name));
+  assert.equal(owned.length, 31); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceBudget|FinanceForecast|FinanceCommitment|FinanceCostCentre)/.test(name));
+  assert.equal(added.length, 37); for (const name of added) delete schemas[name];
+  const fields = { PostFinanceBankCostRequest: ["costCentreId"], FinanceExpenseLineDto: ["costCentreId", "costCentre"], SaveFinanceExpenseLineRequest: ["costCentreId"], FinanceExpenseChoicesDto: ["costCentres"], FinanceAccountDto: ["needsCostCentre"],
+    EditFinanceAccountRequest: ["needsCostCentre"], CreateFinanceEntryLineRequest: ["costCentreId"], FinanceEntryLineDto: ["costCentre"] };
+  for (const [name, properties] of Object.entries(fields)) {
+    const from = object(object(schemas[`DOMAIN.Entities.FinanceLedger.${name}`] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(from[property]); delete from[property]; }
+  }
+  const checks = object(schemas["DOMAIN.Entities.FinanceLedger.FinanceCheckCode"] ?? null);
+  assert.ok(Array.isArray(checks.enum) && checks.enum.includes(30)); checks.enum = checks.enum.filter((code) => code !== 30);
+  const movements = object(object(paths["/api/v1/finance-ledger/companies/{companyId}/accounts/{id}/movements"] ?? null).get ?? null);
+  const choices = ["costCentreId", "withoutCostCentre", "withoutYearTransfer"]; assert.ok(Array.isArray(movements.parameters));
+  const kept = movements.parameters.filter((parameter) => !choices.includes(String(object(parameter).name))); assert.equal(movements.parameters.length - kept.length, 3); movements.parameters = kept;
+  return contract;
+}
+
+test("finance cost centres and budgets add only their own operations, schemas and optional fields", () => {
+  assert.equal(contractDigest(beforeFinanceBudgets()), "c0fcda28cc1545536c592f95fb0eb908d1eae9a58b51b34bfd4f482df1719a46");
 });
 
 /** Trace, recall value and batch profit add six paths and their schemas to the ledger. They only read. */
 function beforeFinanceTrace() {
-  const contract = beforeEhs();
+  const contract = beforeFinanceBudgets();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/(trace|recall-value|batch-profit)(\/|$)/.test(name));
@@ -2765,7 +2856,7 @@ function beforeFinanceTrace() {
 }
 
 test("finance trace, recall value and batch profit add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(beforeEhs()));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceBudgets()));
   assert.equal(contractDigest(beforeFinanceTrace()), "f7ccc06cb6627f48fbc11a36d64cca5eb8358a17054dc92b60e81c35a8888101");
 });
 

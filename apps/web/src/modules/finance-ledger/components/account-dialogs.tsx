@@ -48,14 +48,15 @@ export function EditAccountDialog({ company, account, onClose }: { company: Ledg
   const [message, setMessage] = useState("");
   const placed = account.group !== null;
   const places = groupOptions(account.type);
-  const form = useForm<AccountEditValues>({ resolver: zodResolver(accountEditSchema(placed)), defaultValues: { name: account.name, group: places.find((item) => item.value === String(account.group)) ?? null } });
+  const form = useForm<AccountEditValues>({ resolver: zodResolver(accountEditSchema(placed)), defaultValues: { name: account.name, group: places.find((item) => item.value === String(account.group)) ?? null, needsCostCentre: account.needsCostCentre } });
   const fields: readonly WizardField<AccountEditValues>[] = [{ type: InputTypes.TEXT, name: "name", label: "Name", required: true, readOnly: account.isClosed, ...(account.isClosed ? { description: "The name of a closed account does not change." } : {}) },
-    { type: InputTypes.SELECT, name: "group", label: "Place in the statements", mode: "single", source: "sync", options: places, required: placed, placeholder: "Not placed yet" }];
+    { type: InputTypes.SELECT, name: "group", label: "Place in the statements", mode: "single", source: "sync", options: places, required: placed, placeholder: "Not placed yet" },
+    ...(account.control === null && !account.isClosed ? [{ type: InputTypes.SWITCH, name: "needsCostCentre", label: "Needs a cost centre", description: "An entry made by hand must then name one on this account." } satisfies WizardField<AccountEditValues>] : [])];
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }
     const group = groupNumber(values.group?.value);
     setMessage("");
-    const result = await edit({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: account.isClosed ? account.name : values.name, version: account.version, ...(group === undefined ? {} : { group }) } });
+    const result = await edit({ ...ledgerAudit.accounts, companyId: company.id, id: account.id, domainEntitiesFinanceLedgerEditFinanceAccountRequest: { name: account.isClosed ? account.name : values.name, version: account.version, ...(values.needsCostCentre === account.needsCostCentre ? {} : { needsCostCentre: values.needsCostCentre }), ...(group === undefined ? {} : { group }) } });
     if ("error" in result) { setMessage(apiErrorMessage(result.error)); return; }
     toast.success("Account saved"); onClose();
   });

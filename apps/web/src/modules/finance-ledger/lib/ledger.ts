@@ -70,8 +70,36 @@ export const ledgerKeys = {
   editPayrollPrivacy: "CanEditFinancePayrollPrivacy", approvePayrollPrivacy: "CanApproveFinancePayrollPrivacy", rejectPayrollPrivacy: "CanRejectFinancePayrollPrivacy",
   viewProvisions: "CanViewFinanceStaffProvisions", createProvision: "CanCreateFinanceStaffProvision", approveProvision: "CanApproveFinanceStaffProvision",
   rejectProvision: "CanRejectFinanceStaffProvision", viewLabourCost: "CanViewFinanceLabourCost",
+  viewCostCentres: "CanViewFinanceCostCentres", createCostCentre: "CanCreateFinanceCostCentre", editCostCentre: "CanEditFinanceCostCentre",
+  viewBudgets: "CanViewFinanceBudgets", viewOwnBudget: "CanViewFinanceOwnBudget", createBudget: "CanCreateFinanceBudget", editBudget: "CanEditFinanceBudget", importBudget: "CanImportFinanceBudget", exportBudget: "CanExportFinanceBudget",
+  submitBudget: "CanSubmitFinanceBudget", approveBudget: "CanApproveFinanceBudget", rejectBudget: "CanRejectFinanceBudget", createMove: "CanCreateFinanceBudgetTransfer", approveMove: "CanApproveFinanceBudgetTransfer", rejectMove: "CanRejectFinanceBudgetTransfer",
+  createForecast: "CanCreateFinanceForecast", editForecast: "CanEditFinanceForecast", submitForecast: "CanSubmitFinanceForecast", approveForecast: "CanApproveFinanceForecast", rejectForecast: "CanRejectFinanceForecast",
+  editBudgetRules: "CanEditFinanceBudgetRules", approveBudgetRules: "CanApproveFinanceBudgetRules", rejectBudgetRules: "CanRejectFinanceBudgetRules", approveOverBudget: "CanApproveFinanceOverBudget",
   viewTrace: "CanViewFinanceTrace", viewRecall: "CanViewFinanceRecallValue", viewBatchProfit: "CanViewFinanceBatchProfit",
+  viewGroups: "CanViewFinanceGroups", createGroup: "CanCreateFinanceGroup", editGroup: "CanEditFinanceGroupSettings", assignGroupPeople: "CanAssignFinanceGroupAccess",
+  addGroupCompany: "CanAddFinanceGroupCompany", deletePracticeGroup: "CanDeleteFinancePracticeGroup", createOwnership: "CanCreateFinanceGroupOwnership", approveOwnership: "CanApproveFinanceGroupOwnership",
+  rejectOwnership: "CanRejectFinanceGroupOwnership", viewGroupRates: "CanViewFinanceGroupRates", createGroupRate: "CanCreateFinanceGroupRate", approveGroupRate: "CanApproveFinanceGroupRate",
+  rejectGroupRate: "CanRejectFinanceGroupRate", decideInflation: "CanDecideFinanceGroupInflation", viewGroupAccounts: "CanViewFinanceGroupAccounts", createGroupAccount: "CanCreateFinanceGroupAccount",
+  editGroupAccount: "CanEditFinanceGroupAccount", matchGroupAccounts: "CanEditFinanceGroupAccountMatches", viewDealings: "CanViewFinanceGroupDealings", createDealing: "CanCreateFinanceGroupDealing",
+  approveDealing: "CanApproveFinanceGroupDealing", acceptDealing: "CanAcceptFinanceGroupDealing", disputeDealing: "CanDisputeFinanceGroupDealing", withdrawDealing: "CanWithdrawFinanceGroupDealing",
+  askCancellation: "CanRequestFinanceGroupDealingCancellation", answerCancellation: "CanAcceptFinanceGroupDealingCancellation", viewGroupBalances: "CanViewFinanceGroupBalances", viewGroupEntries: "CanViewFinanceGroupEntries",
+  createGroupEntry: "CanCreateFinanceGroupEntry", approveGroupEntry: "CanApproveFinanceGroupEntry", rejectGroupEntry: "CanRejectFinanceGroupEntry", viewGroupStatements: "CanViewFinanceGroupStatements",
+  prepareGroupReport: "CanPrepareFinanceGroupReport", publishGroupReport: "CanPublishFinanceGroupReport", rejectGroupReport: "CanRejectFinanceGroupReport", exportGroupStatements: "CanExportFinanceGroupStatements",
+  viewRebates: "CanViewFinanceRebates", createRebate: "CanCreateFinanceRebateAgreement", approveRebate: "CanApproveFinanceRebateAgreement", rejectRebate: "CanRejectFinanceRebateAgreement", endRebate: "CanEndFinanceRebateAgreement",
+  recordRebate: "CanCreateFinanceRebateAccrual", approveRebateRecord: "CanApproveFinanceRebateAccrual", rejectRebateRecord: "CanRejectFinanceRebateAccrual", claimRebate: "CanCreateFinanceRebateClaim", creditRebate: "CanCreateFinanceRebateCredit",
+  differRebate: "CanCreateFinanceRebateDifference", approveRebateDifference: "CanApproveFinanceRebateDifference", rejectRebateDifference: "CanRejectFinanceRebateDifference",
   viewFacts: "CanViewFinanceWaitingEvents", retryFact: "CanRetryFinanceWaitingEvent", dismissFact: "CanDismissFinanceWaitingEvent", loadSample: "CanLoadFinanceSampleData", resetPractice: "CanResetFinancePracticeCompany",
+  viewLoans: "CanViewFinanceLoans", createLoan: "CanCreateFinanceLoan", approveLoan: "CanApproveFinanceLoan", rejectLoan: "CanRejectFinanceLoan", editLoanTerms: "CanEditFinanceLoanTerms", approveLoanTerms: "CanApproveFinanceLoanTerms", rejectLoanTerms: "CanRejectFinanceLoanTerms",
+  closeLoan: "CanCloseFinanceLoan", drawLoan: "CanRecordFinanceLoanDrawing", repayLoan: "CanCreateFinanceLoanRepayment", postInterest: "CanPostFinanceLoanInterest",
+  viewCredits: "CanViewFinanceTradeCredits", createCredit: "CanCreateFinanceTradeCredit", approveCredit: "CanApproveFinanceTradeCredit", rejectCredit: "CanRejectFinanceTradeCredit", editCreditTerms: "CanEditFinanceTradeCreditTerms", approveCreditTerms: "CanApproveFinanceTradeCreditTerms",
+  rejectCreditTerms: "CanRejectFinanceTradeCreditTerms", creditBankStep: "CanRecordFinanceTradeCreditBankStep", closeCredit: "CanCloseFinanceTradeCredit", receivePapers: "CanReceiveFinanceTradeDocuments", acceptPapers: "CanAcceptFinanceTradeDocuments",
+  acceptDifferences: "CanAcceptFinanceTradeDocumentDifferences", refusePapers: "CanRefuseFinanceTradeDocuments", payPapers: "CanCreateFinanceTradeDocumentPayment",
+  viewGuarantees: "CanViewFinanceGuarantees", createGuarantee: "CanCreateFinanceGuarantee", approveGuarantee: "CanApproveFinanceGuarantee", rejectGuarantee: "CanRejectFinanceGuarantee", editGuaranteeTerms: "CanEditFinanceGuaranteeTerms", approveGuaranteeTerms: "CanApproveFinanceGuaranteeTerms",
+  rejectGuaranteeTerms: "CanRejectFinanceGuaranteeTerms", guaranteeBankStep: "CanRecordFinanceGuaranteeBankStep", closeGuarantee: "CanCloseFinanceGuarantee", callGuarantee: "CanCreateFinanceGuaranteeCall",
+  viewFacilities: "CanViewFinanceFacilities", createFacility: "CanCreateFinanceFacility", editFacilityLimit: "CanEditFinanceFacilityLimit", approveFacilityLimit: "CanApproveFinanceFacilityLimit", rejectFacilityLimit: "CanRejectFinanceFacilityLimit", closeFacility: "CanCloseFinanceFacility",
+  bankFee: "CanCreateFinanceBankFee", payMargin: "CanCreateFinanceMarginPayment", returnMargin: "CanRecordFinanceMarginReturn", viewFundingPayments: "CanViewFinanceFundingPayments", approveFundingPayment: "CanApproveFinanceFundingPayment", rejectFundingPayment: "CanRejectFinanceFundingPayment",
+  viewFundingDue: "CanViewFinanceFundingDue", viewFundingProof: "CanViewFinanceFundingProof", viewCovenants: "CanViewFinanceCovenants", createCovenant: "CanCreateFinanceCovenant", confirmCovenant: "CanConfirmFinanceCovenantTest", endCovenant: "CanEndFinanceCovenant",
+  viewFundingSettings: "CanViewFinanceFundingSettings", editFundingSettings: "CanEditFinanceFundingSettings", approveFundingSettings: "CanApproveFinanceFundingSettings", rejectFundingSettings: "CanRejectFinanceFundingSettings",
 } as const;
 const audit = (subModule: string) => ({ module: "Finance", subModule });
 export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit("Ledger Month Close"), settings: audit("Ledger Settings"), accounts: audit("Ledger Accounts"), rates: audit("Ledger Exchange Rates"), entries: audit("Ledger Entries"), statements: audit("Ledger Statements"), items: audit("Ledger Open Items"), parties: audit("Ledger Customers and Suppliers"), stock: audit("Ledger Stock Value"), productionRates: audit("Ledger Production Rates"), rules: audit("Ledger Posting Rules"), facts: audit("Ledger Facts"),
@@ -86,7 +114,10 @@ export const ledgerAudit = { companies: audit("Ledger Companies"), close: audit(
   taxBook: audit("Ledger Asset Tax Book"), counts: audit("Ledger Asset Counts"), leases: audit("Ledger Leases"), leaseInterest: audit("Ledger Lease Interest"),
   leaseReport: audit("Ledger Lease Reports"),
   payroll: audit("Ledger Payroll"), payrollSetup: audit("Ledger Payroll Setup"), provisions: audit("Ledger Staff Provisions"), labourCost: audit("Ledger Labour Cost"),
-  trace: audit("Ledger Trace") };
+  costCentres: audit("Ledger Cost Centres"), budgets: audit("Ledger Budgets"),
+  groups: audit("Ledger Groups"), groupRates: audit("Ledger Group Rates"), groupAccounts: audit("Ledger Group Accounts"), dealings: audit("Ledger Group Dealings"), groupEntries: audit("Ledger Group Entries"), groupStatements: audit("Ledger Group Statements"),
+  facilities: audit("Ledger Bank Facilities"), loans: audit("Ledger Loans"), credits: audit("Ledger Trade Credit"), guarantees: audit("Ledger Guarantees"), fundingPayments: audit("Ledger Funding Payments"), fundingControl: audit("Ledger Funding Control"),
+  rebates: audit("Ledger Supplier Rebates"), trace: audit("Ledger Trace") };
 
 export const ledgerRoot = "/finance-ledger";
 /** Every ledger address names its company, so a shared link opens the same books. */
@@ -94,7 +125,9 @@ export type LedgerPage = "" | "setup" | "accounts" | "rates" | "entries" | "entr
   | "tax-codes" | "tax-returns" | "bank-accounts" | "bank-details" | "payments" | "payments/new" | "receipts" | "bank-transfers" | "reconciliation" | "cash" | "my-expenses" | "expense-claims"
   | "expense-claims/new" | "staff-advances" | "petty-cash" | "petty-cash/voucher" | "service-bills" | "service-bills/new" | "prepaid-costs" | "projects" | "expense-setup" | "expense-balances"
   | "assets" | "assets/new" | "assets/take-on" | "asset-classes" | "asset-reports" | "depreciation" | "asset-tax-book" | "asset-counts" | "leases" | "leases/new" | "lease-interest" | "lease-report"
-  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit";
+  | "lease-rules" | "payroll" | "payroll-debts" | "payroll-setup" | "staff-provisions" | "labour-cost" | "trace" | "recall-value" | "batch-profit"
+  | "cost-centres" | "budgets" | "budget-comparison" | "budget-rules" | "group-dealings" | "group-dealings/new"
+  | "loans" | "trade-credits" | "guarantees" | "facilities" | "funding-payments" | "funding-due" | "funding-proof" | "covenants" | "funding-settings" | "rebates";
 export const ledgerPath = (page: LedgerPage, company: string) => `${ledgerRoot}${page ? `/${page}` : ""}?company=${encodeURIComponent(company)}`;
 export const entryPath = (id: string, company: string) => `${ledgerRoot}/entries/${encodeURIComponent(id)}?company=${encodeURIComponent(company)}`;
 
@@ -114,10 +147,14 @@ const laterRoles = [
   { value: "48", label: "Money between bank accounts" }, { value: "55", label: "Assets at cost" }, { value: "56", label: "Depreciation to date" }, { value: "57", label: "Rights and software" },
   { value: "58", label: "Right to use leased things" }, { value: "59", label: "Lease debts" }, { value: "60", label: "Revaluation reserve" }, { value: "61", label: "Depreciation of the month" },
   { value: "62", label: "Gains and losses on assets" }, { value: "63", label: "Interest on leases" }, { value: "64", label: "Rent of leases not on the balance sheet" },
+  { value: "65", label: "Loans due after a year" }, { value: "66", label: "Loans due within a year" }, { value: "67", label: "Interest owed to banks" }, { value: "68", label: "Interest and costs of loans" }, { value: "69", label: "Loan fees still to spread" },
+  { value: "70", label: "Fees of banks" }, { value: "71", label: "Deposits held by banks" }, { value: "72", label: "Accepted import bills" }, { value: "73", label: "Import finance" }, { value: "74", label: "Guarantees called by others" },
   { value: "75", label: "Owed to staff for expenses" }, { value: "76", label: "Advances to staff" }, { value: "77", label: "Petty cash" }, { value: "78", label: "Costs paid ahead" },
   { value: "80", label: "Net pay owed" }, { value: "81", label: "Income tax of staff" }, { value: "82", label: "Social security" }, { value: "83", label: "Second-tier pension" },
   { value: "84", label: "Third-tier pension" }, { value: "85", label: "Other pay deductions" }, { value: "86", label: "Loans to staff" }, { value: "87", label: "Leave owed to staff" },
-  { value: "88", label: "End of service owed" }, { value: "89", label: "Staff costs" }
+  { value: "88", label: "End of service owed" }, { value: "89", label: "Staff costs" },
+  { value: "90", label: "Shares in group companies" }, { value: "91", label: "Owed by group companies" }, { value: "92", label: "Owed to group companies" }, { value: "93", label: "Income from group companies" },
+  { value: "94", label: "Costs from group companies" }, { value: "95", label: "Supplier rebates to claim" }, { value: "96", label: "Supplier rebates claimed" }
 ] as const;
 export const accountRoles = [...named(["Bank", "Customers", "Suppliers", "Other creditors", "Claims on suppliers", "Goods received, not invoiced", "Quarantine stock", "Raw stock", "Work in progress",
   "Finished stock", "Labour pool", "Overhead pool", "Equity", "Revenue", "Cost of sales", "Quality loss", "Unabsorbed overhead", "Exchange differences"]), ...laterRoles];
@@ -134,7 +171,7 @@ export const groupLabel = (group: number) => groups[group]?.[0] ?? "Other";
 export const groupNumber = (value: string | undefined) => groupNumbers.find((item) => String(item) === value);
 /** The places an account of this type may have. The server refuses any other. */
 export const groupOptions = (type: number | null) => groups.flatMap(([label, types], value) => types.some((item) => item === type) ? [{ value: String(value), label }] : []);
-const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] as const;
+const roleNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96] as const;
 /** The server's number for a chosen use; undefined when none is chosen. */
 export const roleNumber = (value: string | undefined) => roleNumbers.find((item) => String(item) === value);
 export const entryStatusLabel = (status: number) => status === decision.approved ? "Posted" : status === decision.rejected ? "Rejected" : "Awaiting approval";
@@ -151,7 +188,7 @@ export const companySchema = z.object({ id: z.string(), legalName: z.string(), k
   address: text, taxNumber: text, invoiceCurrency: maybeCurrency, taxCurrency: maybeCurrency, countryPack: text, countryPackVersion: maybeNumber, industryPack: text, industryPackVersion: maybeNumber, stockCostMethod: z.number().nullish().transform((value) => value ?? 0), stockCostMethodFixed: z.boolean().nullish().transform((value) => value ?? false), version: z.number() });
 export type LedgerCompany = z.infer<typeof companySchema>;
 export const personSchema = z.object({ userId: z.string(), name: z.string(), isMember: z.boolean() });
-export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, isClosed: z.boolean(), version: z.number() });
+export const accountSchema = z.object({ id: z.string(), number: z.string(), name: z.string(), type: z.number(), role: maybeNumber, control: maybeNumber, group: maybeNumber, needsCostCentre: z.boolean().default(false), isClosed: z.boolean(), version: z.number() });
 export type LedgerAccount = z.infer<typeof accountSchema>;
 export const rateSchema = z.object({ id: z.string(), ownMayApprove: z.boolean().default(false), baseCurrency: currencySchema, quoteCurrency: currencySchema, rate: z.number(), date: z.string(), source: text, status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type LedgerRate = z.infer<typeof rateSchema>;
@@ -165,7 +202,7 @@ const linkSchema = z.object({ id: z.string(), number: maybeNumber, status: z.num
 export const entrySchema = entrySummarySchema.extend({ ownMayApprove: z.boolean().default(false),
   source: z.object({ type: z.number(), reference: text, ruleVersion: z.number() }).nullish().transform((value) => value ?? null),
   decidedBy: text, decidedAt: text, decisionReason: text, reverses: linkSchema, reversedBy: linkSchema,
-  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, party: text, document: text, dueDate: text })),
+  lines: z.array(z.object({ id: z.string(), accountNumber: z.string(), accountName: z.string(), debit: z.number(), credit: z.number(), currency: currencySchema, currencyAmount: z.number(), rate: maybeNumber, rateDate: text, note: text, costCentre: text, party: text, document: text, dueDate: text })),
   stock: z.array(stockMoveSchema).nullish().transform((value) => value ?? []),
 });
 export type LedgerEntry = z.infer<typeof entrySchema>;
@@ -196,7 +233,7 @@ export const accountFormSchema = z.object({ number: words("Enter the account num
   .refine((value) => !value.group || groupOptions(value.type ? Number(value.type.value) : null).some((item) => item.value === value.group?.value), { path: ["group"], message: "Choose a place that fits the type" });
 export type AccountFormValues = z.infer<typeof accountFormSchema>;
 /** A place can be changed but not taken away, so an account that has one must keep one. */
-export const accountEditSchema = (placed: boolean) => z.object({ name: words("Enter the account name", 200), group: option.nullable().refine((value) => !placed || Boolean(value), "Choose a place in the statements") });
+export const accountEditSchema = (placed: boolean) => z.object({ name: words("Enter the account name", 200), group: option.nullable().refine((value) => !placed || Boolean(value), "Choose a place in the statements"), needsCostCentre: z.boolean() });
 export type AccountEditValues = z.infer<ReturnType<typeof accountEditSchema>>;
 export const accountRoleSchema = z.object({ role: option.nullable() });
 export const rateFormSchema = z.object({ currency: chosen("Choose the other currency"), per: z.enum(["ledger", "other"]), rate: z.number({ message: "Enter the rate" }).refine((value) => value > 0, "The rate must be above zero"), date: day("Choose the day of the rate"), source: words("Say where the rate comes from", 200) });
@@ -207,8 +244,11 @@ export type ReversalFormValues = z.infer<typeof reversalFormSchema>;
 const entryLineForm = z.object({ account: chosen("Choose an account"), side: z.enum(["0", "1"]), currencyId: z.string().min(1, "Choose a currency"), amount: z.number().nullable().refine((value): boolean => value !== null && value > 0, "Enter an amount above zero"),
   note: z.string().trim().max(300, "Keep this within 300 characters"),
   // Only an account that holds open items asks for these.
-  named: z.boolean(), party: option.nullable(), document: z.string().trim().max(100, "Keep this within 100 characters"), dueDate: z.date().nullable() })
-  .refine((line) => !line.named || Boolean(line.party), { path: ["party"], message: "Choose the customer or supplier" });
+  named: z.boolean(), party: option.nullable(), document: z.string().trim().max(100, "Keep this within 100 characters"), dueDate: z.date().nullable(),
+  // The part of the company it is for. Some accounts ask for it; an account of customers or suppliers takes none.
+  centre: option.nullable(), needsCentre: z.boolean() })
+  .refine((line) => !line.named || Boolean(line.party), { path: ["party"], message: "Choose the customer or supplier" })
+  .refine((line) => !line.needsCentre || line.named || Boolean(line.centre), { path: ["centre"], message: "This account needs a cost centre" });
 export const entryFormSchema = z.object({ date: day("Choose the date"), reason: words("Say what the entry is for", 500), lines: z.array(entryLineForm).min(2, "An entry needs at least two lines") });
 export type EntryFormValues = z.infer<typeof entryFormSchema>;
 

@@ -27,6 +27,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
 | Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
 | Production rates | `/finance-ledger/production-rates` | `CanViewFinanceProductionRates` |
+| Supplier rebates | `/finance-ledger/rebates` and `/:id` | `CanViewFinanceRebates` |
 | Month close | `/finance-ledger/close` | `CanViewFinanceClose` |
 | Tax | `/finance-ledger/tax` | `CanViewFinanceTaxReports` |
 | Tax codes | `/finance-ledger/tax-codes` | `CanViewFinanceTaxCodes` |
@@ -63,6 +64,24 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
 | Labour cost | `/finance-ledger/labour-cost` | `CanViewFinanceLabourCost` |
 | Payroll setup | `/finance-ledger/payroll-setup` | `CanViewFinancePayrollMapping` |
+| Group dealings | `/finance-ledger/group-dealings` and `/:id` | `CanViewFinanceGroupDealings` |
+| New dealing | `/finance-ledger/group-dealings/new` | `CanCreateFinanceGroupDealing`, `CanViewFinanceGroupDealings` |
+| Group companies | `/finance-ledger/groups` | `CanViewFinanceGroups` only |
+| Combined statements | `/finance-ledger/group-statements` and `/:id` | `CanViewFinanceGroups` and `CanViewFinanceGroupStatements` only |
+| Group balances | `/finance-ledger/group-balances` | `CanViewFinanceGroups` and `CanViewFinanceGroupBalances` only |
+| Group entries | `/finance-ledger/group-entries` | `CanViewFinanceGroups` and `CanViewFinanceGroupEntries` only |
+| New group entry | `/finance-ledger/group-entries/new` | also `CanCreateFinanceGroupEntry` and `CanViewFinanceGroupAccounts` |
+| Group rates | `/finance-ledger/group-rates` | `CanViewFinanceGroups` and `CanViewFinanceGroupRates` only |
+| Group accounts | `/finance-ledger/group-accounts` | `CanViewFinanceGroups` and `CanViewFinanceGroupAccounts` only |
+| Loans | `/finance-ledger/loans` and `/:id` | `CanViewFinanceLoans` |
+| Trade credit | `/finance-ledger/trade-credits` and `/:id` | `CanViewFinanceTradeCredits` |
+| Guarantees | `/finance-ledger/guarantees` and `/:id` | `CanViewFinanceGuarantees` |
+| Bank facilities | `/finance-ledger/facilities` | `CanViewFinanceFacilities` |
+| Bank payments to approve | `/finance-ledger/funding-payments` | `CanViewFinanceFundingPayments` |
+| Due to banks | `/finance-ledger/funding-due` | `CanViewFinanceFundingDue` |
+| Promises to banks | `/finance-ledger/covenants` | `CanViewFinanceCovenants` |
+| Loans against the ledger | `/finance-ledger/funding-proof` | `CanViewFinanceFundingProof` |
+| Loan and trade credit settings | `/finance-ledger/funding-settings` | `CanViewFinanceFundingSettings` |
 | Waiting facts | `/finance-ledger/waiting` | `CanViewFinanceWaitingEvents` |
 | Posting rules | `/finance-ledger/rules` | `CanViewFinancePostingRules` |
 | Financial statements | `/finance-ledger/statements` | `CanViewFinanceStatements` |
@@ -75,6 +94,15 @@ Every page reads the list of companies the person may open, which is why each al
 - The entry form shows totals when every line is in the ledger currency. Lines in other currencies are converted by the server at the approved rate, and it refuses an entry that does not balance or has no recent rate.
 - The entry and reversal forms send one request number per form, so sending again after a lost answer does not make a second entry.
 - Ledger dates are calendar days. Show them with `ledgerDate`, never as a moment in time.
+
+## Group companies
+
+- `?group=` names the group, as `?company=` names a company. Pages of a group read the groups of the person and need no company. Belonging to a group opens no company.
+- The server leaves out what the reader may not open. A column, a member or a problem without `companyId` belongs to such companies; never guess its name. The accounts behind a figure (`details`) are only those of companies the reader may open, and lead to the lines of the account in that company, behind its own key and access.
+- **Group dealings** is a page of a company. The steps offered follow the side, the person and the state (`dealingSteps`); every request sends the version seen, so nobody decides about something that changed meanwhile. The one that owes chooses the cost account of a cost paid for it, and the other company never sees which.
+- The form for a payment or a set-off lists the open dealings with the other company in the chosen currency and direction. Goods are prepared by the seller from its own batches.
+- **Combined statements** show a column for each company, the adjustments, and the group. The group column stays in view when many companies make the table wider than the page. **Adjustments** lists every line. A version is saved only when nothing stands in the way, and another person publishes it.
+- The Excel copy has both statements and all adjustments, so each figure can be added up again.
 
 ## Month close
 
@@ -121,6 +149,20 @@ Claims, advances, petty cash, service bills, prepaid costs and project decisions
 - A project that already ran says what was **spent before these books**. It counts against the budget and is not booked again.
 - Paying a claim is not here. It belongs to payments.
 - Numbers of uses, facts and checks that come after the first ones are listed by the server's number (`laterRoles`, `laterTypes`, `laterSteps`), because each part of the ledger brings its own.
+
+## Loans, trade credit and guarantees
+
+Three registers share one set of components. `registers` in `lib/funding.ts` holds what sets them apart: words, keys and kinds. `hooks/use-funding.ts` sends each step to the address of its register.
+
+- **A record** is prepared by one person and approved by another. The next steps offered (`nextSteps`) follow its status; the server decides in the end. New terms follow the same way, and those of a credit or guarantee count only from the day the bank confirms them.
+- **Record** holds what a bank's advice tells: money drawn, a repayment, a fee, a deposit, papers, a called guarantee. Money drawn, a returned deposit and interest are posted at once. Everything that leaves the company waits on the bank payments page, where another person posts it (`CanApproveFinanceFundingPayment`). Until then it is not in the figures, and the record says so.
+- **Interest** is worked out by the server and shown beside the bank's figure. When the two, or the exchange rate, differ by more than the company allows, the server refuses and the form asks the person to confirm it. A day already posted is never posted again; the month end of all loans can run twice.
+- **Papers** are accepted by another person than the one who entered them. Papers that differ from the credit need `CanAcceptFinanceTradeDocumentDifferences` and a reason. They are paid from the deposit, a trade loan or the bank account.
+- **A changed purchase order** behind a credit is shown in red with what changed. The old terms count until new ones are agreed.
+- **Facilities** show the limit, what is used, what is set aside for approved records, and what is left. A new limit needs another person.
+- **Promises to banks** compare a figure of the posted entries with the limit of an agreement. A test is confirmed with a note, and stays on record.
+- **Loans against the ledger** puts the records beside the balance of each account on any day, and says in red when they differ.
+- Days ahead, and how far the bank's interest and rate may differ, are settings of the company with a second person and a history.
 
 ## Open items
 
@@ -190,6 +232,18 @@ Payrolls stand in the books as totals. No answer of the server holds a name, a s
 - **Leave and end of service**: the whole amount owed on a day, entered by one person (`CanCreateFinanceStaffProvision`) and approved or rejected by another (`CanApproveFinanceStaffProvision`, `CanRejectFinanceStaffProvision`).
 - **Labour cost** shows whole months only (`?from=2026-01&to=2026-03`). It is information and changes nothing.
 
+## Cost centres and budgets
+
+Pages: `/finance-ledger/cost-centres`, `budgets`, `budgets/:id`, `budget-comparison` and `budget-rules`. The hooks are in `api/budget-api.ts`, the schemas and pure functions in `lib/budgets.ts`.
+
+- **Cost centres** are optional. A new entry, a cost of an expense form and a bank charge ask for one only when the company has open ones (`useCostCentres`, or the choices of the expense form). An account can ask for one (**Edit account**); the entry form then refuses a line without it.
+- **Budgets** lists every version of a year (`?year=`): the first budget, revisions, moves and forecasts. **New** starts a draft (`CanCreateFinanceBudget`, `CanCreateFinanceForecast`) or asks to move budget (`CanCreateFinanceBudgetTransfer`).
+- **One version** shows its lines; a revision shows each line beside the version it follows, and the lines it no longer has. Only a draft changes. Budgets, forecasts and moves have addresses and keys of their own; `budgetStepKeys` says which.
+- **Load sheet** reads the file on this side (`lib/budget-file.ts`) and sends every row as words. The server names each bad row and loads nothing until all are right. **Download sheet** gives the same layout, so a budget can be taken out, changed and loaded.
+- **Budget and actual** keeps its year, months, cost centre and view in the address. A person with only `CanViewFinanceOwnBudget` gets the cost centres they manage, from an address of its own. An account opens its months, and a posted month opens its entries
+  (`CanViewFinanceEntries`); the link leaves out the entry that moves the profit of a year, so the lines add up to the figure.
+- **Budget rules** says what happens over budget, from a day, and lists the money held for requests and orders with what could not be checked. No purchase screen asks the check yet, and allowing a stop (`CanApproveFinanceOverBudget`) therefore has no button.
+
 ## Trace, recall value and batch profit
 
 Three pages that only read. Every figure comes from the server; the pages add nothing up except the number of invoices.
@@ -200,6 +254,18 @@ Three pages that only read. Every figure comes from the server; the pages add no
 - **Recall value** (`/recall-value/:id`, `asOf`) shows what a batch, and every batch it was used in, is worth in stock and in production, what was sold, and what customers still owe on those invoices. It starts no recall.
 - **Batch profit** (`from`, `to`, `view=batch` or `product`) is sales less the actual cost of the goods sold. Goods rejected or lost stand beside it. Below the totals are the ledger accounts; if they ever differ, the page says so in red.
 - Links between the pages follow the keys: an entry needs `CanViewFinanceEntries`, a trace `CanViewFinanceTrace`, a recall value `CanViewFinanceRecallValue`. Without the key the number stays as text.
+
+## Supplier rebates
+
+What suppliers promised to give back when enough is bought. A rebate lowers the cost of the goods it was earned on; it is not income. The list shows the agreements on a day (`asOf`, `view=waiting`, `approved`, `rejected`) and what is **late** (`view=late`): earned but not claimed in time, or claimed but not credited in time.
+
+- **Proof.** Above the list stand the two ledger accounts, rebates to claim and claims open. If the agreements ever differ from them, the page says so in red.
+- **New agreement** (`CanCreateFinanceRebateAgreement`) names the supplier, days, items, what the steps count (quantity or value), what a step gives (a percentage or an amount for each unit) and whether a step counts for all purchases or only for the part above it. With a growth target each step is a percentage above earlier purchases, which the form can look up. Only suppliers and items with goods received in the ledger are offered. Its terms never change: another person approves it (`CanApproveFinanceRebateAgreement`) or rejects it (`CanRejectFinanceRebateAgreement`), and it can be ended early (`CanEndFinanceRebateAgreement`).
+- An agreement opens its progress on a day: what counts, what it earned, the next step with a forecast, and behind it the claims, the recorded rebate and the purchases (`part=claims`, `recorded`, `purchases`). The server works out every figure. Goods waiting for quality and rejected goods are shown, but do not count.
+- **Record rebate** (`CanCreateFinanceRebateAccrual`) shows first what would change. Counting on a step that is not reached needs the expected total and a reason. Another person approves (`CanApproveFinanceRebateAccrual`) or rejects it (`CanRejectFinanceRebateAccrual`); then the recorded rebate shows which goods took it.
+- **Claim** (`CanCreateFinanceRebateClaim`) takes what is earned, recorded and not claimed. A claim takes credit notes (`CanCreateFinanceRebateCredit`) and differences (`CanCreateFinanceRebateDifference`), which another person approves (`CanApproveFinanceRebateDifference`) or rejects (`CanRejectFinanceRebateDifference`).
+- One change waits at a time. Until it is decided, recording, claiming, ending and settling a difference are off; credit notes can still be recorded.
+- Each form that makes a record sends one request number, so sending again after a lost answer does not make a second one.
 
 ## Financial statements
 

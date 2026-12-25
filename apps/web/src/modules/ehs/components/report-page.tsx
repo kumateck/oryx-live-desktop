@@ -36,7 +36,7 @@ export function ReportPage({ kind: opened }: { kind: ReportKind }) {
   const colleagues = useColleagues(!forSomebodyElse);
   const [message, setMessage] = useState(""), [busy, setBusy] = useState(false), [sent, setSent] = useState(false);
   const mustBeIncident = kind === observation && somebodyHurt === "yes";
-  const crumbs = [{ label: "My EHS work", to: myWorkPath }, { label: `Report ${info.an}` }];
+  const crumbs = [{ label: `Report ${info.an}` }];
 
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check();

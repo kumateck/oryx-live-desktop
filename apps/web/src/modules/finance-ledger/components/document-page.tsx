@@ -28,7 +28,7 @@ function ReceiptLink({ company, receipt }: { company: LedgerCompany; receipt: Re
 
 /** The trip of an allowance, or the months a cost is spread over. */
 const lineNote = (line: ExpenseLine) => [line.allowance ? `${line.allowance}, ${line.days ?? 0} ${line.days === 1 ? "day" : "days"} to ${ledgerDate(line.toDate ?? line.date)}${line.allowanceIsTaxed ? ", taxed through payroll" : ""}` : null,
-  line.spreadMonths && line.spreadFrom ? `Spread over ${line.spreadMonths} months from ${ledgerDate(line.spreadFrom)}` : null, [line.merchant, line.receiptNumber].filter(Boolean).join(" · ") || null, line.project].filter((item) => item !== null);
+  line.spreadMonths && line.spreadFrom ? `Spread over ${line.spreadMonths} months from ${ledgerDate(line.spreadFrom)}` : null, [line.merchant, line.receiptNumber].filter(Boolean).join(" · ") || null, line.project, line.costCentre ? `Cost centre ${line.costCentre}` : null].filter((item) => item !== null);
 
 function CostLines({ company, document }: { company: LedgerCompany; document: ExpenseDetail }) {
   return <div className="rounded-lg border bg-card"><Table aria-label="Costs" className="table-fixed">
