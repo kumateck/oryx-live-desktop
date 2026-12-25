@@ -83,3 +83,11 @@ export const payrollDebtsAccess = page(k.viewPayrollDebts);
 export const payrollSetupAccess = page(k.viewPayrollSetup);
 export const provisionsAccess = page(k.viewProvisions);
 export const labourCostAccess = page(k.viewLabourCost);
+export const creditAccess = page(k.viewCredit);
+export const creditRuleAccess = page(k.viewCreditRule);
+export const collectionsAccess = page(k.viewCollections);
+/** The page searches the customer among the names of the books. */
+export const customerStatementAccess = page(k.viewParties, k.viewCustomerStatement);
+export const disputesAccess = page(k.viewDisputes);
+export const creditLossesAccess = page(k.viewLosses);
+export const writeOffsAccess = page(k.viewWriteOffs);

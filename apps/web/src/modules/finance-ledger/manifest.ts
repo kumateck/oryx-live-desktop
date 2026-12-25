@@ -1,5 +1,5 @@
 import type { ModuleManifest } from "../contract";
-import { accountsAccess, advancesAccess, assetClassesAccess, assetReportsAccess, assetsAccess, bankAccountsAccess, bankDetailsAccess, batchProfitAccess, billsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, countsAccess, depreciationAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, incomeTaxAccess, labourCostAccess, leaseInterestAccess, leaseReportAccess, leaseRulesAccess, leasesAccess, movementsAccess, newAssetAccess, newBillAccess, newClaimAccess, newEntryAccess, newIncomeTaxAccess, newLeaseAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentsAccess, paymentSettingsAccess, payrollAccess, payrollDebtsAccess, payrollSetupAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, provisionsAccess, ratesAccess, recallAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, takeOnAssetAccess, taxAccess, taxBookAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, traceAccess, transfersAccess } from "./lib/access";
+import { collectionsAccess, creditAccess, creditLossesAccess, creditRuleAccess, customerStatementAccess, disputesAccess, writeOffsAccess, accountsAccess, advancesAccess, assetClassesAccess, assetReportsAccess, assetsAccess, bankAccountsAccess, bankDetailsAccess, batchProfitAccess, billsAccess, cashAccess, claimsAccess, closeAccess, companiesAccess, countsAccess, depreciationAccess, editClaimAccess, entriesAccess, expenseBalancesAccess, expenseSetupAccess, factsAccess, incomeTaxAccess, labourCostAccess, leaseInterestAccess, leaseReportAccess, leaseRulesAccess, leasesAccess, movementsAccess, newAssetAccess, newBillAccess, newClaimAccess, newEntryAccess, newIncomeTaxAccess, newLeaseAccess, newPaymentsAccess, newVoucherAccess, openItemsAccess, ownExpensesAccess, partiesAccess, paymentFilesAccess, paymentRunAccess, paymentsAccess, paymentSettingsAccess, payrollAccess, payrollDebtsAccess, payrollSetupAccess, pettyCashAccess, prepaidAccess, productionRatesAccess, projectsAccess, provisionsAccess, ratesAccess, recallAccess, receiptsAccess, reconciliationAccess, rulesAccess, settingsAccess, statementsAccess, stockValueAccess, takeOnAssetAccess, taxAccess, taxBookAccess, taxCodesAccess, taxDetailsAccess, taxReturnsAccess, traceAccess, transfersAccess } from "./lib/access";
 // The books of each company: accounts, exchange rates, entries, open items, stock value and the financial statements. A preview until official books exist.
 export const manifest = {
   id: "finance-ledger", label: "Finance ledger", root: "/finance-ledger", order: 12,
@@ -89,6 +89,14 @@ export const manifest = {
     { pattern: "/finance-ledger/payroll-debts", access: payrollDebtsAccess },
     { pattern: "/finance-ledger/payroll-setup", access: payrollSetupAccess },
     { pattern: "/finance-ledger/staff-provisions", access: provisionsAccess },
+    { pattern: "/finance-ledger/credit-limits", access: creditAccess },
+    { pattern: "/finance-ledger/credit-rule", access: creditRuleAccess },
+    { pattern: "/finance-ledger/collections", access: collectionsAccess },
+    { pattern: "/finance-ledger/collections/:id", access: collectionsAccess },
+    { pattern: "/finance-ledger/customer-statements", access: customerStatementAccess },
+    { pattern: "/finance-ledger/disputes", access: disputesAccess },
+    { pattern: "/finance-ledger/credit-losses", access: creditLossesAccess },
+    { pattern: "/finance-ledger/write-offs", access: writeOffsAccess },
     { pattern: "/finance-ledger/labour-cost", access: labourCostAccess },
   ],
 } satisfies ModuleManifest<"finance-ledger", "/finance-ledger">;
