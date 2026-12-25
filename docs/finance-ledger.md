@@ -23,6 +23,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Payment files | `/finance-ledger/payment-files` | `CanViewFinancePaymentFileSetups`, `CanViewFinanceBankAccounts` |
 | Payment settings | `/finance-ledger/payment-settings` | `CanViewFinancePaymentSettings` |
 | Stock value | `/finance-ledger/stock-value` and `/:id` | `CanViewFinanceStockValue` |
+| Daily work | `/finance-ledger/daily-work` | `CanViewFinanceDailyWork`; `CanViewFinanceBatchHours` for the hours of batches |
 | Trace goods | `/finance-ledger/trace` and `/:id` | `CanViewFinanceTrace` |
 | Recall value | `/finance-ledger/recall-value` and `/:id` | `CanViewFinanceRecallValue` |
 | Batch profit | `/finance-ledger/batch-profit` | `CanViewFinanceBatchProfit` |
@@ -59,6 +60,13 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Lease interest | `/finance-ledger/lease-interest` | `CanViewFinanceLeaseInterest` |
 | Lease report | `/finance-ledger/lease-report` | `CanViewFinanceLeaseReport` |
 | Lease rules | `/finance-ledger/lease-rules` | `CanViewFinanceLeaseRules` |
+| Credit limits | `/finance-ledger/credit-limits` | `CanViewFinanceCredit` |
+| Credit rule | `/finance-ledger/credit-rule` | `CanViewFinanceCreditRule` |
+| Collections | `/finance-ledger/collections` and `/:id` | `CanViewFinanceCollections` |
+| Customer statements | `/finance-ledger/customer-statements` | `CanViewFinanceCustomerStatement` and `CanViewFinanceParties` |
+| Disputes | `/finance-ledger/disputes` | `CanViewFinanceDisputes` |
+| Expected losses | `/finance-ledger/credit-losses` | `CanViewFinanceExpectedLosses` |
+| Write-offs | `/finance-ledger/write-offs` | `CanViewFinanceWriteOffs` |
 | Payroll entries | `/finance-ledger/payroll` and `/:id` | `CanViewFinancePayroll` |
 | Payroll debts | `/finance-ledger/payroll-debts` | `CanViewFinancePayrollDebts` |
 | Leave and end of service | `/finance-ledger/staff-provisions` | `CanViewFinanceStaffProvisions` |
@@ -244,6 +252,20 @@ Pages: `/finance-ledger/cost-centres`, `budgets`, `budgets/:id`, `budget-compari
   (`CanViewFinanceEntries`); the link leaves out the entry that moves the profit of a year, so the lines add up to the figure.
 - **Budget rules** says what happens over budget, from a day, and lists the money held for requests and orders with what could not be checked. No purchase screen asks the check yet, and allowing a stop (`CanApproveFinanceOverBudget`) therefore has no button.
 
+## Credit, collections and customer losses
+
+The server works out every total, late day, hold and loss. The pages add nothing up. ORYX sends nothing to a customer: it prepares texts and statements, and a person prints, copies and sends them.
+
+- **Credit limits** (`?view=customers`, `limits`, `releases`, `deliveries`) shows what each customer owes in all against its limit, what that is made of and why it is on hold. A limit and a release are asked for by one person and decided by another; the asker is offered Approve on a release only when the server says the company allows it (`ownMayApprove`). A customer that finance has not met yet has no `partyId`, so it can only get a limit.
+- **Credit rule** says in plain words what counts, when a customer is on hold and what happens when goods leave (`ruleRows` in `lib/credit.ts`). The usual rule does nothing when goods leave.
+- **When a waybill is dispatched** the confirm dialog shows what finance says (`DeliveryCreditNotice`, exported in `public.ts`) to people with `CanViewFinanceDeliveryCredit`. It names no amount. Without the key, or when finance does not answer, it shows nothing and the dispatch goes on; only the server stops a delivery. There is no screen here for the older dispatch of a whole packing list, so there the server's answer is all a person sees.
+- **Collections** (`?view=customers`, `reminders`, `levels`) lists who to follow up. The page of one customer holds the notes, promises and reminders. Preparing a reminder shows the text first and says that nothing was sent; **Record as sent** is a step of its own.
+- **Customer statements** keeps the company, customer and days in the address. Print and Excel both ask the server's export address first (`CanExportFinanceCustomerStatement`), which keeps a record of who took it out.
+- **Disputes** are opened from an invoice under Open items, as write-offs are. The version a person saw goes with a change, so a change by someone else is refused.
+- **Expected losses** works a month end out before it is sent. When a day or an assessment changed after that, the first press works it out again and shows it; only the second sends what is on the screen.
+- **Write-offs** also holds what customers paid after all. An approved one waits for ORYX to post it, and the page looks again every three seconds until then.
+- The uses of an account (100 to 102), kinds of fact (140 to 142) and checks (44, 45) are looked up by number.
+
 ## Trace, recall value and batch profit
 
 Three pages that only read. Every figure comes from the server; the pages add nothing up except the number of invoices.
@@ -266,6 +288,17 @@ What suppliers promised to give back when enough is bought. A rebate lowers the 
 - **Claim** (`CanCreateFinanceRebateClaim`) takes what is earned, recorded and not claimed. A claim takes credit notes (`CanCreateFinanceRebateCredit`) and differences (`CanCreateFinanceRebateDifference`), which another person approves (`CanApproveFinanceRebateDifference`) or rejects (`CanRejectFinanceRebateDifference`).
 - One change waits at a time. Until it is decided, recording, claiming, ending and settling a difference are off; credit notes can still be recorded.
 - Each form that makes a record sends one request number, so sending again after a lost answer does not make a second one.
+
+## Daily work
+
+One page with five views (`?view=records`, `payments`, `check`, `hours`; without it, what is connected). The daily screens themselves do not change and know nothing of it.
+
+- **What is connected** lists the areas of daily work. Connecting (`CanSwitchFinanceDailyWork`) takes a first day, today or later; disconnecting needs a reason. An area another company uses offers nothing.
+- **Records** opens on those that need a person. Each says what became of it, with its entries. A person can have it read again, close it without an entry, or write off goods that did not arrive (`CanSettleFinanceDailyFact`).
+- **Payments to confirm** (`CanConfirmFinancePaymentPaid`, the key of payment runs) asks for the day the money moved, the bank account when the company has one, and the amount on the account when that keeps another currency. The person who recorded a payment is not offered it.
+- **Nightly check** shows what the last comparison found. A missing record can be brought in (`CanRecordMissingFinanceFact`), and the comparison started by hand (`CanRunFinanceDailyCheck`).
+- **Hours of batches** are entered against a work centre with an approved rate (`CanCreateFinanceBatchHours`) and decided by another person (`CanApproveFinanceBatchHours`, `CanRejectFinanceBatchHours`).
+- The numbers in `lib/daily.ts` follow the server's order. The month close links its task "Daily records are in the books" to this page.
 
 ## Financial statements
 

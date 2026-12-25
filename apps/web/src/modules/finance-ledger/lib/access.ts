@@ -21,6 +21,7 @@ export const budgetsAccess = page(k.viewBudgets);
 /** Finance sees every figure and a manager their own cost centres; either key opens the page and the server answers for that key. */
 export const comparisonAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewBudgets, k.viewOwnBudget] };
 export const traceAccess = page(k.viewTrace);
+export const dailyWorkAccess: AccessRule = { kind: "all", permissions: [k.viewCompanies], anyPermissions: [k.viewDaily, k.viewBatchHours] };
 export const recallAccess = page(k.viewRecall);
 export const batchProfitAccess = page(k.viewBatchProfit);
 export const productionRatesAccess = page(k.viewProductionRates);
@@ -110,3 +111,11 @@ export const fundingDueAccess = page(k.viewFundingDue);
 export const fundingProofAccess = page(k.viewFundingProof);
 export const covenantsAccess = page(k.viewCovenants);
 export const fundingSettingsAccess = page(k.viewFundingSettings);
+export const creditAccess = page(k.viewCredit);
+export const creditRuleAccess = page(k.viewCreditRule);
+export const collectionsAccess = page(k.viewCollections);
+/** The page searches the customer among the names of the books. */
+export const customerStatementAccess = page(k.viewParties, k.viewCustomerStatement);
+export const disputesAccess = page(k.viewDisputes);
+export const creditLossesAccess = page(k.viewLosses);
+export const writeOffsAccess = page(k.viewWriteOffs);
