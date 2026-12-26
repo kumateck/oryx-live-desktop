@@ -420,7 +420,13 @@ humanResource.items.push({ id: "human-resource.recruitment", label: "Recruitment
     { id: "human-resource.employment.leavers", label: "Leavers", path: "/hr/leavers", permissions: ["CanViewLeavers"] },
     { id: "human-resource.employment.rules", label: "Employment Rules", path: "/settings/employment-rules", permissions: ["CanViewEmploymentRules"] },
     { id: "human-resource.employment.leaver-checklist", label: "Leaver Checklist", path: "/settings/leaver-checklist", permissions: ["CanViewLeaverChecklist"] }] },
-  { id: "human-resource.staff-cases", label: "Discipline and Grievances", path: "/hr/staff-cases", permissions: ["CanViewStaffCases"] });
+  { id: "human-resource.staff-cases", label: "Discipline and Grievances", path: "/hr/staff-cases", permissions: ["CanViewStaffCases"] },
+  { id: "human-resource.staff-loans", label: "Loans and Advances", permissions: ["CanViewStaffLoans", "CanViewStaffLoanRules"], children: [
+    { id: "human-resource.staff-loans.loans", label: "Staff Loans", path: "/hr/staff-loans", permissions: ["CanViewStaffLoans"] },
+    { id: "human-resource.staff-loans.rules", label: "Staff Loan Rules", path: "/settings/staff-loan-rules", permissions: ["CanViewStaffLoanRules"] }] },
+  { id: "human-resource.medical", label: "Medical Checks", permissions: ["CanViewMedicalChecks", "CanViewMedicalCheckTypes"], children: [
+    { id: "human-resource.medical.checks", label: "Medical Checks", path: "/hr/medical-checks", permissions: ["CanViewMedicalChecks"] },
+    { id: "human-resource.medical.types", label: "Medical Check Types", path: "/settings/medical-check-types", permissions: ["CanViewMedicalCheckTypes"] }] });
 productionPlanning.items.push({ id: "production-planning.shift-handovers", label: "Shift Handovers", path: "/production/shift-handovers", permissions: ["CanViewShiftHandovers"] },
   { id: "production-planning.step-exceptions", label: "Step Exceptions", path: "/production/step-exceptions", permissions: ["CanViewStepExceptions"] },
   { id: "production-planning.step-signing", label: "Batch Step Signing", path: "/settings/step-signing", permissions: ["CanViewStepSigningRules"] });
@@ -441,9 +447,18 @@ attendanceMenu.children.push(
   { id: "human-resource.attendance-and-schedule.attendance-corrections", label: "Attendance Corrections", path: "/hr/attendance-corrections", permissions: ["CanViewAttendanceCorrections"] },
   { id: "human-resource.attendance-and-schedule.attendance-settings", label: "Attendance Settings", path: "/settings/attendance-settings", permissions: ["CanViewAttendanceSettings"] });
 
-// Everyone sees their own shifts and leave, so these pages are not under a department's group.
+// What employees ask to change on their record sits with the records it changes.
+const staffMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.employee-management");
+if (!staffMenu?.children || !staffMenu.permissions) throw new Error("Employee Management navigation entry is missing.");
+staffMenu.permissions.push("CanViewEmployeeDetailChanges");
+staffMenu.children.push({ id: "human-resource.employee-management.employee-detail-changes", label: "Requests to Change Details", path: "/hr/employee-detail-changes", permissions: ["CanViewEmployeeDetailChanges"] });
+
+// Everyone sees their own shifts, leave, payslips, details and loans, so these pages are not under a department's group.
 main.items.push({ id: "main.my-shifts", label: "My Shifts", path: "/my-shifts", permissions: ["CanViewOwnShifts"] },
-  { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] });
+  { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] },
+  { id: "main.my-payslips", label: "My Payslips", path: "/my-payslips", permissions: ["CanViewOwnPayslip"] },
+  { id: "main.my-details", label: "My Details", path: "/my-details", permissions: ["CanViewOwnDetails"] },
+  { id: "main.my-loans", label: "My Loans", path: "/my-loans", permissions: ["CanViewOwnLoans"] });
 
 // IT hands over the approvals of anyone on an approval document, such as a person who left.
 const itSupport = catalog.find((group) => group.id === "it-support");
