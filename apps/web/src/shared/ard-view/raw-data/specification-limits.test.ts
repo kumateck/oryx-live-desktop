@@ -58,6 +58,17 @@ describe("limits of other tests", () => {
   ])("%s with %s", (specification, result, expected) => { expect(inferCompliance(specification, result)).toEqual(expected); });
 });
 
+describe("signed ranges and approximate values", () => {
+  it.each([
+    ["-0.2o to +0.2o", "0.1", complies], ["-0.2<sup>o</sup> to +0.2<sup>o</sup>", "+0.2", complies], ["–0.2° to +0.2°", "-0.1", complies], ["-0.2o to +0.2o", "-0.3", fails], ["-0.2o to +0.2o", "0.3", fails],
+    ["+5.0° to +7.0°", "+6.1°", complies], ["+5.0° to +7.0°", "-6.1°", fails], ["-0.2o to +0.2o", "0.1 to 0.5", undecided], ["-0.2o to +0.2o", "-0.1 to 0.1", complies],
+    ["About 34oC", "34", complies], ["About 34<sup>o</sup>C", "34.0 °C", complies], ["Approximately 34 ºC", "34oC", complies],
+    // The specification gives no tolerance, so any other value is for a person.
+    ["About 34oC", "35", undecided], ["About 34oC", "33", undecided], ["About 34oC", "34 to 36", undecided], ["About 34oC, with decomposition", "34", undecided],
+    ["NMT 35", "34 to 36", undecided], ["1.00 to 1.30 g/ml", "1.04-1.06 g/ml", complies],
+  ])("%s with %s", (specification, result, expected) => { expect(inferCompliance(specification, result)).toEqual(expected); });
+});
+
 describe("certificates", () => {
   const field = (id: string, type: number) => ({ id, question: { type } });
   const section = (id: string, description: string, type: number = QuestionType.ShortAnswer) => ({ id, description, fields: [field(`f-${id}`, type)] }) as FormSectionDto;
@@ -70,6 +81,19 @@ describe("certificates", () => {
     expect(check(stored(300))).toMatchObject({ complies: false, requiresReview: false });
     expect(check(stored(0, true))).toMatchObject({ complies: false, requiresReview: false });
     expect(check("{}")).toMatchObject({ complies: false, requiresReview: true });
+  });
+
+  it("sets aside a number that repeats a condition of a descriptive specification once another answer decides the test", () => {
+    const solubility = "Practically insoluble in water, very soluble in ethanol (96%) and in light petroleum, very slightly soluble in glycerol";
+    const check = (specification: string, ...values: string[]) => buildCoaCompliancePayload(
+      [{ id: "s", description: specification, fields: values.map((_value, index) => field(`f-${index}`, QuestionType.ShortAnswer)) } as FormSectionDto],
+      values.map((value, index) => answer(String(index), value)))[0];
+    expect(check(solubility, "complies", "96")).toMatchObject({ complies: true, requiresReview: false });
+    expect(check(solubility, "does not comply", "96")).toMatchObject({ complies: false, requiresReview: false });
+    expect(check(solubility, "96")).toMatchObject({ requiresReview: true });
+    expect(check(solubility, "complies", "50")).toMatchObject({ requiresReview: true });
+    expect(check(solubility, "complies", "insoluble in ethanol")).toMatchObject({ requiresReview: true });
+    expect(check("NMT 96%", "complies", "97")).toMatchObject({ complies: false, requiresReview: false });
   });
 
   it("leaves a test it cannot decide for a person and counts it", () => {

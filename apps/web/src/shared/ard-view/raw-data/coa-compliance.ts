@@ -71,6 +71,16 @@ export const inferCompliance = (specification: string, result: string) => {
   return { complies: false, isCertain: false };
 };
 
+/**
+ * A bare number that only repeats one from a descriptive specification, such as the 96 of "soluble in ethanol (96%)".
+ * It names a condition of the test, so it neither meets nor breaks the specification.
+ */
+const repeatsCondition = (specification: string, result: string) => {
+  const spec = normalizeText(specification);
+  const value = /^(\d+(?:\.\d+)?)\s*%?$/.exec(normalizeText(result))?.[1];
+  return value !== undefined && !readLimits(spec) && (spec.match(/\d+(?:\.\d+)?/g) ?? []).some((item) => Number(item) === Number(value));
+};
+
 // Answers that describe how a test was done, not its result. The certificate does not show them as results,
 // so a number in one, such as an instrument reading or a reference, must not be compared with the specification.
 const supportingTypes: readonly number[] = [QuestionType.Datepicker, QuestionType.FileUpload, QuestionType.Signature, QuestionType.Reference,
@@ -81,6 +91,8 @@ const isSupporting = (field: FormFieldDto, response: FormResponseDto) => {
   const type = field.question?.type ?? response.formField?.question?.type;
   return type !== null && type !== undefined && supportingTypes.includes(sanitizeNumber(type));
 };
+
+interface CheckedResult { complies: boolean; isCertain: boolean; isCondition?: boolean }
 
 const getFieldResult = (response: FormResponseDto, section: FormSectionDto) => {
   const questionType = sanitizeNumber(response.formField?.question?.type);
@@ -122,7 +134,7 @@ export const buildCoaCompliancePayload = (
   return (sections ?? []).flatMap((section) => {
     const formSectionId = sanitizeString(section.id);
     if (!formSectionId) return [];
-    const fieldResults = (section.fields ?? []).flatMap((field) => {
+    const checkedResults: CheckedResult[] = (section.fields ?? []).flatMap((field) => {
       const response = field.id ? responseMap.get(field.id) : undefined;
       if (!response || isSupporting(field, response)) return [];
       if (hasCoaReporting(response)) {
@@ -133,9 +145,14 @@ export const buildCoaCompliancePayload = (
       }
       const result = getFieldResult(response, section);
       // A formula with no result cannot be assessed, so it asks for review.
-      return (Array.isArray(result) ? result.length ? result : [""] : [result]).map((value) =>
-        inferCompliance(sanitizeString(section.description), sanitizeString(value)));
+      return (Array.isArray(result) ? result.length ? result : [""] : [result]).map((value) => ({
+        ...inferCompliance(sanitizeString(section.description), sanitizeString(value)),
+        isCondition: repeatsCondition(sanitizeString(section.description), sanitizeString(value)),
+      }));
     });
+    // A repeated condition is set aside only when another answer decides the test; alone it still asks for review.
+    const decided = checkedResults.some((item) => item.isCertain);
+    const fieldResults = checkedResults.filter((item) => item.isCertain || !item.isCondition || !decided);
 
     const answers = (section.fields ?? []).flatMap(field => { const answer = field.id ? responseMap.get(field.id) : null; return answer ? [answer] : []; });
     const reportingFailure = answers.some(answer => Boolean(answer.coaReportingError) || answer.coaReportedResults?.some(result => result.converted && result.complies === false));
