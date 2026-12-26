@@ -50,6 +50,24 @@ figure; the formulas and limits are in the backend's `docs/expiry-risk-report.md
 - Only money is added up, because quantities are in many units. The total on the screen adds the server's groups.
 - A person sees their own department unless they also hold `CanViewExpiryAcrossDepartments`.
 
+## Production batch reports
+
+Four reports under Production and batch records. Each has its own key, granted to nobody by default. The server works out every figure; the
+formulas are in the backend's document of the same name and are written on the report itself.
+
+| Address | Permission | Backend document |
+| --- | --- | --- |
+| `/reports/batch-yield` | `CanViewBatchYieldReport` | `batch-yield-report.md` |
+| `/reports/planned-output` | `CanViewPlannedOutputReport` | `planned-output-report.md` |
+| `/reports/packaging-use` | `CanViewPackagingUseReport` | `packaging-use-report.md` |
+| `/reports/batch-time` | `CanViewBatchTimeReport` | `batch-time-report.md` |
+
+- One request returns the figures and the choices for the filters. Screen, print, Excel and CSV use that same snapshot.
+- Each column is defined once, in `lib/batch-yield.ts` and the like (`figureSheet`). In the spreadsheet every figure has its own column; the
+  screen and paper stack related figures and leave out those marked `sheetOnly`.
+- A figure that is not known reads "N/A", with the reason under Remarks. It is never zero.
+- Production users see their own department and get no choice of another.
+
 ## Approved manufacturer list
 
 `/reports/approved-manufacturer-list` is built from the supplier–manufacturer–material mappings

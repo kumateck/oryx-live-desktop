@@ -59,5 +59,9 @@ export const reportCatalog = [
   { key: K.EhsKpis, title: "EHS KPIs", group: "kpis", fields: [], description: "Injury rates, lost days, prevention and compliance, for one site or all of them." },
   { key: K.ProductProfitability, title: "Product profitability", group: "kpis", fields: [], description: "Sales less the actual cost of what was sold, for each product: why the profit changed, what the cost is made of and who bought it." },
   { key: K.ExpiryRisk, title: "Expiry risk", group: "warehouse", fields: [], description: "Stock that expired or expires in the next 3, 6 or 12 months, what it cost, and how much will probably be left at the present rate of use." },
+  { key: K.BatchYield, title: "Batch yield and losses", group: "quality", fields: [], description: "What each packed batch gave against its expected yield, and whether units were lost before or during packing." },
+  { key: K.PlannedOutput, title: "Planned and actual output", group: "quality", fields: [], description: "Batches planned to end in a period: which were packed, how late, and where the missing quantity went." },
+  { key: K.PackagingUse, title: "Packaging used and issued", group: "quality", fields: [], description: "Packaging material received for packed batches: used, rejected, returned or not accounted for, beside the store's own records." },
+  { key: K.BatchTime, title: "Batch time and waiting", group: "quality", fields: [], description: "How long finished batches took, step by step, where they waited, and which batches stand still now." },
 ] as const satisfies readonly ReportDefinition[];
 export function reportDefinition(key: K): ReportDefinition { const definition = reportCatalog.find((item) => item.key === key); if (!definition) throw new Error("Report not found"); return definition; }
