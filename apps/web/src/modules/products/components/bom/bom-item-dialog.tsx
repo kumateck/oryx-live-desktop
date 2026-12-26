@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,8 @@ export function BomItemDialog({ editing, lines, compositionSize, batchSize, onSu
     previousMaterial.current = material?.value;
   }, [form, material?.value]);
   const quantitySource = useRef(editing ? { materialId: editing.material.value, unit: editing.unit, quantity: editing.baseQuantity } : null);
-  useEffect(() => {
+  // Before the quantity field is shown: later, the saved number would first appear under the new unit and a new entry could be lost.
+  useLayoutEffect(() => {
     const source = quantitySource.current;
     if (!source || !linked.unit) return;
     quantitySource.current = null;

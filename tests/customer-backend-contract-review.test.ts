@@ -2732,9 +2732,26 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** The production batch reports add four paths and twenty-four schemas, and change nothing else. */
+function beforeProductionReports() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/report\/production\/(batch-yield|planned-output|packaging-use|batch-time)$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.startsWith("DOMAIN.Entities.Reports.Production."));
+  assert.equal(added.length, 24); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the production batch reports add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeProductionReports()), "021c41bcd23442402dcbab87b4785c20fbb053b1215a9a551cd04cfdb2d6427c");
+});
+
 /** EHS printing adds four paths and five schemas, and changes nothing else. */
 function beforeEhsPrinting() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductionReports();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs\/\w+\/\{id\}\/print$/.test(name));
