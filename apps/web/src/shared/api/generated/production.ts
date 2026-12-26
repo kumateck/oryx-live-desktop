@@ -6985,6 +6985,8 @@ export type DomainEntitiesProductsProductionProductionStepRecordsDto = {
   rawMaterialsToReconcile?:
     DomainEntitiesProductsProductionRawMaterialToReconcileDto[] | null;
   batchScopedRecordIds?: string[] | null;
+  startedBy?: SharedCollectionItemDto;
+  completedBy?: SharedCollectionItemDto;
 };
 export type DomainEntitiesProductsProductionProductionStepRecordsDtoRead = {
   stepId?: string;
@@ -7005,6 +7007,8 @@ export type DomainEntitiesProductsProductionProductionStepRecordsDtoRead = {
   rawMaterialsToReconcile?:
     DomainEntitiesProductsProductionRawMaterialToReconcileDto[] | null;
   batchScopedRecordIds?: string[] | null;
+  startedBy?: SharedCollectionItemDto;
+  completedBy?: SharedCollectionItemDto;
 };
 export type DomainEntitiesProductionSchedulesCreateProductionScheduleProduct = {
   productId?: string;

@@ -10,7 +10,7 @@ import { addTags } from "@/shared/api/add-tags";
 const list = { type: "ProductList" as const, id: "all" };
 
 export const productApi = productsApi.enhanceEndpoints({
-  addTagTypes: ["PackagingRequirements"],
+  addTagTypes: ["PackagingRequirements", "ProductReleaseTests"],
   endpoints: {
     getApiV1Product: (definition) => { definition.providesTags = addTags(definition.providesTags, [list]); },
     getApiV1ProductByProductId: (definition) => { definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "Product", id: arg.productId }]); },
@@ -26,6 +26,8 @@ export const productApi = productsApi.enhanceEndpoints({
     postApiV1ProductByProductIdRoutes: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, arg) => error ? [] : [
       { type: "ProductRoutes", id: arg.productId }, { type: "Product", id: arg.productId },
     ]); },
+    getProductReleaseTests: (definition) => { definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => [{ type: "ProductReleaseTests", id: arg.productId }]); },
+    updateProductReleaseTests: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, _error, arg) => [{ type: "ProductReleaseTests", id: arg.productId }]); },
     // The server reads a list as a repeated parameter; the generated query would join the ids with commas.
     getApiV1ProductByProductIdProcedureAtrMatches: (definition) => {
       definition.query = ({ productId, sourceArdIds = [], module, subModule }) => ({
@@ -72,6 +74,7 @@ export const {
   usePutApiV1ProductPackageDescriptionByProductIdMutation, usePostApiV1ProductByProductIdRoutesMutation, useLazyGetApiV1ProductQuery,
   useLazyGetApiV1ProductByProductIdRoutesQuery, useLazyGetApiV1ProductByProductIdProcedureAtrMatchesQuery, usePostApiV1ProductByProductIdProcedureAtrRequestsMutation,
   useGetApiV1ProductByProductIdBomQuery, usePutApiV1ProductByProductIdBomArchiveMutation, useDeleteApiV1ProductByProductIdMutation,
+  useGetProductReleaseTestsQuery, useUpdateProductReleaseTestsMutation,
 } = productApi;
 export const { usePostApiV1VerificationMutation } = verificationApi;
 // Quality documents attached to a product, shown on its detail page.
