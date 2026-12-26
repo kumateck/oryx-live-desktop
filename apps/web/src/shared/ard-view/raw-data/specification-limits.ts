@@ -6,8 +6,8 @@ export interface Interval { min: number; max: number; minOpen: boolean; maxOpen:
 export interface Limits extends Interval {
   /** The unit written after the limit, when it is one that can be compared. */
   unit: string | null;
-  /** A count stated without saying whether it is a maximum ("100 cfu/ml"). Up to it complies; above it a person decides. */
-  nominalCount: boolean;
+  /** A value stated without its limits: a count ("100 cfu/ml") or an approximate value ("about 34°C"). Meeting it complies; otherwise a person decides. */
+  nominalOnly: boolean;
 }
 export interface Reading extends Interval { unit: string | null }
 
@@ -28,6 +28,9 @@ export const normalizeText = (value?: string | null) =>
     .replace(/&(?:ndash|mdash|#8211|#8212);/gi, "–")
     .replace(/\+\s*\/\s*-/g, "±")
     .replace(/＋/g, "+")
+    // A dash that opens the text is a minus sign, however it was typed: "–0.2° to +0.2°".
+    .replace(/^(\s*\(?\s*)[-–]\s*(?=\d)/, "$1-")
+    .replace(/[º˚]/g, "°")
     .replace(/(\d)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_match, digit: string, power: string) => `${digit}^${Array.from(power, (item) => superscripts.indexOf(item)).join("")}`)
     .replace(/(?:(\d+(?:\.\d+)?)\s*[x×*]\s*)?(?<![\d.])10\s*\^\s*(-?\d{1,2})(?!\d)/gi, (_match, times: string | undefined, power: string) => String(Number(`${times ?? "1"}e${power}`)))
     .replace(/\s+/g, " ")
@@ -38,7 +41,7 @@ const toNumber = (value: string | undefined) => {
   const numeric = value === undefined ? Number.NaN : Number(value.replace(/,/g, ""));
   return Number.isFinite(numeric) ? numeric : null;
 };
-const number = String.raw`(-?\d[\d,]*(?:\.\d+)?)`;
+const number = String.raw`([+-]?\d[\d,]*(?:\.\d+)?)`;
 // A minus sign only when it does not follow a number: in "1.00-1.300" the dash separates a range.
 const free = String.raw`((?:(?<![\d.])-)?(?<![\d.,/])\d[\d,]*(?:\.\d+)?)`;
 const filler = String.raw`(?:\s+(?:acceptable|allowable|allowed|permitted|permissible|total|count|limit|level|value|number|is|of))*`;
@@ -50,6 +53,8 @@ const lowerLimit = new RegExp(String.raw`(?:\bnlt\b|\bnot? less than\b|\bmin(?:i
 const strictUpper = new RegExp(String.raw`(?:<|\bless than\b|\bbelow\b)\s*${number}`);
 const strictLower = new RegExp(String.raw`(?:>|\b(?:greater|more) than\b|\babove\b)\s*${number}`);
 const statedRange = new RegExp(String.raw`${free}\s*[a-zµμ%°/.]*\s*(?:-|–|—|\bto\b|\bthrough\b)\s*${number}`);
+// "About 34°C", with the degree sign also typed as the letter o. Nothing else may follow: a longer text may set other conditions.
+const approximateValue = new RegExp(String.raw`^(?:about|approximately|approx\.?|circa|ca\.?|~|≈)\s*${number}\s*(?:(?:°|o\b|o(?=[cf]\b))\s*[cf]?|[a-zµμ%/]+)?\s*\.?$`);
 const betweenRange = new RegExp(String.raw`\bbetween\s+${number}\s*[a-zµμ%°/.]*\s*and\s+${number}`);
 
 // "850.0mg ±5.0%" or "250 mg ± 12.5 mg": a nominal value with a tolerance. A percentage tolerance on a
@@ -80,7 +85,7 @@ const nominalRange = (spec: string): Limits | null => {
   const delta = relative ? Math.abs(nominal) * tolerance / 100 : tolerance;
   // Allow for floating-point error at the boundary, so 807.5 is within 850 ±5%.
   const epsilon = 1e-9 * Math.max(1, Math.abs(nominal));
-  return { min: nominal - delta - epsilon, max: nominal + delta + epsilon, minOpen: false, maxOpen: false, unit: unitAt(nominalUnit), nominalCount: false };
+  return { min: nominal - delta - epsilon, max: nominal + delta + epsilon, minOpen: false, maxOpen: false, unit: unitAt(nominalUnit), nominalOnly: false };
 };
 
 /**
@@ -90,6 +95,11 @@ const nominalRange = (spec: string): Limits | null => {
 export const readLimits = (spec: string): Limits | null => {
   const nominal = nominalRange(spec);
   if (nominal) return nominal;
+  const approximate = approximateValue.exec(spec);
+  const about = toNumber(approximate?.[1]);
+  if (approximate && about !== null) {
+    return { min: about, max: about, minOpen: false, maxOpen: false, unit: unitAt(spec.slice(spec.search(/\d/)).replace(/^[\d,.]+/, "")), nominalOnly: true };
+  }
   let upper = acceptableMaximum.exec(spec) ?? upperLimit.exec(spec);
   let lower = lowerLimit.exec(spec);
   const strict = !upper && !lower;
@@ -99,18 +109,18 @@ export const readLimits = (spec: string): Limits | null => {
     const max = upper ? toNumber(upper[1]) : Number.POSITIVE_INFINITY;
     const min = lower ? toNumber(lower[1]) : Number.NEGATIVE_INFINITY;
     if (max === null || min === null) return null;
-    return { min, max, minOpen: strict && Boolean(lower), maxOpen: strict && Boolean(upper), unit: after(spec, limit), nominalCount: false };
+    return { min, max, minOpen: strict && Boolean(lower), maxOpen: strict && Boolean(upper), unit: after(spec, limit), nominalOnly: false };
   }
   const range = betweenRange.exec(spec) ?? statedRange.exec(spec);
   if (range) {
     const first = toNumber(range[1]);
     const second = toNumber(range[2]);
     if (first === null || second === null) return null;
-    return { min: Math.min(first, second), max: Math.max(first, second), minOpen: false, maxOpen: false, unit: after(spec, range), nominalCount: false };
+    return { min: Math.min(first, second), max: Math.max(first, second), minOpen: false, maxOpen: false, unit: after(spec, range), nominalOnly: false };
   }
   const count = new RegExp(String.raw`^\D*${number}(?=\s*(?:cfus?|colony[- ]forming))\D*$`).exec(spec);
   const value = toNumber(count?.[1]);
-  if (count && value !== null) return { min: Number.NEGATIVE_INFINITY, max: value, minOpen: false, maxOpen: false, unit: unitAt(spec.slice(spec.search(/cfu|colony/))), nominalCount: true };
+  if (count && value !== null) return { min: Number.NEGATIVE_INFINITY, max: value, minOpen: false, maxOpen: false, unit: unitAt(spec.slice(spec.search(/cfu|colony/))), nominalOnly: true };
   return null;
 };
 
@@ -118,9 +128,18 @@ const qualifiers: readonly [RegExp, "<" | "≤" | ">" | "≥"][] = [
   [/(?:≤|\bnmt|\bnot? (?:more|greater) than|\bless than or equal to)\s*$/, "≤"], [/(?:≥|\bnlt|\bnot? less than|\b(?:greater|more) than or equal to)\s*$/, "≥"],
   [/(?:<|\bless than|\bbelow)\s*$/, "<"], [/(?:>|\b(?:greater|more) than|\babove)\s*$/, ">"],
 ];
+const resultRange = new RegExp(String.raw`^${free}\s*[a-zµμ%°/]*\s*(?:-|–|—|\bto\b)\s*${number}\s*[a-zµμ%°/ ]*$`);
 /** What a recorded result says about the measured value: a number is that value, and "<10" is anything below 10. */
 export const readResult = (result: string): Reading | null => {
   if (/\btntc\b|\btoo numerous to count\b/.test(result)) return { min: Number.POSITIVE_INFINITY, max: Number.POSITIVE_INFINITY, minOpen: false, maxOpen: false, unit: null };
+  // "33 to 35" is every value between the two, not only the first.
+  const range = resultRange.exec(result);
+  const first = toNumber(range?.[1]);
+  const second = toNumber(range?.[2]);
+  if (range && first !== null && second !== null) {
+    const end = result.lastIndexOf(range[2] ?? "") + (range[2] ?? "").length;
+    return { min: Math.min(first, second), max: Math.max(first, second), minOpen: false, maxOpen: false, unit: unitAt(result.slice(end)) };
+  }
   const match = new RegExp(free).exec(result);
   const value = toNumber(match?.[1]);
   if (!match || value === null) return null;
@@ -158,7 +177,7 @@ export const compareWithLimits = (recorded: Reading, limits: Limits): LimitVerdi
   const aboveMin = min > limits.min || (min === limits.min && (!limits.minOpen || reading.minOpen));
   const belowMax = reading.max < limits.max || (reading.max === limits.max && (!limits.maxOpen || reading.maxOpen));
   if (aboveMin && belowMax) return "complies";
-  if (limits.nominalCount) return "undecided";
+  if (limits.nominalOnly) return "undecided";
   const allAbove = min > limits.max || (min === limits.max && (reading.minOpen || limits.maxOpen));
   const allBelow = reading.max < limits.min || (reading.max === limits.min && (reading.maxOpen || limits.minOpen));
   return allAbove || allBelow ? "does-not-comply" : "undecided";

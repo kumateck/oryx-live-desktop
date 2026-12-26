@@ -6,7 +6,7 @@ import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import type { FormResponseDto, FormSectionDto } from "./dto";
 import CoaComplianceControl from "./raw-data/coa-compliance-control";
 import { testReference } from "./test-reference";
-import { undecidedMessage, undecidedTests, type CoaComplianceItem } from "./raw-data/coa-compliance";
+import { decided, undecidedMessage, undecidedTests, type CoaComplianceItem } from "./raw-data/coa-compliance";
 import { getBestResponseMap } from "./raw-data/print/response-pick";
 import { getResponsesForSection } from "./templates/render";
 
@@ -46,6 +46,7 @@ export function CertificatePreview({ kind, facts, extra = [], sections, response
         <p className="mt-1 break-words font-semibold">{facts.subject}</p>
       </section>
       {extra.length ? <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2">{extra.map((row) => <div key={row.label} className="min-w-0 bg-background px-3 py-2"><dt className="text-xs text-muted-foreground">{row.label}</dt><dd className="mt-0.5 break-words font-medium">{row.value ?? "–"}</dd></div>)}</dl> : null}
+      {editable && compliance.some((item) => item.limit?.unapproved) ? <p role="status" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3">This item's specification is not approved. Approve it before submitting the certificate, because its acceptance limits judge these tests.</p> : null}
       <section aria-label="Test results" className="min-w-0">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">Test results</h3><p className="text-xs text-muted-foreground">Review each result and confirm its specification compliance.</p></div>
           <span className="rounded-full border bg-background px-2.5 py-1 text-xs text-muted-foreground">{compliantCount} of {sections.length} comply</span></div>
@@ -56,9 +57,10 @@ export function CertificatePreview({ kind, facts, extra = [], sections, response
             return <tr key={section.id ?? index} className="align-top [&:not(:last-child)>td]:border-b"><td className="px-3 py-3 text-center text-xs text-muted-foreground">{index + 1}</td>
               <td className="px-3 py-3 font-medium"><RichTextView html={section.name} /></td>
               <td className="px-3 py-3"><div className="break-words">{getResponsesForSection(section.fields ?? [], responseMap, { certificate: true })}</div></td>
-              <td className="px-3 py-3">{section.id ? <div className="min-w-0 space-y-2"><CoaComplianceControl formSectionId={section.id} complies={item?.complies === true} undecided={item?.requiresReview} disabled={!editable || item?.reportingLocked} onComplianceChange={onCompliance} />
+              <td className="px-3 py-3">{section.id ? <div className="min-w-0 space-y-2"><CoaComplianceControl formSectionId={section.id} complies={item?.complies === true} undecided={item?.requiresReview} disabled={!editable || decided(item)} onComplianceChange={onCompliance} />
                 {item?.reportingLocked ? <p className="text-xs text-muted-foreground">Determined by the recorded assay reporting limits.</p> : null}
-                {item?.requiresReview ? <p className="text-xs text-warning">Review required: result cannot be assessed automatically. Choose whether it complies.</p> : null}</div> : "–"}</td>
+                {item?.limit ? <p className="break-words text-xs text-muted-foreground">{item.limit.own ? "Specification's limit" : "Template's limit"}{item.limit.text ? `: ${item.limit.text}` : ""}{item.limit.fixed && !item.complies && item.limit.reason ? `. ${item.limit.reason}` : ""}</p> : null}
+                {item?.requiresReview ? <p className="text-xs text-warning">Review required: {item.limit?.reason || "result cannot be assessed automatically."} Choose whether it complies.</p> : null}</div> : "–"}</td>
               <td className="px-3 py-3"><div className="break-words"><CoaReportingSpecification certificate fields={section.fields ?? []} responses={responseMap} original={section.description ?? ""} /></div></td>
               <td className="px-3 py-3 break-words text-xs">{testReference(section.fields, section.value)}</td></tr>; })}</tbody>
         </table></div>

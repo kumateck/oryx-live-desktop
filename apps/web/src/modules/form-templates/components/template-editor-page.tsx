@@ -2,6 +2,7 @@ import { useParams, useSearchParams } from "react-router";
 import { useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ReasonDialog } from "@/shared/actions/reason-dialog";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
@@ -13,6 +14,9 @@ import { templatePermissions, templatesPath, templateTypes } from "../lib/templa
 /** Templates are made for analytical raw data; an older specification template keeps its type. */
 const usedFor = (value: string | undefined) => (templateTypes.find((entry) => entry.value === value) ?? templateTypes[0]).label;
 import { SectionsEditor } from "./sections-editor";
+
+const approvalNotice = (specifications: number) => specifications === 0 ? "The change is kept in the history of the limits."
+  : `${String(specifications)} ${specifications === 1 ? "specification uses this template and needs" : "specifications use this template and need"} approval again after this change.`;
 
 const fields: WizardField<TemplateFormValues>[] = [
   { type: InputTypes.TEXT, name: "name", label: "Template name", required: true, placeholder: "e.g. Paracetamol tablets ARD" },
@@ -36,8 +40,11 @@ function TemplateEditor({ templateId, copyFrom }: { templateId: string | null; c
         <div className="min-w-0 space-y-1.5"><p className="text-sm font-medium">Used for</p><p className="flex h-9 items-center rounded-md border bg-muted/40 px-3 text-sm">{usedFor(type?.value)}</p>
           <p className="text-xs text-muted-foreground">Analytical raw data sheets are filled in when a batch is tested.</p></div></div>
       {editor.message ? <p role="alert" className="text-sm text-destructive">{editor.message}</p> : null}
-      <SectionsEditor sections={editor.sections} setSections={editor.setSections} formType={type?.value === "1" ? 1 : 0} />
+      {editor.limits.error ? <p role="alert" className="text-sm text-destructive">The acceptance limits could not be loaded, so they cannot be changed here: {editor.limits.error} Open the template again to retry.</p> : null}
+      <SectionsEditor sections={editor.sections} setSections={editor.setSections} formType={type?.value === "1" ? 1 : 0} limitMode={editor.limits.mode} />
     </form>
+    {editor.asking ? <ReasonDialog title="Save changed limits" label="Reason for changing the limits" placeholder="e.g. Updated to the BP 2026 monograph" minLength={10} confirmVariant="default" confirmLabel="Save template" busyLabel="Saving…"
+      description={approvalNotice(editor.limits.specifications)} require={templatePermissions.editLimits} onConfirm={editor.confirmReason} onClose={editor.cancelReason} /> : null}
   </article>;
 }
 
