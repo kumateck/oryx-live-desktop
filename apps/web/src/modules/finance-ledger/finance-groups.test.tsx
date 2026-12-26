@@ -54,7 +54,7 @@ it("opens each page with its own key and never without it", () => {
   for (const [path, ...keys] of [["groups"], ["group-rates", k.viewGroupRates], ["group-accounts", k.viewGroupAccounts], ["group-balances", k.viewGroupBalances], ["group-entries", k.viewGroupEntries], ["group-entries/new", k.createGroupEntry, k.viewGroupEntries, k.viewGroupAccounts], ["group-statements", k.viewGroupStatements], ["group-statements/r1", k.viewGroupStatements]] as const) {
     expect(can(path, [k.viewGroups, ...keys])).toBe(true); for (const key of [k.viewGroups, ...keys]) expect(can(path, without(key))).toBe(false);
   }
-  for (const [path, ...keys] of [["group-dealings", k.viewDealings], ["group-dealings/d1", k.viewDealings], ["group-dealings/new", k.viewDealings, k.createDealing]] as const) { expect(can(path, [k.viewCompanies, ...keys])).toBe(true); for (const key of [k.viewCompanies, ...keys]) expect(can(path, without(key))).toBe(false); }
+  for (const [path, ...keys] of [["group-dealings", k.viewDealings], ["group-dealings/d1", k.viewDealings], ["group-goods", k.viewGroupGoods], ["group-dealings/new", k.viewDealings, k.createDealing]] as const) { expect(can(path, [k.viewCompanies, ...keys])).toBe(true); for (const key of [k.viewCompanies, ...keys]) expect(can(path, without(key))).toBe(false); }
 });
 
 it("shows what each company brings, what is taken out, and the group figure", async () => {

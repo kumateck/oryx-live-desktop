@@ -99,7 +99,7 @@ A task is not finished until its permissions are done, on both sides. The backen
   - the module manifest (`access` and per-route `routes`) for pages;
   - `require` on `TableMenu`, `DropdownButton` items and `PermissionGuard` for visibility;
   - `usePermissionAction(key).check()` immediately before each mutation;
-  - the sidebar entry in `scripts/import-navigation.ts` and `catalog.generated.ts` for new pages.
+  - the sidebar entry in `scripts/import-navigation.ts` and `catalog.generated.ts` for new pages; in a module with named sections, also place it in `modules/navigation/sections.ts`.
 - **No any-of rules** (`kind: "some"`) for a single task. Use them only where a page legitimately serves several tasks, for example a tab per permitted variant, and say why in a comment.
 - **Tests:** a deny test (a user without the key sees no page, tab or action, and the mutation is not sent) and an allow test for each new key. The workspace route coverage test must keep passing.
 - **Pull request:** list the keys the change uses or adds, and link the backend PR that enforces them.

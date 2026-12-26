@@ -2077,6 +2077,130 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ReportExpiryRisk: build.query<
+      GetApiV1ReportExpiryRiskApiResponse,
+      GetApiV1ReportExpiryRiskApiArg
+    >({
+      providesTags: [{ type: "report/expiry-risk", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/expiry-risk`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          departmentId: queryArg.departmentId,
+          warehouseId: queryArg.warehouseId,
+          kind: queryArg.kind,
+          months: queryArg.months,
+          useMonths: queryArg.useMonths,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsChoices: build.query<
+      GetApiV1ReportKpiReportsChoicesApiResponse,
+      GetApiV1ReportKpiReportsChoicesApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/choices`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsFinancialByCompanyId: build.query<
+      GetApiV1ReportKpiReportsFinancialByCompanyIdApiResponse,
+      GetApiV1ReportKpiReportsFinancialByCompanyIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "report/kpi-report", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/financial/${queryArg.companyId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsEhs: build.query<
+      GetApiV1ReportKpiReportsEhsApiResponse,
+      GetApiV1ReportKpiReportsEhsApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/ehs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          siteId: queryArg.siteId,
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsGlobal: build.query<
+      GetApiV1ReportKpiReportsGlobalApiResponse,
+      GetApiV1ReportKpiReportsGlobalApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/global`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          companyId: queryArg.companyId,
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportProductProfitabilityCompanies: build.query<
+      GetApiV1ReportProductProfitabilityCompaniesApiResponse,
+      GetApiV1ReportProductProfitabilityCompaniesApiArg
+    >({
+      providesTags: [{ type: "report/product-profitability", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/product-profitability/companies`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ReportProductProfitabilityByCompanyId: build.query<
+      GetApiV1ReportProductProfitabilityByCompanyIdApiResponse,
+      GetApiV1ReportProductProfitabilityByCompanyIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "report/product-profitability", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/product-profitability/${queryArg.companyId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3384,6 +3508,87 @@ export type GetCustomerInvoicesReportApiArg = {
   customerId: string;
   year: number;
   month?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportExpiryRiskApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsExpiryRiskReportDto;
+export type GetApiV1ReportExpiryRiskApiArg = {
+  departmentId?: string;
+  warehouseId?: string;
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  months?: number;
+  useMonths?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsChoicesApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiChoicesDto;
+export type GetApiV1ReportKpiReportsChoicesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsFinancialByCompanyIdApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsFinancialByCompanyIdApiArg = {
+  companyId: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsEhsApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsEhsApiArg = {
+  siteId?: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsGlobalApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsGlobalApiArg = {
+  companyId?: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductProfitabilityCompaniesApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProfitabilityProductProfitCompanyDto[];
+export type GetApiV1ReportProductProfitabilityCompaniesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductProfitabilityByCompanyIdApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProfitabilityProductProfitabilityDto;
+export type GetApiV1ReportProductProfitabilityByCompanyIdApiArg = {
+  companyId: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -6123,6 +6328,323 @@ export type DomainEntitiesReportsCustomerInvoicesReportDto = {
   generatedAt?: string;
   rows?: DomainEntitiesReportsCustomerInvoiceRowDto[] | null;
 };
+export type DomainEntitiesReportsExpiryRiskKind = 0 | 1 | 2;
+export type DomainEntitiesReportsExpiryRiskGroup = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesReportsExpiryRiskTotalDto = {
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  batches?: number;
+  value?: number | null;
+  notCosted?: number;
+  leftValue?: number | null;
+  leftNotCosted?: number;
+  notEstimated?: number;
+  notEstimatedValue?: number | null;
+};
+export type DomainEntitiesReportsExpiryRiskBasis = 0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesReportsExpiryRiskRowDto = {
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  itemId?: string;
+  code?: string | null;
+  name?: string | null;
+  packingStyle?: string | null;
+  batchId?: string;
+  batchNumber?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  issuedToProduction?: boolean;
+  expiryDate?: string | null;
+  retest?: boolean;
+  daysLeft?: number | null;
+  quantity?: number;
+  unit?: string | null;
+  unitCost?: number | null;
+  value?: number | null;
+  notCosted?: string | null;
+  basis?: DomainEntitiesReportsExpiryRiskBasis;
+  usedInPeriod?: number | null;
+  useDays?: number | null;
+  usePer30Days?: number | null;
+  leftQuantity?: number | null;
+  leftValue?: number | null;
+};
+export type DomainEntitiesReportsExpiryRiskHeldRowDto = {
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  group?: DomainEntitiesReportsExpiryRiskGroup;
+  itemId?: string;
+  code?: string | null;
+  name?: string | null;
+  packingStyle?: string | null;
+  batchId?: string;
+  batchNumber?: string | null;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  issuedToProduction?: boolean;
+  expiryDate?: string | null;
+  retest?: boolean;
+  daysLeft?: number | null;
+  quantity?: number;
+  unit?: string | null;
+  unitCost?: number | null;
+  value?: number | null;
+  notCosted?: string | null;
+  reason?: string | null;
+};
+export type DomainEntitiesReportsExpiryRiskUsePeriodDto = {
+  departmentId?: string | null;
+  departmentName?: string | null;
+  finishedGoods?: boolean;
+  from?: string | null;
+  days?: number;
+  shortened?: boolean;
+  tooShort?: boolean;
+};
+export type DomainEntitiesReportsExpiryRiskChoiceDto = {
+  id?: string;
+  name?: string | null;
+  departmentId?: string | null;
+};
+export type DomainEntitiesReportsExpiryRiskReportDto = {
+  generatedAt?: string;
+  asOf?: string;
+  months?: number;
+  useMonths?: number;
+  kind?: DomainEntitiesReportsExpiryRiskKind;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  warehouseId?: string | null;
+  warehouseName?: string | null;
+  currency?: string | null;
+  groups?: DomainEntitiesReportsExpiryRiskTotalDto[] | null;
+  rows?: DomainEntitiesReportsExpiryRiskRowDto[] | null;
+  notReleased?: DomainEntitiesReportsExpiryRiskHeldRowDto[] | null;
+  usePeriods?: DomainEntitiesReportsExpiryRiskUsePeriodDto[] | null;
+  laterBatches?: number;
+  unlimitedMaterials?: number;
+  departments?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
+  warehouses?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiChoiceDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiChoicesDto = {
+  companies?: DomainEntitiesReportsKpisKpiChoiceDto[] | null;
+  sites?: DomainEntitiesReportsKpisKpiChoiceDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiUnit = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReportsKpisKpiBetter = 0 | 1 | 2;
+export type DomainEntitiesReportsKpisKpiDto = {
+  code?: string | null;
+  name?: string | null;
+  unit?: DomainEntitiesReportsKpisKpiUnit;
+  better?: DomainEntitiesReportsKpisKpiBetter;
+  value?: number | null;
+  previous?: number | null;
+  topLabel?: string | null;
+  top?: number | null;
+  bottomLabel?: string | null;
+  bottom?: number | null;
+  formula?: string | null;
+  standard?: string | null;
+  missing?: string | null;
+  note?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiGroupDto = {
+  name?: string | null;
+  missing?: string | null;
+  kpis?: DomainEntitiesReportsKpisKpiDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiGapDto = {
+  name?: string | null;
+  standard?: string | null;
+  needs?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiReportDto = {
+  from?: string;
+  to?: string;
+  compareFrom?: string;
+  compareTo?: string;
+  generatedAt?: string;
+  scope?: string | null;
+  currency?: string | null;
+  warnings?: string[] | null;
+  groups?: DomainEntitiesReportsKpisKpiGroupDto[] | null;
+  gaps?: DomainEntitiesReportsKpisKpiGapDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiComparison = 0 | 1;
+export type DomainEntitiesReportsProfitabilityProductProfitCompanyDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitChangeDto = {
+  volume?: number;
+  price?: number;
+  cost?: number;
+  newlySold?: number;
+  noLongerSold?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitCostDto = {
+  materials?: number;
+  labour?: number;
+  overhead?: number;
+  lateCosts?: number;
+  notKnown?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitTotalDto = {
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+  previousSales?: number;
+  previousCost?: number;
+  previousProfit?: number;
+  previousMargin?: number | null;
+  lost?: number;
+  change?: DomainEntitiesReportsProfitabilityProductProfitChangeDto;
+  madeOf?: DomainEntitiesReportsProfitabilityProductProfitCostDto;
+  products?: number;
+  atALoss?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitCustomerDto = {
+  name?: string | null;
+  quantity?: number;
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitDto = {
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+  previousSales?: number;
+  previousCost?: number;
+  previousProfit?: number;
+  previousMargin?: number | null;
+  lost?: number;
+  change?: DomainEntitiesReportsProfitabilityProductProfitChangeDto;
+  madeOf?: DomainEntitiesReportsProfitabilityProductProfitCostDto;
+  key?: string | null;
+  name?: string | null;
+  unit?: string | null;
+  quantity?: number;
+  previousQuantity?: number;
+  shareOfSales?: number | null;
+  unitPrice?: number | null;
+  unitCost?: number | null;
+  unitProfit?: number | null;
+  customers?:
+    DomainEntitiesReportsProfitabilityProductProfitCustomerDto[] | null;
+  costOutsideDeliveries?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceAccountRole =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 25
+  | 26
+  | 27
+  | 28
+  | 29
+  | 35
+  | 36
+  | 37
+  | 38
+  | 39
+  | 40
+  | 41
+  | 42
+  | 43
+  | 44
+  | 45
+  | 46
+  | 47
+  | 48
+  | 55
+  | 56
+  | 57
+  | 58
+  | 59
+  | 60
+  | 61
+  | 62
+  | 63
+  | 64
+  | 65
+  | 66
+  | 67
+  | 68
+  | 69
+  | 70
+  | 71
+  | 72
+  | 73
+  | 74
+  | 75
+  | 76
+  | 77
+  | 78
+  | 79
+  | 80
+  | 81
+  | 82
+  | 83
+  | 84
+  | 85
+  | 86
+  | 87
+  | 88
+  | 89
+  | 90
+  | 91
+  | 92
+  | 93
+  | 94
+  | 95
+  | 96
+  | 100
+  | 101
+  | 102;
+export type DomainEntitiesFinanceLedgerFinanceProfitCheckDto = {
+  role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  batches?: number;
+  withoutBatch?: number;
+  ledger?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitabilityDto = {
+  from?: string;
+  to?: string;
+  compareFrom?: string;
+  compareTo?: string;
+  generatedAt?: string;
+  company?: string | null;
+  currency?: string | null;
+  warnings?: string[] | null;
+  total?: DomainEntitiesReportsProfitabilityProductProfitTotalDto;
+  products?: DomainEntitiesReportsProfitabilityProductProfitDto[] | null;
+  checks?: DomainEntitiesFinanceLedgerFinanceProfitCheckDto[] | null;
+};
 export const {
   useGetProductionReadinessReportQuery,
   useLazyGetProductionReadinessReportQuery,
@@ -6352,4 +6874,18 @@ export const {
   useLazyGetFinishedGoodsTransfersByDepartmentQuery,
   useGetCustomerInvoicesReportQuery,
   useLazyGetCustomerInvoicesReportQuery,
+  useGetApiV1ReportExpiryRiskQuery,
+  useLazyGetApiV1ReportExpiryRiskQuery,
+  useGetApiV1ReportKpiReportsChoicesQuery,
+  useLazyGetApiV1ReportKpiReportsChoicesQuery,
+  useGetApiV1ReportKpiReportsFinancialByCompanyIdQuery,
+  useLazyGetApiV1ReportKpiReportsFinancialByCompanyIdQuery,
+  useGetApiV1ReportKpiReportsEhsQuery,
+  useLazyGetApiV1ReportKpiReportsEhsQuery,
+  useGetApiV1ReportKpiReportsGlobalQuery,
+  useLazyGetApiV1ReportKpiReportsGlobalQuery,
+  useGetApiV1ReportProductProfitabilityCompaniesQuery,
+  useLazyGetApiV1ReportProductProfitabilityCompaniesQuery,
+  useGetApiV1ReportProductProfitabilityByCompanyIdQuery,
+  useLazyGetApiV1ReportProductProfitabilityByCompanyIdQuery,
 } = injectedRtkApi;

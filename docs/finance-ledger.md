@@ -74,6 +74,7 @@ The books of each company: accounts, exchange rates, entries and the financial s
 | Payroll setup | `/finance-ledger/payroll-setup` | `CanViewFinancePayrollMapping` |
 | Group dealings | `/finance-ledger/group-dealings` and `/:id` | `CanViewFinanceGroupDealings` |
 | New dealing | `/finance-ledger/group-dealings/new` | `CanCreateFinanceGroupDealing`, `CanViewFinanceGroupDealings` |
+| Goods from the group | `/finance-ledger/group-goods` | `CanViewFinanceGroupGoods` |
 | Group companies | `/finance-ledger/groups` | `CanViewFinanceGroups` only |
 | Combined statements | `/finance-ledger/group-statements` and `/:id` | `CanViewFinanceGroups` and `CanViewFinanceGroupStatements` only |
 | Group balances | `/finance-ledger/group-balances` | `CanViewFinanceGroups` and `CanViewFinanceGroupBalances` only |
@@ -108,6 +109,7 @@ Every page reads the list of companies the person may open, which is why each al
 - `?group=` names the group, as `?company=` names a company. Pages of a group read the groups of the person and need no company. Belonging to a group opens no company.
 - The server leaves out what the reader may not open. A column, a member or a problem without `companyId` belongs to such companies; never guess its name. The accounts behind a figure (`details`) are only those of companies the reader may open, and lead to the lines of the account in that company, behind its own key and access.
 - **Group dealings** is a page of a company. The steps offered follow the side, the person and the state (`dealingSteps`); every request sends the version seen, so nobody decides about something that changed meanwhile. The one that owes chooses the cost account of a cost paid for it, and the other company never sees which.
+- **Goods from the group** lists the batches bought by dealings and links the batches the store received to them (`CanLinkFinanceGroupGoods`). The server says which received batches cannot be linked and which need a note. A wrong link is undone with a reason (`CanUndoFinanceGroupGoodsLink`) and stays in the list.
 - The form for a payment or a set-off lists the open dealings with the other company in the chosen currency and direction. Goods are prepared by the seller from its own batches.
 - **Combined statements** show a column for each company, the adjustments, and the group. The group column stays in view when many companies make the table wider than the page. **Adjustments** lists every line. A version is saved only when nothing stands in the way, and another person publishes it.
 - The Excel copy has both statements and all adjustments, so each figure can be added up again.

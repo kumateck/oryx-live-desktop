@@ -2732,22 +2732,116 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
-/** EHS adds its own 95 paths and 78 schemas and eleven kinds of alert (200 to 210), and changes nothing else. */
-function beforeEhs() {
+/** EHS printing adds four paths and five schemas, and changes nothing else. */
+function beforeEhsPrinting() {
   const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs\/\w+\/\{id\}\/print$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Ehs\.(\w+PrintDto|EhsPrintActionDto|PrintEhsRequest)$/.test(name));
+  assert.equal(added.length, 5); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("EHS printing adds only its own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeEhsPrinting()), "7beb592b4f18da4f703c2369128888d2ae3861754df06f9e9df2e26d375c0df2");
+});
+
+/** The KPI reports add four paths and nine schemas. The hours worked add three EHS paths and six schemas, and three EHS schemas gain fields. */
+function beforeKpiReports() {
+  const contract = beforeEhsPrinting();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/(report\/(kpi-reports|product-profitability)|ehs\/hours)(\/|$)/.test(name));
+  assert.equal(owned.length, 9); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Reports\.(Kpis|Profitability)\./.test(name) || /DOMAIN\.Entities\.Ehs\.(EhsHours\w*|SaveEhsHoursRequest|EhsClockedHoursDto|EhsWorkers|EhsInjuryOutcome)$/.test(name));
+  assert.equal(added.length, 22); for (const name of added) delete schemas[name];
+  const injury = ["contractor", "outcome", "daysAway", "daysRestricted"];
+  for (const [name, mine] of [["EhsPersonDto", injury], ["SaveEhsInvolvedRequest", injury], ["EhsRulesDto", ["injuryRateHours"]]] as const) {
+    const fields = object(object(schemas[`DOMAIN.Entities.Ehs.${name}`] ?? null).properties ?? null);
+    for (const field of mine) { assert.ok(fields[field], `${name}.${field}`); delete fields[field]; }
+  }
+  return contract;
+}
+
+test("the KPI reports, product profitability and the hours worked add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeKpiReports()), "8cccb6e6f1073087bf70c90bdf099fcfb8454fec2059c24c687721f74a6554ff");
+});
+
+/** Raw material reconciliation adds three paths, seven schemas, its records and raw materials on a step and the procedure action 8, and changes nothing else. */
+function beforeReconciliation() {
+  const contract = beforeKpiReports();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => name.includes("raw-material-reconciliation"));
+  assert.equal(owned.length, 3); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /RawMaterial(Reconciliation|ToReconcile)/.test(name));
+  assert.equal(added.length, 7); for (const name of added) delete schemas[name];
+  const records = object(object(schemas["DOMAIN.Entities.Products.Production.ProductionStepRecordsDto"] ?? null).properties ?? null);
+  delete records.rawMaterialReconciliations; delete records.rawMaterialsToReconcile;
+  const actions = object(schemas["DOMAIN.Entities.Routes.OperationAction"] ?? null), values = actions.enum as number[];
+  assert.equal(values.at(-1), 8); actions.enum = values.slice(0, -1);
+  return contract;
+}
+
+test("raw material reconciliation adds only its own operations, schemas and procedure action", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeReconciliation()), "2995156d68fe7e70b2ba86bdb7615b6f0fb331a398878b39627148eb8f936648");
+});
+
+/** The expiry risk report adds one path and nine schemas. */
+function beforeExpiryRisk() {
+  const contract = beforeReconciliation();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  assert.ok(paths["/api/v1/report/expiry-risk"]); delete paths["/api/v1/report/expiry-risk"];
+  const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Reports.ExpiryRisk"));
+  assert.equal(added.length, 9); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the expiry risk report adds only its own operation and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeExpiryRisk()), "1ec10db837d2fcf08b5ef70f6c1ad293c6fe616b7858f4af67ea58a7dca37f98");
+});
+
+/** Goods from the group add four paths and their schemas to the ledger. */
+function beforeFinanceGroupGoods() {
+  const contract = beforeExpiryRisk();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/finance-ledger\/companies\/\{companyId\}\/group-goods(\/|$)/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /FinanceLedger\.\w*(FinanceGroupGoods|FinanceReceivedBatch)/.test(name));
+  assert.equal(added.length, 7); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("goods from the group add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeFinanceGroupGoods()), "fcf40e12c96ea9cb3c6b55a2cf7ca3c697b2798c4d1ac9b0433cc2de798b84e1");
+});
+
+/** EHS adds its own 114 paths and 98 schemas, three schemas of training that its certificates use, and thirteen kinds of alert (200 to 212), and changes nothing else. */
+function beforeEhs() {
+  const contract = beforeFinanceGroupGoods();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs(\/|$)/.test(name));
-  assert.equal(owned.length, 95); for (const name of owned) delete paths[name];
+  assert.equal(owned.length, 114); for (const name of owned) delete paths[name];
   const added = Object.keys(schemas).filter((name) => name.includes("DOMAIN.Entities.Ehs."));
-  assert.equal(added.length, 78); for (const name of added) delete schemas[name];
+  assert.equal(added.length, 98); for (const name of added) delete schemas[name];
+  for (const name of ["TrainingState", "CreateTrainingRecordsRequest", "WithdrawTrainingRecordRequest"]) { assert.ok(schemas[`DOMAIN.Entities.StaffTraining.${name}`]); delete schemas[`DOMAIN.Entities.StaffTraining.${name}`]; }
   const kinds = object(schemas["DOMAIN.Entities.Notifications.NotificationType"] ?? null), values = kinds.enum as number[];
-  assert.deepEqual(values.slice(-11), [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210]); kinds.enum = values.slice(0, -11);
+  assert.deepEqual(values.slice(-13), [200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212]); kinds.enum = values.slice(0, -13);
   return contract;
 }
 
 test("EHS adds only its own operations, schemas and kinds of alert", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  checkCompatibility(hostConfig, policy, contractDigest(beforeFinanceGroupGoods()));
   assert.equal(contractDigest(beforeEhs()), "9dffb1df915971c6b5fd49b691604415a3a81b18d774aca0b0c9ee97751e30eb");
 });
 

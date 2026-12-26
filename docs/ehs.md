@@ -1,10 +1,10 @@
 # EHS
 
-Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, the overview, and the set-up pages.
+Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/ehs`, its own sidebar group. It has the reports, their findings and actions, the inspections and audits with their checklists, the closing of all of them, regulations with their checks, licences and permits, the safety certificates, the overview, and the set-up pages.
 
 | Page | Opens with | Changes with |
 | --- | --- | --- |
-| `/ehs` (Actions, Inspections and Audits to do, the same three finished, My reports), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
+| `/ehs` (Actions, Inspections and Audits to do, the same three finished, My reports, My certificates), `/ehs/my-reports/:id` | `CanViewOwnEhsWork` | the report key of the kind, until the EHS team starts |
 | `/ehs/my-actions/:id` | `CanViewOwnEhsWork` | the same key: start, comment, done |
 | `/ehs/incidents/new`, `/ehs/observations/new` | `CanReportIncident`, `CanReportObservation` | |
 | `/ehs/incidents`, `/ehs/incidents/:id` | `CanViewAllIncidents` or `CanViewTeamIncidents` | `CanEditIncident`; people involved: `CanViewInjuryDetails` and `CanEditInjuryDetails` |
@@ -21,6 +21,9 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 | `/ehs/inspections/:id/answer` | `CanViewOwnEhsWork`, the inspector only | the same key; files and signatures with `CanAddEhsFile` and `CanRemoveEhsFile` |
 | `/ehs/audits`, `/ehs/audits/:id` | `CanViewAllEhsAudits` or `CanViewTeamEhsAudits` | `CanCreateEhsAudit`, `CanEditEhsAudit`, `CanReturnEhsAudit`, `CanCancelEhsAudit` |
 | `/ehs/audits/:id/answer` | `CanViewOwnEhsWork`, the lead auditor and the team only | the same key, only the lead submits; files and signatures as for inspections |
+| `/ehs/regulations`, `/ehs/regulations/:id` | `CanViewEhsRegulations` | `CanCreateEhsRegulation`, `CanEditEhsRegulation` (also end and put back), `CanAssessEhsRegulation`, `CanDeleteEhsRegulation` |
+| `/ehs/licences`, `/ehs/licences/:id` | `CanViewEhsLicences` | `CanCreateEhsLicence`, `CanEditEhsLicence` (also end and needed again), `CanRenewEhsLicence` (terms and "renewal applied for"), `CanWithdrawEhsLicenceTerm`, `CanDeleteEhsLicence` |
+| `/ehs/certificates` | `CanViewSafetyCertificates` | `CanRecordSafetyCertificate`, `CanWithdrawSafetyCertificate`; files open with `CanViewEhsFile` and are added with `CanRecordSafetyCertificate` and `CanAddEhsFile` |
 | `/ehs/settings/checklists`, `/ehs/settings/checklists/:id` | `CanViewEhsChecklists` | `CanEditEhsChecklist`, `CanDeleteEhsChecklist` |
 | `/ehs/settings/checklists/new` | `CanCreateEhsChecklist` | |
 | `/ehs/settings/lists` | `CanViewEhsLists` | `CanCreateEhsListItem`, `CanEditEhsListItem`, `CanDeleteEhsListItem` |
@@ -47,10 +50,27 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - When the rule "Auditors cannot be responsible for actions of their own audit" is on, the server sends `notResponsible` and the action form leaves those people out. The server checks it again.
 - "Ask to close" shows the server's list `missingToClose` while something is missing, and the Details tab shows the same list to those who edit or ask.
 - "Close" and "Return" appear only when the server says `mayDecideClosure`: it is this person's turn and they did not ask themselves, unless a stage names them.
+- Safety certificates are HR's training records of skills marked "Safety certificate" on the Skills page. The page never shows other training. A renewal is recorded as a new certificate; the older one shows as replaced. Nothing is edited, only withdrawn with a reason.
+- A certificate can be recorded for several people at once. They then share the number, and files are added to each record afterwards. A file of a certificate cannot be removed.
+- HR's Training records page has the same fields and files with HR's keys (`shared/training`). Both pages read again after a change on the other.
+- The alert that training ends (kind 25) opens Training records with `CanViewTrainingRecords`. Without it, a safety certificate opens `/ehs/certificates` or "My certificates", and other training opens nothing.
 - My pending approvals lists a closure with number and site and opens the record, where it is decided (`direct-documents.ts`). In the approval settings they are "Incident closure", "Observation closure", "Inspection closure" and "Audit closure".
-- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits are not counted yet. It never says that somebody was hurt.
-- Alerts of the kinds 200 to 210 open the list they belong to.
+- The overview counts what the server sends, over the records this person may see. Its table has incidents and observations; inspections are counted and open their own list. Audits, regulations and licences are not counted yet. It never says that somebody was hurt.
+- The server works out the status of a regulation and of a licence each time. The pages only show it (`lib/compliance.ts`), and never work out a day themselves.
+- Both lists show what is in force unless "Show" asks for more. Licences come in the order of the server: the one that ends first at the top.
+- The Licences tab of a regulation, and the names of those that ran out, need `CanViewEhsLicences`. A licence links to its regulation only for people who may open it.
+- A check and a term cannot be edited. Their files are sent after they are saved; when one is refused, the dialog stays open and only that file is left to send again (`hooks/use-files-after.ts`).
+- A new term starts the day after the last one. The server refuses days that overlap, and the dialog keeps what was typed.
+- Ending one locks it. Its actions show, but nothing can be done with them (`recordEnded`).
+- Alerts of the kinds 200 to 212 open the list they belong to.
 - "Print" asks whether photos and injury details must be on the sheet, then calls the server once. The server puts the sheet together and records it in the history, so the sheet is never fetched when a page or dialog opens. The sheet shows only that answer (`printed-record.tsx`).
 - Injury details and pictures of injuries are not in the answer unless they were asked for, and the sheet says so. With them, "Confidential" is at the top of every printed page: `runningHead` of `PrintPreviewDialog` is the head of a table around the sheet, which the printer repeats.
 - Photos are read with the person's own sign-in, at most three at a time, and made small enough for paper (`lib/pictures.ts`). Printing waits for them. One that cannot be shown is named on the sheet. Other files are only listed.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.
+
+## Hours worked and injury outcomes
+
+`/ehs/hours` lists the hours of one year by month, site and group of workers, and says which full months are missing. `CanViewEhsHours` opens it;
+`CanRecordEhsHours` records and corrects hours. The dialog shows what attendance has for the month as a help only, because attendance does not
+say at which site somebody worked. The people of an incident also have an outcome, days away, days of restricted work and, for people from outside, a mark for
+contractors. The EHS rules choose whether injury rates are for 1,000,000 or 200,000 hours. The EHS KPIs in the reports hub use all of these.

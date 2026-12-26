@@ -16,11 +16,12 @@ import { linesSchema } from "../schemas/report-schema";
 import { ActionsTable } from "./actions-table";
 import { EhsHeader } from "./ehs-header";
 import { OwnAudits } from "./own-audits";
+import { OwnCertificates } from "./own-certificates";
 import { OwnInspections } from "./own-inspections";
 import { ReportsTable } from "./reports-table";
 
-type Part = "actions" | "inspections" | "audits" | "finished" | "finished-inspections" | "finished-audits" | "reports";
-const parts: TabItem<Part>[] = [{ id: "actions", label: "Actions to do" }, { id: "inspections", label: "Inspections to do" }, { id: "audits", label: "Audits to do" }, { id: "finished", label: "Finished actions" }, { id: "finished-inspections", label: "Finished inspections" }, { id: "finished-audits", label: "Finished audits" }, { id: "reports", label: "My reports" }];
+type Part = "actions" | "inspections" | "audits" | "finished" | "finished-inspections" | "finished-audits" | "reports" | "certificates";
+const parts: TabItem<Part>[] = [{ id: "actions", label: "Actions to do" }, { id: "inspections", label: "Inspections to do" }, { id: "audits", label: "Audits to do" }, { id: "finished", label: "Finished actions" }, { id: "finished-inspections", label: "Finished inspections" }, { id: "finished-audits", label: "Finished audits" }, { id: "reports", label: "My reports" }, { id: "certificates", label: "My certificates" }];
 
 function OwnActions({ finished }: { finished: boolean }) {
   const navigate = useNavigate();
@@ -56,7 +57,7 @@ export function MyWorkPage() {
     </EhsHeader>
     <Tabs value={part} className="min-h-0 flex-1" onValueChange={(value) => { const next = parts.find((item) => item.id === value); if (next) setPart(next.id); }}>
       <TabsList aria-label="My EHS work" className="h-auto max-w-full flex-wrap justify-start">{parts.map((item) => <TabsTrigger key={item.id} value={item.id}>{item.label}</TabsTrigger>)}</TabsList>
-      <TabsContent value={part} className="flex min-h-0 flex-col gap-3">{part === "reports" ? <OwnReports /> : part === "inspections" || part === "finished-inspections" ? <OwnInspections key={part} finished={part === "finished-inspections"} /> : part === "audits" || part === "finished-audits" ? <OwnAudits key={part} finished={part === "finished-audits"} /> : <OwnActions key={part} finished={part === "finished"} />}</TabsContent>
+      <TabsContent value={part} className="flex min-h-0 flex-col gap-3">{part === "reports" ? <OwnReports /> : part === "certificates" ? <OwnCertificates /> : part === "inspections" || part === "finished-inspections" ? <OwnInspections key={part} finished={part === "finished-inspections"} /> : part === "audits" || part === "finished-audits" ? <OwnAudits key={part} finished={part === "finished-audits"} /> : <OwnActions key={part} finished={part === "finished"} />}</TabsContent>
     </Tabs>
   </section>;
 }

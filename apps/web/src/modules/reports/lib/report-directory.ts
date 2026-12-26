@@ -4,8 +4,9 @@ import { reportViewKeys as keysByReport } from "./report-keys";
 import { ReportKey as K } from "./report-model";
 
 /** Reports are grouped by what they are about, not by the department that owns them. */
-export type ReportSectionId = "suppliers" | "purchasing" | "materials" | "production" | "products" | "specifications" | "stores" | "people";
+export type ReportSectionId = "kpis" | "suppliers" | "purchasing" | "materials" | "production" | "products" | "specifications" | "stores" | "people";
 export const reportSections: readonly { id: ReportSectionId; title: string; description: string }[] = [
+  { id: "kpis", title: "KPIs and profitability", description: "Key figures by recognised standards, and what each product earned" },
   { id: "suppliers", title: "Suppliers and manufacturers", description: "Approved sources for every material" },
   { id: "purchasing", title: "Purchasing and shipments", description: "Orders, invoices and inbound shipments" },
   { id: "materials", title: "Materials", description: "Material lists, stock, expiry and valuation" },
@@ -30,6 +31,10 @@ const paired = (slug: string, section: ReportSectionId, title: string, descripti
   ({ slug, title, section, description, views: [{ id: "summary", label: "Summary", key: summary }, { id: "detail", label: "Detail", key: detail }] });
 
 export const reportEntries: readonly ReportEntry[] = [
+  single("global-kpis", "kpis", K.GlobalKpis),
+  single("financial-kpis", "kpis", K.FinancialKpis),
+  single("ehs-kpis", "kpis", K.EhsKpis),
+  single("product-profitability", "kpis", K.ProductProfitability),
   single("supplier-directory", "suppliers", K.SupplierDirectory),
   single("manufacturer-directory", "suppliers", K.ManufacturerDirectory),
   single("approved-vendor-list", "suppliers", K.ApprovedVendorList),
@@ -43,6 +48,7 @@ export const reportEntries: readonly ReportEntry[] = [
   paired("material-stock", "materials", "Material stock", "Material quantities by department, down to batch, expiry and storage location.", K.MaterialStockSummary, K.MaterialStockDetail),
   single("stock-count-sheet", "materials", K.CurrentStock, "Stock count sheet"),
   single("expired-stock", "materials", K.ExpiredStock, "Expired stock"),
+  single("expiry-risk", "materials", K.ExpiryRisk),
   single("inventory-valuation", "materials", K.InventoryValuation, "Inventory valuation"),
   single("monthly-production-schedule", "production", K.MonthlySchedule),
   single("daily-production-schedule", "production", K.DailySchedule),

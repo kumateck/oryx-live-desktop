@@ -38,7 +38,7 @@ export function HrDashboardPage() {
       </MetricGrid>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{requests.map((request) => <DashboardCard key={request.title} title={request.title} query={query}><Breakdown total={request.total} rows={request.rows} /></DashboardCard>)}</div>
       <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
-        <DashboardCard title="Attendance" note="Present against absent staff." query={query} empty={attendance === null} emptyMessage="No attendance recorded for this period.">
+        <DashboardCard title="Attendance" note="Staff who came against staff absent without a reason." query={query} empty={attendance === null} emptyMessage="No attendance recorded for this period.">
           <Split done={data.attendanceStats?.numberOfPresentEmployees ?? 0} doneLabel="present" pending={data.attendanceStats?.numberOfAbsentEmployees ?? 0} pendingLabel="absent" /></DashboardCard>
         <DashboardCard title="Leave overview" note="Requests by kind." query={query}><BarList items={[{ label: "Official duty", value: data.numberOfOfficialDutyLeaves }, { label: "Exit pass", value: data.numberOfExitPasses, tone: "success" },
           { label: "Leave request", value: data.numberOfLeaveRequests, tone: "warning" }, { label: "Absence", value: data.numberOfAbsenceRequests, tone: "muted" }]} /></DashboardCard>

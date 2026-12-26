@@ -29,10 +29,12 @@ it("starts a new set from the bands in force and keeps zero SSNIT rates", () => 
 });
 it("keeps every payroll rule, including zero, and refuses more than 100 percent", () => {
   const rules = {
-    partMonth: 2 as const, bonusTaxRate: 0, bonusLimitPercent: 15, overtimeTaxRate: 5, overtimeLimitPercent: 50, overtimeExcessTaxRate: 10, overtimeIncomeLimit: 18000,
+    partMonth: 2 as const, partMonthDays: 22, bonusTaxRate: 0, bonusLimitPercent: 15, overtimeTaxRate: 5, overtimeLimitPercent: 50, overtimeExcessTaxRate: 10, overtimeIncomeLimit: 18000,
     nonResidentTaxRate: 25, nonResidentBonusTaxRate: 20, casualTaxRate: 5,
   };
   expect(rulesPayload(rulesDefaults(rules))).toEqual(rules);
+  expect(rulesPayload(rulesDefaults({ ...rules, partMonth: 3, partMonthDays: 26 }))).toMatchObject({ partMonth: 3, partMonthDays: 26 });
+  expect(rulesSchema.safeParse({ ...rulesDefaults(rules), partMonthDays: 0 }).success).toBe(false);
   expect(rulesSchema.safeParse(rulesDefaults(rules)).success).toBe(true);
   expect(rulesSchema.safeParse({ ...rulesDefaults(rules), casualTaxRate: 101 }).success).toBe(false);
   expect(rulesSchema.safeParse({ ...rulesDefaults(rules), partMonth: null }).success).toBe(false);

@@ -28,6 +28,8 @@ export const file = z.object({ id: z.string(), name: z.string(), contentType: te
 export type ReportFile = z.output<typeof file>;
 const person = z.object({
   id: z.string(), role: z.union([z.literal(0), z.literal(1)]), employeeId: text, name: z.string().nullish().transform((value) => value?.trim() || "Unnamed"), company: text, fatal: z.boolean(), injuries: z.array(choice),
+  contractor: z.boolean().nullish().transform((value) => value === true), outcome: z.number().int().min(0).max(4).nullish().transform((value) => value ?? 0),
+  daysAway: z.number().int().nullish().transform((value) => value ?? 0), daysRestricted: z.number().int().nullish().transform((value) => value ?? 0),
 });
 export type ReportPerson = z.output<typeof person>;
 
@@ -75,8 +77,10 @@ export const fullReportSchema = (reportKind: ReportKind) => z.object({
 }).superRefine((values, context) => { together(reportKind)(values, context); });
 export type FullReportValues = z.input<ReturnType<typeof fullReportSchema>>;
 
+const lostDays = z.number({ error: "Enter whole days, 0 to 3650" }).int("Enter whole days, 0 to 3650").min(0, "Enter whole days, 0 to 3650").max(3650, "Enter whole days, 0 to 3650");
 export const personSchema = z.object({
   from: z.enum(["staff", "outside"]), employee: option.nullable(), name: longText(200), company: longText(200), role: z.string(), injuries: z.array(option), fatal: z.boolean(),
+  contractor: z.boolean(), outcome: z.string(), daysAway: lostDays, daysRestricted: lostDays,
 }).superRefine((values, context) => {
   if (values.from === "staff" && !values.employee) context.addIssue({ code: "custom", path: ["employee"], message: "Choose a colleague" });
   if (values.from === "outside" && !values.name) context.addIssue({ code: "custom", path: ["name"], message: "Enter the name" });

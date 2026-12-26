@@ -24,6 +24,9 @@ export const activityApi = productionApi.enhanceEndpoints({
     applyProductionPackagingRepair: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error, arg) => error ? [] : [
       { type: "Activity", id: arg.activityId }, board, "BatchRecords", "ScheduleBatch", "Requisition", "RequisitionList", "StockIssue", "PendingApprovals", "StockOnShelves", "MaterialList"]); },
     postApiV1ProductionScheduleFinalPacking: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["Activity", board, "BatchRecords", "ScheduleBatch"]); },
+    recordRawMaterialReconciliation: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["Activity", "BatchRecords", { type: "StepExceptions", id: "all" }]); },
+    confirmRawMaterialReconciliation: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["Activity", "BatchRecords", { type: "StepExceptions", id: "all" }]); },
+    sendBackRawMaterialReconciliation: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["Activity", "BatchRecords", { type: "StepExceptions", id: "all" }]); },
     postApiV1ProductionScheduleReturnAfterProduction: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["BatchRecords", "ScheduleBatch"]); },
     postApiV1ProductionScheduleFinishedGoodsTransferNote: (definition) => { definition.invalidatesTags = addTags(definition.invalidatesTags, (_result, error) => error ? [] : ["Activity", board, "BatchRecords"]); },
     getApiV1ProductionScheduleFinishedGoodsTransferNoteBmrByBatchManufacturingRecordId: (definition) => { definition.providesTags = addTags(definition.providesTags, (_result, _error, arg) => records(arg.batchManufacturingRecordId)); },
@@ -49,6 +52,7 @@ export const signingApi = activityApi.injectEndpoints({
 export const {
   usePostApiV1ProductionScheduleActivityByProductionActivityIdRepairProcedureMutation,
   useGetProductionStepRecordsQuery,
+  useRecordRawMaterialReconciliationMutation, useConfirmRawMaterialReconciliationMutation, useSendBackRawMaterialReconciliationMutation,
   useGetApiV1ProductionScheduleActivityOperationGroupedQuery, useGetApiV1ProductionScheduleActivityByProductionActivityIdQuery,
   usePutApiV1ProductionScheduleActivityStepByProductionStepIdStatusMutation, usePostApiV1ProductionScheduleReturnBeforeProductionMutation,
   usePostApiV1ProductionScheduleExtraPackingByProductionScheduleProductIdMutation,

@@ -6,7 +6,7 @@ export function testStageLabel(stage: number | null | undefined): string | null 
 }
 
 const actions = ["BmrAndBprRequisitionOrIssue", "StockRequisitionOrIssue", "FullReturn", "AdditionalStockRequestOrIssue",
-  "FinalPackingAndPartialReturn", "TransferFinishedProducts", "Dispatch", "Atr"] as const;
+  "FinalPackingAndPartialReturn", "TransferFinishedProducts", "Dispatch", "Atr", "RawMaterialReconciliation"] as const;
 export function operationActionLabel(action: number | null | undefined): string | null {
   const name = action !== null && action !== undefined ? actions[action] : undefined;
   return name === "Atr" ? "Analytical test request" : name ? sentenceCase(name).replace("Bmr and bpr", "BMR and BPR") : null;
