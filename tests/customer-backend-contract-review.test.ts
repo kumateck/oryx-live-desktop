@@ -2732,9 +2732,26 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** A template's acceptance limits add one path with two operations and ten schemas, and change nothing else. */
+function beforeTemplateLimits() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const path = "/api/v1/form/{formId}/limits";
+  assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get", "put"]); delete paths[path];
+  const added = Object.keys(schemas).filter((name) => /^DOMAIN\.Entities\.Forms\.(AcceptanceRule\w*|FormLimitsDto|FormSectionLimit\w*|SaveForm(Section)?LimitsRequest|LimitS\w+)$/.test(name));
+  assert.equal(added.length, 10); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("a template's acceptance limits add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeTemplateLimits()), "2767532cb084cf5cf9af49dd37e1b0c5b593e20693a1252715091ef1cfa39c4d");
+});
+
 /** Release tests add one path with two operations, five schemas, and who started and completed a step, and change nothing else. */
 function beforeReleaseTests() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeTemplateLimits();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const path = "/api/v1/product/{productId}/release-tests";

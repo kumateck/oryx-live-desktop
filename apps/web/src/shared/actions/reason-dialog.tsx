@@ -11,11 +11,11 @@ const longestReason = 1000;
 
 /**
  * Asks for the reason before an action that refuses a record, such as rejecting a request. The reason is required
- * (1–1000 characters, or `maxLength` when the server takes fewer) and is passed to `onConfirm`, which returns why it failed, or null when it worked; a failure
+ * (1–1000 characters, or `minLength` and `maxLength` when the server asks otherwise) and is passed to `onConfirm`, which returns why it failed, or null when it worked; a failure
  * keeps the dialog open with the reason still typed.
  */
-export function ReasonDialog({ title, description, label, placeholder, confirmLabel, busyLabel, maxLength = longestReason, require, onConfirm, onClose }: {
-  title: string; description: string; label: string; placeholder?: string; maxLength?: number; confirmLabel: string; busyLabel: string;
+export function ReasonDialog({ title, description, label, placeholder, confirmLabel, busyLabel, minLength = 1, maxLength = longestReason, confirmVariant = "destructive", require, onConfirm, onClose }: {
+  title: string; description: string; label: string; placeholder?: string; minLength?: number; maxLength?: number; confirmVariant?: "default" | "destructive"; confirmLabel: string; busyLabel: string;
   require: PermissionRequirement; onConfirm: (reason: string) => Promise<string | null>; onClose: () => void;
 }) {
   const id = useId();
@@ -27,6 +27,7 @@ export function ReasonDialog({ title, description, label, placeholder, confirmLa
   const run = async () => {
     if (busy) return;
     if (!trimmed) { setError("Give a reason."); return; }
+    if (trimmed.length < minLength) { setError(`Give a reason of at least ${String(minLength)} characters.`); return; }
     const denied = permission.check();
     if (denied) { setError(denied); return; }
     setBusy(true); setError("");
@@ -48,7 +49,7 @@ export function ReasonDialog({ title, description, label, placeholder, confirmLa
     </DialogBody>
     <DialogFooter>
       <Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button>
-      <Button type="button" variant="destructive" disabled={busy || !permission.allowed || !trimmed} onClick={() => void run()}>{busy ? <><Spinner />{busyLabel}</> : confirmLabel}</Button>
+      <Button type="button" variant={confirmVariant} disabled={busy || !permission.allowed || !trimmed} onClick={() => void run()}>{busy ? <><Spinner />{busyLabel}</> : confirmLabel}</Button>
     </DialogFooter>
   </DialogContent></Dialog>;
 }
