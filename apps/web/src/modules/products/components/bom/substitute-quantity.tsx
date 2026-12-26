@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/shared/skeleton/skeleton";
@@ -31,7 +31,8 @@ export function SubstituteQuantity({ form, substitute, known, density, compositi
   const linkedId = linked.unit?.id;
   const linkedSymbol = linked.unit?.symbol;
   const source = useRef(saved);
-  useEffect(() => {
+  // Before the quantity field is shown: later, the saved number would first appear under the new unit and a new entry could be lost.
+  useLayoutEffect(() => {
     if (!source.current || !linkedId || !linkedSymbol || density) return;
     const previous = source.current;
     source.current = null;
