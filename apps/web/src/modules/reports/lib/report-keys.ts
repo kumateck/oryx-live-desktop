@@ -61,6 +61,10 @@ export const reportViewKeys = {
   52: "CanViewCustomerInvoicesReport", // CustomerInvoicesYear
   53: "CanViewCustomerInvoicesReport", // CustomerInvoicesMonth
   58: "CanViewExpiryRiskReport", // ExpiryRisk
+  59: "CanViewBatchYieldReport", // BatchYield
+  60: "CanViewPlannedOutputReport", // PlannedOutput
+  61: "CanViewPackagingUseReport", // PackagingUse
+  62: "CanViewBatchTimeReport", // BatchTime
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */
