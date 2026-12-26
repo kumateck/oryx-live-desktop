@@ -82,18 +82,23 @@ export type AddChargesValues = z.infer<typeof addChargesSchema>;
 export type ChargeLineValues = z.infer<typeof chargeLine>;
 
 const endOfToday = () => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59); };
+const paymentReference = z.string().trim().max(100, "Keep the reference under 100 characters");
+const paymentNotes = z.string().trim().max(500, "Keep the notes under 500 characters");
 export const paymentSchema = z.object({
   date: z.date({ message: "Choose the payment date" }).nullable().refine((value): boolean => Boolean(value), "Choose the payment date").refine((value) => !value || value <= endOfToday(), "The payment date cannot be in the future"),
   method: chosen("Choose how it was paid"),
-  lines: z.array(z.object({ id: z.string(), include: z.boolean(), reference: z.string().trim().max(100, "Keep the reference under 100 characters"), notes: z.string().trim().max(500, "Keep the notes under 500 characters") })),
+  // Charges settled by one cheque or transfer share its reference and note.
+  together: z.boolean(), reference: paymentReference, notes: paymentNotes,
+  lines: z.array(z.object({ id: z.string(), include: z.boolean(), reference: paymentReference, notes: paymentNotes })),
 }).superRefine((values, context) => {
   const paying = values.lines.map((line, index) => ({ line, index })).filter((item) => item.line.include);
   if (paying.length === 0) context.addIssue({ code: "custom", path: ["lines"], message: "Tick at least one charge to pay" });
+  if (values.together) return;
   const seen = new Set<string>();
   for (const { line, index } of paying) {
     const reference = line.reference.toLowerCase();
-    if (!reference) context.addIssue({ code: "custom", path: ["lines", index, "reference"], message: "Enter the payment reference" });
-    else if (seen.has(reference)) context.addIssue({ code: "custom", path: ["lines", index, "reference"], message: "Each payment needs its own reference" });
+    if (!reference) continue;
+    if (seen.has(reference)) context.addIssue({ code: "custom", path: ["lines", index, "reference"], message: "This reference is used twice. If one payment covered both charges, tick Paid together" });
     seen.add(reference);
   }
 });
