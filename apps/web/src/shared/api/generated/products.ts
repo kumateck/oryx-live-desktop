@@ -538,6 +538,34 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getProductReleaseTests: build.query<
+      GetProductReleaseTestsApiResponse,
+      GetProductReleaseTestsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "product", id: queryArg.productId }],
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/release-tests`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    updateProductReleaseTests: build.mutation<
+      UpdateProductReleaseTestsApiResponse,
+      UpdateProductReleaseTestsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "product", id: "LIST" }, { type: "product", id: queryArg.productId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/product/${queryArg.productId}/release-tests`,
+        method: "PUT",
+        body: queryArg.domainEntitiesProductsUpdateProductReleaseTestsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -870,6 +898,24 @@ export type PostApiV1ProductByProductIdProcedureAtrRequestsApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesRoutesRequestProcedureAtrRequest: DomainEntitiesRoutesRequestProcedureAtrRequest;
+};
+export type GetProductReleaseTestsApiResponse =
+  /** status 200 OK */ DomainEntitiesProductsProductReleaseTestsDto;
+export type GetProductReleaseTestsApiArg = {
+  productId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type UpdateProductReleaseTestsApiResponse = void;
+export type UpdateProductReleaseTestsApiArg = {
+  productId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesProductsUpdateProductReleaseTestsRequest: DomainEntitiesProductsUpdateProductReleaseTestsRequest;
 };
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
@@ -8785,6 +8831,37 @@ export type DomainEntitiesRoutesProcedureAtrMatchDto = {
 export type DomainEntitiesRoutesRequestProcedureAtrRequest = {
   sourceArdIds?: string[] | null;
 };
+export type DomainEntitiesProductsReleaseTestGapKind = 0 | 1;
+export type DomainEntitiesProductsReleaseTestGapDto = {
+  stage?: DomainEntitiesAnalyticalTestRequestsTestStage;
+  kind?: DomainEntitiesProductsReleaseTestGapKind;
+  analysisType?: DomainEntitiesQualityRoutinesAnalysisType;
+};
+export type DomainEntitiesProductsProductReleaseTestRevisionDto = {
+  number?: number;
+  intermediate?: boolean;
+  bulk?: boolean;
+  finished?: boolean;
+  reason?: string | null;
+  changedBy?: SharedCollectionItemDto;
+  changedAt?: string;
+};
+export type DomainEntitiesProductsProductReleaseTestsDto = {
+  number?: number;
+  intermediate?: boolean;
+  bulk?: boolean;
+  finished?: boolean;
+  finishedMicrobialRequired?: boolean;
+  gaps?: DomainEntitiesProductsReleaseTestGapDto[] | null;
+  history?: DomainEntitiesProductsProductReleaseTestRevisionDto[] | null;
+};
+export type DomainEntitiesProductsUpdateProductReleaseTestsRequest = {
+  intermediate?: boolean;
+  bulk?: boolean;
+  finished?: boolean;
+  reason: string;
+  seenNumber?: number;
+};
 export const {
   usePostApiV1ProductMutation,
   useGetApiV1ProductQuery,
@@ -8837,4 +8914,7 @@ export const {
   useGetApiV1ProductByProductIdProcedureAtrMatchesQuery,
   useLazyGetApiV1ProductByProductIdProcedureAtrMatchesQuery,
   usePostApiV1ProductByProductIdProcedureAtrRequestsMutation,
+  useGetProductReleaseTestsQuery,
+  useLazyGetProductReleaseTestsQuery,
+  useUpdateProductReleaseTestsMutation,
 } = injectedRtkApi;

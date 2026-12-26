@@ -7,7 +7,8 @@ import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { formatDateTime } from "@/shared/format/dates";
 import { batchBoardPath, stepPath } from "../../lib/activity-access";
 import { stepDuration, stepPosition } from "../../lib/activity-progress";
-import { stepActionLabel } from "../../lib/step-status";
+import { stepActionLabel, stepStatus } from "../../lib/step-status";
+import { useStepActionRecords } from "../../hooks/use-step-action-records";
 import type { Activity, ActivityStep } from "../../schemas/activity-schema";
 import { ActivityLog } from "../batch/activity-log";
 import { StepStatusBadge } from "../step-status-badge";
@@ -24,6 +25,9 @@ export function StepDetail({ activity, step }: { activity: Activity; step: Activ
   const next = activity.steps[index + 1];
   const position = stepPosition(step, activity.currentStepId);
   const took = stepDuration(step);
+  // The same request the recorded actions make, so it is asked for once.
+  const records = useStepActionRecords({ activityId: activity.id, stepId: step.id, batchId: activity.batch.id, completed: step.status === stepStatus.completed || activity.batch.cancelled });
+  const people = records.kind === "ready" ? records.data : null;
   // One person can hold several instructions; list each person with all of theirs.
   const team = step.team.filter((member, at) => step.team.findIndex((other) => (other.id ?? other.name) === (member.id ?? member.name)) === at)
     .map((member) => ({ ...member, actions: step.team.filter((other) => (other.id ?? other.name) === (member.id ?? member.name)).flatMap((other) => other.action !== null ? [stepActionLabel(other.action)] : []) }));
@@ -58,7 +62,9 @@ export function StepDetail({ activity, step }: { activity: Activity; step: Activ
     <div className="min-w-0 space-y-4">
       <DetailGroup title="Timing">
         <DetailItem label="Started" value={formatDateTime(step.startedAt)} />
+        {people?.startedBy?.name ? <DetailItem label="Started by" value={people.startedBy.name} /> : null}
         <DetailItem label="Finished" value={formatDateTime(step.completedAt)} />
+        {people?.completedBy?.name ? <DetailItem label="Finished by" value={people.completedBy.name} /> : null}
         <DetailItem label={step.completedAt ? "Took" : "Running for"} value={took} />
         <DetailItem label="Work centers" value={step.workCenters.join(", ")} />
       </DetailGroup>

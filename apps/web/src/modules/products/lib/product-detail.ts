@@ -37,5 +37,6 @@ export const productTabs = [
   { id: "stp", label: "Product STP" },
   { id: "specifications", label: "Specifications" },
   { id: "ard", label: "ARD" },
+  { id: "release-tests", label: "Release tests" },
 ] as const;
 export type ProductTabId = (typeof productTabs)[number]["id"];

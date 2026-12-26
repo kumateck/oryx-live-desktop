@@ -2732,9 +2732,28 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Release tests add one path with two operations, five schemas, and who started and completed a step, and change nothing else. */
+function beforeReleaseTests() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const path = "/api/v1/product/{productId}/release-tests";
+  assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get", "put"]); delete paths[path];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Products\.\w*ReleaseTest/.test(name));
+  assert.equal(added.length, 5); for (const name of added) delete schemas[name];
+  const records = object(object(schemas["DOMAIN.Entities.Products.Production.ProductionStepRecordsDto"] ?? null).properties ?? null);
+  for (const field of ["startedBy", "completedBy"]) { assert.ok(records[field]); delete records[field]; }
+  return contract;
+}
+
+test("the tests required for release add only their own operations, schemas and the people on a step", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeReleaseTests()), "7beb592b4f18da4f703c2369128888d2ae3861754df06f9e9df2e26d375c0df2");
+});
+
 /** The KPI reports add four paths and nine schemas. The hours worked add three EHS paths and six schemas, and three EHS schemas gain fields. */
 function beforeKpiReports() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeReleaseTests();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/(report\/(kpi-reports|product-profitability)|ehs\/hours)(\/|$)/.test(name));

@@ -132,3 +132,13 @@ it("never flashes the previous step's cached records during navigation", async (
   await act(async () => { finish?.(Response.json(emptyStepRecords("current"))); });
   await waitFor(() => expect(within(screen.getByRole("region", { name: "Recorded actions" })).getByText(/No action records/)).toBeTruthy());
 });
+
+it("names who started and who finished a step only when that was recorded", async () => {
+  const view = open({ response: (stepId) => Response.json(stepId === "done" ? { ...stepEvidenceFixture(), startedBy: { id: "u1", name: "Kofi Boateng" }, completedBy: { id: "u2", name: "Ama Mensah" } } : emptyStepRecords("current")) });
+  expect(await screen.findByText("Kofi Boateng")).toBeTruthy();
+  expect(screen.getByText("Started by")).toBeTruthy();
+  expect(screen.getByText("Finished by").parentElement?.textContent).toContain("Ama Mensah");
+  await act(async () => { await view.router.navigate("/production/activities/a1/board/current"); });
+  await waitFor(() => expect(screen.queryByText("Started by")).toBeNull());
+  expect(screen.queryByText("Finished by")).toBeNull();
+});

@@ -49,6 +49,8 @@ const reconciliation = z.object({ id: z.string().min(1), material: named, quanti
 /** Historical records are validated separately from the mutable action preflight. */
 export const stepRecordsSchema = z.object({
   stepId: z.string().min(1), productionScheduleProductId: z.string().min(1),
+  // Empty when the server did not record who, as for older steps.
+  startedBy: named, completedBy: named,
   analyticalTests: z.array(analysis), batchRecords: z.array(bmr), requisitions: z.array(requisition),
   extraMaterialRequests: z.array(extra), finalPackings: z.array(packing), transfers: z.array(transfer),
   materialReturns: z.array(returns),
