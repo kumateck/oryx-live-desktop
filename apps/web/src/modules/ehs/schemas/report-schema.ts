@@ -24,7 +24,7 @@ export const linesSchema = z.array(z.object({
 }));
 export type ReportLine = z.output<typeof linesSchema>[number];
 
-export const file = z.object({ id: z.string(), name: z.string(), size: z.number(), showsInjury: z.boolean(), addedBy: text, addedAt: z.string() });
+export const file = z.object({ id: z.string(), name: z.string(), contentType: text, size: z.number(), showsInjury: z.boolean(), addedBy: text, addedAt: z.string() });
 export type ReportFile = z.output<typeof file>;
 const person = z.object({
   id: z.string(), role: z.union([z.literal(0), z.literal(1)]), employeeId: text, name: z.string().nullish().transform((value) => value?.trim() || "Unnamed"), company: text, fatal: z.boolean(), injuries: z.array(choice),

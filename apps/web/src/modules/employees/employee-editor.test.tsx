@@ -66,7 +66,7 @@ it("hides private fields from an editor without the permission and still saves t
   const page = open(undefined, undefined, ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails"]);
   const name = await screen.findByLabelText(/^First name/);
   for (const label of [/^Date of birth/, /^Residential address/, /^Religion/, /^Marital status/, /account number/, /^SSNIT number/, /^Ghana card number/]) expect(screen.queryByLabelText(label)).toBeNull();
-  for (const heading of ["Father", "Next of kin", "Children", "Siblings", "Payment information"]) expect(screen.queryByRole("heading", { name: heading })).toBeNull();
+  for (const heading of ["Father", "Next of kin", "Children", "Siblings", "Payment and identity"]) expect(screen.queryByRole("heading", { name: heading })).toBeNull();
   expect(screen.getByRole("note").textContent).toContain("Saving keeps them as they are");
   await user.clear(name);
   await user.type(name, "Akua");
@@ -75,8 +75,20 @@ it("hides private fields from an editor without the permission and still saves t
   expect(page.writes()).toHaveLength(1);
 });
 
+it("does not let a number the editor may only see stop the save", async () => {
+  const user = userEvent.setup();
+  const page = open(undefined, undefined, ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails", "CanViewEmployeePrivateDetails", "CanViewEmployeeIdentityNumbers"]);
+  page.state.employee = { ...page.state.employee, ghanaCardNumber: "old format" };
+  await screen.findByLabelText(/^First name/);
+  expect(screen.queryByLabelText(/^Ghana card number/)).toBeNull();
+  expect(screen.getByRole("note").textContent).toContain("identity numbers");
+  await user.click(screen.getByRole("button", { name: "Save employee" }));
+  await screen.findByText("Saved profile detail");
+  expect(page.writes()).toHaveLength(1);
+});
+
 it("shows private fields to an editor with the permission", async () => {
-  open();
+  open(undefined, undefined, ["CanUpdateEmployeeInfo", "CanViewEmployeeDetails", "CanViewEmployeePrivateDetails", "CanViewEmployeeBankDetails", "CanEditEmployeeBankDetails", "CanViewEmployeeIdentityNumbers", "CanEditEmployeeIdentityNumbers"]);
   await screen.findByLabelText(/^SSNIT number/);
   expect(screen.getByLabelText(/^Ghana card number/)).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Next of kin" })).toBeTruthy();

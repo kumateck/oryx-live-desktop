@@ -27,6 +27,7 @@ import { InspectionStatusBadge } from "./inspection-badges";
 import { RecordActions } from "./record-actions";
 import { ClosingState, MissingCard } from "./record-closing";
 import { RecordFindings } from "./record-findings";
+import { RecordPrint } from "./record-print";
 import { RecordProblem } from "./record-problem";
 import { AuditStepDialog, useAuditSteps } from "./record-steps";
 import { ReportFiles } from "./report-files";
@@ -65,6 +66,7 @@ function OneAudit({ audit }: { audit: Audit }) {
   const go = (name: "edit" | "return") => () => setStep({ name, version: audit.version });
   const end = () => setStep(null), working = isAnswering(audit.status), record = ofAudit(audit), { id, number } = audit;
   const buttons = [
+    ...(has(auditKeys.print) ? [<RecordPrint key="print" on="audit" id={id} number={number} />] : []),
     ...closing.buttons,
     ...(audit.status === submitted && !audit.hasFollowUp && has(auditKeys.giveBack) ? [<Button key="to-auditors" type="button" size="sm" variant="outline" onClick={go("return")}><Undo2 />Return to the auditors</Button>] : []),
     ...(working && has(auditKeys.edit) ? [<Button key="edit" type="button" size="sm" variant="outline" onClick={go("edit")}><Pencil />Edit</Button>] : []),

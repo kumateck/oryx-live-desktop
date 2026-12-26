@@ -811,6 +811,9 @@ export const routes: RouteObject[] = [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/home/page")).default }) }
       ] },
       { path: "hr", Component: Outlet, children: [
+        { path: "attendance-corrections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-corrections/page")).default }) }
+        ] },
         { path: "attendance-report-summary", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-report-summary/page")).default }) },
           { path: ":departmentName", Component: Outlet, children: [
@@ -828,6 +831,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "employee-compensation", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-compensation/page")).default }) }
+        ] },
+        { path: "employee-detail-changes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-detail-changes/page")).default }) }
         ] },
         { path: "employee-management", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-management/page")).default }) },
@@ -910,6 +916,9 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leavers/[id]/page")).default }) }
           ] }
         ] },
+        { path: "medical-checks", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/medical-checks/page")).default }) }
+        ] },
         { path: "overtime-management", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/overtime-management/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -965,6 +974,12 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/page")).default }) },
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "staff-loans", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-loans/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-loans/[id]/page")).default }) }
           ] }
         ] },
         { path: "staff-requisition", Component: Outlet, children: [
@@ -1070,8 +1085,20 @@ export const routes: RouteObject[] = [
       { path: "logistics-dashboard", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/logistics-dashboard/page")).default }) }
       ] },
+      { path: "my-details", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-details/page")).default }) }
+      ] },
       { path: "my-leave", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-leave/page")).default }) }
+      ] },
+      { path: "my-loans", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-loans/page")).default }) }
+      ] },
+      { path: "my-payslips", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-payslips/page")).default }) },
+        { path: ":id", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-payslips/[id]/page")).default }) }
+        ] }
       ] },
       { path: "my-shifts", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-shifts/page")).default }) }
@@ -1745,6 +1772,9 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "attendance-settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/attendance-settings/page")).default }) }
+        ] },
         { path: "change-password", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/change-password/page")).default }) }
         ] },
@@ -1791,6 +1821,9 @@ export const routes: RouteObject[] = [
           { path: "create", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/manufacturers/create/page")).default }) }
           ] }
+        ] },
+        { path: "medical-check-types", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/medical-check-types/page")).default }) }
         ] },
         { path: "production-board-order", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/production-board-order/page")).default }) }
@@ -1869,6 +1902,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "skills", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/skills/page")).default }) }
+        ] },
+        { path: "staff-loan-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/staff-loan-rules/page")).default }) }
         ] },
         { path: "staffing-needs", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/staffing-needs/page")).default }) }

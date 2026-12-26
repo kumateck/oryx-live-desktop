@@ -5,21 +5,32 @@ import { EmployeeEmploymentDetails } from "./employee-employment-details";
 import { EmployeeFamilyDetails } from "./employee-family-details";
 import { EmployeeHistoryDetails } from "./employee-history-details";
 import { PrivateDetailsNote } from "./private-details-note";
+import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { useAccess } from "@/shared/auth/use-access";
-import { employeePermissions } from "../lib/access";
-import { sentPrivateDetails } from "../lib/private-details";
+import { shownGroups } from "../lib/private-details";
 export function EmployeeRecord({ employee }: { employee: Employee }) {
   // People see their own private details without the permission; the server decides that and sends them.
-  const showPrivate = useAccess().has(employeePermissions.privateDetails) || sentPrivateDetails(employee);
+  const shown = shownGroups(employee, useAccess().has);
   return (
     <div className="space-y-5">
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <EmployeePersonalDetails employee={employee} showPrivate={showPrivate} />
+        <EmployeePersonalDetails employee={employee} showPrivate={shown.personal} />
         <EmployeeEmploymentDetails employee={employee} />
-        {showPrivate ? <EmployeeFamilyDetails employee={employee} /> : null}
+        {shown.personal ? <EmployeeFamilyDetails employee={employee} /> : null}
+        {shown.bank ? (
+          <DetailGroup title="Payment information">
+            <DetailItem label="Abii National account number" value={employee.bankAccountNumber} />
+          </DetailGroup>
+        ) : null}
+        {shown.identity ? (
+          <DetailGroup title="Identity numbers">
+            <DetailItem label="SSNIT number" value={employee.ssnitNumber} />
+            <DetailItem label="Ghana card number" value={employee.ghanaCardNumber} />
+          </DetailGroup>
+        ) : null}
       </div>
-      {showPrivate ? null : <PrivateDetailsNote action="shown" />}
-      <EmployeeHistoryDetails employee={employee} showPrivate={showPrivate} />
+      <PrivateDetailsNote action="shown" groups={shown} />
+      <EmployeeHistoryDetails employee={employee} showPrivate={shown.personal} />
       <AttachmentList
         title="Attachments"
         files={(employee.attachments ?? []).flatMap((file) => (file.id && file.name ? [{ id: file.id, name: file.name, link: file.link ?? null }] : []))}
