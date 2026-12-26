@@ -25,6 +25,7 @@ import { InspectionDialog } from "./inspection-dialog";
 import { RecordActions } from "./record-actions";
 import { ClosingState, MissingCard } from "./record-closing";
 import { RecordFindings } from "./record-findings";
+import { RecordPrint } from "./record-print";
 import { RecordProblem } from "./record-problem";
 import { InspectionStepDialog, useInspectionSteps } from "./record-steps";
 import { ReportFiles } from "./report-files";
@@ -56,6 +57,7 @@ function OneInspection({ inspection }: { inspection: Inspection }) {
   const end = () => setStep(null), working = isAnswering(inspection.status), record = ofInspection(inspection), { id, number } = inspection;
   const finished = (result: { error?: unknown }, text: string) => { if (result.error) return apiErrorMessage(result.error); toast.success(text); return null; };
   const buttons = [
+    ...(has(inspectionKeys.print) ? [<RecordPrint key="print" on="inspection" id={id} number={number} />] : []),
     ...closing.buttons,
     ...(inspection.status === submitted && !inspection.hasFollowUp && has(inspectionKeys.giveBack) ? [<Button key="to-inspector" type="button" size="sm" variant="outline" onClick={go("return")}><Undo2 />Return to the inspector</Button>] : []),
     ...(working && has(inspectionKeys.edit) ? [<Button key="edit" type="button" size="sm" variant="outline" onClick={go("edit")}><Pencil />Edit</Button>] : []),
