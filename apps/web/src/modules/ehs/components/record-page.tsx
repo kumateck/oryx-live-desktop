@@ -19,6 +19,7 @@ import { EditReportDialog } from "./edit-report-dialog";
 import { RecordActions } from "./record-actions";
 import { ClosingNote, MissingToClose } from "./record-closing";
 import { RecordFindings } from "./record-findings";
+import { RecordPrint } from "./record-print";
 import { RecordProblem } from "./record-problem";
 import { RecordStepDialog, useRecordSteps } from "./record-steps";
 import { ReportStatusBadge, ReportWarnings } from "./report-badges";
@@ -57,6 +58,7 @@ function Record({ report }: { report: Report }) {
   const steps = useRecordSteps(report);
   const mayEdit = has(info.keys.edit), mayTurn = report.kind === observation && report.status === inProgress && mayEdit && has(reportKinds[incident].keys.edit);
   const actions = [
+    ...(has(info.keys.print) ? [<RecordPrint key="print" on={report.kind === incident ? "incident" : "observation"} id={report.id} number={report.number} />] : []),
     ...steps.buttons,
     ...(mayTurn ? [<Button key="incident" type="button" size="sm" variant="outline" onClick={() => setDialog("incident")}><TriangleAlert />Make it an incident</Button>] : []),
     ...(mayEdit && report.status === inProgress ? [<Button key="edit" type="button" size="sm" onClick={() => setDialog("edit")}><Pencil />Edit details</Button>] : []),

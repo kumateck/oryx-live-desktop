@@ -65,6 +65,10 @@ export const reportViewKeys = {
   56: "CanViewGlobalKpiReport", // GlobalKpis
   57: "CanViewProductProfitabilityReport", // ProductProfitability
   58: "CanViewExpiryRiskReport", // ExpiryRisk
+  59: "CanViewBatchYieldReport", // BatchYield
+  60: "CanViewPlannedOutputReport", // PlannedOutput
+  61: "CanViewPackagingUseReport", // PackagingUse
+  62: "CanViewBatchTimeReport", // BatchTime
 } as const;
 
 /** Every report key: opening the hub, or an old report address that redirects into it, needs one of these. */

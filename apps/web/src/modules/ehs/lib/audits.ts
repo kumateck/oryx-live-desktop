@@ -5,7 +5,7 @@ export const auditTypeLabels: Record<AuditType, string> = { 0: "Internal", 1: "B
 
 /** One key for each task, as the server checks them. Audits share pages with inspections, but no key. */
 export const auditKeys = { viewAll: "CanViewAllEhsAudits", viewTeam: "CanViewTeamEhsAudits", create: "CanCreateEhsAudit", edit: "CanEditEhsAudit", giveBack: "CanReturnEhsAudit", cancel: "CanCancelEhsAudit",
-  askToClose: "CanRequestEhsAuditClosure", close: "CanCloseEhsAudit", reopen: "CanReopenEhsAudit" } as const;
+  askToClose: "CanRequestEhsAuditClosure", close: "CanCloseEhsAudit", reopen: "CanReopenEhsAudit", print: "CanPrintEhsAudit" } as const;
 /** Either everybody's audits, or those led by the people below a manager. The server decides which come. */
 export const canViewAudits = { kind: "some", permissions: [auditKeys.viewAll, auditKeys.viewTeam] } as const;
 

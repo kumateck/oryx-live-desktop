@@ -17,12 +17,12 @@ export const reportKinds = {
   [incident]: {
     kind: incident, one: "incident", many: "incidents", an: "an incident", title: "Incidents", root: "/ehs/incidents", description: "Everything that went wrong, from the first report to the root cause.",
     keys: { report: "CanReportIncident", viewAll: "CanViewAllIncidents", viewTeam: "CanViewTeamIncidents", edit: "CanEditIncident",
-      askToClose: "CanRequestIncidentClosure", close: "CanCloseIncident", reopen: "CanReopenIncident", cancel: "CanCancelIncident" },
+      askToClose: "CanRequestIncidentClosure", close: "CanCloseIncident", reopen: "CanReopenIncident", cancel: "CanCancelIncident", print: "CanPrintIncident" },
   },
   [observation]: {
     kind: observation, one: "observation", many: "observations", an: "an observation", title: "Observations", root: "/ehs/observations", description: "What people noticed before anybody was hurt.",
     keys: { report: "CanReportObservation", viewAll: "CanViewAllObservations", viewTeam: "CanViewTeamObservations", edit: "CanEditObservation",
-      askToClose: "CanRequestObservationClosure", close: "CanCloseObservation", reopen: "CanReopenObservation", cancel: "CanCancelObservation" },
+      askToClose: "CanRequestObservationClosure", close: "CanCloseObservation", reopen: "CanReopenObservation", cancel: "CanCancelObservation", print: "CanPrintObservation" },
   },
 } as const;
 export type ReportKindInfo = (typeof reportKinds)[ReportKind];
@@ -33,7 +33,7 @@ export const reportViewKeys: readonly string[] = Object.values(reportKinds).flat
 export const canSeeOverview = { kind: "some", permissions: [...reportViewKeys, "CanViewAllEhsInspections", "CanViewTeamEhsInspections"] } as const;
 export const overviewPath = "/ehs/overview";
 export const injuryKeys = { view: "CanViewInjuryDetails", edit: "CanEditInjuryDetails" } as const;
-export const fileKeys = { add: "CanAddEhsFile", remove: "CanRemoveEhsFile" } as const;
+export const fileKeys = { view: "CanViewEhsFile", add: "CanAddEhsFile", remove: "CanRemoveEhsFile" } as const;
 
 export const myWorkPath = "/ehs", myReportPath = (id: string) => `/ehs/my-reports/${id}`;
 

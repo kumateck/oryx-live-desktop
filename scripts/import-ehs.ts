@@ -32,7 +32,7 @@ function copy(value: Json): void {
 }
 
 const added = Object.keys(sourcePaths).filter((name) => owned.test(name));
-if (added.length !== 117) throw new Error(`Expected 117 EHS paths, found ${added.length}.`);
+if (added.length !== 121) throw new Error(`Expected 121 EHS paths, found ${added.length}.`);
 for (const name of added) {
   const path = object(sourcePaths[name] ?? null);
   // The backend declares its audit headers without a type; record them as strings, as scripts/export-openapi.ts does.
