@@ -2,6 +2,7 @@ import { z } from "zod";
 const text = z.string().nullish();
 const period = { startDate: z.string(), endDate: z.string(), notUploaded: z.array(z.object({ date: z.string(), shiftsPlanned: z.number().int() })) };
 const day = z.object({
+  employeeId: text, late: z.boolean().nullish(), leftEarly: z.boolean().nullish(), corrected: z.boolean().nullish(),
   date: z.string(), staffNumber: text, staffName: text, department: text, shiftName: text, plannedStart: text, plannedEnd: text, clockIn: text, clockOut: text, status: z.number().int(),
   lateMinutes: z.number(), leftEarlyMinutes: z.number(), minutesBeforeShift: z.number(), minutesAfterShift: z.number(), plannedHours: z.number(), workedHours: z.number(),
   missingClockIn: z.boolean(), missingClockOut: z.boolean(),

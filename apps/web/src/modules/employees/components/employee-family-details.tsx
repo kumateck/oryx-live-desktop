@@ -31,11 +31,6 @@ export function EmployeeFamilyDetails({ employee: e }: { employee: Employee }) {
           <DetailItem label="Residential address" value={value?.residentialAddress} />
         </DetailGroup>
       ))}
-      <DetailGroup title="Payment information">
-        <DetailItem label="Abii National account number" value={e.bankAccountNumber} />
-        <DetailItem label="SSNIT number" value={e.ssnitNumber} />
-        <DetailItem label="Ghana card number" value={e.ghanaCardNumber} />
-      </DetailGroup>
     </>
   );
 }

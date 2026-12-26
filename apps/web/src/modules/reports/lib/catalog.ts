@@ -36,7 +36,7 @@ export const reportCatalog = [
   { key: K.LeaveOverview, title: "Leave overview", group: "hr", fields: ["department", "startDate", "endDate"], description: "Employee leave entitlements, used and remaining days." },
   { key: K.StaffTurnover, title: "Staff turnover", group: "hr", fields: ["department", "startDate", "endDate"], description: "Department leavers and organisation turnover." },
   { key: K.DailyAttendance, title: "Daily attendance overview", group: "hr", fields: ["date", "department"], required: ["date", "department"], description: "Daily attendance, absence and exceptions by department." },
-  { key: K.DepartmentAttendance, title: "Department attendance summary", group: "hr", fields: ["asOfDate", "department"], description: "Attendance, leave and exceptions for the selected recorded date." },
+  { key: K.DepartmentAttendance, title: "Department attendance summary", group: "hr", fields: ["date", "asOfDate", "department"], description: "Staff present, absent and away on the chosen day, by department. Today when no date is chosen." },
   { key: K.AttendanceExceptions, title: "Attendance exceptions", group: "hr", fields: ["startDate", "endDate", "department"], required: ["startDate", "endDate"], description: "Late arrivals, early departures, absence without approved leave, missing clock-ins and work outside the planned shift. Up to 92 days." },
   { key: K.AttendanceHours, title: "Attendance hours", group: "hr", fields: ["startDate", "endDate", "department"], required: ["startDate", "endDate"], description: "Planned, worked and extra hours for each person and month, with the days behind them. Up to 92 days." },
   { key: K.AttendanceTrend, title: "Attendance trend", group: "hr", fields: ["startDate", "endDate", "department"], required: ["startDate", "endDate"], description: "Attendance, absence and lateness by department and month, and by day. Up to a year." },
@@ -54,6 +54,10 @@ export const reportCatalog = [
   { key: K.ProductSpecification, title: "Product specification", group: "quality", fields: [], description: "Choose a product specification to preview and print it." },
   { key: K.RawMaterialSpecification, title: "Raw material specification", group: "quality", fields: [], description: "Choose a raw material specification to preview and print it." },
   { key: K.PackagingMaterialSpecification, title: "Packaging material specification", group: "quality", fields: [], description: "Choose a packaging material specification to preview and print it." },
+  { key: K.GlobalKpis, title: "Global KPI report", group: "kpis", fields: [], description: "The whole company on one page: finance, safety, quality, production, supply and people. Finance and safety also need their own permissions." },
+  { key: K.FinancialKpis, title: "Financial KPIs", group: "kpis", fields: [], description: "Profitability, liquidity, working capital and debt of one finance company, from its posted entries." },
+  { key: K.EhsKpis, title: "EHS KPIs", group: "kpis", fields: [], description: "Injury rates, lost days, prevention and compliance, for one site or all of them." },
+  { key: K.ProductProfitability, title: "Product profitability", group: "kpis", fields: [], description: "Sales less the actual cost of what was sold, for each product: why the profit changed, what the cost is made of and who bought it." },
   { key: K.ExpiryRisk, title: "Expiry risk", group: "warehouse", fields: [], description: "Stock that expired or expires in the next 3, 6 or 12 months, what it cost, and how much will probably be left at the present rate of use." },
 ] as const satisfies readonly ReportDefinition[];
 export function reportDefinition(key: K): ReportDefinition { const definition = reportCatalog.find((item) => item.key === key); if (!definition) throw new Error("Report not found"); return definition; }
