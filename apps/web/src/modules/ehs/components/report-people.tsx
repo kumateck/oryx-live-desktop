@@ -16,6 +16,7 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { reportAudit, useAddInvolvedMutation, useAddObservationPersonMutation, useAddWitnessMutation, useEditInvolvedMutation, useEditObservationPersonMutation, useEditWitnessMutation, useRemoveInvolvedMutation, useRemoveObservationPersonMutation, useRemoveWitnessMutation } from "../api/report-api";
 import { openChoices, useColleagues, useEhsOptions } from "../hooks/use-choices";
 import { useDiscard } from "../hooks/use-discard";
+import { injuryOutcomes, lostTime, outcomeText, restrictedWork, type InjuryOutcome } from "../lib/injuries";
 import { incident, inProgress, injuryKeys, involved, reportKinds, witness } from "../lib/reports";
 import { personSchema, type PersonValues, type Report, type ReportPerson } from "../schemas/report-schema";
 
@@ -36,7 +37,9 @@ function usePeopleChanges(group: Group) {
     const staff = values.from === "staff";
     const who = { employeeId: staff ? values.employee?.value ?? null : null, name: staff ? null : values.name, company: staff ? null : values.company || null, version };
     if (group === "involved") {
-      const domainEntitiesEhsSaveEhsInvolvedRequest = { ...who, injuryTypeIds: values.injuries.map((injury) => injury.value), fatal: values.fatal };
+      const domainEntitiesEhsSaveEhsInvolvedRequest = { ...who, injuryTypeIds: values.injuries.map((injury) => injury.value), fatal: values.fatal, contractor: !staff && values.contractor, outcome: Number(values.outcome) as InjuryOutcome,
+        // Days belong to the outcomes that have them, as the server checks too.
+        daysAway: values.outcome === lostTime ? values.daysAway : 0, daysRestricted: values.outcome === lostTime || values.outcome === restrictedWork ? values.daysRestricted : 0 };
       return personId ? editInvolved({ ...reportAudit, id, personId, domainEntitiesEhsSaveEhsInvolvedRequest }) : addInvolved({ ...reportAudit, id, domainEntitiesEhsSaveEhsInvolvedRequest });
     }
     if (group === "witnesses") return personId ? editWitness({ ...reportAudit, id, personId, domainEntitiesEhsSaveEhsWitnessRequest: who }) : addWitness({ ...reportAudit, id, domainEntitiesEhsSaveEhsWitnessRequest: who });
@@ -53,8 +56,9 @@ function PersonDialog({ report, group, person, onClose }: { report: Report; grou
   const permission = usePermissionAction(needs[group]);
   const form = useForm<PersonValues>({ resolver: zodResolver(personSchema), defaultValues: {
     from: person && !person.employeeId ? "outside" : "staff", employee: person?.employeeId ? { value: person.employeeId, label: person.name } : null, name: person && !person.employeeId ? person.name : "", company: person?.company ?? "",
-    role: String(person?.role ?? witness), injuries: (person?.injuries ?? []).map((injury) => ({ value: injury.id, label: injury.name })), fatal: person?.fatal ?? false } });
-  const from = useWatch({ control: form.control, name: "from" });
+    role: String(person?.role ?? witness), injuries: (person?.injuries ?? []).map((injury) => ({ value: injury.id, label: injury.name })), fatal: person?.fatal ?? false,
+    contractor: person?.contractor ?? false, outcome: String(person?.outcome ?? 0), daysAway: person?.daysAway ?? 0, daysRestricted: person?.daysRestricted ?? 0 } });
+  const [from, outcome] = useWatch({ control: form.control, name: ["from", "outcome"] });
   const colleagues = useColleagues();
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const { close, notice } = useDiscard(form.formState.isDirty, onClose);
@@ -65,6 +69,10 @@ function PersonDialog({ report, group, person, onClose }: { report: Report; grou
     ...(group === "observation" ? [{ type: InputTypes.RADIO, name: "role", label: "Part in it", required: true, className: "md:col-span-2", options: [{ value: String(witness), label: "Witness" }, { value: String(involved), label: "Involved" }] }] satisfies WizardField<PersonValues>[] : []),
     ...(group === "involved" ? [
       { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "injuries", label: "Injuries", options: openChoices(options?.injuryTypes ?? [], person?.injuries), placeholder: "Leave empty when not hurt", className: "md:col-span-2" },
+      ...(from === "outside" ? [{ type: InputTypes.SWITCH, name: "contractor", label: "A contractor who works for us", description: "Contractors count in the injury rates. Visitors do not.", className: "md:col-span-2" }] satisfies WizardField<PersonValues>[] : []),
+      { type: InputTypes.RADIO, name: "outcome", label: "How bad it was", description: "The injury rates count these classes. Choose the worst that applies.", options: injuryOutcomes, className: "md:col-span-2" },
+      ...(outcome === lostTime ? [{ type: InputTypes.NUMBER, name: "daysAway", label: "Days away from work", min: 0, max: 3650, step: 1, description: "Calendar days, without the day it happened." }] satisfies WizardField<PersonValues>[] : []),
+      ...(outcome === lostTime || outcome === restrictedWork ? [{ type: InputTypes.NUMBER, name: "daysRestricted", label: "Days of restricted work", min: 0, max: 3650, step: 1 }] satisfies WizardField<PersonValues>[] : []),
       { type: InputTypes.SWITCH, name: "fatal", label: "This person died", className: "md:col-span-2" },
     ] satisfies WizardField<PersonValues>[] : []),
   ];
@@ -95,7 +103,7 @@ function People({ report, group, people }: { report: Report; group: Group; peopl
     {people.length ? <ul className="divide-y rounded-lg border">{people.map((person) => <li key={person.id} className="flex min-w-0 flex-wrap items-center gap-2 p-3 text-sm">
       <span className="min-w-0 flex-1 break-words"><span className="font-medium">{person.name}</span>{person.company ? <span className="text-muted-foreground"> · {person.company}</span> : null}{person.employeeId ? null : <span className="text-muted-foreground"> · from outside</span>}</span>
       {group === "observation" ? <Badge variant="outline">{person.role === witness ? "Witness" : "Involved"}</Badge> : null}
-      {person.fatal ? <Badge variant="destructive">Fatal</Badge> : null}{person.injuries.map((injury) => <Badge key={injury.id} variant="secondary">{injury.name}</Badge>)}
+      {person.contractor ? <Badge variant="outline">Contractor</Badge> : null}{person.fatal ? <Badge variant="destructive">Fatal</Badge> : null}{outcomeText(person) ? <Badge variant="outline">{outcomeText(person)}</Badge> : null}{person.injuries.map((injury) => <Badge key={injury.id} variant="secondary">{injury.name}</Badge>)}
       {mayChange ? <><Button type="button" size="icon-sm" variant="ghost" aria-label={`Edit ${person.name}`} onClick={() => setOpen({ person })}><Pencil /></Button>
         <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${person.name}`} onClick={() => setRemoving(person)}><Trash2 /></Button></> : null}
     </li>)}</ul> : <p className="text-sm text-muted-foreground">{text.none}</p>}

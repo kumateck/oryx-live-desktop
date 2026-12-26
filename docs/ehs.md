@@ -63,3 +63,10 @@ Environment, health and safety: `apps/web/src/modules/ehs`, addresses under `/eh
 - Ending one locks it. Its actions show, but nothing can be done with them (`recordEnded`).
 - Alerts of the kinds 200 to 212 open the list they belong to.
 - The API comes from `bun scripts/import-ehs.ts EXPORT.json`. The server's rules are in the backend's `docs/ehs.md`.
+
+## Hours worked and injury outcomes
+
+`/ehs/hours` lists the hours of one year by month, site and group of workers, and says which full months are missing. `CanViewEhsHours` opens it;
+`CanRecordEhsHours` records and corrects hours. The dialog shows what attendance has for the month as a help only, because attendance does not
+say at which site somebody worked. The people of an incident also have an outcome, days away, days of restricted work and, for people from outside, a mark for
+contractors. The EHS rules choose whether injury rates are for 1,000,000 or 200,000 hours. The EHS KPIs in the reports hub use all of these.

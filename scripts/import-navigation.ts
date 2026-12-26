@@ -433,6 +433,14 @@ leaveMenu.children.push(
   { id: "human-resource.leave-management.leave-balances", label: "Leave Balances", path: "/hr/leave-balances", permissions: ["CanViewLeaveBalances"] },
   { id: "human-resource.leave-management.leave-rules", label: "Leave Rules", path: "/settings/leave-rules", permissions: ["CanViewLeaveRules"] });
 
+// Completing missed clock-ins and setting the lateness limits sit with the attendance they change.
+const attendanceMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.attendance-and-schedule");
+if (!attendanceMenu?.children || !attendanceMenu.permissions) throw new Error("Attendance & Schedule navigation entry is missing.");
+attendanceMenu.permissions.push("CanViewAttendanceCorrections", "CanViewAttendanceSettings");
+attendanceMenu.children.push(
+  { id: "human-resource.attendance-and-schedule.attendance-corrections", label: "Attendance Corrections", path: "/hr/attendance-corrections", permissions: ["CanViewAttendanceCorrections"] },
+  { id: "human-resource.attendance-and-schedule.attendance-settings", label: "Attendance Settings", path: "/settings/attendance-settings", permissions: ["CanViewAttendanceSettings"] });
+
 // Everyone sees their own shifts and leave, so these pages are not under a department's group.
 main.items.push({ id: "main.my-shifts", label: "My Shifts", path: "/my-shifts", permissions: ["CanViewOwnShifts"] },
   { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] });
@@ -482,6 +490,7 @@ catalog.splice(catalog.indexOf(humanResource) + 1, 0, { id: "ehs", label: "EHS",
   { id: "ehs.licences", label: "Licences and Permits", path: "/ehs/licences", permissions: ["CanViewEhsLicences"] },
   { id: "ehs.certificates", label: "Safety Certificates", path: "/ehs/certificates", permissions: ["CanViewSafetyCertificates"] },
   { id: "ehs.actions", label: "EHS Actions", path: "/ehs/actions", permissions: ["CanViewAllEhsActions", "CanViewTeamEhsActions"] },
+  { id: "ehs.hours", label: "Hours Worked", path: "/ehs/hours", permissions: ["CanViewEhsHours"] },
   { id: "ehs.checklists", label: "Checklists", path: "/ehs/settings/checklists", permissions: ["CanViewEhsChecklists"] },
   { id: "ehs.lists", label: "EHS Lists", path: "/ehs/settings/lists", permissions: ["CanViewEhsLists"] },
   { id: "ehs.rules", label: "EHS Rules", path: "/ehs/settings/rules", permissions: ["CanViewEhsRules"] },
