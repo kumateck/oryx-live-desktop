@@ -2236,6 +2236,33 @@ export type DomainEntitiesFormsRequestSubmitFormSectionValue = {
   value?: string | null;
 };
 export type DomainEntitiesFormsCertificateReturnKind = 1 | 2;
+export type DomainEntitiesFormsLimitOrigin = 0 | 1;
+export type DomainEntitiesFormsAcceptanceVerdict = 0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesFormsCertificateLimitDecisionDto = {
+  formFieldId?: string;
+  text?: string | null;
+  printed?: boolean;
+  results?: string[] | null;
+  verdict?: DomainEntitiesFormsAcceptanceVerdict;
+  reason?: string | null;
+  note?: string | null;
+};
+export type DomainEntitiesFormsCertificateTestDecisionDto = {
+  formSectionId?: string;
+  origin?: DomainEntitiesFormsLimitOrigin;
+  revision?: number;
+  verdict?: DomainEntitiesFormsAcceptanceVerdict;
+  complies?: boolean | null;
+  decidedById?: string | null;
+  limits?: DomainEntitiesFormsCertificateLimitDecisionDto[] | null;
+};
+export type DomainEntitiesFormsCertificateAcceptanceDto = {
+  specificationId?: string | null;
+  specificationRevision?: string | null;
+  specificationUnapproved?: boolean;
+  recordedAt?: string | null;
+  tests?: DomainEntitiesFormsCertificateTestDecisionDto[] | null;
+};
 export type DomainEntitiesFormsResponseDetailDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -2261,6 +2288,8 @@ export type DomainEntitiesFormsResponseDetailDto = {
   coaReturnReason?: string | null;
   certificateNotes?: string | null;
   coaHiddenFieldIds?: string[] | null;
+  acceptance?: DomainEntitiesFormsCertificateAcceptanceDto;
+  acceptanceNow?: DomainEntitiesFormsCertificateAcceptanceDto;
 };
 export type DomainEntitiesFormsRequestCreateQuestionOptionsRequest = {
   name?: string | null;

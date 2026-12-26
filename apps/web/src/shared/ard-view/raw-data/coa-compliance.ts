@@ -1,3 +1,4 @@
+import type { CertificateLimit } from "./certificate-limits";
 import { certificateReportedResults, hasCoaReporting } from "./coa-reporting";
 import { QuestionType, sanitizeNumber, sanitizeString } from "@/shared/ard-view/legacy";
 import {
@@ -19,7 +20,11 @@ import {
 export type CoaComplianceItem = CertificateOfAnalysisComplies & {
   requiresReview?: boolean | undefined;
   reportingLocked?: boolean | undefined;
+  /** The typed limit that judged the test on the server, when it has one. */
+  limit?: CertificateLimit | undefined;
 };
+/** Nobody can change the decision of this test: assay reporting or a typed limit made it. */
+export const decided = (item: CoaComplianceItem | undefined) => item?.reportingLocked === true || item?.limit?.fixed === true;
 
 const deviationNumber = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
 const deviationLimit = new RegExp(String.raw`^±\s*(${deviationNumber})\s*%$`);
@@ -183,11 +188,12 @@ export type RecheckedCompliance = CoaComplianceItem & { saved?: boolean | undefi
 /**
  * Runs the certificate's compliance check again, as generating it does, over the saved decisions. A test the check
  * can assess takes the new result, so a corrected specification or result is picked up; a test it cannot assess keeps
- * the preparer's saved decision. Tests locked by assay reporting are left as they are.
+ * the preparer's saved decision. Tests locked by assay reporting are left as they are. The typed limits are the current ones.
  */
 export function recheckCompliance(saved: readonly CoaComplianceItem[], rechecked: readonly CoaComplianceItem[]): RecheckedCompliance[] {
-  return saved.map((item) => {
-    const fresh = rechecked.find((entry) => entry.formSectionId === item.formSectionId);
+  return saved.map((earlier) => {
+    const fresh = rechecked.find((entry) => entry.formSectionId === earlier.formSectionId);
+    const item = { ...earlier, limit: fresh?.limit };
     if (item.reportingLocked || !fresh || fresh.requiresReview || fresh.complies === undefined || fresh.complies === item.complies) return item;
     return { ...item, complies: fresh.complies, saved: item.complies === true };
   });

@@ -14,6 +14,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Spinner } from "@/components/ui/spinner";
 import { certificateSignatories } from "@/shared/ard-view/certificate-signatures";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
+import { certificateOwnLimits, judgeByLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { buildCoaCompliancePayload, recordedCoaCompliance, undecidedMessage, undecidedTests, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
@@ -44,13 +45,13 @@ export function BatchResultsPage() {
   const responseId = sheet.responses.find(answer => answer.responseId)?.responseId;
   const responseDetail = qcGrnFormsApi.useGetApiV1FormResponsesByFormResponseIdQuery(responseId ? { ...qcGrnAudit, formResponseId: responseId } : skipToken);
   // The certificate shows only the tests reported on it; the worksheet keeps them all.
-  const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], responseDetail.currentData?.coaHiddenFieldIds), [sheet.rawForm, responseDetail.currentData]);
+  const sections = useMemo(() => withOwnLimits(coaSections(sheet.rawForm?.sections ?? [], responseDetail.currentData?.coaHiddenFieldIds), certificateOwnLimits(responseDetail.currentData?.acceptance)), [sheet.rawForm, responseDetail.currentData]);
   const submitted = Boolean(responseDetail.currentData?.checkedAt);
   const pendingResponseId = responseDetail.currentData?.hasPendingApproval && !responseDetail.currentData.coaReturnKind
     && !responseDetail.currentData.approved && !responseDetail.currentData.rejected ? responseId : undefined;
   const canGenerate = Boolean(responseDetail.currentData && !submitted && !responseDetail.currentData.approved && !responseDetail.currentData.rejected);
-  const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
-    : buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses, submitted]);
+  const inferred = useMemo(() => judgeByLimits(submitted ? recordedCoaCompliance(sections, sheet.responses)
+    : buildCoaCompliancePayload(sections, sheet.responses), responseDetail.currentData?.acceptance), [sections, sheet.responses, submitted, responseDetail.currentData]);
   const [compliance, setCompliance] = useState<CoaComplianceItem[]>([]);
   useEffect(() => { setCompliance(inferred); }, [inferred]);
   const sample = samplingSchema.safeParse(route.sampling ?? sampling.data ?? null);
@@ -74,7 +75,7 @@ export function BatchResultsPage() {
     {canGenerate ? <MissingApprovalNotice type="ResponseMaterial" /> : null}
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Button type="button" variant="outline" disabled={!sheet.rawForm} onClick={() => setPrinting(true)}>Print</Button>
-      <PermissionGuard require={qcPermissions.check[route.kind]}><Button type="button" disabled={!sheet.rawForm} onClick={() => { void sheet.reload(); setPreviewing(true); }}>{submitted ? "View certificate" : "Preview certificate"}</Button></PermissionGuard>
+      <PermissionGuard require={qcPermissions.check[route.kind]}><Button type="button" disabled={!sheet.rawForm} onClick={() => { void sheet.reload(); if (responseId) void responseDetail.refetch(); setPreviewing(true); }}>{submitted ? "View certificate" : "Preview certificate"}</Button></PermissionGuard>
       {pendingResponseId ? <ApprovalBadge approved={false} rejected={false} waitingLabel="Pending approval"
         request={{ modelType: "Response", modelId: pendingResponseId }} /> : null}
     </div>
@@ -92,7 +93,7 @@ export function BatchResultsPage() {
         {message ? <p role="alert" className="mt-2 text-sm text-destructive">{message}</p> : null}</DialogBody>
       <DialogFooter><Button type="button" variant="outline" disabled={generating.isLoading} onClick={() => setPreviewing(false)}>Cancel</Button>
         <PendingCertificateEditButton response={responseDetail.currentData} sections={sections} compliance={inferred}
-          rechecked={buildCoaCompliancePayload(sections, sheet.responses)} onSaved={sheet.reload} />
+          rechecked={judgeByLimits(buildCoaCompliancePayload(sections, sheet.responses), responseDetail.currentData?.acceptanceNow)} onSaved={sheet.reload} />
         {canGenerate ? <Button type="button" disabled={generating.isLoading || compliance.length === 0} onClick={() => void issue()}>{generating.isLoading ? <><Spinner />Generating…</> : "Generate certificate"}</Button> : null}</DialogFooter>
     </DialogContent></Dialog> : null}
   </BatchFrame>;

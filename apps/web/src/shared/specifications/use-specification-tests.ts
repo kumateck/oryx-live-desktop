@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
+import { withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { specificationValuesApi } from "./specification-api";
 import { asAnalysis, sectionPageSchema, templateSectionsSchema, withSavedValues, type Specification } from "./specification-schema";
 
@@ -24,8 +25,8 @@ export function useSpecificationTests(specification: Specification | null, by: "
     const values = parsedSaved?.success ? parsedSaved.data : [];
     const chemical = parsedTemplate?.success ? asAnalysis(withSavedValues(parsedTemplate.data.sections, values), "chemical") : [];
     const micro = parsedMicrobial?.success ? asAnalysis(withSavedValues(parsedMicrobial.data.sections, values), "microbial") : [];
-    return [...chemical, ...micro];
-  }, [parsedTemplate, parsedMicrobial, parsedSaved]);
+    return withOwnLimits([...chemical, ...micro], specification?.ownLimits);
+  }, [parsedTemplate, parsedMicrobial, parsedSaved, specification]);
   const error = template.error ? apiErrorMessage(template.error) : microbial.error ? apiErrorMessage(microbial.error) : saved.error ? apiErrorMessage(saved.error)
     : [parsedTemplate, parsedMicrobial, parsedSaved].some((parsed) => parsed && !parsed.success) ? "The server returned tests the app could not read." : null;
   return {
