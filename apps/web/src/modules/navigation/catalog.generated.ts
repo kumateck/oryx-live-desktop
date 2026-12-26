@@ -177,6 +177,14 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewOwnDetails"
         ]
+      },
+      {
+        "id": "main.my-loans",
+        "label": "My Loans",
+        "path": "/my-loans",
+        "permissions": [
+          "CanViewOwnLoans"
+        ]
       }
     ]
   },
@@ -3078,6 +3086,58 @@ export const navigationCatalog = [
         "path": "/hr/staff-cases",
         "permissions": [
           "CanViewStaffCases"
+        ]
+      },
+      {
+        "id": "human-resource.staff-loans",
+        "label": "Loans and Advances",
+        "permissions": [
+          "CanViewStaffLoans",
+          "CanViewStaffLoanRules"
+        ],
+        "children": [
+          {
+            "id": "human-resource.staff-loans.loans",
+            "label": "Staff Loans",
+            "path": "/hr/staff-loans",
+            "permissions": [
+              "CanViewStaffLoans"
+            ]
+          },
+          {
+            "id": "human-resource.staff-loans.rules",
+            "label": "Staff Loan Rules",
+            "path": "/settings/staff-loan-rules",
+            "permissions": [
+              "CanViewStaffLoanRules"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "human-resource.medical",
+        "label": "Medical Checks",
+        "permissions": [
+          "CanViewMedicalChecks",
+          "CanViewMedicalCheckTypes"
+        ],
+        "children": [
+          {
+            "id": "human-resource.medical.checks",
+            "label": "Medical Checks",
+            "path": "/hr/medical-checks",
+            "permissions": [
+              "CanViewMedicalChecks"
+            ]
+          },
+          {
+            "id": "human-resource.medical.types",
+            "label": "Medical Check Types",
+            "path": "/settings/medical-check-types",
+            "permissions": [
+              "CanViewMedicalCheckTypes"
+            ]
+          }
         ]
       }
     ]
