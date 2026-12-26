@@ -3,7 +3,7 @@ import type {
   DomainEntitiesFormsRequestUpdateFormSectionRequest,
 } from "@/shared/api/generated/forms";
 import type { QuestionType } from "@/shared/questions/question-types";
-import type { LimitDraft } from "./limit-draft";
+import type { LimitDraft } from "@/shared/limits/limit-draft";
 
 /** A question placed in a test of the template. `fieldId` is set once the field exists on the server. */
 export interface TemplateQuestion { key: string; fieldId: string | null; questionId: string; label: string; type: QuestionType; options: string[]; required: boolean; reportOnCoa: boolean; description: string }

@@ -18,6 +18,8 @@ export const specificationSchema = z.object({
   microbialFormId: z.string().nullish(),
   microbialForm: z.object({ id: z.string(), name: text }).nullish(),
   createdBy: person, material: item, product: item,
+  /** The limits the specification sets for itself, in place of the template's wording. */
+  ownLimits: z.array(z.object({ formSectionId: z.string(), text })).nullish().transform((value) => value ?? []),
 }).transform(({ material, product, microbialFormId, microbialForm, ...rest }) => ({
   ...rest, number: rest.specificationNumber ?? "–", item: material ?? product ?? null,
   microbialForm: microbialForm ? { id: microbialForm.id, name: microbialForm.name ?? "Unnamed template" } : microbialFormId ? { id: microbialFormId, name: "Microbial template" } : null,

@@ -1,4 +1,5 @@
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
+import { certificateOwnLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { useMemo } from "react";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { z } from "zod";
@@ -80,7 +81,7 @@ export function useArdCertificate(id: string, options: { rejection?: boolean } =
   const worksheetSections = sections.map((section) => ({ id: section.id, name: section.name, description: section.description, value: section.value, groupName: section.groupName,
     fields: [...(section.fields ?? [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)) }));
   // The certificate shows only the tests reported on it; the worksheet keeps them all.
-  const certificateSections = coaSections(worksheetSections, query.data?.coaHiddenFieldIds);
+  const certificateSections = withOwnLimits(coaSections(worksheetSections, query.data?.coaHiddenFieldIds), certificateOwnLimits(query.data?.acceptance));
 
   const isMaterial = Boolean(materialBatchId);
   const facts: CertificateFacts | null = response ? (() => {
