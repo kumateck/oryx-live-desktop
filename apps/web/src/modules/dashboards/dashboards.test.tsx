@@ -49,6 +49,8 @@ it("works out the production, finished goods and HR figures", () => {
   // No attendance recorded is not the same as nobody present.
   expect([attendanceShare(null), attendanceShare({ numberOfPresentEmployees: 3, numberOfAbsentEmployees: 1 })]).toEqual([null, 75]);
   expect([genderTotals([{ totalMale: 6, totalFemale: 4 }]).femaleShare, attendanceRate([{ present: 9, expectedTotal: 10 }, { present: 0, expectedTotal: 0 }])]).toEqual([40, 90]);
+  // Nobody expected on a day off is no rate, not 0% attendance.
+  expect(attendanceRate([{ present: 0, expectedTotal: 0 }])).toBeNull();
   expect(hrDepartments([{ id: "2", name: " hr " }, { id: "1", name: "Tablet" }, { id: "3", name: "Canteen" }])).toEqual([{ value: "1", label: "Tablet" }, { value: "2", label: "HR" }]);
   expect([compactNumber(1_250_000), compactNumber(999_999), plural(1, "batch", "batches"), plural(2, "day")]).toEqual(["1.3M", "999,999", "1 batch", "2 days"]);
 });

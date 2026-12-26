@@ -58,7 +58,7 @@ export async function loadPeopleReport(dispatch: ApiDispatch, key: ReportKey, fi
       return { sheets: [dailyAttendanceSheet("Daily attendance", result)] };
     }
     case ReportKey.DepartmentAttendance: {
-      const result = await request(dispatch(hrApi.endpoints.getApiV1AttendanceRecordsGeneralSummary.initiate({ ...scope }, options)), signal);
+      const result = await request(dispatch(attendanceAnalysisApi.endpoints.readAttendanceSummary.initiate({ ...scope, ...(f.date ? { date: reportBoundary(f.date) } : {}) }, options)), signal);
       return { sheets: [departmentAttendanceSheet("Department attendance", (result.departmentReports ?? []).filter((row) => !f.department || row.departmentName === (f.department.name ?? f.department.label))),
         attendanceExceptionsSheet("Attendance exceptions", (result.systemStatistics?.departments ?? []).filter((row) => !f.department || row.department === (f.department.name ?? f.department.label))),
         ...(!f.department && result.systemStatistics?.totals ? [attendanceTotalsSheet("Organisation attendance totals", [result.systemStatistics.totals])] : [])],

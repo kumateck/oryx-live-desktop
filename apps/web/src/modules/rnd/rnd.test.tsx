@@ -108,6 +108,7 @@ it("ends a trial only with an outcome, a conclusion, a yield and a signature, an
   const sign = dialog.getByRole("button", { name: "Sign and end trial" });
   await user.click(sign);
   expect(await dialog.findByText("Choose the outcome")).toBeTruthy();
+  // Each kind of field loads on its own, so the password field can arrive after the outcome.
   expect(await dialog.findByText("Enter your password to sign")).toBeTruthy();
   expect(sent).toEqual([]);
   const pick = async (label: RegExp, option: string) => { await user.click(dialog.getByRole("combobox", { name: label })); await user.click(await screen.findByRole("option", { name: option })); };

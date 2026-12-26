@@ -9,7 +9,7 @@ import EhsRulesPageRoute from "@/pages/(workspace)/ehs/settings/rules/page";
 
 afterEach(() => { cleanup(); forgetSession(); });
 const minor = { id: "one", kind: 2, name: "Minor", order: 1, active: true, used: true }, serious = { id: "two", kind: 2, name: "Serious", order: 2, active: false, used: false };
-const rules = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, warnLicenceDaysBefore: 90, remindCheckDaysBefore: 14, tellManagerWhenOverdue: true, auditorsNotResponsible: true, version: 4 };
+const rules = { actionsAreChecked: true, rootCauseNeeded: true, remindDaysBefore: 3, repeatOverdueDays: 7, warnLicenceDaysBefore: 90, remindCheckDaysBefore: 14, tellManagerWhenOverdue: true, auditorsNotResponsible: true, injuryRateHours: 1000000, version: 4 };
 const lists = "/api/v1/ehs/lists", address = "/ehs/settings/lists?list=severities";
 const answerLists = (request: Request) => request.method === "GET" ? Response.json([minor, serious]) : Response.json(serious);
 const menu = async (name: string) => { await userEvent.click(await screen.findByRole("button", { name: `Actions for ${name}` })); };

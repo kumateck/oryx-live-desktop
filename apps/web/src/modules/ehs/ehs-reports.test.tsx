@@ -143,9 +143,25 @@ it("changes injuries only with both injury keys", async () => {
   await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
   const write = calls.find((call) => call.method === "PUT");
   expect(write?.path).toBe("/api/v1/ehs/incidents/one/involved/h");
-  expect(JSON.parse(write?.body ?? "null")).toEqual({ employeeId: "emp", name: null, company: null, injuryTypeIds: ["cut"], fatal: true, version: 3 });
+  expect(JSON.parse(write?.body ?? "null")).toEqual({ employeeId: "emp", name: null, company: null, injuryTypeIds: ["cut"], fatal: true, contractor: false, outcome: 0, daysAway: 0, daysRestricted: 0, version: 3 });
   // Witnesses need the key to edit incidents, which this person does not have.
   expect(screen.queryByRole("button", { name: "Add witness" })).toBeNull();
+});
+
+it("records how bad an injury was, with the days only where they belong", async () => {
+  const visitor = { ...hurt, id: "v", employeeId: null, name: "Yaw Builder", company: "Roofers", outcome: 3, daysRestricted: 2, contractor: true };
+  const calls = settingsBackend(["CanViewAllIncidents", "CanViewInjuryDetails", "CanEditInjuryDetails"], answer({ "GET /incidents/one": { ...report, injuryDetailsHidden: false, people: [visitor] } }));
+  mount("/ehs/incidents/one?tab=people", "/ehs/incidents/:id", <Incident />);
+  expect(await screen.findByText("Restricted work, 2 days restricted")).toBeTruthy();
+  expect(screen.getByText("Contractor")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Edit Yaw Builder" }));
+  expect(await screen.findByLabelText(/^Days of restricted work/)).toBeTruthy();
+  expect(screen.queryByLabelText(/^Days away from work/)).toBeNull();
+  await userEvent.click(await screen.findByRole("radio", { name: "Lost time" }));
+  await fill(/^Days away from work/, "6");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(calls.some((call) => call.method === "PUT")).toBe(true));
+  expect(JSON.parse(calls.find((call) => call.method === "PUT")?.body ?? "null")).toMatchObject({ contractor: true, outcome: 4, daysAway: 6, daysRestricted: 2 });
 });
 
 it("keeps the form open and its version when somebody else saved first", async () => {

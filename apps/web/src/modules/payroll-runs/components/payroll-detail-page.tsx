@@ -17,7 +17,7 @@ import { PayrollPayChanges } from "./payroll-pay-changes";
 import { PayrollChecks } from "./payroll-checks";
 import { bankAdviceReady } from "../lib/integrity";
 import { PayrollExports } from "./payroll-exports";
-import { money } from "../lib/money";
+import { money } from "@/shared/payroll/money";
 function Detail({ id }: { id: string }) {
   const { has } = useAccess();
   const query = payrollApi.usePayrollRunQuery(id, { refetchOnMountOrArgChange: true });

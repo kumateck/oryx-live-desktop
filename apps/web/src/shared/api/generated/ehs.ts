@@ -858,6 +858,47 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1EhsHoursByYear: build.query<
+      GetApiV1EhsHoursByYearApiResponse,
+      GetApiV1EhsHoursByYearApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/hour", id: queryArg.year }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/hours/${queryArg.year}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1EhsHoursByYearAndMonthClocked: build.query<
+      GetApiV1EhsHoursByYearAndMonthClockedApiResponse,
+      GetApiV1EhsHoursByYearAndMonthClockedApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/hour", id: queryArg.year }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/hours/${queryArg.year}/${queryArg.month}/clocked`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsHours: build.mutation<
+      PutApiV1EhsHoursApiResponse,
+      PutApiV1EhsHoursApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/hour", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/hours`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsSaveEhsHoursRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     postApiV1EhsIncidents: build.mutation<
       PostApiV1EhsIncidentsApiResponse,
       PostApiV1EhsIncidentsApiArg
@@ -1826,6 +1867,66 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1EhsIncidentsByIdPrint: build.mutation<
+      PostApiV1EhsIncidentsByIdPrintApiResponse,
+      PostApiV1EhsIncidentsByIdPrintApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/incident", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/${queryArg.id}/print`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsPrintEhsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1EhsObservationsByIdPrint: build.mutation<
+      PostApiV1EhsObservationsByIdPrintApiResponse,
+      PostApiV1EhsObservationsByIdPrintApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/observation", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/observation", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/observations/${queryArg.id}/print`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsPrintEhsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1EhsInspectionsByIdPrint: build.mutation<
+      PostApiV1EhsInspectionsByIdPrintApiResponse,
+      PostApiV1EhsInspectionsByIdPrintApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/inspection", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/inspection", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/inspections/${queryArg.id}/print`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsPrintEhsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1EhsAuditsByIdPrint: build.mutation<
+      PostApiV1EhsAuditsByIdPrintApiResponse,
+      PostApiV1EhsAuditsByIdPrintApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/audit", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/audit", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/audits/${queryArg.id}/print`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsPrintEhsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     getApiV1EhsRegulations: build.query<
       GetApiV1EhsRegulationsApiResponse,
       GetApiV1EhsRegulationsApiArg
@@ -2675,6 +2776,33 @@ export type DeleteApiV1EhsFindingsByIdApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type GetApiV1EhsHoursByYearApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsHoursYearDto;
+export type GetApiV1EhsHoursByYearApiArg = {
+  year: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsHoursByYearAndMonthClockedApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsClockedHoursDto;
+export type GetApiV1EhsHoursByYearAndMonthClockedApiArg = {
+  year: number;
+  month: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PutApiV1EhsHoursApiResponse = /** status 200 OK */ number;
+export type PutApiV1EhsHoursApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsHoursRequest: DomainEntitiesEhsSaveEhsHoursRequest;
+};
 export type PostApiV1EhsIncidentsApiResponse = /** status 200 OK */ string;
 export type PostApiV1EhsIncidentsApiArg = {
   /** The module this request falls under */
@@ -3276,6 +3404,46 @@ export type PutApiV1EhsObservationsByIdCancelApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
   domainEntitiesEhsEhsReasonRequest: DomainEntitiesEhsEhsReasonRequest;
+};
+export type PostApiV1EhsIncidentsByIdPrintApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsReportPrintDto;
+export type PostApiV1EhsIncidentsByIdPrintApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsPrintEhsRequest: DomainEntitiesEhsPrintEhsRequest;
+};
+export type PostApiV1EhsObservationsByIdPrintApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsReportPrintDto;
+export type PostApiV1EhsObservationsByIdPrintApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsPrintEhsRequest: DomainEntitiesEhsPrintEhsRequest;
+};
+export type PostApiV1EhsInspectionsByIdPrintApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsInspectionPrintDto;
+export type PostApiV1EhsInspectionsByIdPrintApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsPrintEhsRequest: DomainEntitiesEhsPrintEhsRequest;
+};
+export type PostApiV1EhsAuditsByIdPrintApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsAuditPrintDto;
+export type PostApiV1EhsAuditsByIdPrintApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsPrintEhsRequest: DomainEntitiesEhsPrintEhsRequest;
 };
 export type GetApiV1EhsRegulationsApiResponse =
   /** status 200 OK */ AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesEhsEhsRegulationLineDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E;
@@ -3901,6 +4069,7 @@ export type DomainEntitiesEhsEhsRulesDto = {
   auditorsNotResponsible?: boolean | null;
   warnLicenceDaysBefore?: number | null;
   remindCheckDaysBefore?: number | null;
+  injuryRateHours?: number | null;
   version?: number;
 };
 export type DomainEntitiesEhsEhsFileOwner = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -3951,6 +4120,39 @@ export type DomainEntitiesEhsSaveEhsFindingRequest = {
   questionId?: string | null;
   version?: number;
 };
+export type DomainEntitiesEhsEhsWorkers = 0 | 1;
+export type DomainEntitiesEhsEhsHoursDto = {
+  year?: number;
+  month?: number;
+  siteId?: string;
+  site?: string | null;
+  workers?: DomainEntitiesEhsEhsWorkers;
+  hours?: number;
+  people?: number;
+  note?: string | null;
+  version?: number;
+};
+export type DomainEntitiesEhsEhsHoursYearDto = {
+  year?: number;
+  hours?: DomainEntitiesEhsEhsHoursDto[] | null;
+  sites?: DomainEntitiesEhsEhsChoiceDto[] | null;
+};
+export type DomainEntitiesEhsEhsClockedHoursDto = {
+  hours?: number;
+  people?: number;
+  daysWithMissingPunch?: number;
+  daysNotUploaded?: number;
+};
+export type DomainEntitiesEhsSaveEhsHoursRequest = {
+  year?: number;
+  month?: number;
+  siteId?: string;
+  workers?: DomainEntitiesEhsEhsWorkers;
+  hours?: number;
+  people?: number;
+  note?: string | null;
+  version?: number;
+};
 export type DomainEntitiesEhsReportEhsRequest = {
   title?: string | null;
   details?: string | null;
@@ -3990,6 +4192,7 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
   };
 export type DomainEntitiesEhsEhsWorkRelated = 0 | 1 | 2;
 export type DomainEntitiesEhsEhsPersonRole = 0 | 1;
+export type DomainEntitiesEhsEhsInjuryOutcome = 0 | 1 | 2 | 3 | 4;
 export type DomainEntitiesEhsEhsPersonDto = {
   id?: string;
   role?: DomainEntitiesEhsEhsPersonRole;
@@ -3997,6 +4200,10 @@ export type DomainEntitiesEhsEhsPersonDto = {
   name?: string | null;
   company?: string | null;
   fatal?: boolean;
+  contractor?: boolean;
+  outcome?: DomainEntitiesEhsEhsInjuryOutcome;
+  daysAway?: number;
+  daysRestricted?: number;
   injuries?: DomainEntitiesEhsEhsChoiceDto[] | null;
 };
 export type DomainEntitiesEhsEhsReportDto = {
@@ -4056,6 +4263,10 @@ export type DomainEntitiesEhsSaveEhsInvolvedRequest = {
   version?: number;
   injuryTypeIds?: string[] | null;
   fatal?: boolean;
+  contractor?: boolean | null;
+  outcome?: DomainEntitiesEhsEhsInjuryOutcome;
+  daysAway?: number | null;
+  daysRestricted?: number | null;
 };
 export type DomainEntitiesEhsSaveEhsWitnessRequest = {
   employeeId?: string | null;
@@ -4247,6 +4458,45 @@ export type DomainEntitiesEhsSaveEhsObservationPersonRequest = {
   company?: string | null;
   version?: number;
   role?: DomainEntitiesEhsEhsPersonRole;
+};
+export type DomainEntitiesEhsEhsPrintActionDto = {
+  id?: string;
+  number?: string | null;
+  title?: string | null;
+  description?: string | null;
+  findingId?: string | null;
+  status?: DomainEntitiesEhsEhsActionStatus;
+  responsible?: string | null;
+  dueDate?: string;
+  overdue?: boolean;
+  doneAt?: string | null;
+  closedAt?: string | null;
+  closedBy?: string | null;
+  files?: DomainEntitiesEhsEhsReportFileDto[] | null;
+};
+export type DomainEntitiesEhsEhsReportPrintDto = {
+  withInjuryDetails?: boolean;
+  filesLeftOut?: boolean;
+  findings?: DomainEntitiesEhsEhsFindingDto[] | null;
+  actions?: DomainEntitiesEhsEhsPrintActionDto[] | null;
+  report?: DomainEntitiesEhsEhsReportDto;
+};
+export type DomainEntitiesEhsPrintEhsRequest = {
+  withInjuryDetails?: boolean;
+};
+export type DomainEntitiesEhsEhsInspectionPrintDto = {
+  withInjuryDetails?: boolean;
+  filesLeftOut?: boolean;
+  findings?: DomainEntitiesEhsEhsFindingDto[] | null;
+  actions?: DomainEntitiesEhsEhsPrintActionDto[] | null;
+  inspection?: DomainEntitiesEhsEhsInspectionDto;
+};
+export type DomainEntitiesEhsEhsAuditPrintDto = {
+  withInjuryDetails?: boolean;
+  filesLeftOut?: boolean;
+  findings?: DomainEntitiesEhsEhsFindingDto[] | null;
+  actions?: DomainEntitiesEhsEhsPrintActionDto[] | null;
+  audit?: DomainEntitiesEhsEhsAuditDto;
 };
 export type DomainEntitiesEhsEhsRegulationStatus = 0 | 1 | 2 | 3 | 4;
 export type DomainEntitiesEhsEhsRegulationLineDto = {
@@ -4505,6 +4755,11 @@ export const {
   usePostApiV1EhsFindingsMutation,
   usePutApiV1EhsFindingsByIdMutation,
   useDeleteApiV1EhsFindingsByIdMutation,
+  useGetApiV1EhsHoursByYearQuery,
+  useLazyGetApiV1EhsHoursByYearQuery,
+  useGetApiV1EhsHoursByYearAndMonthClockedQuery,
+  useLazyGetApiV1EhsHoursByYearAndMonthClockedQuery,
+  usePutApiV1EhsHoursMutation,
   usePostApiV1EhsIncidentsMutation,
   useGetApiV1EhsIncidentsQuery,
   useLazyGetApiV1EhsIncidentsQuery,
@@ -4585,6 +4840,10 @@ export const {
   usePutApiV1EhsObservationsByIdReturnMutation,
   usePutApiV1EhsObservationsByIdReopenMutation,
   usePutApiV1EhsObservationsByIdCancelMutation,
+  usePostApiV1EhsIncidentsByIdPrintMutation,
+  usePostApiV1EhsObservationsByIdPrintMutation,
+  usePostApiV1EhsInspectionsByIdPrintMutation,
+  usePostApiV1EhsAuditsByIdPrintMutation,
   useGetApiV1EhsRegulationsQuery,
   useLazyGetApiV1EhsRegulationsQuery,
   usePostApiV1EhsRegulationsMutation,
