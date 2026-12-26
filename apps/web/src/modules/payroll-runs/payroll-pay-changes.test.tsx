@@ -5,6 +5,8 @@ import { afterEach, expect, it } from "vitest";
 import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { forgetSession, rememberSession, stubBackend } from "@/test/backend";
+import { payChangeText } from "./components/payroll-pay-changes";
+import { payChangesSchema } from "./schemas/contracts";
 import { PayrollDetailPage } from "./components/payroll-detail-page";
 import { employeeId, payrollRun, runId } from "./payroll-fixture";
 const change = {
@@ -35,6 +37,10 @@ it("shows who entered each pay change, with the salary it replaced", async () =>
   expect(await screen.findByText("Ama Test")).toBeTruthy();
   expect(screen.getByText("Kofi Clerk")).toBeTruthy();
   expect(screen.getByText("1,000.00")).toBeTruthy();
+});
+it("reads a changed bank account, which has no amount", () => {
+  const row = payChangesSchema.parse([{ ...change, kind: 4, amount: 0, previousAmount: null }])[0];
+  expect(row && payChangeText(row)).toBe("Bank account");
 });
 it("neither shows nor requests pay changes without access to compensation", async () => {
   const reads = open(["CanViewPayrollRuns", "CanExportBankAdvice"]);

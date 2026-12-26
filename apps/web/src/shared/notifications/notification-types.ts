@@ -34,6 +34,8 @@ const destinations: Partial<Record<number, string>> = {
   34: "/rnd/production-drafts",
   35: "/rnd/projects",
   37: "/qc/product-analytical-raw-data",
+  38: "/hr/employee-detail-changes",
+  39: "/my-details",
   200: "/ehs/incidents",
   201: "/ehs/observations",
   202: "/ehs",
