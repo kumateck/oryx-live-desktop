@@ -24,6 +24,9 @@ export const productStpPermissions = { create: "CanCreateProductStp", edit: "Can
 /** Product specifications have their own permissions too. */
 export const productSpecificationPermissions = { create: "CanCreateProductSpecification", edit: "CanEditProductSpecification" } as const;
 
+/** The tests QA needs before a batch is released are one list per product, the same from Production and QA. */
+export const productReleaseTestPermissions = { view: "CanViewProductReleaseTests", edit: "CanEditProductReleaseTests" } as const;
+
 export const audit = { module: "Production", subModule: "Planning" } as const;
 
 /** The verification endpoint's entity number for a product. */

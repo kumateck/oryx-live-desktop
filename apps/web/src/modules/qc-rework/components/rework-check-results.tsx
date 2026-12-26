@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useVerifiedMutation } from "@/shared/workflows/use-verified-mutation";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
+import { certificateOwnLimits, judgeByLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { buildCoaCompliancePayload } from "@/shared/ard-view/raw-data/coa-compliance";
 import { reworkAudit as audit, type ReworkDetail } from "../schemas/rework";
 export function ReworkCheckResults({ record, response, form, kind, onDone }: {
@@ -22,8 +23,8 @@ export function ReworkCheckResults({ record, response, form, kind, onDone }: {
   const [generateMaterial] = formsApi.usePostApiV1FormGenerateCertificateByMaterialBatchIdMutation();
   const [generateProduct] = formsApi.usePostApiV1FormGenerateCertificateProductByBatchManufacturingRecordIdAndProductionActivityStepIdMutation();
   const [confirm, setConfirm] = useState(false);
-  const sections = useMemo(() => coaSections(form.sections ?? [], response.coaHiddenFieldIds), [form, response]);
-  const inferred = useMemo(() => buildCoaCompliancePayload(sections, response.formResponses ?? []), [sections, response]);
+  const sections = useMemo(() => withOwnLimits(coaSections(form.sections ?? [], response.coaHiddenFieldIds), certificateOwnLimits(response.acceptance)), [form, response]);
+  const inferred = useMemo(() => judgeByLimits(buildCoaCompliancePayload(sections, response.formResponses ?? []), response.acceptance), [sections, response]);
   const [compliance, setCompliance] = useState(inferred);
   if (response.checkedAt || response.approved || response.rejected) return <p role="status">This response has already been checked or decided.</p>;
   return <PermissionGuard require={require}><section className="space-y-3"><h2 className="font-semibold">Check the new test for QA</h2>

@@ -19,6 +19,7 @@ import { useApproveSpecification, VerifiableSpecification } from "@/shared/speci
 import { useSpecificationTests } from "@/shared/specifications/use-specification-tests";
 import { useDispatch } from "react-redux";
 import { MicrobialLimitsDialog } from "@/shared/microbial/microbial-limits-dialog";
+import { SpecificationLimitsDialog } from "@/shared/limits/specification-limits-dialog";
 import { CoaReportingDialog } from "@/shared/coa-reporting/coa-reporting-dialog";
 import type { AnalysisKind } from "@/shared/coa-reporting/coa-reporting";
 import { CoaTestsMenu } from "@/shared/coa-reporting/coa-tests-menu";
@@ -44,6 +45,7 @@ export function MaterialSpecificationDetailPage() {
   const { specification, tests, kind, refreshing, unavailable } = useSpecification();
   const [approving, setApproving] = useState(false);
   const [limits, setLimits] = useState(false);
+  const [acceptance, setAcceptance] = useState(false);
   const [coaTests, setCoaTests] = useState<AnalysisKind | null>(null);
   const dispatch = useDispatch();
   const approval = useApproveSpecification(VerifiableSpecification.Material, specificationApproved, audit);
@@ -57,6 +59,7 @@ export function MaterialSpecificationDetailPage() {
       actions={<>
         {asKind(specification.item?.kind) !== null ? <SpecificationPrintAction
           kind={kind === 1 ? "packaging" : "raw"} title="Material specification" specification={specification} sections={tests.sections} /> : null}
+        <PermissionGuard require={specPermissions.viewAcceptanceLimits[kind]}><Button variant="outline" onClick={() => setAcceptance(true)}>Acceptance limits</Button></PermissionGuard>
         {specification.microbialForm ? <PermissionGuard require={specPermissions.viewMicrobialLimits[kind]}><Button variant="outline" onClick={() => setLimits(true)}>Microbial limits</Button></PermissionGuard> : null}
         <CoaTestsMenu require={specPermissions.viewCoaReportedTests[kind]} microbial={Boolean(specification.microbialForm)} onOpen={setCoaTests} />
         {!specification.isVerified ? <PermissionGuard require={specPermissions.verify[kind]}><Button variant="outline" onClick={() => setApproving(true)}><BadgeCheck />Approve</Button></PermissionGuard> : null}
@@ -68,6 +71,8 @@ export function MaterialSpecificationDetailPage() {
     </SpecificationDetail>
     {limits ? <MicrobialLimitsDialog subject="material" specificationId={specification.id} onClose={() => setLimits(false)} onSaved={() => dispatch(specificationApproved(specification.id))}
       keys={{ view: specPermissions.viewMicrobialLimits[kind], edit: specPermissions.editMicrobialLimits[kind] }} /> : null}
+    {acceptance ? <SpecificationLimitsDialog subject="material" specificationId={specification.id} onClose={() => setAcceptance(false)} onSaved={() => dispatch(specificationApproved(specification.id))}
+      keys={{ view: specPermissions.viewAcceptanceLimits[kind], edit: specPermissions.editAcceptanceLimits[kind] }} /> : null}
     {coaTests !== null ? <CoaReportingDialog subject="material" specificationId={specification.id} analysisType={coaTests} onClose={() => setCoaTests(null)} onSaved={() => dispatch(specificationApproved(specification.id))}
       keys={{ view: specPermissions.viewCoaReportedTests[kind], edit: specPermissions.editCoaReportedTests[kind] }} /> : null}
     {approving ? <ConfirmActionDialog require={specPermissions.verify[kind]} destructive={false} title={`Approve ${specification.number}?`}

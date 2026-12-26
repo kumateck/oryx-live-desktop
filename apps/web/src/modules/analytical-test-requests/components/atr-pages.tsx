@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { certificateSignatories } from "@/shared/ard-view/certificate-signatures";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
 import { AtrRequestSection } from "@/shared/qc/atr-request-section";
+import { certificateOwnLimits, judgeByLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { buildCoaCompliancePayload, recordedCoaCompliance, undecidedMessage, undecidedTests, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
 import { ProductSummary } from "@/shared/ard-view/templates/sumary/product";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -127,12 +128,12 @@ export function AtrResultsPage() {
   const [previewing, setPreviewing] = useState(false);
   const [message, setMessage] = useState("");
   // The certificate shows only the tests reported on it; the worksheet below keeps them all.
-  const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), [sheet.rawForm, sheet.responseDetail]);
+  const sections = useMemo(() => withOwnLimits(coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), certificateOwnLimits(sheet.responseDetail?.acceptance)), [sheet.rawForm, sheet.responseDetail]);
   const submitted = Boolean(sheet.responseDetail?.checkedAt);
   const pendingResponseId = sheet.certificate.label === "Pending approval" ? sheet.responseId : null;
-  const rechecked = useMemo(() => buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses]);
-  const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
-    : rechecked, [sections, sheet.responses, submitted, rechecked]);
+  const rechecked = useMemo(() => judgeByLimits(buildCoaCompliancePayload(sections, sheet.responses), submitted ? sheet.responseDetail?.acceptanceNow : sheet.responseDetail?.acceptance), [sections, sheet.responses, sheet.responseDetail, submitted]);
+  const inferred = useMemo(() => submitted ? judgeByLimits(recordedCoaCompliance(sections, sheet.responses), sheet.responseDetail?.acceptance)
+    : rechecked, [sections, sheet.responses, sheet.responseDetail, submitted, rechecked]);
   const [compliance, setCompliance] = useState<CoaComplianceItem[]>([]);
   useEffect(() => { setCompliance(inferred); }, [inferred]);
   const atr = sheet.atr;
