@@ -2732,9 +2732,45 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Release tests add one path with two operations, five schemas, and who started and completed a step, and change nothing else. */
+function beforeReleaseTests() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const path = "/api/v1/product/{productId}/release-tests";
+  assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get", "put"]); delete paths[path];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Products\.\w*ReleaseTest/.test(name));
+  assert.equal(added.length, 5); for (const name of added) delete schemas[name];
+  const records = object(object(schemas["DOMAIN.Entities.Products.Production.ProductionStepRecordsDto"] ?? null).properties ?? null);
+  for (const field of ["startedBy", "completedBy"]) { assert.ok(records[field]); delete records[field]; }
+  return contract;
+}
+
+test("the tests required for release add only their own operations, schemas and the people on a step", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeReleaseTests()), "553615ae7b445929911a83a22067d25d4fa7002be8ec4f4b428fafdb1d590369");
+});
+
+/** The production batch reports add four paths and twenty-four schemas, and change nothing else. */
+function beforeProductionReports() {
+  const contract = beforeReleaseTests();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/report\/production\/(batch-yield|planned-output|packaging-use|batch-time)$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.startsWith("DOMAIN.Entities.Reports.Production."));
+  assert.equal(added.length, 24); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the production batch reports add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeProductionReports()), "021c41bcd23442402dcbab87b4785c20fbb053b1215a9a551cd04cfdb2d6427c");
+});
+
 /** EHS printing adds four paths and five schemas, and changes nothing else. */
 function beforeEhsPrinting() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeProductionReports();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs\/\w+\/\{id\}\/print$/.test(name));

@@ -3739,7 +3739,11 @@ export const navigationCatalog = [
           "CanViewEhsKpiReport",
           "CanViewGlobalKpiReport",
           "CanViewProductProfitabilityReport",
-          "CanViewExpiryRiskReport"
+          "CanViewExpiryRiskReport",
+          "CanViewBatchYieldReport",
+          "CanViewPlannedOutputReport",
+          "CanViewPackagingUseReport",
+          "CanViewBatchTimeReport"
         ]
       }
     ]
