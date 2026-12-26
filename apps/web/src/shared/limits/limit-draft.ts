@@ -2,7 +2,11 @@ import { z } from "zod";
 import type { DomainEntitiesFormsAcceptanceRule, DomainEntitiesFormsFormSectionLimit } from "@/shared/api/generated/forms";
 import { cfuUnits } from "@/shared/microbial/microbial-values";
 import { QuestionType, isChoiceQuestion } from "@/shared/questions/question-types";
-import type { TemplateQuestion } from "./template-model";
+
+/** A question of a test whose answer a limit can check. `fieldId` is set once the question is saved. */
+export interface LimitQuestion { key: string; fieldId: string | null; label: string; type: QuestionType; options: readonly string[] }
+/** Whether the limit boxes are shown, and whether they can be changed. */
+export type LimitMode = "hidden" | "read" | "edit";
 
 /** How a result is judged. The numbers are the server's. */
 export const LimitRule = { Range: 0, Maximum: 1, Minimum: 2, Target: 3, DeviationFromAverage: 4, EachUnit: 5, Total: 6, Presence: 7, ExpectedAnswer: 8, Descriptive: 9, MicrobialCount: 10 } as const;
@@ -44,7 +48,7 @@ export function rulesFor(type: QuestionType): readonly LimitRule[] {
   if (type === QuestionType.GrowthObservation) return [LimitRule.Presence, LimitRule.ExpectedAnswer, LimitRule.Descriptive];
   return isChoiceQuestion(type) ? [LimitRule.ExpectedAnswer, LimitRule.Presence, LimitRule.Descriptive] : [];
 }
-export const checkable = (question: TemplateQuestion) => rulesFor(question.type).length > 0;
+export const checkable = (question: LimitQuestion) => rulesFor(question.type).length > 0;
 /** Whether the rule's settings include a unit for its values. */
 export const usesUnit = (kind: LimitRule) => numeric.includes(kind) || kind === LimitRule.MicrobialCount;
 
@@ -54,14 +58,14 @@ let counter = 0;
 const limitKey = () => `limit-${String(++counter)}`;
 
 /** The limit pointed at a question: a rule its answer cannot be read by is replaced, and answers that belong to another question are dropped. */
-export function checkQuestion(limit: LimitDraft, question: TemplateQuestion): LimitDraft {
+export function checkQuestion(limit: LimitDraft, question: LimitQuestion): LimitDraft {
   const rules = rulesFor(question.type);
   const kind = rules.includes(limit.kind) ? limit.kind : rules[0] ?? limit.kind;
   const listed = (answer: string) => !isChoiceQuestion(question.type) || question.options.includes(answer);
   const unit = question.type === QuestionType.CfuCalculation ? limit.unit || question.options[0]?.trim() || cfuUnits[0] : limit.unit;
   return { ...limit, questionKey: question.key, kind, unit, expected: limit.expected.filter(listed), failing: limit.failing.filter(listed) };
 }
-export function newLimit(questions: readonly TemplateQuestion[], taken: readonly LimitDraft[] = []): LimitDraft {
+export function newLimit(questions: readonly LimitQuestion[], taken: readonly LimitDraft[] = []): LimitDraft {
   const limit = { ...blank, key: limitKey() };
   const choices = questions.filter(checkable);
   const question = choices.find((entry) => !taken.some((other) => other.questionKey === entry.key)) ?? choices[0];
@@ -80,7 +84,7 @@ const kind = z.number().transform((value, context): LimitRule => {
 });
 const ruleSchema = z.object({ kind, minimum: amount, maximum: amount, minimumExclusive: flag, maximumExclusive: flag, target: amount, tolerance: amount, toleranceIsPercent: flag, unit: text, decimalPlaces: amount, requiredReadings: amount,
   mustBePresent: flag, organism: text, quantity: amount, quantityUnit: text, expectedAnswers: answers, failingAnswers: answers, statedLimit: amount, maximumAcceptable: amount, informationOnly: flag });
-const limitSchema = z.object({ formFieldId: z.string(), rule: ruleSchema, appliesTo: z.number().nullish(), source: z.number().nullish(), edition: text, monograph: text });
+export const limitSchema = z.object({ formFieldId: z.string(), rule: ruleSchema, appliesTo: z.number().nullish(), source: z.number().nullish(), edition: text, monograph: text });
 export const formLimitsSchema = z.object({ specifications: z.number().nullish().transform((value) => value ?? 0),
   sections: z.array(z.object({ formSectionId: z.string(), revision: z.number(), limits: z.array(z.object({ limit: limitSchema })).nullish().transform((value) => (value ?? []).map((entry) => entry.limit)) })).nullish().transform((value) => value ?? []) });
 export type SavedLimits = z.infer<typeof formLimitsSchema>;
@@ -105,7 +109,7 @@ function boundsProblem(limit: LimitDraft): string | null {
 }
 
 /** What is still missing or wrong in a limit, or null when it can be saved. The server applies the same rules. */
-export function limitProblem(limit: LimitDraft, questions: readonly TemplateQuestion[]): string | null {
+export function limitProblem(limit: LimitDraft, questions: readonly LimitQuestion[]): string | null {
   const question = questions.find((entry) => entry.key === limit.questionKey);
   if (!question) return "Choose the question whose answer this limit checks.";
   if (!rulesFor(question.type).includes(limit.kind)) return "This rule cannot check the answer to the chosen question.";
@@ -136,7 +140,7 @@ export function limitProblem(limit: LimitDraft, questions: readonly TemplateQues
   }
 }
 /** The first problem among the limits of a test, or null when all can be saved. */
-export function limitsProblem(limits: readonly LimitDraft[], questions: readonly TemplateQuestion[]): string | null {
+export function limitsProblem(limits: readonly LimitDraft[], questions: readonly LimitQuestion[]): string | null {
   for (const limit of limits) { const problem = limitProblem(limit, questions); if (problem) return problem; }
   return new Set(limits.map((limit) => [limit.questionKey, limit.stage, limit.kind].join())).size < limits.length ? "Two limits of the same kind check the same question. Keep one." : null;
 }
@@ -190,5 +194,5 @@ export function limitBody(limit: LimitDraft, fieldId: string): DomainEntitiesFor
   };
 }
 /** The limits of a test in one string, to see whether an edit changed them. A question that is not saved yet counts as a change. */
-export const limitsFingerprint = (limits: readonly LimitDraft[], questions: readonly TemplateQuestion[]) =>
+export const limitsFingerprint = (limits: readonly LimitDraft[], questions: readonly LimitQuestion[]) =>
   JSON.stringify(limits.map((limit) => limitBody(limit, questions.find((question) => question.key === limit.questionKey)?.fieldId ?? limit.questionKey)));

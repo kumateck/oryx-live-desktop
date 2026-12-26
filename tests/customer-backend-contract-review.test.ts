@@ -2732,9 +2732,32 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** A specification's own limits and the certificate's verdicts add two paths, ten schemas and four fields, and change nothing else. */
+function beforeSpecificationLimits() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  for (const kind of ["material", "product"]) {
+    const path = `/api/v1/${kind}-specifications/{id}/acceptance-limits`;
+    assert.deepEqual(Object.keys(object(paths[path] ?? null)), ["get", "put"]); delete paths[path];
+  }
+  const added = Object.keys(schemas).filter((name) => /^DOMAIN\.Entities\.Forms\.(AcceptanceVerdict|Certificate(Acceptance|LimitDecision|TestDecision)Dto|LimitOrigin|LimitQuestionDto|OwnLimitTextDto|SaveSpecificationLimitsRequest|SpecificationLimit\w+)$/.test(name));
+  assert.equal(added.length, 10); for (const name of added) delete schemas[name];
+  for (const [name, fields] of [["Forms.ResponseDetailDto", ["acceptance", "acceptanceNow"]], ["MaterialSpecifications.MaterialSpecificationDto", ["ownLimits"]], ["ProductSpecifications.ProductSpecificationDto", ["ownLimits"]]] as const) {
+    const properties = object(object(schemas[`DOMAIN.Entities.${name}`] ?? null).properties ?? null);
+    for (const field of fields) { assert.ok(properties[field]); delete properties[field]; }
+  }
+  return contract;
+}
+
+test("a specification's own limits add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeSpecificationLimits()), "4f9f9351b4124d98747bfc04b0abd852f8b19997e62132a6732933fef9dfe2fb");
+});
+
 /** A template's acceptance limits add one path with two operations and ten schemas, and change nothing else. */
 function beforeTemplateLimits() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeSpecificationLimits();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const path = "/api/v1/form/{formId}/limits";
@@ -2745,7 +2768,6 @@ function beforeTemplateLimits() {
 }
 
 test("a template's acceptance limits add only their own operations and schemas", () => {
-  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
   assert.equal(contractDigest(beforeTemplateLimits()), "2767532cb084cf5cf9af49dd37e1b0c5b593e20693a1252715091ef1cfa39c4d");
 });
 

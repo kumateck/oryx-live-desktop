@@ -6,11 +6,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { cfuUnits, organisms, quantityUnits } from "@/shared/microbial/microbial-values";
 import { isChoiceQuestion } from "@/shared/questions/question-types";
-import { LimitRule, limitUnits, usesUnit, type LimitDraft } from "../lib/limit-draft";
-import type { TemplateQuestion } from "../lib/template-model";
+import { LimitRule, limitUnits, usesUnit, type LimitDraft, type LimitQuestion } from "./limit-draft";
 
 type Change = (next: Partial<LimitDraft>) => void;
-interface FieldsProps { limit: LimitDraft; question: TemplateQuestion | undefined; disabled: boolean; onChange: Change }
+interface FieldsProps { limit: LimitDraft; question: LimitQuestion | undefined; disabled: boolean; onChange: Change }
 
 export function LimitSelect({ label, value, options, placeholder, disabled, onChange }: {
   label: string; value: string; options: readonly { value: string; label: string }[]; placeholder?: string; disabled: boolean; onChange: (value: string) => void;

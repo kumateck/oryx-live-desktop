@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { QuestionType } from "@/shared/questions/question-types";
-import { checkQuestion, formLimitsSchema, limitBody, limitDraft, limitProblem, LimitRule, limitsFingerprint, limitsProblem, limitText, newLimit, rulesFor, type LimitDraft } from "./limit-draft";
-import type { TemplateQuestion } from "./template-model";
+import { checkQuestion, formLimitsSchema, limitBody, limitDraft, limitProblem, LimitRule, limitsFingerprint, limitsProblem, limitText, newLimit, rulesFor, type LimitDraft, type LimitQuestion } from "./limit-draft";
 
-const question = (key: string, type: QuestionType, options: string[] = []): TemplateQuestion => ({ key, fieldId: `field-${key}`, questionId: key, label: key, type, options, required: false, reportOnCoa: true, description: "" });
+const question = (key: string, type: QuestionType, options: string[] = []): LimitQuestion => ({ key, fieldId: `field-${key}`, label: key, type, options });
 const result = question("result", QuestionType.Formula), look = question("look", QuestionType.Dropdown, ["Do not Comply", "Complies"]), cfu = question("cfu", QuestionType.CfuCalculation, ["cfu/g"]), signed = question("signed", QuestionType.Signature), note = question("note", QuestionType.ShortAnswer);
 const questions = [signed, result, look, cfu, note];
 const limit = (next: Partial<LimitDraft>): LimitDraft => ({ ...newLimit([]), ...next });

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { LimitMode } from "../hooks/use-template-limits";
+import type { LimitMode } from "@/shared/limits/limit-draft";
 import { emptySection, type FormType, type TemplateSection } from "../lib/template-model";
 import { AddQuestionsDialog } from "./add-questions-dialog";
 import { SectionCard } from "./section-card";

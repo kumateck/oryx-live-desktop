@@ -2,21 +2,21 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { LimitMode } from "../hooks/use-template-limits";
-import { checkable, checkQuestion, limitProblem, limitRules, limitSources, limitStages, limitText, limitsProblem, LimitRule, newLimit, rulesFor, usesUnit, type LimitDraft } from "../lib/limit-draft";
-import type { TemplateQuestion, TemplateSection } from "../lib/template-model";
+import { checkable, checkQuestion, limitProblem, limitRules, limitSources, limitStages, limitText, limitsProblem, LimitRule, newLimit, rulesFor, usesUnit, type LimitDraft, type LimitMode, type LimitQuestion } from "./limit-draft";
 import { LimitCheck, LimitInput, LimitSelect, LimitValueFields } from "./limit-fields";
 
 /** The limit beside a test's name, so a test without one is seen while it is closed. */
-export function LimitLabel({ section }: { section: TemplateSection }) {
+export function LimitLabel({ section }: { section: LimitedTest }) {
   if (!section.limits.length) return <Badge variant="outline" className="text-muted-foreground">No limit set</Badge>;
   if (limitsProblem(section.limits, section.questions)) return <Badge variant="destructive">Limit not finished</Badge>;
   const text = section.limits.map(limitText).join("; ");
   return <Badge variant="secondary" className="max-w-60 shrink" title={text}><span className="truncate">{text}</span></Badge>;
 }
 
+/** A test with its limits: a section of a template, or a test of one specification. */
+interface LimitedTest { questions: readonly LimitQuestion[]; limits: readonly LimitDraft[] }
 const none = "none";
-function LimitEditor({ limit, questions, disabled, onChange, onRemove }: { limit: LimitDraft; questions: readonly TemplateQuestion[]; disabled: boolean; onChange: (next: LimitDraft) => void; onRemove: () => void }) {
+function LimitEditor({ limit, questions, disabled, onChange, onRemove }: { limit: LimitDraft; questions: readonly LimitQuestion[]; disabled: boolean; onChange: (next: LimitDraft) => void; onRemove: () => void }) {
   const [more, setMore] = useState(false);
   const question = questions.find((entry) => entry.key === limit.questionKey);
   const rules = question ? rulesFor(question.type) : [];
@@ -57,15 +57,15 @@ function LimitEditor({ limit, questions, disabled, onChange, onRemove }: { limit
   </div>;
 }
 
-/** The acceptance limits of a test. The specification text above still prints; these state when a result complies. */
-export function LimitBox({ section, mode, onChange }: { section: TemplateSection; mode: Exclude<LimitMode, "hidden">; onChange: (limits: LimitDraft[]) => void }) {
+/** The acceptance limits of a test: they state when a result complies. `note` says what prints. */
+export function LimitBox({ section, mode, note = "States when a result complies. The specification text above still prints.", onChange }: { note?: string; section: LimitedTest; mode: Exclude<LimitMode, "hidden">; onChange: (limits: LimitDraft[]) => void }) {
   const disabled = mode === "read";
   const possible = section.questions.some(checkable);
   const { limits, questions } = section;
   const pair = limits.length > 1 && limits.every((limit) => !limitProblem(limit, questions)) ? limitsProblem(limits, questions) : null;
   return <section aria-label="Acceptance limit" className="space-y-3 rounded-lg border bg-muted/30 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><h3 className="text-sm font-medium">Acceptance limit</h3><p className="text-xs text-muted-foreground">States when a result complies. The specification text above still prints.</p></div>
+      <div><h3 className="text-sm font-medium">Acceptance limit</h3><p className="text-xs text-muted-foreground">{note}</p></div>
       {disabled ? null : <Button type="button" size="sm" variant="outline" disabled={!possible} onClick={() => onChange([...limits, newLimit(questions, limits)])}><Plus />{limits.length ? "Add another limit" : "Set limit"}</Button>}
     </div>
     {!possible && !limits.length ? <p className="text-xs text-muted-foreground">Add a question whose answer can be checked, then set the limit.</p> : null}

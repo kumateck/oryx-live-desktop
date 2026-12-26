@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RichTextEditor } from "@/shared/rich-text/rich-text-editor";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
-import type { LimitMode } from "../hooks/use-template-limits";
+import type { LimitMode } from "@/shared/limits/limit-draft";
 import { blankHtml, type TemplateSection } from "../lib/template-model";
-import { LimitBox, LimitLabel } from "./limit-box";
+import { LimitBox, LimitLabel } from "@/shared/limits/limit-box";
 import { QuestionCard } from "./question-card";
 
 /** One test: its name and specification text, its acceptance limits, its group, and its questions in order. */

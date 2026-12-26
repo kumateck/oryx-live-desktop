@@ -4,13 +4,11 @@ import { useAccess } from "@/shared/auth/use-access";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { templatesApi } from "../api/templates-api";
-import { formLimitsSchema, limitBody, limitDraft, limitsFingerprint, limitsProblem } from "../lib/limit-draft";
+import { formLimitsSchema, limitBody, limitDraft, limitsFingerprint, limitsProblem, type LimitMode } from "@/shared/limits/limit-draft";
 import { blankHtml, type TemplateSection } from "../lib/template-model";
 import { readTemplate } from "../lib/template-schema";
 import { templatePermissions, templatesAudit } from "../lib/templates";
 
-/** Whether the limit boxes are shown, and whether they can be changed. */
-export type LimitMode = "hidden" | "read" | "edit";
 interface Baseline { revision: number; saved: string }
 const nameOf = (section: TemplateSection, index: number) => blankHtml(section.name) ? `Test ${String(index + 1)}` : section.name.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
 const unsaved = "[]";

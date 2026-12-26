@@ -1844,6 +1844,62 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getMaterialSpecificationAcceptanceLimits: build.query<
+      GetMaterialSpecificationAcceptanceLimitsApiResponse,
+      GetMaterialSpecificationAcceptanceLimitsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "material-specification", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/material-specifications/${queryArg.id}/acceptance-limits`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    saveMaterialSpecificationAcceptanceLimits: build.mutation<
+      SaveMaterialSpecificationAcceptanceLimitsApiResponse,
+      SaveMaterialSpecificationAcceptanceLimitsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "material-specification", id: "LIST" }, { type: "material-specification", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/material-specifications/${queryArg.id}/acceptance-limits`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFormsSaveSpecificationLimitsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getProductSpecificationAcceptanceLimits: build.query<
+      GetProductSpecificationAcceptanceLimitsApiResponse,
+      GetProductSpecificationAcceptanceLimitsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "product-specification", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/product-specifications/${queryArg.id}/acceptance-limits`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    saveProductSpecificationAcceptanceLimits: build.mutation<
+      SaveProductSpecificationAcceptanceLimitsApiResponse,
+      SaveProductSpecificationAcceptanceLimitsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "product-specification", id: "LIST" }, { type: "product-specification", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/product-specifications/${queryArg.id}/acceptance-limits`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFormsSaveSpecificationLimitsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3034,6 +3090,44 @@ export type SaveMaterialSpecificationCoaReportingApiArg = {
   subModule?: string;
   domainEntitiesFormsSaveCoaReportingRequest: DomainEntitiesFormsSaveCoaReportingRequest;
 };
+export type GetMaterialSpecificationAcceptanceLimitsApiResponse =
+  /** status 200 OK */ DomainEntitiesFormsSpecificationLimitsDto;
+export type GetMaterialSpecificationAcceptanceLimitsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type SaveMaterialSpecificationAcceptanceLimitsApiResponse =
+  /** status 200 OK */ DomainEntitiesFormsSpecificationLimitsDto;
+export type SaveMaterialSpecificationAcceptanceLimitsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsSaveSpecificationLimitsRequest: DomainEntitiesFormsSaveSpecificationLimitsRequest;
+};
+export type GetProductSpecificationAcceptanceLimitsApiResponse =
+  /** status 200 OK */ DomainEntitiesFormsSpecificationLimitsDto;
+export type GetProductSpecificationAcceptanceLimitsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type SaveProductSpecificationAcceptanceLimitsApiResponse =
+  /** status 200 OK */ DomainEntitiesFormsSpecificationLimitsDto;
+export type SaveProductSpecificationAcceptanceLimitsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsSaveSpecificationLimitsRequest: DomainEntitiesFormsSaveSpecificationLimitsRequest;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -3974,6 +4068,10 @@ export type DomainEntitiesMaterialSpecificationsCreateMaterialSpecificationReque
     materialIds: string[];
     microbialFormId?: string | null;
   };
+export type DomainEntitiesFormsOwnLimitTextDto = {
+  formSectionId?: string;
+  text?: string | null;
+};
 export type DomainEntitiesMaterialSpecificationsMaterialSpecificationDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;
@@ -3996,6 +4094,7 @@ export type DomainEntitiesMaterialSpecificationsMaterialSpecificationDto = {
   isVerified?: boolean;
   microbialFormId?: string | null;
   microbialForm?: DomainEntitiesFormsFormDto;
+  ownLimits?: DomainEntitiesFormsOwnLimitTextDto[] | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesMaterialSpecificationsMaterialSpecificationDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -4433,6 +4532,7 @@ export type DomainEntitiesProductSpecificationsProductSpecificationDto = {
   isVerified?: boolean;
   microbialFormId?: string | null;
   microbialForm?: DomainEntitiesFormsFormDto;
+  ownLimits?: DomainEntitiesFormsOwnLimitTextDto[] | null;
 };
 export type DomainEntitiesProductSpecificationsProductSpecificationDtoRead = {
   id?: string;
@@ -4461,6 +4561,7 @@ export type DomainEntitiesProductSpecificationsProductSpecificationDtoRead = {
   isVerified?: boolean;
   microbialFormId?: string | null;
   microbialForm?: DomainEntitiesFormsFormDto;
+  ownLimits?: DomainEntitiesFormsOwnLimitTextDto[] | null;
 };
 export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainEntitiesProductSpecificationsProductSpecificationDto20Domain20Version100020CultureNeutral20PublicKeyTokenNull20SystemPrivateCoreLib20Version900020CultureNeutral20PublicKeyToken7Cec85D7Bea7798E =
   {
@@ -4992,6 +5093,76 @@ export type DomainEntitiesFormsSaveCoaReportingRequest = {
   overrides?: DomainEntitiesFormsCoaReportingOverrideRequest[] | null;
   outputs?: DomainEntitiesFormsCoaOutputChoiceRequest[] | null;
 };
+export type DomainEntitiesFormsLimitQuestionDto = {
+  formFieldId?: string;
+  label?: string | null;
+  type?: DomainEntitiesFormsQuestionType;
+  options?: string[] | null;
+  microbialLimit?: string | null;
+};
+export type DomainEntitiesFormsAcceptanceRuleKind =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type DomainEntitiesFormsAcceptanceRule = {
+  kind: DomainEntitiesFormsAcceptanceRuleKind;
+  minimum?: number | null;
+  maximum?: number | null;
+  minimumExclusive?: boolean;
+  maximumExclusive?: boolean;
+  target?: number | null;
+  tolerance?: number | null;
+  toleranceIsPercent?: boolean;
+  unit?: string | null;
+  decimalPlaces?: number | null;
+  requiredReadings?: number | null;
+  mustBePresent?: boolean;
+  organism?: string | null;
+  quantity?: number | null;
+  quantityUnit?: string | null;
+  expectedAnswers?: string[] | null;
+  failingAnswers?: string[] | null;
+  statedLimit?: number | null;
+  maximumAcceptable?: number | null;
+  informationOnly?: boolean;
+};
+export type DomainEntitiesFormsLimitStage = 0 | 1 | 2;
+export type DomainEntitiesFormsLimitSource = 0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFormsFormSectionLimit = {
+  formFieldId: string;
+  rule: DomainEntitiesFormsAcceptanceRule;
+  appliesTo?: DomainEntitiesFormsLimitStage;
+  source?: DomainEntitiesFormsLimitSource;
+  edition?: string | null;
+  monograph?: string | null;
+};
+export type DomainEntitiesFormsFormSectionLimitDto = {
+  limit: DomainEntitiesFormsFormSectionLimit;
+  text?: string | null;
+};
+export type DomainEntitiesFormsSpecificationLimitTestDto = {
+  formSectionId?: string;
+  name?: string | null;
+  microbial?: boolean;
+  questions?: DomainEntitiesFormsLimitQuestionDto[] | null;
+  templateLimits?: DomainEntitiesFormsFormSectionLimitDto[] | null;
+  limits?: DomainEntitiesFormsFormSectionLimitDto[] | null;
+  revision?: number;
+  reason?: string | null;
+  savedBy?: string | null;
+  savedAt?: string | null;
+};
+export type DomainEntitiesFormsSpecificationLimitsDto = {
+  specificationId?: string;
+  tests?: DomainEntitiesFormsSpecificationLimitTestDto[] | null;
+};
+export type DomainEntitiesFormsSaveFormSectionLimitsRequest = {
+  formSectionId: string;
+  revision?: number;
+  limits: DomainEntitiesFormsFormSectionLimit[];
+};
+export type DomainEntitiesFormsSaveSpecificationLimitsRequest = {
+  reason: string;
+  sections: DomainEntitiesFormsSaveFormSectionLimitsRequest[];
+};
 export const {
   usePostApiV1QaAnalyticalTestsMutation,
   useGetApiV1QaAnalyticalTestsQuery,
@@ -5175,4 +5346,10 @@ export const {
   useGetMaterialSpecificationCoaReportingQuery,
   useLazyGetMaterialSpecificationCoaReportingQuery,
   useSaveMaterialSpecificationCoaReportingMutation,
+  useGetMaterialSpecificationAcceptanceLimitsQuery,
+  useLazyGetMaterialSpecificationAcceptanceLimitsQuery,
+  useSaveMaterialSpecificationAcceptanceLimitsMutation,
+  useGetProductSpecificationAcceptanceLimitsQuery,
+  useLazyGetProductSpecificationAcceptanceLimitsQuery,
+  useSaveProductSpecificationAcceptanceLimitsMutation,
 } = injectedRtkApi;
