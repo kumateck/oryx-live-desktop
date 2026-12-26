@@ -23,7 +23,8 @@ export const taxScheduleSchema = z
   })
   .transform((row) => ({ ...row, id: row.effectiveFrom.slice(0, 10) }));
 export const payrollRulesSchema = z.object({
-  partMonth: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  partMonth: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  partMonthDays: z.number().int().default(22),
   bonusTaxRate: percent,
   bonusLimitPercent: percent,
   overtimeTaxRate: percent,

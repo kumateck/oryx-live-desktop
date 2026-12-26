@@ -2732,9 +2732,65 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** The production batch reports add four paths and twenty-four schemas, and change nothing else. */
+function beforeProductionReports() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/report\/production\/(batch-yield|planned-output|packaging-use|batch-time)$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => name.startsWith("DOMAIN.Entities.Reports.Production."));
+  assert.equal(added.length, 24); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("the production batch reports add only their own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeProductionReports()), "021c41bcd23442402dcbab87b4785c20fbb053b1215a9a551cd04cfdb2d6427c");
+});
+
+/** EHS printing adds four paths and five schemas, and changes nothing else. */
+function beforeEhsPrinting() {
+  const contract = beforeProductionReports();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/ehs\/\w+\/\{id\}\/print$/.test(name));
+  assert.equal(owned.length, 4); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Ehs\.(\w+PrintDto|EhsPrintActionDto|PrintEhsRequest)$/.test(name));
+  assert.equal(added.length, 5); for (const name of added) delete schemas[name];
+  return contract;
+}
+
+test("EHS printing adds only its own operations and schemas", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeEhsPrinting()), "7beb592b4f18da4f703c2369128888d2ae3861754df06f9e9df2e26d375c0df2");
+});
+
+/** The KPI reports add four paths and nine schemas. The hours worked add three EHS paths and six schemas, and three EHS schemas gain fields. */
+function beforeKpiReports() {
+  const contract = beforeEhsPrinting();
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  const owned = Object.keys(paths).filter((name) => /^\/api\/v1\/(report\/(kpi-reports|product-profitability)|ehs\/hours)(\/|$)/.test(name));
+  assert.equal(owned.length, 9); for (const name of owned) delete paths[name];
+  const added = Object.keys(schemas).filter((name) => /DOMAIN\.Entities\.Reports\.(Kpis|Profitability)\./.test(name) || /DOMAIN\.Entities\.Ehs\.(EhsHours\w*|SaveEhsHoursRequest|EhsClockedHoursDto|EhsWorkers|EhsInjuryOutcome)$/.test(name));
+  assert.equal(added.length, 22); for (const name of added) delete schemas[name];
+  const injury = ["contractor", "outcome", "daysAway", "daysRestricted"];
+  for (const [name, mine] of [["EhsPersonDto", injury], ["SaveEhsInvolvedRequest", injury], ["EhsRulesDto", ["injuryRateHours"]]] as const) {
+    const fields = object(object(schemas[`DOMAIN.Entities.Ehs.${name}`] ?? null).properties ?? null);
+    for (const field of mine) { assert.ok(fields[field], `${name}.${field}`); delete fields[field]; }
+  }
+  return contract;
+}
+
+test("the KPI reports, product profitability and the hours worked add only their own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeKpiReports()), "8cccb6e6f1073087bf70c90bdf099fcfb8454fec2059c24c687721f74a6554ff");
+});
+
 /** Raw material reconciliation adds three paths, seven schemas, its records and raw materials on a step and the procedure action 8, and changes nothing else. */
 function beforeReconciliation() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeKpiReports();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   const owned = Object.keys(paths).filter((name) => name.includes("raw-material-reconciliation"));

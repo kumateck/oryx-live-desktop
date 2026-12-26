@@ -161,6 +161,30 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewOwnLeave"
         ]
+      },
+      {
+        "id": "main.my-payslips",
+        "label": "My Payslips",
+        "path": "/my-payslips",
+        "permissions": [
+          "CanViewOwnPayslip"
+        ]
+      },
+      {
+        "id": "main.my-details",
+        "label": "My Details",
+        "path": "/my-details",
+        "permissions": [
+          "CanViewOwnDetails"
+        ]
+      },
+      {
+        "id": "main.my-loans",
+        "label": "My Loans",
+        "path": "/my-loans",
+        "permissions": [
+          "CanViewOwnLoans"
+        ]
       }
     ]
   },
@@ -2662,7 +2686,8 @@ export const navigationCatalog = [
           "CanViewEmployeeDetails",
           "CanExportDepartmentEmployee",
           "CanViewDesignation",
-          "CanViewStaffRequisition"
+          "CanViewStaffRequisition",
+          "CanViewEmployeeDetailChanges"
         ],
         "children": [
           {
@@ -2699,6 +2724,14 @@ export const navigationCatalog = [
             "path": "/hr/staff-requisition",
             "permissions": [
               "CanViewStaffRequisition"
+            ]
+          },
+          {
+            "id": "human-resource.employee-management.employee-detail-changes",
+            "label": "Requests to Change Details",
+            "path": "/hr/employee-detail-changes",
+            "permissions": [
+              "CanViewEmployeeDetailChanges"
             ]
           }
         ]
@@ -2752,7 +2785,9 @@ export const navigationCatalog = [
         "label": "Attendance & Schedule",
         "permissions": [
           "CanViewAttendanceReportUpload",
-          "CanViewOvertimeManagement"
+          "CanViewOvertimeManagement",
+          "CanViewAttendanceCorrections",
+          "CanViewAttendanceSettings"
         ],
         "children": [
           {
@@ -2769,6 +2804,22 @@ export const navigationCatalog = [
             "path": "/hr/overtime-management",
             "permissions": [
               "CanViewOvertimeManagement"
+            ]
+          },
+          {
+            "id": "human-resource.attendance-and-schedule.attendance-corrections",
+            "label": "Attendance Corrections",
+            "path": "/hr/attendance-corrections",
+            "permissions": [
+              "CanViewAttendanceCorrections"
+            ]
+          },
+          {
+            "id": "human-resource.attendance-and-schedule.attendance-settings",
+            "label": "Attendance Settings",
+            "path": "/settings/attendance-settings",
+            "permissions": [
+              "CanViewAttendanceSettings"
             ]
           }
         ]
@@ -3036,6 +3087,58 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewStaffCases"
         ]
+      },
+      {
+        "id": "human-resource.staff-loans",
+        "label": "Loans and Advances",
+        "permissions": [
+          "CanViewStaffLoans",
+          "CanViewStaffLoanRules"
+        ],
+        "children": [
+          {
+            "id": "human-resource.staff-loans.loans",
+            "label": "Staff Loans",
+            "path": "/hr/staff-loans",
+            "permissions": [
+              "CanViewStaffLoans"
+            ]
+          },
+          {
+            "id": "human-resource.staff-loans.rules",
+            "label": "Staff Loan Rules",
+            "path": "/settings/staff-loan-rules",
+            "permissions": [
+              "CanViewStaffLoanRules"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "human-resource.medical",
+        "label": "Medical Checks",
+        "permissions": [
+          "CanViewMedicalChecks",
+          "CanViewMedicalCheckTypes"
+        ],
+        "children": [
+          {
+            "id": "human-resource.medical.checks",
+            "label": "Medical Checks",
+            "path": "/hr/medical-checks",
+            "permissions": [
+              "CanViewMedicalChecks"
+            ]
+          },
+          {
+            "id": "human-resource.medical.types",
+            "label": "Medical Check Types",
+            "path": "/settings/medical-check-types",
+            "permissions": [
+              "CanViewMedicalCheckTypes"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -3131,6 +3234,14 @@ export const navigationCatalog = [
         "permissions": [
           "CanViewAllEhsActions",
           "CanViewTeamEhsActions"
+        ]
+      },
+      {
+        "id": "ehs.hours",
+        "label": "Hours Worked",
+        "path": "/ehs/hours",
+        "permissions": [
+          "CanViewEhsHours"
         ]
       },
       {
@@ -3624,6 +3735,10 @@ export const navigationCatalog = [
           "CanViewAttendanceTrendReport",
           "CanViewFinishedGoodsTransferByDepartmentReport",
           "CanViewCustomerInvoicesReport",
+          "CanViewFinancialKpiReport",
+          "CanViewEhsKpiReport",
+          "CanViewGlobalKpiReport",
+          "CanViewProductProfitabilityReport",
           "CanViewExpiryRiskReport",
           "CanViewBatchYieldReport",
           "CanViewPlannedOutputReport",

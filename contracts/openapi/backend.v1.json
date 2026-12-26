@@ -227390,6 +227390,1137 @@
         }
       }
     },
+    "/api/v1/report/expiry-risk": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Stock that expired or expires within a year, its cost, and what will probably be left of it at the rate it is used. It covers the\r\nperson's own department, or every department with CanViewExpiryAcrossDepartments.",
+        "parameters": [
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "warehouseId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "useMonths",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/activity-step/{stepId}/raw-material-reconciliation": {
+      "post": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "Records the check of the raw materials received at a stage, signed by the person who received them.",
+        "operationId": "RecordRawMaterialReconciliation",
+        "parameters": [
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/activity-step/{stepId}/raw-material-reconciliation/confirm": {
+      "put": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "The supervisor's signature. Never the person who received the materials.",
+        "operationId": "ConfirmRawMaterialReconciliation",
+        "parameters": [
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/production-schedule/raw-material-reconciliation/{id}/send-back": {
+      "put": {
+        "tags": [
+          "ProductionSchedule"
+        ],
+        "summary": "Returns the reconciliation with a reason, so it is corrected and recorded again.",
+        "operationId": "SendBackRawMaterialReconciliation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/kpi-reports/choices": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "The finance companies and sites this person can choose. It serves all three reports, so any one of their keys opens it.",
+        "parameters": [
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiChoicesDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiChoicesDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiChoicesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/kpi-reports/financial/{companyId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Profitability, liquidity, working capital and debt of one finance company this person is a member of.",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "comparison",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiComparison"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/kpi-reports/ehs": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Injury rates, prevention and compliance, for one site or all. Totals only, never names.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "comparison",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiComparison"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/kpi-reports/global": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "The whole company: finance, safety, quality, production, supply and people. The first two also need their own keys.",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "comparison",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiComparison"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/product-profitability/companies": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "The finance companies this person can choose: those they are a member of.",
+        "parameters": [
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCompanyDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCompanyDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCompanyDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/report/product-profitability/{companyId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Sales, actual cost and profit of each product for whole months, beside an earlier period.",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "comparison",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiComparison"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitabilityDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitabilityDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitabilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ehs/actions": {
       "get": {
         "tags": [
@@ -233344,6 +234475,285 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/hours/{year}": {
+      "get": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "The hours of one year, by month, site and group of workers.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsHoursYearDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsHoursYearDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsHoursYearDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/hours/{year}/{month}/clocked": {
+      "get": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "What employees clocked in a month, over all sites, to help fill in the hours.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsClockedHoursDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsClockedHoursDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsClockedHoursDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/hours": {
+      "put": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "Records the hours of a site, month and group of workers, or corrects them. Answers with the new version.",
+        "parameters": [
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.SaveEhsHoursRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.SaveEhsHoursRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.SaveEhsHoursRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
             "content": {
               "text/plain": {
                 "schema": {
@@ -240699,6 +242109,478 @@
         }
       }
     },
+    "/api/v1/ehs/incidents/{id}/print": {
+      "post": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "Gives an incident for printing and records that. Injury details only when asked for, with their permission.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/observations/{id}/print": {
+      "post": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "Gives an observation for printing and records that. Pictures of injuries only when asked for, with their permission.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportPrintDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/inspections/{id}/print": {
+      "post": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "Gives an inspection for printing and records that. Pictures of injuries only when asked for, with their permission.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInspectionPrintDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInspectionPrintDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInspectionPrintDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ehs/audits/{id}/print": {
+      "post": {
+        "tags": [
+          "Ehs"
+        ],
+        "summary": "Gives an audit for printing and records that. Pictures of injuries only when asked for, with their permission.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Module",
+            "in": "header",
+            "description": "The module this request falls under",
+            "example": "Warehouse",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SubModule",
+            "in": "header",
+            "description": "The sub module this request falls under",
+            "example": "PurchaseOrder",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.PrintEhsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsAuditPrintDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsAuditPrintDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsAuditPrintDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ehs/regulations": {
       "get": {
         "tags": [
@@ -242634,13 +244516,37 @@
         }
       }
     },
-    "/api/v1/report/expiry-risk": {
+    "/api/v1/report/production/batch-yield": {
       "get": {
         "tags": [
           "Report"
         ],
-        "summary": "Stock that expired or expires within a year, its cost, and what will probably be left of it at the rate it is used. It covers the\r\nperson's own department, or every department with CanViewExpiryAcrossDepartments.",
+        "summary": "What packed batches gave against their expected yield, and where the difference arose.",
         "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
           {
             "name": "departmentId",
             "in": "query",
@@ -242650,34 +244556,11 @@
             }
           },
           {
-            "name": "warehouseId",
+            "name": "productId",
             "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
-            }
-          },
-          {
-            "name": "months",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "useMonths",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
             }
           },
           {
@@ -242705,17 +244588,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldReportDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldReportDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskReportDto"
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldReportDto"
                 }
               }
             }
@@ -242763,18 +244646,40 @@
         }
       }
     },
-    "/api/v1/production-schedule/activity-step/{stepId}/raw-material-reconciliation": {
-      "post": {
+    "/api/v1/report/production/planned-output": {
+      "get": {
         "tags": [
-          "ProductionSchedule"
+          "Report"
         ],
-        "summary": "Records the check of the raw materials received at a stage, signed by the person who received them.",
-        "operationId": "RecordRawMaterialReconciliation",
+        "summary": "Batches planned to end in the period, what they were to give and what was packed.",
         "parameters": [
           {
-            "name": "stepId",
-            "in": "path",
-            "required": true,
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -242799,54 +244704,23 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "text/plain": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputReportDto"
                 }
               },
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputReportDto"
                 }
               },
               "text/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputReportDto"
                 }
               }
             }
@@ -242890,42 +244764,52 @@
                 }
               }
             }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/api/v1/production-schedule/activity-step/{stepId}/raw-material-reconciliation/confirm": {
-      "put": {
+    "/api/v1/report/production/packaging-use": {
+      "get": {
         "tags": [
-          "ProductionSchedule"
+          "Report"
         ],
-        "summary": "The supervisor's signature. Never the person who received the materials.",
-        "operationId": "ConfirmRawMaterialReconciliation",
+        "summary": "Packaging material received for packed batches, what became of it, and the store's own records beside it.",
         "parameters": [
           {
-            "name": "stepId",
-            "in": "path",
-            "required": true,
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -242950,28 +244834,26 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest"
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseReportDto"
+                }
               }
             }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -243012,42 +244894,44 @@
                 }
               }
             }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              }
-            }
           }
         }
       }
     },
-    "/api/v1/production-schedule/raw-material-reconciliation/{id}/send-back": {
-      "put": {
+    "/api/v1/report/production/batch-time": {
+      "get": {
         "tags": [
-          "ProductionSchedule"
+          "Report"
         ],
-        "summary": "Returns the reconciliation with a reason, so it is corrected and recorded again.",
-        "operationId": "SendBackRawMaterialReconciliation",
+        "summary": "How long finished batches took, step by step, and which batches stand still now.",
         "parameters": [
           {
-            "name": "id",
-            "in": "path",
-            "required": true,
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "departmentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "query",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -243072,28 +244956,26 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest"
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeReportDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeReportDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeReportDto"
+                }
               }
             }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -243117,26 +244999,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "text/plain": {
                 "schema": {
@@ -350800,6 +352662,1152 @@
         },
         "additionalProperties": false
       },
+      "DOMAIN.Entities.Reports.ExpiryRiskKind": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskReportDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "months": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "useMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "warehouseName": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskTotalDto"
+            },
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskRowDto"
+            },
+            "nullable": true
+          },
+          "notReleased": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskHeldRowDto"
+            },
+            "nullable": true
+          },
+          "usePeriods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskUsePeriodDto"
+            },
+            "nullable": true
+          },
+          "laterBatches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unlimitedMaterials": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskChoiceDto"
+            },
+            "nullable": true
+          },
+          "warehouses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskChoiceDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskTotalDto": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
+          },
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notCosted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leftValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "leftNotCosted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notEstimated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notEstimatedValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskGroup": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskRowDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
+          },
+          "group": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "warehouseName": {
+            "type": "string",
+            "nullable": true
+          },
+          "issuedToProduction": {
+            "type": "boolean"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "retest": {
+            "type": "boolean"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notCosted": {
+            "type": "string",
+            "nullable": true
+          },
+          "basis": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskBasis"
+          },
+          "usedInPeriod": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "useDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "usePer30Days": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "leftQuantity": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "leftValue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskBasis": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskHeldRowDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
+          },
+          "group": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "warehouseName": {
+            "type": "string",
+            "nullable": true
+          },
+          "issuedToProduction": {
+            "type": "boolean"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "retest": {
+            "type": "boolean"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notCosted": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskUsePeriodDto": {
+        "type": "object",
+        "properties": {
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedGoods": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shortened": {
+            "type": "boolean"
+          },
+          "tooShort": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.ExpiryRiskChoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest": {
+        "type": "object",
+        "properties": {
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RawMaterialReconciliationLine"
+            },
+            "nullable": true
+          },
+          "transferToStepId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signingReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationLine": {
+        "type": "object",
+        "properties": {
+          "materialId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numberOfContainers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weightCheckOk": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "labelCheckOk": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "documentationCheckOk": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "signingReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.RawMaterialToReconcileDto": {
+        "type": "object",
+        "properties": {
+          "material": {
+            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "issued": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "material": {
+            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "numberOfContainers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weightCheckOk": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "labelCheckOk": {
+            "type": "boolean"
+          },
+          "documentationCheckOk": {
+            "type": "boolean"
+          },
+          "transferredTo": {
+            "type": "string",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RawMaterialReconciliationStatus"
+          },
+          "receivedBy": {
+            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supervisor": {
+            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          },
+          "supervisedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sentBackReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationStatus": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiChoicesDto": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiChoiceDto"
+            },
+            "nullable": true
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiChoiceDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiChoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiComparison": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiReportDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "compareFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "compareTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiGroupDto"
+            },
+            "nullable": true
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiGapDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "missing": {
+            "type": "string",
+            "nullable": true
+          },
+          "kpis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiUnit"
+          },
+          "better": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Kpis.KpiBetter"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "previous": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "topLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "top": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "bottomLabel": {
+            "type": "string",
+            "nullable": true
+          },
+          "bottom": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "formula": {
+            "type": "string",
+            "nullable": true
+          },
+          "standard": {
+            "type": "string",
+            "nullable": true
+          },
+          "missing": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiUnit": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiBetter": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Kpis.KpiGapDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "standard": {
+            "type": "string",
+            "nullable": true
+          },
+          "needs": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitCompanyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitabilityDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "compareFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "compareTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "company": {
+            "type": "string",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "total": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitTotalDto"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitDto"
+            },
+            "nullable": true
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.FinanceLedger.FinanceProfitCheckDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitTotalDto": {
+        "type": "object",
+        "properties": {
+          "sales": {
+            "type": "number",
+            "format": "double"
+          },
+          "cost": {
+            "type": "number",
+            "format": "double"
+          },
+          "profit": {
+            "type": "number",
+            "format": "double"
+          },
+          "margin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "previousSales": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousProfit": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousMargin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "lost": {
+            "type": "number",
+            "format": "double"
+          },
+          "change": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitChangeDto"
+          },
+          "madeOf": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCostDto"
+          },
+          "products": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "atALoss": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitChangeDto": {
+        "type": "object",
+        "properties": {
+          "volume": {
+            "type": "number",
+            "format": "double"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "cost": {
+            "type": "number",
+            "format": "double"
+          },
+          "newlySold": {
+            "type": "number",
+            "format": "double"
+          },
+          "noLongerSold": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitCostDto": {
+        "type": "object",
+        "properties": {
+          "materials": {
+            "type": "number",
+            "format": "double"
+          },
+          "labour": {
+            "type": "number",
+            "format": "double"
+          },
+          "overhead": {
+            "type": "number",
+            "format": "double"
+          },
+          "lateCosts": {
+            "type": "number",
+            "format": "double"
+          },
+          "notKnown": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitDto": {
+        "type": "object",
+        "properties": {
+          "sales": {
+            "type": "number",
+            "format": "double"
+          },
+          "cost": {
+            "type": "number",
+            "format": "double"
+          },
+          "profit": {
+            "type": "number",
+            "format": "double"
+          },
+          "margin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "previousSales": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousProfit": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousMargin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "lost": {
+            "type": "number",
+            "format": "double"
+          },
+          "change": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitChangeDto"
+          },
+          "madeOf": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCostDto"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousQuantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "shareOfSales": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitCost": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "unitProfit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "customers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Profitability.ProductProfitCustomerDto"
+            },
+            "nullable": true
+          },
+          "costOutsideDeliveries": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Profitability.ProductProfitCustomerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "sales": {
+            "type": "number",
+            "format": "double"
+          },
+          "cost": {
+            "type": "number",
+            "format": "double"
+          },
+          "profit": {
+            "type": "number",
+            "format": "double"
+          },
+          "margin": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DOMAIN.Entities.Ehs.EhsActionStatus": {
         "enum": [
           0,
@@ -352486,6 +355494,11 @@
             "format": "int32",
             "nullable": true
           },
+          "injuryRateHours": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "version": {
             "type": "integer",
             "format": "int32"
@@ -352720,6 +355733,138 @@
           "questionId": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsHoursYearDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsHoursDto"
+            },
+            "nullable": true
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsChoiceDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsHoursDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "site": {
+            "type": "string",
+            "nullable": true
+          },
+          "workers": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsWorkers"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsWorkers": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Ehs.EhsClockedHoursDto": {
+        "type": "object",
+        "properties": {
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "daysWithMissingPunch": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "daysNotUploaded": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.SaveEhsHoursRequest": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "siteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workers": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsWorkers"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "people": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": "string",
             "nullable": true
           },
           "version": {
@@ -353041,6 +356186,20 @@
           "fatal": {
             "type": "boolean"
           },
+          "contractor": {
+            "type": "boolean"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInjuryOutcome"
+          },
+          "daysAway": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "daysRestricted": {
+            "type": "integer",
+            "format": "int32"
+          },
           "injuries": {
             "type": "array",
             "items": {
@@ -353055,6 +356214,17 @@
         "enum": [
           0,
           1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Ehs.EhsInjuryOutcome": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
         ],
         "type": "integer",
         "format": "int32"
@@ -353154,6 +356324,23 @@
           },
           "fatal": {
             "type": "boolean"
+          },
+          "contractor": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInjuryOutcome"
+          },
+          "daysAway": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "daysRestricted": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -353951,6 +357138,164 @@
         },
         "additionalProperties": false
       },
+      "DOMAIN.Entities.Ehs.PrintEhsRequest": {
+        "type": "object",
+        "properties": {
+          "withInjuryDetails": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsReportPrintDto": {
+        "type": "object",
+        "properties": {
+          "withInjuryDetails": {
+            "type": "boolean"
+          },
+          "filesLeftOut": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsFindingDto"
+            },
+            "nullable": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsPrintActionDto"
+            },
+            "nullable": true
+          },
+          "report": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsPrintActionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "findingId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsActionStatus"
+          },
+          "responsible": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsReportFileDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsInspectionPrintDto": {
+        "type": "object",
+        "properties": {
+          "withInjuryDetails": {
+            "type": "boolean"
+          },
+          "filesLeftOut": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsFindingDto"
+            },
+            "nullable": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsPrintActionDto"
+            },
+            "nullable": true
+          },
+          "inspection": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsInspectionDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Ehs.EhsAuditPrintDto": {
+        "type": "object",
+        "properties": {
+          "withInjuryDetails": {
+            "type": "boolean"
+          },
+          "filesLeftOut": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsFindingDto"
+            },
+            "nullable": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsPrintActionDto"
+            },
+            "nullable": true
+          },
+          "audit": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Ehs.EhsAuditDto"
+          }
+        },
+        "additionalProperties": false
+      },
       "DOMAIN.Entities.Ehs.EhsRegulationStatus": {
         "enum": [
           0,
@@ -354680,36 +358025,20 @@
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Reports.ExpiryRiskKind": {
-        "enum": [
-          0,
-          1,
-          2
-        ],
-        "type": "integer",
-        "format": "int32"
-      },
-      "DOMAIN.Entities.Reports.ExpiryRiskReportDto": {
+      "DOMAIN.Entities.Reports.Production.BatchYieldReportDto": {
         "type": "object",
         "properties": {
           "generatedAt": {
             "type": "string",
             "format": "date-time"
           },
-          "asOf": {
+          "from": {
             "type": "string",
             "format": "date"
           },
-          "months": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "useMonths": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "kind": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
+          "to": {
+            "type": "string",
+            "format": "date"
           },
           "departmentId": {
             "type": "string",
@@ -354720,105 +358049,598 @@
             "type": "string",
             "nullable": true
           },
-          "warehouseId": {
+          "ownDepartmentOnly": {
+            "type": "boolean"
+          },
+          "productId": {
             "type": "string",
             "format": "uuid",
             "nullable": true
           },
-          "warehouseName": {
+          "productName": {
             "type": "string",
             "nullable": true
           },
-          "currency": {
-            "type": "string",
-            "nullable": true
-          },
-          "groups": {
+          "departments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskTotalDto"
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "limit": {
+            "type": "number",
+            "format": "double"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldTotalsDto"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldMonthDto"
+            },
+            "nullable": true
+          },
+          "byProduct": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldProductDto"
             },
             "nullable": true
           },
           "rows": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskRowDto"
-            },
-            "nullable": true
-          },
-          "notReleased": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskHeldRowDto"
-            },
-            "nullable": true
-          },
-          "usePeriods": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskUsePeriodDto"
-            },
-            "nullable": true
-          },
-          "laterBatches": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unlimitedMaterials": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "departments": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskChoiceDto"
-            },
-            "nullable": true
-          },
-          "warehouses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskChoiceDto"
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldRowDto"
             },
             "nullable": true
           }
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Reports.ExpiryRiskTotalDto": {
+      "DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto": {
         "type": "object",
         "properties": {
-          "group": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldTotalsDto": {
+        "type": "object",
+        "properties": {
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "compared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianYieldPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "medianPackingPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "outsideLimit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notSplit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "countsDisagree": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
           },
           "batches": {
             "type": "integer",
             "format": "int32"
           },
-          "value": {
+          "compared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianYieldPercent": {
             "type": "number",
             "format": "double",
             "nullable": true
           },
-          "notCosted": {
+          "outsideLimit": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "batches": {
             "type": "integer",
             "format": "int32"
           },
-          "leftValue": {
+          "compared": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expected": {
             "type": "number",
             "format": "double",
             "nullable": true
           },
-          "leftNotCosted": {
+          "packed": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "difference": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "yieldPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "lowestPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "highestPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "split": {
             "type": "integer",
             "format": "int32"
           },
-          "notEstimated": {
+          "beforePacking": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "inPacking": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "outsideLimit": {
             "type": "integer",
             "format": "int32"
           },
-          "notEstimatedValue": {
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejectedPacked": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldRowDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "halfBatch": {
+            "type": "boolean"
+          },
+          "packingStyleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "packedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expected": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "bulk": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldBulk"
+          },
+          "bulkUnits": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "packed": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "qualitySamples": {
+            "type": "number",
+            "format": "double"
+          },
+          "retainedSamples": {
+            "type": "number",
+            "format": "double"
+          },
+          "stabilitySamples": {
+            "type": "number",
+            "format": "double"
+          },
+          "afterSamples": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "loose": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "countsDisagree": {
+            "type": "boolean"
+          },
+          "beforePacking": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "inPacking": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "difference": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "yieldPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "packingPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "outsideLimit": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchYieldReview"
+          },
+          "reviewComment": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejected": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldBulk": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Production.BatchYieldReview": {
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Production.PlannedOutputReportDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownDepartmentOnly": {
+            "type": "boolean"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputTotalsDto"
+          },
+          "byProduct": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputProductDto"
+            },
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputRowDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.PlannedOutputTotalsDto": {
+        "type": "object",
+        "properties": {
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "packedOnTime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "packedLate": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdueNotStarted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notDue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "onTimePercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "medianDaysLate": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "noPlannedQuantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.PlannedOutputProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "packed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notDue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notCounted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "planned": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "made": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "missingOverdue": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "stillToCome": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "missingCancelled": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "belowPlan": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "outputPercent": {
             "type": "number",
             "format": "double",
             "nullable": true
@@ -354826,7 +358648,97 @@
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Reports.ExpiryRiskGroup": {
+      "DOMAIN.Entities.Reports.Production.PlannedOutputRowDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "halfBatch": {
+            "type": "boolean"
+          },
+          "scheduleCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "packingStyleId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "packingStyle": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "plannedStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "packedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PlannedOutputState"
+          },
+          "daysLate": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "planned": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "made": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.PlannedOutputState": {
         "enum": [
           0,
           1,
@@ -354837,451 +358749,603 @@
         "type": "integer",
         "format": "int32"
       },
-      "DOMAIN.Entities.Reports.ExpiryRiskRowDto": {
+      "DOMAIN.Entities.Reports.Production.PackagingUseReportDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
-          },
-          "group": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
-          },
-          "itemId": {
+          "generatedAt": {
             "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "packingStyle": {
-            "type": "string",
-            "nullable": true
-          },
-          "batchId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "batchNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "departmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "departmentName": {
-            "type": "string",
-            "nullable": true
-          },
-          "warehouseId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "warehouseName": {
-            "type": "string",
-            "nullable": true
-          },
-          "issuedToProduction": {
-            "type": "boolean"
-          },
-          "expiryDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "retest": {
-            "type": "boolean"
-          },
-          "daysLeft": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "quantity": {
-            "type": "number",
-            "format": "double"
-          },
-          "unit": {
-            "type": "string",
-            "nullable": true
-          },
-          "unitCost": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "value": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "notCosted": {
-            "type": "string",
-            "nullable": true
-          },
-          "basis": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskBasis"
-          },
-          "usedInPeriod": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "useDays": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "usePer30Days": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "leftQuantity": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "leftValue": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Reports.ExpiryRiskBasis": {
-        "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5
-        ],
-        "type": "integer",
-        "format": "int32"
-      },
-      "DOMAIN.Entities.Reports.ExpiryRiskHeldRowDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskKind"
-          },
-          "group": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.ExpiryRiskGroup"
-          },
-          "itemId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "packingStyle": {
-            "type": "string",
-            "nullable": true
-          },
-          "batchId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "batchNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "departmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "departmentName": {
-            "type": "string",
-            "nullable": true
-          },
-          "warehouseId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "warehouseName": {
-            "type": "string",
-            "nullable": true
-          },
-          "issuedToProduction": {
-            "type": "boolean"
-          },
-          "expiryDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "retest": {
-            "type": "boolean"
-          },
-          "daysLeft": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "quantity": {
-            "type": "number",
-            "format": "double"
-          },
-          "unit": {
-            "type": "string",
-            "nullable": true
-          },
-          "unitCost": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "value": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "notCosted": {
-            "type": "string",
-            "nullable": true
-          },
-          "reason": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Reports.ExpiryRiskUsePeriodDto": {
-        "type": "object",
-        "properties": {
-          "departmentId": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "departmentName": {
-            "type": "string",
-            "nullable": true
-          },
-          "finishedGoods": {
-            "type": "boolean"
+            "format": "date-time"
           },
           "from": {
             "type": "string",
-            "format": "date",
-            "nullable": true
+            "format": "date"
           },
-          "days": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "shortened": {
-            "type": "boolean"
-          },
-          "tooShort": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Reports.ExpiryRiskChoiceDto": {
-        "type": "object",
-        "properties": {
-          "id": {
+          "to": {
             "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
+            "format": "date"
           },
           "departmentId": {
             "type": "string",
             "format": "uuid",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Products.Production.RecordRawMaterialReconciliationRequest": {
-        "type": "object",
-        "properties": {
-          "materials": {
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownDepartmentOnly": {
+            "type": "boolean"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departments": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RawMaterialReconciliationLine"
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
             },
             "nullable": true
           },
-          "transferToStepId": {
-            "type": "string",
-            "format": "uuid"
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
           },
-          "signingReason": {
-            "type": "string",
+          "limit": {
+            "type": "number",
+            "format": "double"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseTotalsDto"
+          },
+          "byMaterial": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseMaterialDto"
+            },
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.PackagingUseRowDto"
+            },
             "nullable": true
           }
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationLine": {
+      "DOMAIN.Entities.Reports.Production.PackagingUseTotalsDto": {
+        "type": "object",
+        "properties": {
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "batchesWithoutMaterials": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overLimit": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notAccounted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "differsFromStore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notReturned": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.PackagingUseMaterialDto": {
         "type": "object",
         "properties": {
           "materialId": {
             "type": "string",
             "format": "uuid"
           },
-          "numberOfContainers": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "weightCheckOk": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "labelCheckOk": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "documentationCheckOk": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "remarks": {
+          "materialCode": {
             "type": "string",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Products.Production.ConfirmRawMaterialReconciliationRequest": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "nullable": true
           },
-          "signingReason": {
+          "materialName": {
             "type": "string",
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Products.Production.RawMaterialToReconcileDto": {
-        "type": "object",
-        "properties": {
-          "material": {
-            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
-          },
-          "quantity": {
-            "type": "number",
-            "format": "double"
           },
           "unit": {
             "type": "string",
             "nullable": true
           },
-          "issued": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "DOMAIN.Entities.Products.Production.SendBackRawMaterialReconciliationRequest": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string",
+          "received": {
+            "type": "number",
+            "format": "double"
+          },
+          "extra": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejected": {
+            "type": "number",
+            "format": "double"
+          },
+          "sampled": {
+            "type": "number",
+            "format": "double"
+          },
+          "returned": {
+            "type": "number",
+            "format": "double"
+          },
+          "notAccounted": {
+            "type": "number",
+            "format": "double"
+          },
+          "usedPercent": {
+            "type": "number",
+            "format": "double",
             "nullable": true
+          },
+          "rejectedPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overLimit": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationDto": {
+      "DOMAIN.Entities.Reports.Production.PackagingUseRowDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "materialId": {
             "type": "string",
             "format": "uuid"
           },
-          "material": {
-            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          "materialCode": {
+            "type": "string",
+            "nullable": true
           },
-          "quantity": {
-            "type": "number",
-            "format": "double"
+          "materialName": {
+            "type": "string",
+            "nullable": true
           },
           "unit": {
             "type": "string",
             "nullable": true
           },
-          "numberOfContainers": {
-            "type": "integer",
-            "format": "int32"
+          "received": {
+            "type": "number",
+            "format": "double"
           },
-          "weightCheckOk": {
-            "type": "boolean",
+          "extra": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "used": {
+            "type": "number",
+            "format": "double"
+          },
+          "rejected": {
+            "type": "number",
+            "format": "double"
+          },
+          "sampled": {
+            "type": "number",
+            "format": "double"
+          },
+          "returned": {
+            "type": "number",
+            "format": "double"
+          },
+          "notAccounted": {
+            "type": "number",
+            "format": "double"
+          },
+          "usedPercent": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           },
-          "labelCheckOk": {
-            "type": "boolean"
+          "rejectedPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
-          "documentationCheckOk": {
-            "type": "boolean"
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
           },
-          "transferredTo": {
+          "batchNumber": {
             "type": "string",
             "nullable": true
           },
-          "remarks": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
             "type": "string",
             "nullable": true
           },
-          "status": {
-            "$ref": "#/components/schemas/DOMAIN.Entities.Products.Production.RawMaterialReconciliationStatus"
+          "productName": {
+            "type": "string",
+            "nullable": true
           },
-          "receivedBy": {
-            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          "departmentName": {
+            "type": "string",
+            "nullable": true
           },
-          "receivedAt": {
+          "packedAt": {
             "type": "string",
             "format": "date-time"
           },
-          "supervisor": {
-            "$ref": "#/components/schemas/SHARED.CollectionItemDto"
+          "overLimit": {
+            "type": "boolean"
           },
-          "supervisedAt": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "required": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "issueReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "storeIssued": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "storeDifference": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "returnNote": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notReturned": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeReportDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownDepartmentOnly": {
+            "type": "boolean"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.ProductionReportChoiceDto"
+            },
+            "nullable": true
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeTotalsDto"
+          },
+          "byOperation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeStepTotalDto"
+            },
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeRowDto"
+            },
+            "nullable": true
+          },
+          "open": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeOpenDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeTotalsDto": {
+        "type": "object",
+        "properties": {
+          "batches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "waitingPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "runningPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notSplitPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "incomplete": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "open": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeStepTotalDto": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "nullable": true
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "split": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "medianWaitingHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longestWaitingHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "medianRunningHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "waitingHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "runningHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "notSplitHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "shareOfWaitingPercent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeRowDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "halfBatch": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hours": {
+            "type": "number",
+            "format": "double"
+          },
+          "waitingHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "runningHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "notSplitHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "longestWaitBefore": {
+            "type": "string",
+            "nullable": true
+          },
+          "longestWaitHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeStepDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeStepDto": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true
           },
-          "sentBackReason": {
+          "completedAt": {
             "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "record": {
+            "$ref": "#/components/schemas/DOMAIN.Entities.Reports.Production.BatchTimeRecord"
+          },
+          "waitingHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "runningHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "notSplitHours": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
         "additionalProperties": false
       },
-      "DOMAIN.Entities.Products.Production.RawMaterialReconciliationStatus": {
+      "DOMAIN.Entities.Reports.Production.BatchTimeRecord": {
         "enum": [
           0,
           1,
@@ -355289,6 +359353,70 @@
         ],
         "type": "integer",
         "format": "int32"
+      },
+      "DOMAIN.Entities.Reports.Production.BatchTimeOpenDto": {
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "halfBatch": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "step": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "steps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "operation": {
+            "type": "string",
+            "nullable": true
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hoursInStep": {
+            "type": "number",
+            "format": "double"
+          },
+          "hoursInProduction": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

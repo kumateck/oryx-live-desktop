@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { departmentAttendanceSheet } from "./attendance-adapters";
 import { attendanceExceptionsSchema, attendanceHoursSchema, attendanceTrendSchema } from "../schemas/attendance-analysis";
 import { attendanceExceptionsOutput, attendanceHoursOutput, attendanceTrendOutput, clockTime } from "./attendance-analysis-sheets";
 const night = {
@@ -27,4 +28,9 @@ it("warns that missing clock-ins make worked hours too low", () => {
 it("leaves the attendance rate empty when nobody was expected", () => {
   const row = { period: "2026-03-01T00:00:00Z", department: "Tablets", shiftsExpected: 0, shiftsAttended: 0, absent: 0, late: 0, leftEarly: 0, missingPunches: 0, attendancePercent: null };
   expect(attendanceTrendOutput(attendanceTrendSchema.parse({ ...period, departments: [row], days: [] })).sheets[0]?.rows[0]?.cells.slice(0, 3)).toEqual(["Tablets", "March 2026", null]);
+});
+it("keeps permission, leave and unrecorded staff apart from absence in the department summary", () => {
+  const sheet = departmentAttendanceSheet("Attendance", [{ departmentName: "Tablets", permanentPresent: 8, casualPresent: 2, absences: 1, approvedAbsences: 2, approvedLeaves: 3, officialDuties: 1, notRecorded: 4 }]);
+  const cell = (label: string) => sheet.rows[0]?.cells[sheet.columns.indexOf(label)];
+  expect(["Permanent Present", "Casual Present", "Absent", "Permission", "Leave", "Official Duty", "Not Recorded"].map(cell)).toEqual([8, 2, 1, 2, 3, 1, 4]);
 });

@@ -2097,6 +2097,188 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getApiV1ReportKpiReportsChoices: build.query<
+      GetApiV1ReportKpiReportsChoicesApiResponse,
+      GetApiV1ReportKpiReportsChoicesApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/choices`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsFinancialByCompanyId: build.query<
+      GetApiV1ReportKpiReportsFinancialByCompanyIdApiResponse,
+      GetApiV1ReportKpiReportsFinancialByCompanyIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "report/kpi-report", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/financial/${queryArg.companyId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsEhs: build.query<
+      GetApiV1ReportKpiReportsEhsApiResponse,
+      GetApiV1ReportKpiReportsEhsApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/ehs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          siteId: queryArg.siteId,
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportKpiReportsGlobal: build.query<
+      GetApiV1ReportKpiReportsGlobalApiResponse,
+      GetApiV1ReportKpiReportsGlobalApiArg
+    >({
+      providesTags: [{ type: "report/kpi-report", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/kpi-reports/global`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          companyId: queryArg.companyId,
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportProductProfitabilityCompanies: build.query<
+      GetApiV1ReportProductProfitabilityCompaniesApiResponse,
+      GetApiV1ReportProductProfitabilityCompaniesApiArg
+    >({
+      providesTags: [{ type: "report/product-profitability", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/product-profitability/companies`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    getApiV1ReportProductProfitabilityByCompanyId: build.query<
+      GetApiV1ReportProductProfitabilityByCompanyIdApiResponse,
+      GetApiV1ReportProductProfitabilityByCompanyIdApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "report/product-profitability", id: queryArg.companyId }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/product-profitability/${queryArg.companyId}`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          year: queryArg.year,
+          month: queryArg.month,
+          months: queryArg.months,
+          comparison: queryArg.comparison,
+        },
+      }),
+    }),
+    getApiV1ReportProductionBatchYield: build.query<
+      GetApiV1ReportProductionBatchYieldApiResponse,
+      GetApiV1ReportProductionBatchYieldApiArg
+    >({
+      providesTags: [{ type: "report/production", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/production/batch-yield`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          limit: queryArg.limit,
+          from: queryArg["from"],
+          to: queryArg.to,
+          departmentId: queryArg.departmentId,
+          productId: queryArg.productId,
+        },
+      }),
+    }),
+    getApiV1ReportProductionPlannedOutput: build.query<
+      GetApiV1ReportProductionPlannedOutputApiResponse,
+      GetApiV1ReportProductionPlannedOutputApiArg
+    >({
+      providesTags: [{ type: "report/production", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/production/planned-output`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          from: queryArg["from"],
+          to: queryArg.to,
+          departmentId: queryArg.departmentId,
+          productId: queryArg.productId,
+        },
+      }),
+    }),
+    getApiV1ReportProductionPackagingUse: build.query<
+      GetApiV1ReportProductionPackagingUseApiResponse,
+      GetApiV1ReportProductionPackagingUseApiArg
+    >({
+      providesTags: [{ type: "report/production", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/production/packaging-use`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          limit: queryArg.limit,
+          from: queryArg["from"],
+          to: queryArg.to,
+          departmentId: queryArg.departmentId,
+          productId: queryArg.productId,
+        },
+      }),
+    }),
+    getApiV1ReportProductionBatchTime: build.query<
+      GetApiV1ReportProductionBatchTimeApiResponse,
+      GetApiV1ReportProductionBatchTimeApiArg
+    >({
+      providesTags: [{ type: "report/production", id: "LIST" }, { type: "report", id: "LIST" }],
+      query: (queryArg) => ({
+        url: `/api/v1/report/production/batch-time`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          from: queryArg["from"],
+          to: queryArg.to,
+          departmentId: queryArg.departmentId,
+          productId: queryArg.productId,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -3417,6 +3599,124 @@ export type GetApiV1ReportExpiryRiskApiArg = {
   kind?: DomainEntitiesReportsExpiryRiskKind;
   months?: number;
   useMonths?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsChoicesApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiChoicesDto;
+export type GetApiV1ReportKpiReportsChoicesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsFinancialByCompanyIdApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsFinancialByCompanyIdApiArg = {
+  companyId: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsEhsApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsEhsApiArg = {
+  siteId?: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportKpiReportsGlobalApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsKpisKpiReportDto;
+export type GetApiV1ReportKpiReportsGlobalApiArg = {
+  companyId?: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductProfitabilityCompaniesApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProfitabilityProductProfitCompanyDto[];
+export type GetApiV1ReportProductProfitabilityCompaniesApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductProfitabilityByCompanyIdApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProfitabilityProductProfitabilityDto;
+export type GetApiV1ReportProductProfitabilityByCompanyIdApiArg = {
+  companyId: string;
+  year?: number;
+  month?: number;
+  months?: number;
+  comparison?: DomainEntitiesReportsKpisKpiComparison;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductionBatchYieldApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProductionBatchYieldReportDto;
+export type GetApiV1ReportProductionBatchYieldApiArg = {
+  limit?: number;
+  from?: string;
+  to?: string;
+  departmentId?: string;
+  productId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductionPlannedOutputApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProductionPlannedOutputReportDto;
+export type GetApiV1ReportProductionPlannedOutputApiArg = {
+  from?: string;
+  to?: string;
+  departmentId?: string;
+  productId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductionPackagingUseApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProductionPackagingUseReportDto;
+export type GetApiV1ReportProductionPackagingUseApiArg = {
+  limit?: number;
+  from?: string;
+  to?: string;
+  departmentId?: string;
+  productId?: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1ReportProductionBatchTimeApiResponse =
+  /** status 200 OK */ DomainEntitiesReportsProductionBatchTimeReportDto;
+export type GetApiV1ReportProductionBatchTimeApiArg = {
+  from?: string;
+  to?: string;
+  departmentId?: string;
+  productId?: string;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */
@@ -6256,6 +6556,554 @@ export type DomainEntitiesReportsExpiryRiskReportDto = {
   departments?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
   warehouses?: DomainEntitiesReportsExpiryRiskChoiceDto[] | null;
 };
+export type DomainEntitiesReportsKpisKpiChoiceDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiChoicesDto = {
+  companies?: DomainEntitiesReportsKpisKpiChoiceDto[] | null;
+  sites?: DomainEntitiesReportsKpisKpiChoiceDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiUnit = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type DomainEntitiesReportsKpisKpiBetter = 0 | 1 | 2;
+export type DomainEntitiesReportsKpisKpiDto = {
+  code?: string | null;
+  name?: string | null;
+  unit?: DomainEntitiesReportsKpisKpiUnit;
+  better?: DomainEntitiesReportsKpisKpiBetter;
+  value?: number | null;
+  previous?: number | null;
+  topLabel?: string | null;
+  top?: number | null;
+  bottomLabel?: string | null;
+  bottom?: number | null;
+  formula?: string | null;
+  standard?: string | null;
+  missing?: string | null;
+  note?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiGroupDto = {
+  name?: string | null;
+  missing?: string | null;
+  kpis?: DomainEntitiesReportsKpisKpiDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiGapDto = {
+  name?: string | null;
+  standard?: string | null;
+  needs?: string | null;
+};
+export type DomainEntitiesReportsKpisKpiReportDto = {
+  from?: string;
+  to?: string;
+  compareFrom?: string;
+  compareTo?: string;
+  generatedAt?: string;
+  scope?: string | null;
+  currency?: string | null;
+  warnings?: string[] | null;
+  groups?: DomainEntitiesReportsKpisKpiGroupDto[] | null;
+  gaps?: DomainEntitiesReportsKpisKpiGapDto[] | null;
+};
+export type DomainEntitiesReportsKpisKpiComparison = 0 | 1;
+export type DomainEntitiesReportsProfitabilityProductProfitCompanyDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitChangeDto = {
+  volume?: number;
+  price?: number;
+  cost?: number;
+  newlySold?: number;
+  noLongerSold?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitCostDto = {
+  materials?: number;
+  labour?: number;
+  overhead?: number;
+  lateCosts?: number;
+  notKnown?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitTotalDto = {
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+  previousSales?: number;
+  previousCost?: number;
+  previousProfit?: number;
+  previousMargin?: number | null;
+  lost?: number;
+  change?: DomainEntitiesReportsProfitabilityProductProfitChangeDto;
+  madeOf?: DomainEntitiesReportsProfitabilityProductProfitCostDto;
+  products?: number;
+  atALoss?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitCustomerDto = {
+  name?: string | null;
+  quantity?: number;
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitDto = {
+  sales?: number;
+  cost?: number;
+  profit?: number;
+  margin?: number | null;
+  previousSales?: number;
+  previousCost?: number;
+  previousProfit?: number;
+  previousMargin?: number | null;
+  lost?: number;
+  change?: DomainEntitiesReportsProfitabilityProductProfitChangeDto;
+  madeOf?: DomainEntitiesReportsProfitabilityProductProfitCostDto;
+  key?: string | null;
+  name?: string | null;
+  unit?: string | null;
+  quantity?: number;
+  previousQuantity?: number;
+  shareOfSales?: number | null;
+  unitPrice?: number | null;
+  unitCost?: number | null;
+  unitProfit?: number | null;
+  customers?:
+    DomainEntitiesReportsProfitabilityProductProfitCustomerDto[] | null;
+  costOutsideDeliveries?: number;
+};
+export type DomainEntitiesFinanceLedgerFinanceAccountRole =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
+  | 7
+  | 8
+  | 9
+  | 10
+  | 11
+  | 12
+  | 13
+  | 14
+  | 15
+  | 16
+  | 17
+  | 25
+  | 26
+  | 27
+  | 28
+  | 29
+  | 35
+  | 36
+  | 37
+  | 38
+  | 39
+  | 40
+  | 41
+  | 42
+  | 43
+  | 44
+  | 45
+  | 46
+  | 47
+  | 48
+  | 55
+  | 56
+  | 57
+  | 58
+  | 59
+  | 60
+  | 61
+  | 62
+  | 63
+  | 64
+  | 65
+  | 66
+  | 67
+  | 68
+  | 69
+  | 70
+  | 71
+  | 72
+  | 73
+  | 74
+  | 75
+  | 76
+  | 77
+  | 78
+  | 79
+  | 80
+  | 81
+  | 82
+  | 83
+  | 84
+  | 85
+  | 86
+  | 87
+  | 88
+  | 89
+  | 90
+  | 91
+  | 92
+  | 93
+  | 94
+  | 95
+  | 96
+  | 100
+  | 101
+  | 102;
+export type DomainEntitiesFinanceLedgerFinanceProfitCheckDto = {
+  role?: DomainEntitiesFinanceLedgerFinanceAccountRole;
+  batches?: number;
+  withoutBatch?: number;
+  ledger?: number;
+};
+export type DomainEntitiesReportsProfitabilityProductProfitabilityDto = {
+  from?: string;
+  to?: string;
+  compareFrom?: string;
+  compareTo?: string;
+  generatedAt?: string;
+  company?: string | null;
+  currency?: string | null;
+  warnings?: string[] | null;
+  total?: DomainEntitiesReportsProfitabilityProductProfitTotalDto;
+  products?: DomainEntitiesReportsProfitabilityProductProfitDto[] | null;
+  checks?: DomainEntitiesFinanceLedgerFinanceProfitCheckDto[] | null;
+};
+export type DomainEntitiesReportsProductionProductionReportChoiceDto = {
+  id?: string;
+  name?: string | null;
+};
+export type DomainEntitiesReportsProductionBatchYieldTotalsDto = {
+  batches?: number;
+  compared?: number;
+  medianYieldPercent?: number | null;
+  medianPackingPercent?: number | null;
+  outsideLimit?: number;
+  rejected?: number;
+  notSplit?: number;
+  countsDisagree?: number;
+};
+export type DomainEntitiesReportsProductionBatchYieldMonthDto = {
+  month?: string;
+  batches?: number;
+  compared?: number;
+  medianYieldPercent?: number | null;
+  outsideLimit?: number;
+};
+export type DomainEntitiesReportsProductionBatchYieldProductDto = {
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  packingStyleId?: string | null;
+  packingStyle?: string | null;
+  unit?: string | null;
+  batches?: number;
+  compared?: number;
+  expected?: number | null;
+  packed?: number | null;
+  difference?: number | null;
+  yieldPercent?: number | null;
+  lowestPercent?: number | null;
+  highestPercent?: number | null;
+  split?: number;
+  beforePacking?: number | null;
+  inPacking?: number | null;
+  outsideLimit?: number;
+  rejected?: number;
+  rejectedPacked?: number;
+};
+export type DomainEntitiesReportsProductionBatchYieldBulk = 0 | 1 | 2;
+export type DomainEntitiesReportsProductionBatchYieldReview = 0 | 1 | 2 | 3;
+export type DomainEntitiesReportsProductionBatchYieldRowDto = {
+  batchId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  departmentName?: string | null;
+  halfBatch?: boolean;
+  packingStyleId?: string | null;
+  packingStyle?: string | null;
+  unit?: string | null;
+  packedAt?: string;
+  expected?: number | null;
+  bulk?: DomainEntitiesReportsProductionBatchYieldBulk;
+  bulkUnits?: number | null;
+  packed?: number | null;
+  qualitySamples?: number;
+  retainedSamples?: number;
+  stabilitySamples?: number;
+  afterSamples?: number | null;
+  loose?: number | null;
+  countsDisagree?: boolean;
+  beforePacking?: number | null;
+  inPacking?: number | null;
+  difference?: number | null;
+  yieldPercent?: number | null;
+  packingPercent?: number | null;
+  outsideLimit?: boolean;
+  reason?: string | null;
+  review?: DomainEntitiesReportsProductionBatchYieldReview;
+  reviewComment?: string | null;
+  rejected?: boolean;
+};
+export type DomainEntitiesReportsProductionBatchYieldReportDto = {
+  generatedAt?: string;
+  from?: string;
+  to?: string;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  ownDepartmentOnly?: boolean;
+  productId?: string | null;
+  productName?: string | null;
+  departments?:
+    DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  products?: DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  limit?: number;
+  totals?: DomainEntitiesReportsProductionBatchYieldTotalsDto;
+  months?: DomainEntitiesReportsProductionBatchYieldMonthDto[] | null;
+  byProduct?: DomainEntitiesReportsProductionBatchYieldProductDto[] | null;
+  rows?: DomainEntitiesReportsProductionBatchYieldRowDto[] | null;
+};
+export type DomainEntitiesReportsProductionPlannedOutputTotalsDto = {
+  batches?: number;
+  packedOnTime?: number;
+  packedLate?: number;
+  overdue?: number;
+  overdueNotStarted?: number;
+  notDue?: number;
+  cancelled?: number;
+  onTimePercent?: number | null;
+  medianDaysLate?: number | null;
+  noPlannedQuantity?: number;
+};
+export type DomainEntitiesReportsProductionPlannedOutputProductDto = {
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  packingStyleId?: string | null;
+  packingStyle?: string | null;
+  unit?: string | null;
+  batches?: number;
+  packed?: number;
+  overdue?: number;
+  notDue?: number;
+  cancelled?: number;
+  notCounted?: number;
+  planned?: number | null;
+  made?: number | null;
+  missingOverdue?: number | null;
+  stillToCome?: number | null;
+  missingCancelled?: number | null;
+  belowPlan?: number | null;
+  outputPercent?: number | null;
+};
+export type DomainEntitiesReportsProductionPlannedOutputState =
+  0 | 1 | 2 | 3 | 4;
+export type DomainEntitiesReportsProductionPlannedOutputRowDto = {
+  batchId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  departmentName?: string | null;
+  halfBatch?: boolean;
+  scheduleCode?: string | null;
+  packingStyleId?: string | null;
+  packingStyle?: string | null;
+  unit?: string | null;
+  plannedStart?: string;
+  plannedEnd?: string;
+  startedAt?: string | null;
+  packedAt?: string | null;
+  state?: DomainEntitiesReportsProductionPlannedOutputState;
+  daysLate?: number | null;
+  planned?: number | null;
+  made?: number | null;
+  cancelReason?: string | null;
+};
+export type DomainEntitiesReportsProductionPlannedOutputReportDto = {
+  generatedAt?: string;
+  from?: string;
+  to?: string;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  ownDepartmentOnly?: boolean;
+  productId?: string | null;
+  productName?: string | null;
+  departments?:
+    DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  products?: DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  asOf?: string;
+  totals?: DomainEntitiesReportsProductionPlannedOutputTotalsDto;
+  byProduct?: DomainEntitiesReportsProductionPlannedOutputProductDto[] | null;
+  rows?: DomainEntitiesReportsProductionPlannedOutputRowDto[] | null;
+};
+export type DomainEntitiesReportsProductionPackagingUseTotalsDto = {
+  batches?: number;
+  batchesWithoutMaterials?: number;
+  lines?: number;
+  overLimit?: number;
+  notAccounted?: number;
+  differsFromStore?: number;
+  notReturned?: number;
+};
+export type DomainEntitiesReportsProductionPackagingUseMaterialDto = {
+  materialId?: string;
+  materialCode?: string | null;
+  materialName?: string | null;
+  unit?: string | null;
+  received?: number;
+  extra?: number;
+  total?: number;
+  used?: number;
+  rejected?: number;
+  sampled?: number;
+  returned?: number;
+  notAccounted?: number;
+  usedPercent?: number | null;
+  rejectedPercent?: number | null;
+  batches?: number;
+  overLimit?: number;
+};
+export type DomainEntitiesReportsProductionPackagingUseRowDto = {
+  materialId?: string;
+  materialCode?: string | null;
+  materialName?: string | null;
+  unit?: string | null;
+  received?: number;
+  extra?: number;
+  total?: number;
+  used?: number;
+  rejected?: number;
+  sampled?: number;
+  returned?: number;
+  notAccounted?: number;
+  usedPercent?: number | null;
+  rejectedPercent?: number | null;
+  batchId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  departmentName?: string | null;
+  packedAt?: string;
+  overLimit?: boolean;
+  reason?: string | null;
+  required?: number | null;
+  issueReason?: string | null;
+  storeIssued?: number | null;
+  storeDifference?: number | null;
+  returnNote?: number | null;
+  notReturned?: number | null;
+};
+export type DomainEntitiesReportsProductionPackagingUseReportDto = {
+  generatedAt?: string;
+  from?: string;
+  to?: string;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  ownDepartmentOnly?: boolean;
+  productId?: string | null;
+  productName?: string | null;
+  departments?:
+    DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  products?: DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  limit?: number;
+  totals?: DomainEntitiesReportsProductionPackagingUseTotalsDto;
+  byMaterial?: DomainEntitiesReportsProductionPackagingUseMaterialDto[] | null;
+  rows?: DomainEntitiesReportsProductionPackagingUseRowDto[] | null;
+};
+export type DomainEntitiesReportsProductionBatchTimeTotalsDto = {
+  batches?: number;
+  medianHours?: number | null;
+  waitingPercent?: number | null;
+  runningPercent?: number | null;
+  notSplitPercent?: number | null;
+  incomplete?: number;
+  open?: number;
+};
+export type DomainEntitiesReportsProductionBatchTimeStepTotalDto = {
+  operationId?: string;
+  operation?: string | null;
+  steps?: number;
+  split?: number;
+  medianWaitingHours?: number | null;
+  longestWaitingHours?: number | null;
+  medianRunningHours?: number | null;
+  waitingHours?: number;
+  runningHours?: number;
+  notSplitHours?: number;
+  shareOfWaitingPercent?: number | null;
+};
+export type DomainEntitiesReportsProductionBatchTimeRecord = 0 | 1 | 2;
+export type DomainEntitiesReportsProductionBatchTimeStepDto = {
+  order?: number;
+  operationId?: string;
+  operation?: string | null;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  record?: DomainEntitiesReportsProductionBatchTimeRecord;
+  waitingHours?: number | null;
+  runningHours?: number | null;
+  notSplitHours?: number | null;
+};
+export type DomainEntitiesReportsProductionBatchTimeRowDto = {
+  batchId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  departmentName?: string | null;
+  halfBatch?: boolean;
+  startedAt?: string;
+  completedAt?: string;
+  hours?: number;
+  waitingHours?: number;
+  runningHours?: number;
+  notSplitHours?: number;
+  longestWaitBefore?: string | null;
+  longestWaitHours?: number | null;
+  steps?: DomainEntitiesReportsProductionBatchTimeStepDto[] | null;
+};
+export type DomainEntitiesReportsProductionBatchTimeOpenDto = {
+  batchId?: string;
+  batchNumber?: string | null;
+  productId?: string;
+  productCode?: string | null;
+  productName?: string | null;
+  departmentName?: string | null;
+  halfBatch?: boolean;
+  startedAt?: string;
+  step?: number;
+  steps?: number;
+  operation?: string | null;
+  running?: boolean;
+  since?: string;
+  hoursInStep?: number;
+  hoursInProduction?: number;
+};
+export type DomainEntitiesReportsProductionBatchTimeReportDto = {
+  generatedAt?: string;
+  from?: string;
+  to?: string;
+  departmentId?: string | null;
+  departmentName?: string | null;
+  ownDepartmentOnly?: boolean;
+  productId?: string | null;
+  productName?: string | null;
+  departments?:
+    DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  products?: DomainEntitiesReportsProductionProductionReportChoiceDto[] | null;
+  totals?: DomainEntitiesReportsProductionBatchTimeTotalsDto;
+  byOperation?: DomainEntitiesReportsProductionBatchTimeStepTotalDto[] | null;
+  rows?: DomainEntitiesReportsProductionBatchTimeRowDto[] | null;
+  open?: DomainEntitiesReportsProductionBatchTimeOpenDto[] | null;
+};
 export const {
   useGetProductionReadinessReportQuery,
   useLazyGetProductionReadinessReportQuery,
@@ -6487,4 +7335,24 @@ export const {
   useLazyGetCustomerInvoicesReportQuery,
   useGetApiV1ReportExpiryRiskQuery,
   useLazyGetApiV1ReportExpiryRiskQuery,
+  useGetApiV1ReportKpiReportsChoicesQuery,
+  useLazyGetApiV1ReportKpiReportsChoicesQuery,
+  useGetApiV1ReportKpiReportsFinancialByCompanyIdQuery,
+  useLazyGetApiV1ReportKpiReportsFinancialByCompanyIdQuery,
+  useGetApiV1ReportKpiReportsEhsQuery,
+  useLazyGetApiV1ReportKpiReportsEhsQuery,
+  useGetApiV1ReportKpiReportsGlobalQuery,
+  useLazyGetApiV1ReportKpiReportsGlobalQuery,
+  useGetApiV1ReportProductProfitabilityCompaniesQuery,
+  useLazyGetApiV1ReportProductProfitabilityCompaniesQuery,
+  useGetApiV1ReportProductProfitabilityByCompanyIdQuery,
+  useLazyGetApiV1ReportProductProfitabilityByCompanyIdQuery,
+  useGetApiV1ReportProductionBatchYieldQuery,
+  useLazyGetApiV1ReportProductionBatchYieldQuery,
+  useGetApiV1ReportProductionPlannedOutputQuery,
+  useLazyGetApiV1ReportProductionPlannedOutputQuery,
+  useGetApiV1ReportProductionPackagingUseQuery,
+  useLazyGetApiV1ReportProductionPackagingUseQuery,
+  useGetApiV1ReportProductionBatchTimeQuery,
+  useLazyGetApiV1ReportProductionBatchTimeQuery,
 } = injectedRtkApi;

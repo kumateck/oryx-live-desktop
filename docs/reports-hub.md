@@ -19,6 +19,25 @@ Products and finished goods, General stores, and People. The sidebar has a singl
   (`LegacyReportRedirect`).
 - **Pins**: a person can pin reports to the top of the hub. Pins are a convenience stored on that computer only.
 
+## KPI reports
+
+`/reports/global-kpis`, `/reports/financial-kpis` and `/reports/ehs-kpis` share one view (`components/kpi-report.tsx`), because the server sends
+all three in one shape. Each KPI is a card with its value, the earlier value, the figures it was worked out from and, when opened, its formula and
+standard. A missing figure is shown as N/A with the reason, never as zero. Warnings come first, and KPIs that Oryx holds no records for are
+listed at the end. Screen, print, Excel and CSV use the same snapshot; the spreadsheet keeps values as numbers with their unit beside them.
+"Better" and "worse" only compare with the earlier period: there are no targets.
+
+The definitions are in the backend's `docs/kpi-reports.md`. Each report has its own key. Finance also needs membership of the company, and
+the Global report shows finance and safety only with their keys too.
+
+## Product profitability
+
+`/reports/product-profitability` (`CanViewProductProfitabilityReport`, and membership of the finance company) shows what each product earned in whole
+months beside an earlier period: sales less the actual cost, why the profit changed, what the cost is made of and, when a product is opened, its price
+and cost per unit and its customers. The totals are those of **Batch profit** in the finance ledger, and the last table compares them with the
+ledger accounts. A margin without sales is N/A, never zero. The period fields are shared with the KPI reports (`lib/report-period.ts`). Print is in
+landscape; Excel and CSV have a sheet each for products, customers and the ledger. The definitions are in the backend's `docs/product-profitability.md`.
+
 ## Expiry risk
 
 `/reports/expiry-risk` (`CanViewExpiryRiskReport`, granted to nobody by default) shows released stock that has expired or expires within
