@@ -1120,6 +1120,34 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    getTemplateLimits: build.query<
+      GetTemplateLimitsApiResponse,
+      GetTemplateLimitsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "form", id: queryArg.formId }],
+      query: (queryArg) => ({
+        url: `/api/v1/form/${queryArg.formId}/limits`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    saveTemplateLimits: build.mutation<
+      SaveTemplateLimitsApiResponse,
+      SaveTemplateLimitsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "form", id: "LIST" }, { type: "form", id: queryArg.formId }]),
+      query: (queryArg) => ({
+        url: `/api/v1/form/${queryArg.formId}/limits`,
+        method: "PUT",
+        body: queryArg.domainEntitiesFormsSaveFormLimitsRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -1874,6 +1902,24 @@ export type ReturnPackagingMaterialCertificateToWorksheetApiArg = {
   subModule?: string;
   domainEntitiesFormsRequestCertificateChange: DomainEntitiesFormsRequestCertificateChange;
 };
+export type GetTemplateLimitsApiResponse =
+  /** status 200 OK */ DomainEntitiesFormsFormLimitsDto;
+export type GetTemplateLimitsApiArg = {
+  formId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type SaveTemplateLimitsApiResponse = void;
+export type SaveTemplateLimitsApiArg = {
+  formId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesFormsSaveFormLimitsRequest: DomainEntitiesFormsSaveFormLimitsRequest;
+};
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
 export type MicrosoftAspNetCoreMvcProblemDetails = {
   type?: string | null;
@@ -2499,6 +2545,66 @@ export type DomainEntitiesFormsRequestCertificateChange = {
   version?: number;
   reason: string;
 };
+export type DomainEntitiesFormsAcceptanceRuleKind =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type DomainEntitiesFormsAcceptanceRule = {
+  kind: DomainEntitiesFormsAcceptanceRuleKind;
+  minimum?: number | null;
+  maximum?: number | null;
+  minimumExclusive?: boolean;
+  maximumExclusive?: boolean;
+  target?: number | null;
+  tolerance?: number | null;
+  toleranceIsPercent?: boolean;
+  unit?: string | null;
+  decimalPlaces?: number | null;
+  requiredReadings?: number | null;
+  mustBePresent?: boolean;
+  organism?: string | null;
+  quantity?: number | null;
+  quantityUnit?: string | null;
+  expectedAnswers?: string[] | null;
+  failingAnswers?: string[] | null;
+  statedLimit?: number | null;
+  maximumAcceptable?: number | null;
+  informationOnly?: boolean;
+};
+export type DomainEntitiesFormsLimitStage = 0 | 1 | 2;
+export type DomainEntitiesFormsLimitSource = 0 | 1 | 2 | 3 | 4 | 5;
+export type DomainEntitiesFormsFormSectionLimit = {
+  formFieldId: string;
+  rule: DomainEntitiesFormsAcceptanceRule;
+  appliesTo?: DomainEntitiesFormsLimitStage;
+  source?: DomainEntitiesFormsLimitSource;
+  edition?: string | null;
+  monograph?: string | null;
+};
+export type DomainEntitiesFormsFormSectionLimitDto = {
+  limit: DomainEntitiesFormsFormSectionLimit;
+  text?: string | null;
+};
+export type DomainEntitiesFormsFormSectionLimitsDto = {
+  formSectionId?: string;
+  revision?: number;
+  limits?: DomainEntitiesFormsFormSectionLimitDto[] | null;
+  reason?: string | null;
+  savedBy?: string | null;
+  savedAt?: string;
+};
+export type DomainEntitiesFormsFormLimitsDto = {
+  formId?: string;
+  specifications?: number;
+  sections?: DomainEntitiesFormsFormSectionLimitsDto[] | null;
+};
+export type DomainEntitiesFormsSaveFormSectionLimitsRequest = {
+  formSectionId: string;
+  revision?: number;
+  limits: DomainEntitiesFormsFormSectionLimit[];
+};
+export type DomainEntitiesFormsSaveFormLimitsRequest = {
+  reason?: string | null;
+  sections: DomainEntitiesFormsSaveFormSectionLimitsRequest[];
+};
 export const {
   usePostApiV1FormMutation,
   useGetApiV1FormQuery,
@@ -2596,4 +2702,7 @@ export const {
   useReturnProductCertificateToWorksheetMutation,
   useReturnRawMaterialCertificateToWorksheetMutation,
   useReturnPackagingMaterialCertificateToWorksheetMutation,
+  useGetTemplateLimitsQuery,
+  useLazyGetTemplateLimitsQuery,
+  useSaveTemplateLimitsMutation,
 } = injectedRtkApi;
