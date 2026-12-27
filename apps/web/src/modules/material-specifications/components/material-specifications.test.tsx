@@ -86,6 +86,23 @@ it("sends every test's reference only once each test has one", async () => {
   expect(await screen.findByText("USP")).toBeTruthy();
 }, 30_000);
 
+it("saves the year of a reference, and offers none for an in-house method", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/qc/material-specification/s1/complete", ["CanEditPackagingMaterialSpecification"]);
+  const year = await screen.findByRole("textbox", { name: "Reference year for test 1" });
+  await user.click(screen.getByRole("combobox", { name: "Reference for test 2" }));
+  await user.click(await screen.findByRole("option", { name: "In-house" }));
+  expect(screen.queryByRole("textbox", { name: "Reference year for test 2" })).toBeNull();
+  await user.type(year, "20");
+  await user.click(screen.getByRole("button", { name: "Save specification" }));
+  expect(await screen.findByText(/Enter each year as four digits/)).toBeTruthy();
+  expect(calls).toEqual([]);
+  await user.type(year, "24");
+  await user.click(screen.getByRole("button", { name: "Save specification" }));
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(JSON.parse(calls[0]?.body ?? "")).toEqual([{ formSectionId: "a", value: "BP 2024" }, { formSectionId: "b", value: "3" }]);
+}, 30_000);
+
 it("approves a packaging specification with the packaging permission, after confirming", async () => {
   const user = userEvent.setup();
   const { calls } = open("/qc/material-specification/s1/details", ["CanViewPackagingMaterialSpecifications", "CanVerifyPackagingMaterialSpecification"]);
