@@ -6,7 +6,7 @@ const text = z.string().nullish().transform((value) => value?.trim() ?? "");
 
 /** What one batch needs of each material, and where that material stands in the warehouse. */
 export const batchMaterialsSchema = z.array(z.object({
-  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount }).nullish(),
+  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount, isUnlimited: z.boolean().nullish() }).nullish(),
   materialDepartment: z.object({ uoM: z.object({ id: z.string().nullish(), symbol: text }).nullish() }).nullish(),
   baseUoM: z.object({ symbol: text }).nullish(),
   quantityNeeded: amount, quantityOnHand: amount, frozenQuantity: amount, totalFrozenQuantity: amount,
@@ -19,6 +19,7 @@ export const batchMaterialsSchema = z.array(z.object({
 }).transform((item) => ({
   unusableReason: item.isSubstitute ? item.substituteUnavailableReason?.trim() || null : null,
   materialId: item.material?.id ?? null,
+  ...(item.material?.isUnlimited ? { unlimited: true } : {}),
   substituteFor: item.isSubstitute && item.parentMaterial?.id ? { id: item.parentMaterial.id, code: item.parentMaterial.code, name: item.parentMaterial.name || "its main material" } : null,
   code: item.material?.code ?? "", name: item.material?.name || "Unnamed material",
   unit: item.materialDepartment?.uoM?.symbol || item.baseUoM?.symbol || null, unitId: item.materialDepartment?.uoM?.id ?? null,

@@ -12,7 +12,8 @@ import { useGeneratedCode } from "@/shared/codes/use-generated-code";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
-import { relatedUnits, toLargestUnit } from "@/shared/units/quantity";
+import { stockQuantityText } from "@/shared/stock/stock-quantity";
+import { relatedUnits } from "@/shared/units/quantity";
 import { useGetApiV1MaterialByMaterialIdDepartmentStockAndQuantityQuery, useLazyGetApiV1MaterialByMaterialIdDepartmentStockAndQuantityQuery, usePostApiV1ProductionScheduleStockTransferMutation } from "../api/stock-api";
 import { inMaterialUnit, sourceProblems, stockTransferRequest, type TransferMaterial } from "../lib/stock-transfer";
 import { departmentOptionsSchema, stockTransferFormSchema, type StockTransferFormValues } from "../schemas/stock-schema";
@@ -103,7 +104,7 @@ export function StockTransferDialog({ material, require, onClose }: { material: 
     } finally { inFlight.current = false; setChecking(false); }
   });
   const saving = mutation.isLoading || checking;
-  const show = (value: number) => toLargestUnit(value, material.unit, "calculated")?.text ?? String(value);
+  const show = (value: number) => stockQuantityText(value, material);
 
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }}>
     <DialogContent className="sm:max-w-3xl">

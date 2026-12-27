@@ -5,13 +5,14 @@ const amount = z.number().nullish().transform((value) => typeof value === "numbe
 
 /** A material with stock that has passed quality control and can be issued. */
 export const approvedMaterialRowsSchema = z.array(z.object({
-  material: z.object({ id: z.string().nullish(), code: text, name: text, kind: z.number().nullish() }).nullish(),
+  material: z.object({ id: z.string().nullish(), code: text, name: text, kind: z.number().nullish(), isUnlimited: z.boolean().nullish() }).nullish(),
   unitOfMeasure: z.object({ symbol: text }).nullish(), totalAvailableQuantity: amount, reservedQuantity: amount,
   // The store-stock rule's split (optional: older servers send only the total and reserved).
   freeQuantity: z.number().nullish(), expiredQuantity: z.number().nullish(), unavailableQuantity: z.number().nullish(),
 })).nullish().transform((value) => (value ?? []).flatMap((item) => item.material?.id ? [{
   id: item.material.id, code: item.material.code, name: item.material.name ?? "Unnamed material", unit: item.unitOfMeasure?.symbol ?? null,
   available: item.totalAvailableQuantity, reserved: item.reservedQuantity,
+  ...(item.material.isUnlimited ? { unlimited: true } : {}),
   free: typeof item.freeQuantity === "number" ? item.freeQuantity : null, expired: item.expiredQuantity ?? 0, unavailable: item.unavailableQuantity ?? 0,
 }] : []));
 export type ApprovedMaterialRow = z.infer<typeof approvedMaterialRowsSchema>[number];

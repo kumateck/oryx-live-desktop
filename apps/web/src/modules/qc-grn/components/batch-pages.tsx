@@ -50,7 +50,8 @@ export function BatchAssignPage() {
   const navigate = useNavigate();
   const sheet = useBatchWorksheet(route.batchId, { assignees: false });
   const [assign, assigning] = qcGrnFormsApi.usePostApiV1FormAssigneesMutation();
-  const permission = usePermissionAction(qcPermissions.test[route.kind]);
+  const kind = sheet.details?.materialBatch?.material?.kind ?? route.kind;
+  const permission = usePermissionAction(qcPermissions.test[kind]);
   const nextSerial = useNextSerial();
   const submit = async (assignments: FieldAssignment[]): Promise<string | null> => {
     const denied = permission.check();
@@ -58,6 +59,8 @@ export function BatchAssignPage() {
     if (!sheet.form) return "This material has no test form.";
     const year = new Date().getFullYear();
     const serial = await nextSerial("MaterialBatchIssueNumber", `${String(year).slice(-2)}/`);
+    const deniedAfterSerial = permission.check();
+    if (deniedAfterSerial) return deniedAfterSerial;
     const result = await assign({ ...qcGrnAudit, domainEntitiesFormsRequestCreateFormAssigneeRequest: { formId: sheet.form.id, materialBatchId: route.batchId, formFieldAssignees: assignments, ...(serial === null ? {} : { issueNumber: issueNumber(year, serial) }) } });
     if ("error" in result) {
       if (apiErrorCode(result.error) === "FormAssignee.NotFound") { toast.error("Analysts are already assigned to this test. Reassign them instead."); void navigate(route.path("reassign")); return null; }
@@ -68,7 +71,7 @@ export function BatchAssignPage() {
     return null;
   };
   return <Frame sheet={sheet} title="Assign test" crumb="Assign test">
-    {sheet.form ? <AssignmentSheet form={sheet.form} summary={summary(sheet, route.kind)} require={qcPermissions.test[route.kind]} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(route.notePath)} />
+    {sheet.form ? <AssignmentSheet key={`${route.batchId}-${kind}`} analystPermission={qcPermissions.test[kind]} form={sheet.form} summary={summary(sheet, kind)} require={qcPermissions.test[kind]} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(route.notePath)} />
       : <TestEntryEmpty kind="no-form" details={[{ label: "Material", value: material(sheet).name }]} onBack={() => void navigate(route.notePath)} />}
   </Frame>;
 }

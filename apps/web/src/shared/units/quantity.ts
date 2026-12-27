@@ -27,6 +27,18 @@ function stepOf(symbol: string | null | undefined): { family: readonly UnitStep[
 
 export interface DisplayQuantity { value: number; unit: string; text: string }
 
+// WaterStockMaintenanceService keeps 999,999,999,999,999,999,999,999.99 ml on each
+// water shelf. JSON numbers round that to 1e24. Some stock and lot reports only
+// carry a quantity and unit, including totals across several shelves.
+const waterShelfMl = 1e24;
+export function isUnlimitedWaterStock(value: number, unit: string | null | undefined): boolean {
+  if (value < waterShelfMl / 1000 || !Number.isFinite(value)) return false;
+  const source = stepOf(unit);
+  if (unit?.trim() && source?.family !== volume) return false;
+  const shelves = clean(value * (source?.step.factor ?? 1) / waterShelfMl);
+  return shelves > 0 && Number.isSafeInteger(shelves);
+}
+
 /** How many decimals a number produced by the system is shown with, at most. */
 export const calculatedDecimals = 4;
 
@@ -62,6 +74,7 @@ export function toLargestUnit(value: number | null | undefined, baseSymbol: stri
   const found = stepOf(symbol);
   const family = found?.family; const base = found?.step;
   const show = (amount: number, unit: string): DisplayQuantity => {
+    if (isUnlimitedWaterStock(value, symbol)) return { value: clean(amount), unit, text: "Unlimited" };
     const number = formatQuantityNumber(amount, origin);
     return { value: clean(amount), unit, text: unit ? `${number} ${unit}` : number };
   };

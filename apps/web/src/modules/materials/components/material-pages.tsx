@@ -130,7 +130,7 @@ export function LinkedMaterialsPage() {
     linkColumn.display({ id: "levels", header: "Stock levels", cell: ({ row }) => row.original.maximum > 0 ? <dl className="text-sm"><div><dt className="inline text-muted-foreground">Minimum </dt><dd className="inline">{showStock(row.original.minimum, row.original.unit)}</dd></div>
       <div><dt className="inline text-muted-foreground">Re-order </dt><dd className="inline">{showStock(row.original.reorder, row.original.unit)}</dd></div><div><dt className="inline text-muted-foreground">Maximum </dt><dd className="inline">{showStock(row.original.maximum, row.original.unit)}</dd></div></dl>
       : <span className="text-muted-foreground">Not set</span> }),
-    linkColumn.accessor("stock", { header: "In your store", size: 190, cell: ({ row }) => <div><div className="font-medium">{showStock(row.original.stock, row.original.unit)}</div>
+    linkColumn.accessor("stock", { header: "In your store", size: 190, cell: ({ row }) => <div><div className="font-medium">{row.original.material.unlimited ? "Unlimited" : showStock(row.original.stock, row.original.unit)}</div>
       <div className="text-xs text-muted-foreground">{row.original.reserved > 0 ? `${showStock(row.original.reserved, row.original.unit)} reserved` : "None reserved"}{row.original.expired > 0 ? ` · ${showStock(row.original.expired, row.original.unit)} expired` : ""}</div></div> }),
     linkColumn.display({ id: "standing", header: "Standing", size: 170, cell: ({ row }) => { const standing = stockStanding(row.original);
       return <Badge variant={standing === "below-minimum" ? "destructive" : standing === "reorder" || standing === "above-maximum" ? "secondary" : "outline"}>{standingLabels[standing]}</Badge>; } }),

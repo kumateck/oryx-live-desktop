@@ -14,7 +14,7 @@ import { PageHeader } from "@/shared/navigation/page-header";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { RecordState } from "@/shared/workflows/record-state";
 import { useVerifiedMutation } from "@/shared/workflows/use-verified-mutation";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { shelfSchema, stockDiscrepancyAudit as audit, stockDiscrepancyPath, discrepancyReasons, stockCountFormSchema,
   type StockCountValues, type DiscrepancyShelf } from "../schemas/discrepancy";
 import { DiscrepancyStockPickers } from "./discrepancy-stock-pickers";
@@ -44,10 +44,11 @@ function CountForm({ shelves }: { shelves: DiscrepancyShelf[] }) {
     <UnsavedChangesGuard when={form.formState.isDirty && !command.attempted} />
     <DiscrepancyStockPickers form={form} shelves={shelves} materialId={material?.value} batchId={batch?.value} />
     <FormWizard form={form} fields={fields} className="md:grid-cols-2" />
-    {shelf && Number.isFinite(count) ? <p role="status">Recorded: {formatQuantityNumber(shelf.quantity, "entered")} {shelf.uoM?.symbol}. Variance: {formatQuantityNumber(count - shelf.quantity, "calculated")} {shelf.uoM?.symbol}.</p> : null}
+    {shelf && isUnlimitedWaterStock(shelf.quantity, shelf.uoM?.symbol) ? <p role="status">Unlimited stock. A count variance does not apply.</p>
+      : shelf && Number.isFinite(count) ? <p role="status">Recorded: {formatQuantityNumber(shelf.quantity, "entered")} {shelf.uoM?.symbol}. Variance: {formatQuantityNumber(count - shelf.quantity, "calculated")} {shelf.uoM?.symbol}.</p> : null}
     <p className="text-sm text-muted-foreground">Reporting preserves the count snapshot. Only an approved reconciliation changes inventory.</p>
     <Button type="submit">Review report</Button>
-    {review ? <ConfirmActionDialog title="Submit this physical count?" description={`Recorded ${formatQuantityNumber(review.shelf.quantity, "entered")}; counted ${formatQuantityNumber(review.values.count, "entered")} ${review.shelf.uoM?.symbol ?? ""}. ${review.values.notes}`}
+    {review ? <ConfirmActionDialog title="Submit this physical count?" description={`Recorded ${isUnlimitedWaterStock(review.shelf.quantity, review.shelf.uoM?.symbol) ? "Unlimited" : formatQuantityNumber(review.shelf.quantity, "entered")}; counted ${formatQuantityNumber(review.values.count, "entered")} ${review.shelf.uoM?.symbol ?? ""}. ${review.values.notes}`}
       confirmLabel="Send for approval" busyLabel="Verifying…" destructive={false} require="CanRecordStockDiscrepancy" onClose={() => setReview(null)} onConfirm={async () => command.run(review.shelf, async () => {
         const rows = shelfSchema.array().parse(await read(audit, false).unwrap());
         const fresh = rows.find((row) => row.id === review.shelf.id);
