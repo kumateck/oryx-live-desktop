@@ -2,11 +2,11 @@ import { convertUnit, relatedUnits } from "@/shared/units/quantity";
 import type { PickRow } from "../schemas/requisition-schema";
 
 /** One material on a purchase requisition being written. The quantity is typed in `enteredUnit`. */
-export interface OrderLine { id: string; name: string; code: string | null; unit: string | null; unitId: string | null; stock: number; maximum: number; quantity: number | null; enteredUnit: string }
+export interface OrderLine { id: string; name: string; code: string | null; unit: string | null; unitId: string | null; stock: number; unlimited?: boolean; maximum: number; quantity: number | null; enteredUnit: string }
 
 /** Starts a line for a chosen material, with the quantity to be typed in the largest unit of its family (kg, L). */
 export function newOrderLine(row: PickRow): OrderLine {
-  return { id: row.id, name: row.name, code: row.code, unit: row.unit, unitId: row.unitId, stock: row.stock, maximum: row.maximum, quantity: null, enteredUnit: relatedUnits(row.unit).at(-1) ?? row.unit ?? "" };
+  return { id: row.id, name: row.name, code: row.code, unit: row.unit, unitId: row.unitId, stock: row.stock, ...(row.unlimited ? { unlimited: true } : {}), maximum: row.maximum, quantity: null, enteredUnit: relatedUnits(row.unit).at(-1) ?? row.unit ?? "" };
 }
 
 /** How far the warehouse is under the material's maximum level, in the line's entered unit. Null when no maximum is set or stock is at it. */

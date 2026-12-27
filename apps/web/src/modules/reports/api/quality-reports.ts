@@ -3,6 +3,7 @@ import { singleReportFilters, selectedReportValue } from "../lib/selections";
 import type { ApiDispatch } from "@/shared/api/api-provider";
 import { materialsApi } from "@/shared/api/generated/materials";
 import { reportSheet, reportEnum } from "@/shared/reports/report-data";
+import { isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { richTextToPlain } from "@/shared/rich-text/rich-text-view";
 import type { ReportFilters } from "../schemas/report-filters";
 import { ReportKey, reportsAudit, type ReportOutput } from "../lib/report-model";
@@ -29,7 +30,8 @@ export async function loadQualityReport(dispatch: ApiDispatch, key: ReportKey, f
       { label: "Pharmacopoeia", read: (r) => r.pharmacopoeia }, { label: "Alphabet", read: (r) => r.alphabet }, { label: "Unlimited", read: (r) => r.isUnlimited }, { label: "Description", read: (r) => r.description ? richTextToPlain(r.description) : null },
       { label: "Specification", read: (r) => r.specification?.specificationNumber }, 
       // The server sends these in the material's stored (smallest) unit without naming it, so they cannot be shown in a larger unit yet.
-      { label: "Total stock (smallest unit)", read: (r) => r.totalStock }, { label: "Reserved stock (smallest unit)", read: (r) => r.reservedStock },
+      { label: "Total stock (smallest unit)", read: (r) => r.isUnlimited || isUnlimitedWaterStock(r.totalStock ?? 0, null) ? "Unlimited" : r.totalStock },
+      { label: "Reserved stock (smallest unit)", read: (r) => r.reservedStock },
       { label: "Suppliers", read: (r) => r.suppliers?.map((party) => party.name).join(", ") }, { label: "Manufacturers", read: (r) => r.manufacturers?.map((party) => party.name).join(", ") },
     ])] };
   }

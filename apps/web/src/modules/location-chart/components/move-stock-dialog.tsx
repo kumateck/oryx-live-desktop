@@ -11,7 +11,7 @@ import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectLoader } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { stockInUnit } from "@/shared/stock/stock-quantity";
 import { useMoveShelfStockMutation } from "../api/location-api";
 import { useRacks } from "../hooks/use-racks";
 import { availableToMove, moveProblems, moveRequest, moveUnit, type MoveSource } from "../lib/move-stock";
@@ -85,7 +85,7 @@ export function MoveStockDialog({ source, onClose }: { source: MoveSource; onClo
           <dl className="grid gap-x-8 gap-y-2 rounded-md bg-muted/50 p-3 text-sm sm:grid-cols-4">
             <div className="min-w-0 sm:col-span-2"><dt className="text-xs text-muted-foreground">Material</dt><dd className="break-words font-medium">{source.materialName}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Batch</dt><dd className="font-medium">{source.batchNumber ?? "–"}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">On {source.shelfLabel ? `shelf ${source.shelfLabel}` : "the shelf"}</dt><dd className="font-medium">{formatQuantityNumber(available, "calculated")} {unit}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">On {source.shelfLabel ? `shelf ${source.shelfLabel}` : "the shelf"}</dt><dd className="font-medium">{stockInUnit(available, unit, "calculated")}</dd></div>
           </dl>
           {racks.error ? <p role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">{racks.error}<Button type="button" size="sm" variant="outline" onClick={racks.retry}>Retry</Button></p> : null}
           {!racks.loading && !racks.error && racks.racks.length === 0 ? <p role="alert" className="text-sm">Your department has no racks for this kind of material.</p> : null}
