@@ -61,8 +61,11 @@ it("links an unlinked operation to a production department chosen by the user", 
   await screen.findByText("Indent of materials");
   await chooseAction("Actions for Indent of materials", "Link to department");
   const dialog = within(await screen.findByRole("dialog"));
+  // The button works once the departments are there. The placeholder then has the same words as the error, so the error is found by its role.
+  await dialog.findByText("Choose a production department");
+  expect(dialog.queryByRole("alert")).toBeNull();
   fireEvent.click(dialog.getByRole("button", { name: "Link department" }));
-  expect(await dialog.findByText("Choose a production department")).toBeTruthy();
+  expect((await dialog.findByRole("alert")).textContent).toBe("Choose a production department");
   expect(writes(calls)).toEqual([]);
   expect(calls.find((call) => call.path === "/api/v1/department")?.query).toContain("type=0");
   fireEvent.keyDown(dialog.getByRole("combobox", { name: /Production department/ }), { key: "ArrowDown" });
