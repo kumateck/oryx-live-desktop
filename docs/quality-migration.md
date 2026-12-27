@@ -125,7 +125,7 @@ Changed from Oryx Next:
 
 ## Specifications
 
-Material (raw and packaging, each behind its own permissions) and product specifications: list, create, edit, details, approve and delete, and **test references** (`/complete-section` in Oryx Next, here `:id/complete`), where QC picks the pharmacopoeia reference for each test of the template.
+Material (raw and packaging, each behind its own permissions) and product specifications: list, create, edit, details, approve and delete, and **test references** (`/complete-section` in Oryx Next, here `:id/complete`), where QC picks the pharmacopoeia reference for each test of the template and can add the year of its edition. A reference with a year is saved as the certificate prints it ("BP 2024"); one without a year keeps its code, and in-house methods take no year.
 
 - Numbers are suggested from the series: `QCD/SPC/RM|PM/001`; products `BMP|NMP/IPC|B|FP/SPC/001` by the first product's **division** (Oryx Next guessed from the department name containing "beta").
 - The revision date must be after the effective date and today. A new specification is due tomorrow, as before; an edit keeps its saved due date.
