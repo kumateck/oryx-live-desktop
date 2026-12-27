@@ -11,7 +11,7 @@ import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import type { SelectLoader } from "@/shared/forms/form-wizard-types";
 import { InputTypes } from "@/shared/forms/input-types";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { audit, countUnit, emptyLine, reasons, shelfStockSchema, systemInCountUnit, type AdjustmentFormValues } from "../adjustments";
 
 const { useGetApiV1MaterialByMaterialIdShelfQuery } = materialsApi;
@@ -65,7 +65,8 @@ function Line({ form, index, kind, onRemove }: { form: Form; index: number; kind
     <div className="flex items-start gap-2"><FormWizard form={form} fields={fields} className="min-w-0 flex-1 md:grid-cols-2 xl:grid-cols-4" />
       <Button type="button" size="icon-sm" variant="ghost" className="mt-6" aria-label={`Remove line ${index + 1}`} disabled={!onRemove} onClick={() => onRemove?.()}><Trash2 /></Button></div>
     {shelves.error ? <p role="alert" className="text-sm text-destructive">{apiErrorMessage(shelves.error)}</p> : null}
-    {picked ? <p role="status" className="text-sm text-muted-foreground">The system holds <span className="font-medium text-foreground">{formatQuantityNumber(system ?? 0, "calculated")} {unit}</span> there.
+    {picked && isUnlimitedWaterStock(picked.quantity, picked.unit) ? <p role="status" className="text-sm text-muted-foreground">Unlimited stock. A count variance does not apply.</p>
+      : picked ? <p role="status" className="text-sm text-muted-foreground">The system holds <span className="font-medium text-foreground">{formatQuantityNumber(system ?? 0, "calculated")} {unit}</span> there.
       {difference === null ? null : difference === 0 ? " The count agrees." : <> The count is <span className={`font-medium ${difference < 0 ? "text-destructive" : "text-foreground"}`}>{formatQuantityNumber(Math.abs(difference), "calculated")} {unit} {difference < 0 ? "less" : "more"}</span>.</>}</p> : null}
   </li>;
 }

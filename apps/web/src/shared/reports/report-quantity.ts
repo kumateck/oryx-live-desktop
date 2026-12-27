@@ -1,4 +1,4 @@
-import { formatQuantityNumber, smallestUnit, toLargestUnit, toSmallestUnit } from "@/shared/units/quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock, smallestUnit, toLargestUnit, toSmallestUnit } from "@/shared/units/quantity";
 import type { ReportCell, ReportQuantity } from "./report-data";
 
 export const isReportQuantity = (cell: ReportCell | undefined): cell is ReportQuantity => typeof cell === "object" && cell !== null;
@@ -18,6 +18,7 @@ export const showReportCell = (value: ReportCell | undefined) => value == null ?
 export function reportQuantityExcel(cell: ReportQuantity): { value: number | string; numFmt?: string } {
   const shown = toLargestUnit(cell.quantity, cell.unit, cell.origin);
   if (!shown) return { value: cell.quantity };
+  if (isUnlimitedWaterStock(cell.quantity, cell.unit)) return { value: shown.text };
   const number = formatQuantityNumber(shown.value, cell.origin);
   if (!/^-?[\d,]+(\.\d+)?$/.test(number)) return { value: shown.text };
   const decimals = number.split(".")[1]?.length ?? 0;

@@ -1,6 +1,20 @@
 import { expect, it } from "vitest";
 import { convertWithDensity, formatQuantityNumber, smallestUnit, toLargestUnit } from "./quantity";
 
+it("shows unlimited water balances without changing measured quantities or conversions", () => {
+  const shelf = Number("999999999999999999999999.99");
+  expect(toLargestUnit(shelf, "ml", "calculated")?.text).toBe("Unlimited");
+  expect(toLargestUnit(shelf * 3 - 500_000_000, "Millilitre")?.text).toBe("Unlimited");
+  expect(toLargestUnit(1e21, "L")?.text).toBe("Unlimited");
+  expect(toLargestUnit(shelf, null)?.text).toBe("Unlimited");
+  expect(convertWithDensity(shelf, "ml", "L", null)).toBe(1e21);
+  expect(toLargestUnit(106750, "ml")?.text).toBe("106.75 L");
+  expect(toLargestUnit(0, "ml")?.text).toBe("0 ml");
+  expect(toLargestUnit(1.25e24, "ml")?.text).not.toBe("Unlimited");
+  expect(toLargestUnit(shelf, "mg")?.text).not.toBe("Unlimited");
+  expect(toLargestUnit(shelf, "pcs")?.text).not.toBe("Unlimited");
+});
+
 it("shows a quantity in the largest unit that keeps it at 1 or more", () => {
   expect(toLargestUnit(2_500_000, "mg")?.text).toBe("2.5 kg");
   expect(toLargestUnit(1500, "ml")?.text).toBe("1.5 L");

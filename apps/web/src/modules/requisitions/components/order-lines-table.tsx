@@ -2,7 +2,8 @@ import { createContext, useContext, useMemo } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditableNumberCell, EditableSelectCell, ListDataTable, dataTableColumns } from "@/shared/datatable";
-import { formatQuantityNumber, relatedUnits, toLargestUnit } from "@/shared/units/quantity";
+import { stockQuantityText } from "@/shared/stock/stock-quantity";
+import { formatQuantityNumber, relatedUnits } from "@/shared/units/quantity";
 import { shortOfMaximum, type OrderLine } from "../lib/order-lines";
 
 interface Editing { invalid: ReadonlySet<string>; onlyLine: boolean; onChange: (id: string, change: Partial<Pick<OrderLine, "quantity" | "enteredUnit">>) => void; onRemove: (id: string) => void }
@@ -33,7 +34,7 @@ const column = dataTableColumns<OrderLine>();
 const columns = column.columns([
   column.accessor("name", { header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.name}</div>
     <div className="text-xs text-muted-foreground">{row.original.code ?? "No code"}</div></div> }),
-  column.accessor("stock", { header: "In warehouse", size: 150, cell: ({ row }) => toLargestUnit(row.original.stock, row.original.unit, "calculated")?.text ?? String(row.original.stock) }),
+  column.accessor("stock", { header: "In warehouse", size: 150, cell: ({ row }) => stockQuantityText(row.original.stock, row.original) }),
   column.display({ id: "short", header: "Short of maximum", size: 170, cell: ({ row }) => { const short = shortOfMaximum(row.original);
     return short === null ? <span className="text-muted-foreground">–</span> : `${formatQuantityNumber(short, "calculated")} ${row.original.enteredUnit}`; } }),
   column.display({ id: "quantity", header: "Order quantity", size: 170, cell: ({ row }) => <QuantityCell line={row.original} /> }),
