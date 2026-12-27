@@ -4,6 +4,7 @@ import { momentOf, observation, type ReportKind } from "../lib/reports";
 
 export const text = z.string().nullish().transform((value) => value?.trim() || null);
 export const choice = z.object({ id: z.string(), name: z.string().nullish().transform((value) => value?.trim() || "Unnamed") });
+export const currencyChoice = choice.extend({ symbol: text });
 const typeChoice = choice.extend({ active: z.boolean() });
 export const status = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 export const kind = z.union([z.literal(0), z.literal(1)]);
@@ -13,13 +14,14 @@ export type TypeChoice = z.output<typeof typeChoice>;
 export const optionsSchema = z.object({
   sites: z.array(choice), departments: z.array(choice), incidentTypes: z.array(typeChoice), observationTypes: z.array(typeChoice), severities: z.array(typeChoice), injuryTypes: z.array(typeChoice),
   findingTypes: z.array(typeChoice), causeTypes: z.array(typeChoice), effectTypes: z.array(typeChoice),
+  costTypes: z.array(typeChoice).nullish().transform((value) => value ?? []), currencies: z.array(currencyChoice).nullish().transform((value) => value ?? []),
 });
 export type EhsOptions = z.output<typeof optionsSchema>;
 export const peopleSchema = z.array(choice.extend({ department: text }));
 export type Colleague = z.output<typeof peopleSchema>[number];
 
 export const linesSchema = z.array(z.object({
-  id: z.string(), kind, number: z.string(), title: z.string(), happenedAt: z.string(), reportedAt: z.string(), reportedBy: text, site: text,
+  id: z.string(), kind, number: z.string(), title: z.string(), happenedAt: z.string(), reportedAt: z.string(), reportedBy: text, site: text, otherSites: z.array(z.string()).nullish().transform((value) => value ?? []),
   types: z.array(z.string()).nullish().transform((value) => value ?? []), severity: text, somebodyHurt: z.boolean(), stillDangerous: z.boolean(), status,
 }));
 export type ReportLine = z.output<typeof linesSchema>[number];
@@ -38,7 +40,7 @@ const shared = {
   reportedAt: z.string(), reportedFor: text, somebodyHurt: z.boolean(), stillDangerous: z.boolean(), status, version: z.number().int(), files: z.array(file),
 };
 export const reportSchema = z.object({
-  ...shared, department: choice.nullish().transform((value) => value ?? null), reportedBy: text, types: z.array(choice), severity: choice.nullish().transform((value) => value ?? null),
+  ...shared, otherSites: z.array(choice).nullish().transform((value) => value ?? []), department: choice.nullish().transform((value) => value ?? null), reportedBy: text, types: z.array(choice), severity: choice.nullish().transform((value) => value ?? null),
   workRelated: z.union([z.literal(0), z.literal(1), z.literal(2)]), rootCause: text, notes: text, involvedCount: z.number().int(), people: z.array(person), injuryDetailsHidden: z.boolean(),
   missingToClose: z.array(z.string()).nullish().transform((value) => value ?? []), closureRequestedAt: text, closureRequestedBy: text, mayDecideClosure: z.boolean().nullish().transform((value) => value === true), closedAt: text, closedBy: text, statusReason: text,
 });
@@ -52,15 +54,15 @@ export type HistoryLine = z.output<typeof historySchema>[number];
 // What people fill in. The server checks the same, and is the one that counts.
 export const option = z.custom<SelectOption>((value) => typeof value === "object" && value !== null && "value" in value);
 export const longText = (most: number) => z.string().trim().max(most, `Keep it to ${most} characters or fewer`);
-const yesNo = (question: string) => z.enum(["", "yes", "no"]).refine((value): boolean => value !== "", question);
-const basics = {
+export const yesNo = (question: string) => z.enum(["", "yes", "no"]).refine((value): boolean => value !== "", question);
+export const basics = {
   title: longText(200).min(1, "Say in a few words what happened"), details: longText(4000).min(1, "Describe what happened"),
   day: z.date({ error: "Choose the day" }).nullable().refine((value): boolean => value !== null, "Choose the day"), time: z.string().nullable().refine((value) => Boolean(value), "Enter the time"),
   site: option.nullable().refine((value): boolean => value !== null, "Choose the site"), exactPlace: longText(300),
   somebodyHurt: yesNo("Say whether anybody was hurt"), stillDangerous: yesNo("Say whether it is still dangerous"),
 };
-interface Checked { day: Date | null; time: string | null; somebodyHurt: "" | "yes" | "no" }
-const together = (reportKind: ReportKind) => (values: Checked, context: z.RefinementCtx) => {
+export interface Checked { day: Date | null; time: string | null; somebodyHurt: "" | "yes" | "no" }
+export const together = (reportKind: ReportKind) => (values: Checked, context: z.RefinementCtx) => {
   if (values.day && values.time && momentOf(values.day, values.time) > new Date()) context.addIssue({ code: "custom", path: ["time"], message: "This is in the future" });
   if (reportKind === observation && values.somebodyHurt === "yes") context.addIssue({ code: "custom", path: ["somebodyHurt"], message: "Somebody was hurt, so this must be an incident" });
 };
@@ -71,11 +73,6 @@ export const shortReportSchema = (reportKind: ReportKind) => z.object({
   if (values.forSomebodyElse && !values.reportedFor && !values.reportedForName) context.addIssue({ code: "custom", path: ["reportedFor"], message: "Choose your colleague, or type the name below" });
 });
 export type ShortReportValues = z.input<ReturnType<typeof shortReportSchema>>;
-
-export const fullReportSchema = (reportKind: ReportKind) => z.object({
-  ...basics, department: option.nullable(), types: z.array(option), severity: option.nullable(), workRelated: z.string(), rootCause: longText(4000), notes: longText(4000),
-}).superRefine((values, context) => { together(reportKind)(values, context); });
-export type FullReportValues = z.input<ReturnType<typeof fullReportSchema>>;
 
 const lostDays = z.number({ error: "Enter whole days, 0 to 3650" }).int("Enter whole days, 0 to 3650").min(0, "Enter whole days, 0 to 3650").max(3650, "Enter whole days, 0 to 3650");
 export const personSchema = z.object({

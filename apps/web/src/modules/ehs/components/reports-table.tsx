@@ -13,7 +13,7 @@ const base = [
   column.accessor("title", { header: "What happened", cell: ({ row }) => <span className="flex min-w-0 flex-wrap items-center gap-1.5"><span className="break-words">{row.original.title}</span><ReportWarnings {...row.original} /></span> }),
   status,
   column.accessor("happenedAt", { header: "Happened", size: 180, cell: ({ row }) => formatDateTime(row.original.happenedAt) ?? "–" }),
-  column.accessor((row) => row.site ?? "", { id: "site", header: "Site", size: 150, cell: ({ row }) => row.original.site ?? "–" }),
+  column.accessor((row) => [row.site, ...row.otherSites].filter(Boolean).join(", "), { id: "site", header: "Site", size: 150, cell: ({ getValue }) => <span className="break-words">{getValue() || "–"}</span> }),
 ];
 const types = column.accessor((row) => row.types.join(", "), { id: "types", header: "Types", size: 170, cell: ({ row }) => <span className="break-words">{row.original.types.join(", ") || "–"}</span> });
 const severity = column.accessor((row) => row.severity ?? "", { id: "severity", header: "Severity", size: 120, cell: ({ row }) => row.original.severity ?? "–" });
