@@ -2732,9 +2732,33 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+/** Recording an incident or observation step by step adds four paths, six schemas, seven fields and one kind of list, and changes nothing else. */
+function beforeRecordingSteps() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const schemas = object(object(contract.components ?? null).schemas ?? null);
+  const paths = object(contract.paths ?? null);
+  for (const [path, verbs] of Object.entries({ "/incidents/record": ["post"], "/observations/record": ["post"], "/incidents/{id}/costs": ["get", "post"], "/incidents/{id}/costs/{costId}": ["put", "delete"] })) {
+    assert.deepEqual(Object.keys(object(paths[`/api/v1/ehs${path}`] ?? null)), verbs); delete paths[`/api/v1/ehs${path}`];
+  }
+  for (const name of ["RecordEhsReportRequest", "EhsIncidentCostsDto", "EhsIncidentCostDto", "EhsCurrencyChoiceDto", "EhsCostTotalDto", "SaveEhsIncidentCostRequest"]) { assert.ok(schemas[`DOMAIN.Entities.Ehs.${name}`]); delete schemas[`DOMAIN.Entities.Ehs.${name}`]; }
+  const kinds = object(schemas["DOMAIN.Entities.Ehs.EhsListKind"] ?? null);
+  assert.deepEqual(kinds.enum, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]); kinds.enum = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const fields = { EhsReportLineDto: ["otherSites"], EhsReportDto: ["otherSites"], SaveEhsReportRequest: ["otherSiteIds"], PrintEhsRequest: ["withCosts"], EhsReportPrintDto: ["costs"], EhsOptionsDto: ["costTypes", "currencies"] };
+  for (const [name, properties] of Object.entries(fields)) {
+    const from = object(object(schemas[`DOMAIN.Entities.Ehs.${name}`] ?? null).properties ?? null);
+    for (const property of properties) { assert.ok(from[property]); delete from[property]; }
+  }
+  return contract;
+}
+
+test("recording incidents and observations step by step adds only its own operations, schemas and fields", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeRecordingSteps()), "f91b031f396aab1f3b6820fe76dc2ffbae420bd42d35c710f4c51a78271644b0");
+});
+
 /** A specification's own limits and the certificate's verdicts add two paths, ten schemas and four fields, and change nothing else. */
 function beforeSpecificationLimits() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeRecordingSteps();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   for (const kind of ["material", "product"]) {

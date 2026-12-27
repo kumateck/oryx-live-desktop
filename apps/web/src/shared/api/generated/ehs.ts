@@ -938,6 +938,21 @@ const injectedRtkApi = api.injectEndpoints({
         },
       }),
     }),
+    postApiV1EhsIncidentsRecord: build.mutation<
+      PostApiV1EhsIncidentsRecordApiResponse,
+      PostApiV1EhsIncidentsRecordApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/record`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsRecordEhsReportRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
     putApiV1EhsIncidentsByIdOwnReport: build.mutation<
       PutApiV1EhsIncidentsByIdOwnReportApiResponse,
       PutApiV1EhsIncidentsByIdOwnReportApiArg
@@ -1046,6 +1061,66 @@ const injectedRtkApi = api.injectEndpoints({
       invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/incident", id: queryArg.id }]),
       query: (queryArg) => ({
         url: `/api/v1/ehs/incidents/${queryArg.id}/involved/${queryArg.personId}`,
+        method: "DELETE",
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+        params: {
+          version: queryArg.version,
+        },
+      }),
+    }),
+    getApiV1EhsIncidentsByIdCosts: build.query<
+      GetApiV1EhsIncidentsByIdCostsApiResponse,
+      GetApiV1EhsIncidentsByIdCostsApiArg
+    >({
+      providesTags: (_result, _error, queryArg) => [{ type: "ehs/incident", id: queryArg.id }],
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/${queryArg.id}/costs`,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    postApiV1EhsIncidentsByIdCosts: build.mutation<
+      PostApiV1EhsIncidentsByIdCostsApiResponse,
+      PostApiV1EhsIncidentsByIdCostsApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/incident", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/${queryArg.id}/costs`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsSaveEhsIncidentCostRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    putApiV1EhsIncidentsByIdCostsAndCostId: build.mutation<
+      PutApiV1EhsIncidentsByIdCostsAndCostIdApiResponse,
+      PutApiV1EhsIncidentsByIdCostsAndCostIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/incident", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/${queryArg.id}/costs/${queryArg.costId}`,
+        method: "PUT",
+        body: queryArg.domainEntitiesEhsSaveEhsIncidentCostRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
+        },
+      }),
+    }),
+    deleteApiV1EhsIncidentsByIdCostsAndCostId: build.mutation<
+      DeleteApiV1EhsIncidentsByIdCostsAndCostIdApiResponse,
+      DeleteApiV1EhsIncidentsByIdCostsAndCostIdApiArg
+    >({
+      invalidatesTags: (_result, error, queryArg) => (error ? [] : [{ type: "ehs/incident", id: "LIST" }, { type: "ehs", id: "LIST" }, { type: "ehs/incident", id: queryArg.id }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/incidents/${queryArg.id}/costs/${queryArg.costId}`,
         method: "DELETE",
         headers: {
           Module: queryArg["module"],
@@ -1656,6 +1731,21 @@ const injectedRtkApi = api.injectEndpoints({
           siteId: queryArg.siteId,
           from: queryArg["from"],
           before: queryArg.before,
+        },
+      }),
+    }),
+    postApiV1EhsObservationsRecord: build.mutation<
+      PostApiV1EhsObservationsRecordApiResponse,
+      PostApiV1EhsObservationsRecordApiArg
+    >({
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: "ehs/observation", id: "LIST" }, { type: "ehs", id: "LIST" }]),
+      query: (queryArg) => ({
+        url: `/api/v1/ehs/observations/record`,
+        method: "POST",
+        body: queryArg.domainEntitiesEhsRecordEhsReportRequest,
+        headers: {
+          Module: queryArg["module"],
+          SubModule: queryArg.subModule,
         },
       }),
     }),
@@ -2828,6 +2918,15 @@ export type GetApiV1EhsIncidentsApiArg = {
   /** The sub module this request falls under */
   subModule?: string;
 };
+export type PostApiV1EhsIncidentsRecordApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1EhsIncidentsRecordApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsRecordEhsReportRequest: DomainEntitiesEhsRecordEhsReportRequest;
+};
 export type PutApiV1EhsIncidentsByIdOwnReportApiResponse = void;
 export type PutApiV1EhsIncidentsByIdOwnReportApiArg = {
   id: string;
@@ -2896,6 +2995,44 @@ export type DeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdApiResponse = void;
 export type DeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdApiArg = {
   id: string;
   personId: string;
+  version?: number;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type GetApiV1EhsIncidentsByIdCostsApiResponse =
+  /** status 200 OK */ DomainEntitiesEhsEhsIncidentCostsDto;
+export type GetApiV1EhsIncidentsByIdCostsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+};
+export type PostApiV1EhsIncidentsByIdCostsApiResponse = void;
+export type PostApiV1EhsIncidentsByIdCostsApiArg = {
+  id: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsIncidentCostRequest: DomainEntitiesEhsSaveEhsIncidentCostRequest;
+};
+export type PutApiV1EhsIncidentsByIdCostsAndCostIdApiResponse = void;
+export type PutApiV1EhsIncidentsByIdCostsAndCostIdApiArg = {
+  id: string;
+  costId: string;
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsSaveEhsIncidentCostRequest: DomainEntitiesEhsSaveEhsIncidentCostRequest;
+};
+export type DeleteApiV1EhsIncidentsByIdCostsAndCostIdApiResponse = void;
+export type DeleteApiV1EhsIncidentsByIdCostsAndCostIdApiArg = {
+  id: string;
+  costId: string;
   version?: number;
   /** The module this request falls under */
   module?: string;
@@ -3276,6 +3413,15 @@ export type GetApiV1EhsObservationsApiArg = {
   module?: string;
   /** The sub module this request falls under */
   subModule?: string;
+};
+export type PostApiV1EhsObservationsRecordApiResponse =
+  /** status 200 OK */ string;
+export type PostApiV1EhsObservationsRecordApiArg = {
+  /** The module this request falls under */
+  module?: string;
+  /** The sub module this request falls under */
+  subModule?: string;
+  domainEntitiesEhsRecordEhsReportRequest: DomainEntitiesEhsRecordEhsReportRequest;
 };
 export type PutApiV1EhsObservationsByIdOwnReportApiResponse = void;
 export type PutApiV1EhsObservationsByIdOwnReportApiArg = {
@@ -4042,7 +4188,8 @@ export type DomainEntitiesEhsEhsChecklistDto = {
   description?: string | null;
   questions?: DomainEntitiesEhsEhsQuestionDto[] | null;
 };
-export type DomainEntitiesEhsEhsListKind = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type DomainEntitiesEhsEhsListKind =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type DomainEntitiesEhsEhsListItemDto = {
   id?: string;
   kind?: DomainEntitiesEhsEhsListKind;
@@ -4174,6 +4321,7 @@ export type DomainEntitiesEhsEhsReportLineDto = {
   reportedAt?: string;
   reportedBy?: string | null;
   site?: string | null;
+  otherSites?: string[] | null;
   types?: string[] | null;
   severity?: string | null;
   somebodyHurt?: boolean;
@@ -4191,6 +4339,25 @@ export type AppUtilsPaginateable601SystemCollectionsGenericIEnumerable601DomainE
     stopPageIndex?: number;
   };
 export type DomainEntitiesEhsEhsWorkRelated = 0 | 1 | 2;
+export type DomainEntitiesEhsRecordEhsReportRequest = {
+  title?: string | null;
+  details?: string | null;
+  happenedAt?: string;
+  siteId?: string;
+  exactPlace?: string | null;
+  departmentId?: string | null;
+  somebodyHurt?: boolean;
+  stillDangerous?: boolean;
+  typeIds?: string[] | null;
+  severityId?: string | null;
+  workRelated?: DomainEntitiesEhsEhsWorkRelated;
+  rootCause?: string | null;
+  notes?: string | null;
+  otherSiteIds?: string[] | null;
+  version?: number;
+  reportedForId?: string | null;
+  reportedForName?: string | null;
+};
 export type DomainEntitiesEhsEhsPersonRole = 0 | 1;
 export type DomainEntitiesEhsEhsInjuryOutcome = 0 | 1 | 2 | 3 | 4;
 export type DomainEntitiesEhsEhsPersonDto = {
@@ -4214,6 +4381,7 @@ export type DomainEntitiesEhsEhsReportDto = {
   details?: string | null;
   happenedAt?: string;
   site?: DomainEntitiesEhsEhsChoiceDto;
+  otherSites?: DomainEntitiesEhsEhsChoiceDto[] | null;
   exactPlace?: string | null;
   department?: DomainEntitiesEhsEhsChoiceDto;
   reportedBy?: string | null;
@@ -4254,6 +4422,7 @@ export type DomainEntitiesEhsSaveEhsReportRequest = {
   workRelated?: DomainEntitiesEhsEhsWorkRelated;
   rootCause?: string | null;
   notes?: string | null;
+  otherSiteIds?: string[] | null;
   version?: number;
 };
 export type DomainEntitiesEhsSaveEhsInvolvedRequest = {
@@ -4267,6 +4436,43 @@ export type DomainEntitiesEhsSaveEhsInvolvedRequest = {
   outcome?: DomainEntitiesEhsEhsInjuryOutcome;
   daysAway?: number | null;
   daysRestricted?: number | null;
+};
+export type DomainEntitiesEhsEhsCurrencyChoiceDto = {
+  id?: string;
+  name?: string | null;
+  symbol?: string | null;
+};
+export type DomainEntitiesEhsEhsIncidentCostDto = {
+  id?: string;
+  title?: string | null;
+  type?: DomainEntitiesEhsEhsChoiceDto;
+  currency?: DomainEntitiesEhsEhsCurrencyChoiceDto;
+  date?: string;
+  rate?: number;
+  quantity?: number;
+  total?: number;
+  notes?: string | null;
+  actionId?: string | null;
+  action?: string | null;
+};
+export type DomainEntitiesEhsEhsCostTotalDto = {
+  currency?: DomainEntitiesEhsEhsCurrencyChoiceDto;
+  total?: number;
+};
+export type DomainEntitiesEhsEhsIncidentCostsDto = {
+  costs?: DomainEntitiesEhsEhsIncidentCostDto[] | null;
+  totals?: DomainEntitiesEhsEhsCostTotalDto[] | null;
+};
+export type DomainEntitiesEhsSaveEhsIncidentCostRequest = {
+  title?: string | null;
+  typeId?: string;
+  currencyId?: string;
+  date?: string;
+  rate?: number;
+  quantity?: number;
+  notes?: string | null;
+  actionId?: string | null;
+  version?: number;
 };
 export type DomainEntitiesEhsSaveEhsWitnessRequest = {
   employeeId?: string | null;
@@ -4480,9 +4686,11 @@ export type DomainEntitiesEhsEhsReportPrintDto = {
   findings?: DomainEntitiesEhsEhsFindingDto[] | null;
   actions?: DomainEntitiesEhsEhsPrintActionDto[] | null;
   report?: DomainEntitiesEhsEhsReportDto;
+  costs?: DomainEntitiesEhsEhsIncidentCostsDto;
 };
 export type DomainEntitiesEhsPrintEhsRequest = {
   withInjuryDetails?: boolean;
+  withCosts?: boolean;
 };
 export type DomainEntitiesEhsEhsInspectionPrintDto = {
   withInjuryDetails?: boolean;
@@ -4667,6 +4875,8 @@ export type DomainEntitiesEhsEhsOptionsDto = {
   findingTypes?: DomainEntitiesEhsEhsTypeChoiceDto[] | null;
   causeTypes?: DomainEntitiesEhsEhsTypeChoiceDto[] | null;
   effectTypes?: DomainEntitiesEhsEhsTypeChoiceDto[] | null;
+  costTypes?: DomainEntitiesEhsEhsTypeChoiceDto[] | null;
+  currencies?: DomainEntitiesEhsEhsCurrencyChoiceDto[] | null;
 };
 export const {
   useGetApiV1EhsActionsQuery,
@@ -4763,6 +4973,7 @@ export const {
   usePostApiV1EhsIncidentsMutation,
   useGetApiV1EhsIncidentsQuery,
   useLazyGetApiV1EhsIncidentsQuery,
+  usePostApiV1EhsIncidentsRecordMutation,
   usePutApiV1EhsIncidentsByIdOwnReportMutation,
   useGetApiV1EhsIncidentsByIdQuery,
   useLazyGetApiV1EhsIncidentsByIdQuery,
@@ -4773,6 +4984,11 @@ export const {
   usePostApiV1EhsIncidentsByIdInvolvedMutation,
   usePutApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation,
   useDeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation,
+  useGetApiV1EhsIncidentsByIdCostsQuery,
+  useLazyGetApiV1EhsIncidentsByIdCostsQuery,
+  usePostApiV1EhsIncidentsByIdCostsMutation,
+  usePutApiV1EhsIncidentsByIdCostsAndCostIdMutation,
+  useDeleteApiV1EhsIncidentsByIdCostsAndCostIdMutation,
   usePostApiV1EhsIncidentsByIdWitnessesMutation,
   usePutApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation,
   useDeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation,
@@ -4824,6 +5040,7 @@ export const {
   usePostApiV1EhsObservationsMutation,
   useGetApiV1EhsObservationsQuery,
   useLazyGetApiV1EhsObservationsQuery,
+  usePostApiV1EhsObservationsRecordMutation,
   usePutApiV1EhsObservationsByIdOwnReportMutation,
   useGetApiV1EhsObservationsByIdQuery,
   useLazyGetApiV1EhsObservationsByIdQuery,

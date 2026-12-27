@@ -16,12 +16,12 @@ export const optionsOf = (labels: Record<number, string>): SelectOption[] => Obj
 export const reportKinds = {
   [incident]: {
     kind: incident, one: "incident", many: "incidents", an: "an incident", title: "Incidents", root: "/ehs/incidents", description: "Everything that went wrong, from the first report to the root cause.",
-    keys: { report: "CanReportIncident", viewAll: "CanViewAllIncidents", viewTeam: "CanViewTeamIncidents", edit: "CanEditIncident",
+    keys: { report: "CanReportIncident", record: "CanRecordIncident", viewAll: "CanViewAllIncidents", viewTeam: "CanViewTeamIncidents", edit: "CanEditIncident",
       askToClose: "CanRequestIncidentClosure", close: "CanCloseIncident", reopen: "CanReopenIncident", cancel: "CanCancelIncident", print: "CanPrintIncident" },
   },
   [observation]: {
     kind: observation, one: "observation", many: "observations", an: "an observation", title: "Observations", root: "/ehs/observations", description: "What people noticed before anybody was hurt.",
-    keys: { report: "CanReportObservation", viewAll: "CanViewAllObservations", viewTeam: "CanViewTeamObservations", edit: "CanEditObservation",
+    keys: { report: "CanReportObservation", record: "CanRecordObservation", viewAll: "CanViewAllObservations", viewTeam: "CanViewTeamObservations", edit: "CanEditObservation",
       askToClose: "CanRequestObservationClosure", close: "CanCloseObservation", reopen: "CanReopenObservation", cancel: "CanCancelObservation", print: "CanPrintObservation" },
   },
 } as const;
@@ -33,6 +33,10 @@ export const reportViewKeys: readonly string[] = Object.values(reportKinds).flat
 export const canSeeOverview = { kind: "some", permissions: [...reportViewKeys, "CanViewAllEhsInspections", "CanViewTeamEhsInspections"] } as const;
 export const overviewPath = "/ehs/overview";
 export const injuryKeys = { view: "CanViewInjuryDetails", edit: "CanEditInjuryDetails" } as const;
+export const costKeys = { view: "CanViewIncidentCosts", add: "CanCreateIncidentCost", edit: "CanEditIncidentCost", remove: "CanDeleteIncidentCost" } as const;
+/** The EHS team records one itself, in steps. Without sight of every record of the kind a person could not open what they had just recorded, and the server refuses it. */
+export const canRecord = (info: ReportKindInfo) => ({ kind: "all", permissions: [info.keys.record, info.keys.viewAll] }) as const;
+export const newRecordPath = (info: ReportKindInfo) => `${info.root}/record` as const, stepsPath = (info: ReportKindInfo, id: string) => `${info.root}/${id}/steps` as const;
 export const fileKeys = { view: "CanViewEhsFile", add: "CanAddEhsFile", remove: "CanRemoveEhsFile" } as const;
 
 export const myWorkPath = "/ehs", myReportPath = (id: string) => `/ehs/my-reports/${id}`;

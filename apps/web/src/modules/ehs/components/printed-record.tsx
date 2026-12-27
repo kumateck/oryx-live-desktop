@@ -13,6 +13,8 @@ import type { Audit } from "../schemas/audit-schema";
 import type { AnsweredQuestion, Inspection } from "../schemas/inspection-schema";
 import type { Printed, PrintedAction } from "../schemas/print-schema";
 import type { Report, ReportFile, ReportPerson } from "../schemas/report-schema";
+import { rateTimesQuantity, showMoney } from "../lib/costs";
+import type { IncidentCost, IncidentCosts } from "../schemas/cost-schema";
 import { plannedDays } from "./answer-heading";
 
 const listed = (items: readonly { name: string }[]) => items.map((item) => item.name).join(", ");
@@ -36,7 +38,7 @@ function ReportParts({ report, withInjuries }: { report: Report; withInjuries: b
     ...(isIncident && withInjuries ? [{ id: "injuries", header: "Injuries", cell: (person: ReportPerson) => <>{listed(person.injuries) || "–"}{person.fatal ? <strong> · Fatal</strong> : null}</> }] : []),
   ];
   return <>
-    <PrintFacts facts={[{ label: "Status", value: statusLabels[report.status] }, { label: "Happened", value: formatDateTime(report.happenedAt) }, { label: "Site", value: report.site?.name }, { label: "Exact place", value: report.exactPlace }, { label: "Department", value: report.department?.name },
+    <PrintFacts facts={[{ label: "Status", value: statusLabels[report.status] }, { label: "Happened", value: formatDateTime(report.happenedAt) }, { label: report.otherSites.length ? "Main site" : "Site", value: report.site?.name }, ...(report.otherSites.length ? [{ label: "Other sites", value: listed(report.otherSites) }] : []), { label: "Exact place", value: report.exactPlace }, { label: "Department", value: report.department?.name },
       { label: "Types", value: listed(report.types) }, ...(isIncident ? [{ label: "Severity", value: report.severity?.name }, { label: "Work related", value: workRelatedLabels[report.workRelated] }, { label: "Somebody hurt", value: yesNo(report.somebodyHurt) }] : []), { label: "Still dangerous", value: yesNo(report.stillDangerous) },
       { label: "Reported", value: step(report.reportedAt, report.reportedBy) }, { label: "Reported for", value: report.reportedFor }, ...ending(report), { label: "Reason", value: report.statusReason }]} />
     <Text title="What happened" value={report.details} /><Text title="Root cause" value={report.rootCause} /><Text title="Notes" value={report.notes} />
@@ -44,6 +46,15 @@ function ReportParts({ report, withInjuries }: { report: Report; withInjuries: b
     {report.injuryDetailsHidden && report.involvedCount ? <p className="print-text">{report.involvedCount} {report.involvedCount === 1 ? "person was" : "people were"} involved. Who, is left out of this sheet.</p> : null}
     {report.people.length || !(report.injuryDetailsHidden && report.involvedCount) ? <PrintTable columns={people} rows={report.people} rowKey={(person) => person.id} empty="Nobody is recorded." /> : null}
   </>;
+}
+
+const costColumns: readonly PrintColumn<IncidentCost>[] = [
+  { id: "cost", header: "Cost", width: "40%", cell: (cost) => <>{cost.title}{cost.notes ? <small className="whitespace-pre-wrap">{cost.notes}</small> : null}{cost.action ? <small>For action {cost.action}</small> : null}</> }, { id: "type", header: "Type", width: "16%", cell: (cost) => cost.type.name },
+  { id: "date", header: "Date", width: "12%", cell: (cost) => showDay(cost.date) }, { id: "sum", header: "Rate × quantity", width: "16%", cell: rateTimesQuantity }, { id: "total", header: "Total", width: "16%", cell: (cost) => showMoney(cost.total, cost.currency) },
+];
+function Costs({ costs: { costs, totals } }: { costs: IncidentCosts }) {
+  return <><PrintTable caption="Costs" columns={costColumns} rows={costs} rowKey={(cost) => cost.id} empty="No costs are recorded." />
+    {totals.length ? <PrintFacts facts={totals.map(({ currency, total }) => ({ label: `Total in ${currency.name}`, value: showMoney(total, currency) }))} /> : null}</>;
 }
 
 const answers: readonly PrintColumn<{ question: AnsweredQuestion; place: number }>[] = [
@@ -100,6 +111,7 @@ export function PrintedRecord({ on, printed, wanted, pictures }: { on: PrintedKi
     {findings.map((finding, place) => <OneFinding key={finding.id} finding={finding} place={place} actions={actions.filter((action) => action.findingId === finding.id)} />)}
     {findings.length ? null : <><h2 className="print-section">Findings</h2><p className="print-text">No findings are recorded.</p></>}
     {others.length || !actions.length ? <Actions caption={findings.length && others.length ? "Other actions" : "Actions"} actions={others} /> : null}
+    {"report" in printed && printed.costs ? <Costs costs={printed.costs} /> : null}
     {files.length ? <PrintTable caption="Files" columns={fileColumns} rows={files} rowKey={({ file }) => file.id} empty="" /> : null}
     {wanted.length ? <><h2 className="print-section">Photos</h2><div className="print-pictures">{wanted.map(({ file, place }) => { const address = pictures.addresses.get(file.id);
       return <figure key={file.id}>{address ? <img src={address} alt={file.name} /> : <p className="print-text">{pictures.failed.has(file.id) ? "This photo could not be loaded." : "Loading…"}</p>}<figcaption>{place}: {file.name}</figcaption></figure>; })}</div></> : null}

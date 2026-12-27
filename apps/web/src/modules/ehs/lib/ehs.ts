@@ -18,6 +18,7 @@ export const ehsLists = [
   { kind: 6, value: "effect-types", label: "Effect types", description: "What a finding led to, or could lead to." },
   { kind: 7, value: "regulation-types", label: "Regulation types", description: "What a regulation is about. One can have several." },
   { kind: 8, value: "governing-bodies", label: "Governing bodies", description: "The authorities behind regulations, and those that issue licences. This list starts empty." },
+  { kind: 9, value: "cost-types", label: "Cost types", description: "What an incident cost money for. Shown only to people who may see costs." },
 ] as const;
 export type EhsList = (typeof ehsLists)[number];
 export const ehsListOf = (value: string | null): EhsList => ehsLists.find((list) => list.value === value) ?? ehsLists[0];

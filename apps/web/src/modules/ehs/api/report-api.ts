@@ -19,6 +19,7 @@ export function change<T extends string, R, A, E, M>(definition: { invalidatesTa
 const reports = ehsApi.enhanceEndpoints({ endpoints: {
   getApiV1EhsIncidents: read, getApiV1EhsIncidentsById: read, getApiV1EhsIncidentsByIdHistory: read, getApiV1EhsObservations: read, getApiV1EhsObservationsById: read, getApiV1EhsObservationsByIdHistory: read,
   getApiV1EhsMyWorkReports: read, getApiV1EhsMyWorkReportsById: read,
+  getApiV1EhsIncidentsByIdCosts: read, postApiV1EhsIncidentsRecord: change, postApiV1EhsObservationsRecord: change, postApiV1EhsIncidentsByIdCosts: change, putApiV1EhsIncidentsByIdCostsAndCostId: change, deleteApiV1EhsIncidentsByIdCostsAndCostId: change,
   postApiV1EhsIncidents: change, putApiV1EhsIncidentsById: change, putApiV1EhsIncidentsByIdOwnReport: change, putApiV1EhsIncidentsByIdStart: change,
   postApiV1EhsIncidentsByIdInvolved: change, putApiV1EhsIncidentsByIdInvolvedAndPersonId: change, deleteApiV1EhsIncidentsByIdInvolvedAndPersonId: change,
   postApiV1EhsIncidentsByIdWitnesses: change, putApiV1EhsIncidentsByIdWitnessesAndPersonId: change, deleteApiV1EhsIncidentsByIdWitnessesAndPersonId: change,
@@ -45,6 +46,8 @@ const filesApi = reports.injectEndpoints({ endpoints: (build) => ({
 export const {
   useGetApiV1EhsOptionsQuery: useEhsOptionsQuery, useGetApiV1EhsPeopleQuery: useEhsPeopleQuery, useGetApiV1EhsMyWorkReportsQuery: useOwnReportsQuery, useGetApiV1EhsMyWorkReportsByIdQuery: useOwnReportQuery,
   usePutApiV1EhsObservationsByIdMakeIncidentMutation: useMakeIncidentMutation, useDeleteApiV1EhsFilesByIdMutation: useRemoveFileMutation, useAddEhsRecordFileMutation: useAddFileMutation,
+  useGetApiV1EhsIncidentsByIdCostsQuery: useIncidentCostsQuery, usePostApiV1EhsIncidentsByIdCostsMutation: useAddCostMutation,
+  usePutApiV1EhsIncidentsByIdCostsAndCostIdMutation: useEditCostMutation, useDeleteApiV1EhsIncidentsByIdCostsAndCostIdMutation: useRemoveCostMutation,
   usePostApiV1EhsIncidentsByIdInvolvedMutation: useAddInvolvedMutation, usePutApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useEditInvolvedMutation, useDeleteApiV1EhsIncidentsByIdInvolvedAndPersonIdMutation: useRemoveInvolvedMutation,
   usePostApiV1EhsIncidentsByIdWitnessesMutation: useAddWitnessMutation, usePutApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useEditWitnessMutation, useDeleteApiV1EhsIncidentsByIdWitnessesAndPersonIdMutation: useRemoveWitnessMutation,
   usePostApiV1EhsObservationsByIdPeopleMutation: useAddObservationPersonMutation, usePutApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useEditObservationPersonMutation, useDeleteApiV1EhsObservationsByIdPeopleAndPersonIdMutation: useRemoveObservationPersonMutation,
@@ -73,8 +76,9 @@ export function useReportChanges(kind: ReportKind) {
   const [correctIncident] = filesApi.usePutApiV1EhsIncidentsByIdOwnReportMutation(), [correctObservation] = filesApi.usePutApiV1EhsObservationsByIdOwnReportMutation();
   const [startIncident] = filesApi.usePutApiV1EhsIncidentsByIdStartMutation(), [startObservation] = filesApi.usePutApiV1EhsObservationsByIdStartMutation();
   const [saveIncident] = filesApi.usePutApiV1EhsIncidentsByIdMutation(), [saveObservation] = filesApi.usePutApiV1EhsObservationsByIdMutation();
-  return kind === incident ? { report: reportIncident, correct: correctIncident, start: startIncident, save: saveIncident }
-    : { report: reportObservation, correct: correctObservation, start: startObservation, save: saveObservation };
+  const [recordIncident] = filesApi.usePostApiV1EhsIncidentsRecordMutation(), [recordObservation] = filesApi.usePostApiV1EhsObservationsRecordMutation();
+  return kind === incident ? { record: recordIncident, report: reportIncident, correct: correctIncident, start: startIncident, save: saveIncident }
+    : { record: recordObservation, report: reportObservation, correct: correctObservation, start: startObservation, save: saveObservation };
 }
 
 /** A file the shared viewer can open, for the people who may see it. */

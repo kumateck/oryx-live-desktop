@@ -29,6 +29,12 @@ export const findingSchema = z.object({
   title: longText(200).min(1, "Give the finding a title"), description: longText(4000).min(1, "Describe the finding"), type: option.nullable().refine((value): boolean => value !== null, "Choose the type"), sites: z.array(option), question: option.nullable(),
   cause: longText(2000), causeTypes: z.array(option), effect: longText(2000), effectTypes: z.array(option), criteria: longText(2000), recommendation: longText(2000),
 });
+/** What the server asks of a finding of an incident or observation. */
+export const fullFindingSchema = findingSchema.superRefine((values, context) => {
+  const needed = (path: "sites" | "causeTypes" | "effectTypes" | "cause" | "effect" | "criteria", message: string) => { if (values[path].length === 0) context.addIssue({ code: "custom", path: [path], message }); };
+  needed("sites", "Choose at least one site"); needed("causeTypes", "Choose at least one cause type"); needed("effectTypes", "Choose at least one effect type");
+  needed("cause", "Describe the cause"); needed("effect", "Describe the effect"); needed("criteria", "Say what it was measured against");
+});
 export type FindingValues = z.infer<typeof findingSchema>;
 
 /** Another person or day needs a reason; `before` is what the action has now, or null for a new one. */
