@@ -29,11 +29,12 @@ export const bmrSize = (bmr: Bmr) => { const shown = toLargestUnit(bmr.quantity,
 
 /** One material the batch needs, and what the warehouse and the rest of the company hold of it. */
 export const bmrMaterialsSchema = z.array(z.object({
-  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount }).nullish(),
+  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount, isUnlimited: z.boolean().nullish() }).nullish(),
   materialDepartment: z.object({ uoM: z.object({ symbol: text }).nullish() }).nullish(),
   quantityNeeded: amount, quantityOnHand: amount,
 })).nullish().transform((rows) => (rows ?? []).map((row, index) => ({
   id: `${row.material?.id ?? "material"}-${index}`, materialId: row.material?.id ?? null, code: row.material?.code ?? null, name: row.material?.name ?? "Unnamed material",
+  ...(row.material?.isUnlimited ? { unlimited: true } : {}),
   unit: row.materialDepartment?.uoM?.symbol ?? null, needed: row.quantityNeeded, onHand: row.quantityOnHand, elsewhere: row.material?.totalStock ?? 0,
 })));
 export type BmrMaterial = z.infer<typeof bmrMaterialsSchema>[number];

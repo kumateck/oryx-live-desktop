@@ -53,12 +53,13 @@ export type RequisitionLine = Requisition["items"][number];
 
 /** A material the department keeps, as offered when raising a purchase requisition. Quantities are in the material's stored unit. */
 export const pickRowsSchema = z.array(z.object({
-  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount, isWhitePlacebo: z.boolean().optional(), materialCategory: z.object({ name: text }).nullish() }).nullish(),
+  material: z.object({ id: z.string().nullish(), code: text, name: text, totalStock: amount, isUnlimited: z.boolean().nullish(), isWhitePlacebo: z.boolean().optional(), materialCategory: z.object({ name: text }).nullish() }).nullish(),
   uoM: z.object({ id: z.string().nullish(), symbol: text }).nullish(),
   warehouseStock: amount, reOrderLevel: amount, minimumStockLevel: amount, maximumStockLevel: amount, expiredQuantity: amount,
 })).nullish().transform((value) => (value ?? []).flatMap((entry) => entry.material?.id && !entry.material.isWhitePlacebo ? [{
   id: entry.material.id, code: entry.material.code, name: entry.material.name ?? "Unnamed material", category: entry.material.materialCategory?.name ?? null,
   unit: entry.uoM?.symbol ?? null, unitId: entry.uoM?.id ?? null, stock: entry.warehouseStock,
+  ...(entry.material.isUnlimited ? { unlimited: true } : {}),
   // What the rest of the company holds: everything, less what is already in this department's warehouse.
   elsewhere: Math.max(entry.material.totalStock - entry.warehouseStock, 0),
   reorder: entry.reOrderLevel, minimum: entry.minimumStockLevel, maximum: entry.maximumStockLevel, expired: entry.expiredQuantity,

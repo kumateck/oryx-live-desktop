@@ -1,7 +1,7 @@
 import { convertUnit } from "@/shared/units/quantity";
 import type { StockTransferFormValues } from "../schemas/stock-schema";
 
-export interface TransferMaterial { id: string; name: string; code: string | null; unit: string | null; unitId: string | null; stock: number; elsewhere: number }
+export interface TransferMaterial { id: string; name: string; code: string | null; unit: string | null; unitId: string | null; stock: number; unlimited?: boolean; elsewhere: number }
 
 /** A typed quantity in the unit the material is kept in. */
 export function inMaterialUnit(quantity: number, enteredUnit: string, material: Pick<TransferMaterial, "unit">): number {

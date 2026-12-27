@@ -15,7 +15,7 @@ import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { FormWizard, type WizardField } from "@/shared/forms/form-wizard";
 import { InputTypes } from "@/shared/forms/input-types";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { stockInUnit } from "@/shared/stock/stock-quantity";
 import { materialApi } from "../api/material-api";
 import { audit, materialPermissions } from "../lib/materials";
 import type { MaterialLink } from "../schemas/material-schema";
@@ -35,7 +35,7 @@ const reasonFields: WizardField<Values>[] = [
 ];
 
 function amount(quantity: number | undefined, unit: string | null | undefined) {
-  return quantity === undefined ? "Unavailable" : `${formatQuantityNumber(quantity, "calculated")} ${unit ?? ""}`.trim();
+  return quantity === undefined ? "Unavailable" : stockInUnit(quantity, unit, "calculated");
 }
 
 function Comparison({ label, values }: { label: string; values: CountingUnitValue[] }) {

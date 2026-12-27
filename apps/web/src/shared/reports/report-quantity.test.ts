@@ -24,6 +24,14 @@ it("shows report quantities in the largest unit on screen, in print and in CSV",
   expect(reportCsv({ name: "Stock", columns: ["Quantity"], rows: [{ id: "0", cells: [q(100_000_000, "mg")] }] })).toContain('"100 kg"');
 });
 
+it("exports unlimited water as text and the measured requirement as a number", () => {
+  const water = q(1e24, "ml");
+  expect(showReportCell(water)).toBe("Unlimited");
+  expect(reportCsv({ name: "Stock", columns: ["Available"], rows: [{ id: "0", cells: [water] }] })).toContain('"Unlimited"');
+  expect(reportQuantityExcel(water)).toEqual({ value: "Unlimited" });
+  expect(reportQuantityExcel(q(106750, "ml"))).toEqual({ value: 106.75, numFmt: '#,##0.00 "L"' });
+});
+
 it("exports quantities to Excel as numbers in the largest unit, formatted as on screen", async () => {
   expect(reportQuantityExcel(q(100_000_000, "mg"))).toEqual({ value: 100, numFmt: '#,##0 "kg"' });
   expect(reportQuantityExcel(q(26_785_000, "mg"))).toEqual({ value: 26.785, numFmt: '#,##0.000 "kg"' });
