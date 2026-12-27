@@ -8,13 +8,13 @@ import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { usePageSearch } from "@/shared/search/page-search";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { stockDiscrepancySchema, stockDiscrepancyStatus, stockDiscrepancyAudit as audit, stockDiscrepancyPath, type StockDiscrepancy } from "../schemas/discrepancy";
 import { StockDiscrepancyEvidence } from "./stock-discrepancy-detail";
 const column = dataTableColumns<StockDiscrepancy>();
 const columns = column.columns([
   column.accessor("materialName", { header: "Material" }), column.accessor("batchNumber", { header: "Batch", cell: ({ row }) => <StockLotReference number={row.original.batchNumber} arNumber={row.original.arNumber ?? null} /> }),
-  column.accessor("variance", { header: "Variance", cell: ({ row }) => `${formatQuantityNumber(row.original.variance, "calculated")} ${row.original.unit}` }),
+  column.accessor("variance", { header: "Variance", cell: ({ row }) => isUnlimitedWaterStock(row.original.systemQuantitySnapshot, row.original.unit) ? "Not applicable" : `${formatQuantityNumber(row.original.variance, "calculated")} ${row.original.unit}` }),
   column.accessor(stockDiscrepancyStatus, { id: "state", header: "State" }),
 ]);
 export function StockDiscrepancyListPage() {

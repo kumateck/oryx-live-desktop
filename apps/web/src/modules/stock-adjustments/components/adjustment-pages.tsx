@@ -20,7 +20,7 @@ import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { KindSwitch } from "@/shared/reference-data/kind-switch";
 import type { MaterialKind } from "@/shared/reference-data/kind-tabs";
 import { usePageSearch } from "@/shared/search/page-search";
-import { toLargestUnit } from "@/shared/units/quantity";
+import { isUnlimitedWaterStock, toLargestUnit } from "@/shared/units/quantity";
 import { adjustmentFormSchema, adjustmentPath, adjustmentPermissions, adjustmentRequest, adjustmentRowsSchema, adjustmentsPathFor, audit, emptyLine, emptyRecordLine, materialTarget, newAdjustmentPathFor, parseTarget,
   recordAdjustmentFormSchema, recordAdjustmentRequest, suggestedNumber, targetLabel, targetTabs, type Adjustment, type AdjustmentFormValues, type AdjustmentTarget, type RecordAdjustmentFormValues } from "../adjustments";
 import { AdjustmentLines } from "./adjustment-lines";
@@ -39,6 +39,7 @@ function AdjustmentLineSummary({ row }: { row: Adjustment }) {
   return <ul className="min-w-0 space-y-1 text-sm">
     {row.summary.slice(0, 2).map((line) => {
       const reference = [line.codeOrBatch, line.variance == null ? null
+        : isUnlimitedWaterStock(Math.abs(line.variance), line.uoM?.symbol) ? "Variance not applicable"
         : `${line.variance > 0 ? "+" : ""}${toLargestUnit(line.variance, line.uoM?.symbol ?? null, "calculated")?.text ?? line.variance}`].filter(Boolean);
       return <li className="break-words" key={line.id}>
         <span className="font-medium">{line.name ?? "Stock line"}</span>

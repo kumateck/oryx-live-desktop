@@ -12,7 +12,8 @@ import { batchMaterialsSchema } from "@/modules/schedules/schemas/batch-schema";
 import { EditableNumberCell, EditableSelectCell, ListDataTable, dataTableColumns } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
-import { relatedUnits, toLargestUnit } from "@/shared/units/quantity";
+import { stockQuantityText } from "@/shared/stock/stock-quantity";
+import { relatedUnits } from "@/shared/units/quantity";
 import {
   useGetApiV1ProductionScheduleStockRequisitionPackageByProductionScheduleProductIdQuery, useGetApiV1ProductionScheduleStockRequisitionRawByProductionScheduleProductIdQuery,
   usePostApiV1ProductionScheduleExtraPackingByProductionScheduleProductIdMutation,
@@ -71,7 +72,7 @@ export function ExtraMaterialForm({ activityId, batchId, repackagingId = null, b
     column.accessor((line) => line.material.name, { id: "material", header: "Material", cell: ({ row }) => <div className="min-w-0"><div className="break-words font-medium">{row.original.material.name}</div>
       <div className="text-xs text-muted-foreground">{row.original.material.code || "No code"}</div></div> }),
     column.display({ id: "kind", header: "Kind", size: 120, cell: ({ row }) => <Badge variant="outline">{row.original.kind === "raw" ? "Raw" : "Packaging"}</Badge> }),
-    column.display({ id: "free", header: "Free in warehouse", size: 160, cell: ({ row }) => toLargestUnit(freeStock(row.original.material), row.original.material.unit, "calculated")?.text ?? "–" }),
+    column.display({ id: "free", header: "Free in warehouse", size: 160, cell: ({ row }) => stockQuantityText(freeStock(row.original.material), row.original.material) }),
     column.display({ id: "quantity", header: "Extra quantity", size: 170, cell: ({ row }) => { const problem = extraMaterialProblem(row.original); return <div className="space-y-1">
       <EditableNumberCell label={`Extra quantity of ${row.original.material.name}`} value={row.original.quantity} min={0} invalid={Boolean(problem)}
         onCommit={(value) => change(row.original.material.id, { quantity: value })} />

@@ -8,7 +8,7 @@ import { warehouseApi } from "@/shared/api/generated/warehouse";
 import { ClientDataTable, dataTableColumns } from "@/shared/datatable";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { formatDate, formatMonthYear } from "@/shared/format/dates";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { audit } from "../../lib/approval-documents";
 import { DetailState, quantity, queryState } from "./detail-state";
 import { countText } from "@/shared/packing/fg-quantity";
@@ -150,6 +150,7 @@ const adjustmentColumns = adjustmentColumn.columns([
   adjustmentColumn.accessor((row) => row.systemQuantitySnapshot ?? 0, { id: "system", header: "System", size: 140, cell: ({ row }) => quantity(row.original.systemQuantitySnapshot, row.original.uom?.symbol) }),
   adjustmentColumn.accessor((row) => row.physicalCount ?? 0, { id: "counted", header: "Counted", size: 140, cell: ({ row }) => quantity(row.original.physicalCount, row.original.uom?.symbol) }),
   adjustmentColumn.accessor((row) => row.variance ?? 0, { id: "variance", header: "Difference", size: 140, cell: ({ row }) => { const variance = row.original.variance;
+    if (isUnlimitedWaterStock(row.original.systemQuantitySnapshot ?? 0, row.original.uom?.symbol)) return "Not applicable";
     return <span className={variance !== null && variance < 0 ? "font-medium text-destructive" : "font-medium"}>{variance !== null && variance > 0 ? "+" : ""}{quantity(variance, row.original.uom?.symbol)}</span>; } }),
   adjustmentColumn.accessor((row) => row.reasonCode ?? "", { id: "reason", header: "Reason", cell: ({ row }) => spaced(row.original.reasonCode) }),
   adjustmentColumn.accessor((row) => row.notes ?? "", { id: "notes", header: "Note", size: 300, cell: ({ row }) => <div className="whitespace-pre-wrap break-words text-sm">{row.original.notes || "–"}</div> }),

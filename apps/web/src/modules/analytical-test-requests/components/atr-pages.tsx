@@ -69,6 +69,8 @@ export function AtrAssignPage() {
     if (!sheet.form || !atr?.bmrId || !atr.stepId) return "This request has no test form or production step.";
     const year = new Date().getFullYear();
     const serial = await nextSerial("AtrIssueNumber", `${String(year).slice(-2)}/`);
+    const deniedAfterSerial = permission.check();
+    if (deniedAfterSerial) return deniedAfterSerial;
     const result = await assign({ ...atrAudit, domainEntitiesFormsRequestCreateFormAssigneeRequest: { formId: sheet.form.id, batchManufacturingRecordId: atr.bmrId, productionActivityStepId: atr.stepId,
       ...(atr.stage === 0 || atr.stage === 1 || atr.stage === 2 ? { stage: atr.stage } : {}), formFieldAssignees: assignments, ...(serial === null ? {} : { issueNumber: issueNumber(year, serial) }) } });
     if ("error" in result) {
@@ -79,7 +81,7 @@ export function AtrAssignPage() {
     void navigate(back(sheet));
     return null;
   };
-  return <Frame sheet={sheet} title="Assign test">{sheet.form ? <AssignmentSheet form={sheet.form} summary={summary(sheet)} require={atrPermissions.assign} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(back(sheet))} />
+  return <Frame sheet={sheet} title="Assign test">{sheet.form ? <AssignmentSheet key={id} analystPermission={atrPermissions.start} form={sheet.form} summary={summary(sheet)} require={atrPermissions.assign} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(back(sheet))} />
     : <TestEntryEmpty kind="no-form" details={[{ label: "Product", value: sheet.atr?.product ?? null }, { label: "Stage", value: stageLabels[sheet.atr?.stage ?? -1] ?? null }]} onBack={() => void navigate(back(sheet))} />}</Frame>;
 }
 
