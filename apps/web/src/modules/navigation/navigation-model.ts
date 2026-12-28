@@ -123,7 +123,9 @@ export function navigationTrail(groups: readonly NavigationGroup[], pathname: st
   for (const id of [...active.trail, active.itemId]) {
     const item = level.find((candidate) => candidate.id === id);
     if (!item) break;
-    // A heading and its first entry often share a name ("Dashboard" over "Overview" is fine, "Users" over "Users" is noise).
+    // A heading and its first entry often share a name ("Dashboard" over "Overview" is fine, "Users" over "Users" is noise):
+    // the name is shown once, and links to the page when there is one.
+    if (crumbs.length > 1 && crumbs[crumbs.length - 1]?.label === item.label) crumbs.pop();
     if (crumbs[crumbs.length - 1]?.label !== item.label) {
       crumbs.push(id === active.itemId && item.path ? { label: item.label, path: item.path } : { label: item.label });
     }

@@ -165,13 +165,86 @@ catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "costing", label: "Costing
 catalog.splice(catalog.indexOf(finance) + 1, 0, { id: "finance-ledger", label: "Finance Ledger", items: [
   { id: "finance-ledger.companies", label: "Ledger Companies", path: "/finance-ledger", permissions: ["CanViewFinanceCompanies"] },
   { id: "finance-ledger.setup", label: "Company Setup", path: "/finance-ledger/setup", permissions: ["CanViewFinanceCompanies"] },
+  { id: "finance-ledger.settings", label: "Finance Settings", path: "/finance-ledger/settings", permissions: ["CanViewFinanceSettings"] },
   { id: "finance-ledger.accounts", label: "Ledger Accounts", path: "/finance-ledger/accounts", permissions: ["CanViewFinanceAccounts"] },
   { id: "finance-ledger.rates", label: "Exchange Rates", path: "/finance-ledger/rates", permissions: ["CanViewFinanceRates"] },
   { id: "finance-ledger.entries", label: "Ledger Entries", path: "/finance-ledger/entries", permissions: ["CanViewFinanceEntries"] },
   { id: "finance-ledger.open-items", label: "Open Items", path: "/finance-ledger/open-items", permissions: ["CanViewFinanceReceivableItems", "CanViewFinancePayableItems"] },
   { id: "finance-ledger.parties", label: "Customers and Suppliers", path: "/finance-ledger/parties", permissions: ["CanViewFinanceParties"] },
+  { id: "finance-ledger.payments", label: "Payments", path: "/finance-ledger/payments", permissions: ["CanViewFinancePaymentRuns", "CanViewFinancePaymentHolds"] },
+  { id: "finance-ledger.receipts", label: "Money Received", path: "/finance-ledger/receipts", permissions: ["CanViewFinanceReceipts", "CanViewWaitingFinanceReceipts"] },
+  { id: "finance-ledger.bank-transfers", label: "Bank Transfers", path: "/finance-ledger/bank-transfers", permissions: ["CanViewFinanceBankTransfers", "CanViewWaitingFinanceBankTransfers"] },
+  { id: "finance-ledger.reconciliation", label: "Bank Reconciliation", path: "/finance-ledger/reconciliation", permissions: ["CanViewFinanceBankReconciliation"] },
+  { id: "finance-ledger.cash", label: "Cash Position", path: "/finance-ledger/cash", permissions: ["CanViewFinanceCashPosition"] },
+  { id: "finance-ledger.bank-accounts", label: "Bank Accounts", path: "/finance-ledger/bank-accounts", permissions: ["CanViewFinanceBankAccounts"] },
+  { id: "finance-ledger.bank-details", label: "Supplier Bank Details", path: "/finance-ledger/bank-details", permissions: ["CanViewFinancePartyBankDetails"] },
+  { id: "finance-ledger.payment-files", label: "Payment Files", path: "/finance-ledger/payment-files", permissions: ["CanViewFinancePaymentFileSetups"] },
+  { id: "finance-ledger.payment-settings", label: "Payment Settings", path: "/finance-ledger/payment-settings", permissions: ["CanViewFinancePaymentSettings"] },
   { id: "finance-ledger.stock-value", label: "Stock Value", path: "/finance-ledger/stock-value", permissions: ["CanViewFinanceStockValue"] },
+  { id: "finance-ledger.budget-comparison", label: "Budget and Actual", path: "/finance-ledger/budget-comparison", permissions: ["CanViewFinanceBudgets", "CanViewFinanceOwnBudget"] },
+  { id: "finance-ledger.budgets", label: "Budgets", path: "/finance-ledger/budgets", permissions: ["CanViewFinanceBudgets"] },
+  { id: "finance-ledger.budget-rules", label: "Budget Rules", path: "/finance-ledger/budget-rules", permissions: ["CanViewFinanceBudgets"] },
+  { id: "finance-ledger.cost-centres", label: "Cost Centres", path: "/finance-ledger/cost-centres", permissions: ["CanViewFinanceCostCentres"] },
+  { id: "finance-ledger.trace", label: "Trace Goods", path: "/finance-ledger/trace", permissions: ["CanViewFinanceTrace"] },
+  { id: "finance-ledger.recall-value", label: "Recall Value", path: "/finance-ledger/recall-value", permissions: ["CanViewFinanceRecallValue"] },
+  { id: "finance-ledger.batch-profit", label: "Batch Profit", path: "/finance-ledger/batch-profit", permissions: ["CanViewFinanceBatchProfit"] },
   { id: "finance-ledger.production-rates", label: "Production Rates", path: "/finance-ledger/production-rates", permissions: ["CanViewFinanceProductionRates"] },
+  { id: "finance-ledger.loans", label: "Loans", path: "/finance-ledger/loans", permissions: ["CanViewFinanceLoans"] },
+  { id: "finance-ledger.trade-credits", label: "Trade Credit", path: "/finance-ledger/trade-credits", permissions: ["CanViewFinanceTradeCredits"] },
+  { id: "finance-ledger.guarantees", label: "Guarantees", path: "/finance-ledger/guarantees", permissions: ["CanViewFinanceGuarantees"] },
+  { id: "finance-ledger.facilities", label: "Bank Facilities", path: "/finance-ledger/facilities", permissions: ["CanViewFinanceFacilities"] },
+  { id: "finance-ledger.funding-payments", label: "Bank Payments to Approve", path: "/finance-ledger/funding-payments", permissions: ["CanViewFinanceFundingPayments"] },
+  { id: "finance-ledger.funding-due", label: "Due to Banks", path: "/finance-ledger/funding-due", permissions: ["CanViewFinanceFundingDue"] },
+  { id: "finance-ledger.covenants", label: "Promises to Banks", path: "/finance-ledger/covenants", permissions: ["CanViewFinanceCovenants"] },
+  { id: "finance-ledger.funding-proof", label: "Loans against the Ledger", path: "/finance-ledger/funding-proof", permissions: ["CanViewFinanceFundingProof"] },
+  { id: "finance-ledger.funding-settings", label: "Loan and Trade Credit Settings", path: "/finance-ledger/funding-settings", permissions: ["CanViewFinanceFundingSettings"] },
+  { id: "finance-ledger.rebates", label: "Supplier Rebates", path: "/finance-ledger/rebates", permissions: ["CanViewFinanceRebates"] },
+  { id: "finance-ledger.close", label: "Month Close", path: "/finance-ledger/close", permissions: ["CanViewFinanceClose"] },
+  { id: "finance-ledger.tax", label: "Tax", path: "/finance-ledger/tax", permissions: ["CanViewFinanceTaxReports"] },
+  { id: "finance-ledger.tax-codes", label: "Tax Codes", path: "/finance-ledger/tax-codes", permissions: ["CanViewFinanceTaxCodes"] },
+  { id: "finance-ledger.tax-returns", label: "Tax Returns", path: "/finance-ledger/tax-returns", permissions: ["CanViewFinanceTaxReturns"] },
+  { id: "finance-ledger.tax-details", label: "Tax Details of Names", path: "/finance-ledger/tax-details", permissions: ["CanViewFinanceTaxParties"] },
+  { id: "finance-ledger.income-tax", label: "Income Tax", path: "/finance-ledger/income-tax", permissions: ["CanViewFinanceIncomeTax"] },
+  { id: "finance-ledger.my-expenses", label: "My Expenses", path: "/finance-ledger/my-expenses", permissions: ["CanViewOwnFinanceExpenses"] },
+  { id: "finance-ledger.expense-claims", label: "Expense Claims", path: "/finance-ledger/expense-claims", permissions: ["CanViewFinanceExpenseClaims"] },
+  { id: "finance-ledger.staff-advances", label: "Staff Advances", path: "/finance-ledger/staff-advances", permissions: ["CanViewFinanceStaffAdvances"] },
+  { id: "finance-ledger.petty-cash", label: "Petty Cash", path: "/finance-ledger/petty-cash", permissions: ["CanViewFinancePettyCash"] },
+  { id: "finance-ledger.service-bills", label: "Service Bills", path: "/finance-ledger/service-bills", permissions: ["CanViewFinanceServiceBills"] },
+  { id: "finance-ledger.prepaid-costs", label: "Costs Paid Ahead", path: "/finance-ledger/prepaid-costs", permissions: ["CanViewFinancePrepaidCosts"] },
+  { id: "finance-ledger.projects", label: "Projects", path: "/finance-ledger/projects", permissions: ["CanViewFinanceProjects"] },
+  { id: "finance-ledger.expense-balances", label: "Expense Balances", path: "/finance-ledger/expense-balances", permissions: ["CanViewFinanceExpenseBalances"] },
+  { id: "finance-ledger.expense-setup", label: "Expense Setup", path: "/finance-ledger/expense-setup", permissions: ["CanViewFinanceExpenseSetup"] },
+  { id: "finance-ledger.credit-limits", label: "Credit Limits", path: "/finance-ledger/credit-limits", permissions: ["CanViewFinanceCredit"] },
+  { id: "finance-ledger.credit-rule", label: "Credit Rule", path: "/finance-ledger/credit-rule", permissions: ["CanViewFinanceCreditRule"] },
+  { id: "finance-ledger.collections", label: "Collections", path: "/finance-ledger/collections", permissions: ["CanViewFinanceCollections"] },
+  { id: "finance-ledger.customer-statements", label: "Customer Statements", path: "/finance-ledger/customer-statements", permissions: ["CanViewFinanceCustomerStatement"] },
+  { id: "finance-ledger.disputes", label: "Disputes", path: "/finance-ledger/disputes", permissions: ["CanViewFinanceDisputes"] },
+  { id: "finance-ledger.credit-losses", label: "Expected Losses", path: "/finance-ledger/credit-losses", permissions: ["CanViewFinanceExpectedLosses"] },
+  { id: "finance-ledger.write-offs", label: "Write-offs", path: "/finance-ledger/write-offs", permissions: ["CanViewFinanceWriteOffs"] },
+  { id: "finance-ledger.assets", label: "Assets", path: "/finance-ledger/assets", permissions: ["CanViewFinanceAssets"] },
+  { id: "finance-ledger.asset-classes", label: "Asset Classes", path: "/finance-ledger/asset-classes", permissions: ["CanViewFinanceAssetClasses"] },
+  { id: "finance-ledger.depreciation", label: "Depreciation", path: "/finance-ledger/depreciation", permissions: ["CanViewFinanceDepreciation"] },
+  { id: "finance-ledger.asset-counts", label: "Asset Counts", path: "/finance-ledger/asset-counts", permissions: ["CanViewFinanceAssetCounts"] },
+  { id: "finance-ledger.asset-reports", label: "Asset Reports", path: "/finance-ledger/asset-reports", permissions: ["CanViewFinanceAssetReport"] },
+  { id: "finance-ledger.asset-tax-book", label: "Asset Tax Book", path: "/finance-ledger/asset-tax-book", permissions: ["CanViewFinanceAssetTaxBook"] },
+  { id: "finance-ledger.leases", label: "Leases", path: "/finance-ledger/leases", permissions: ["CanViewFinanceLeases"] },
+  { id: "finance-ledger.lease-interest", label: "Lease Interest", path: "/finance-ledger/lease-interest", permissions: ["CanViewFinanceLeaseInterest"] },
+  { id: "finance-ledger.lease-report", label: "Lease Report", path: "/finance-ledger/lease-report", permissions: ["CanViewFinanceLeaseReport"] },
+  { id: "finance-ledger.lease-rules", label: "Lease Rules", path: "/finance-ledger/lease-rules", permissions: ["CanViewFinanceLeaseRules"] },
+  { id: "finance-ledger.payroll", label: "Payroll Entries", path: "/finance-ledger/payroll", permissions: ["CanViewFinancePayroll"] },
+  { id: "finance-ledger.payroll-debts", label: "Payroll Debts", path: "/finance-ledger/payroll-debts", permissions: ["CanViewFinancePayrollDebts"] },
+  { id: "finance-ledger.staff-provisions", label: "Leave and End of Service", path: "/finance-ledger/staff-provisions", permissions: ["CanViewFinanceStaffProvisions"] },
+  { id: "finance-ledger.labour-cost", label: "Labour Cost", path: "/finance-ledger/labour-cost", permissions: ["CanViewFinanceLabourCost"] },
+  { id: "finance-ledger.group-dealings", label: "Group Dealings", path: "/finance-ledger/group-dealings", permissions: ["CanViewFinanceGroupDealings"] },
+  { id: "finance-ledger.group-goods", label: "Goods From the Group", path: "/finance-ledger/group-goods", permissions: ["CanViewFinanceGroupGoods"] },
+  { id: "finance-ledger.groups", label: "Group Companies", path: "/finance-ledger/groups", permissions: ["CanViewFinanceGroups"] },
+  { id: "finance-ledger.group-statements", label: "Combined Statements", path: "/finance-ledger/group-statements", permissions: ["CanViewFinanceGroupStatements"] },
+  { id: "finance-ledger.group-balances", label: "Group Balances", path: "/finance-ledger/group-balances", permissions: ["CanViewFinanceGroupBalances"] },
+  { id: "finance-ledger.group-entries", label: "Group Entries", path: "/finance-ledger/group-entries", permissions: ["CanViewFinanceGroupEntries"] },
+  { id: "finance-ledger.group-rates", label: "Group Rates", path: "/finance-ledger/group-rates", permissions: ["CanViewFinanceGroupRates"] },
+  { id: "finance-ledger.group-accounts", label: "Group Accounts", path: "/finance-ledger/group-accounts", permissions: ["CanViewFinanceGroupAccounts"] },
+  { id: "finance-ledger.payroll-setup", label: "Payroll Setup", path: "/finance-ledger/payroll-setup", permissions: ["CanViewFinancePayrollMapping"] },
+  { id: "finance-ledger.daily-work", label: "Daily Work", path: "/finance-ledger/daily-work", permissions: ["CanViewFinanceDailyWork", "CanViewFinanceBatchHours"] },
   { id: "finance-ledger.waiting", label: "Waiting Facts", path: "/finance-ledger/waiting", permissions: ["CanViewFinanceWaitingEvents"] },
   { id: "finance-ledger.rules", label: "Posting Rules", path: "/finance-ledger/rules", permissions: ["CanViewFinancePostingRules"] },
   { id: "finance-ledger.statements", label: "Financial Statements", path: "/finance-ledger/statements", permissions: ["CanViewFinanceStatements"] },
@@ -347,7 +420,13 @@ humanResource.items.push({ id: "human-resource.recruitment", label: "Recruitment
     { id: "human-resource.employment.leavers", label: "Leavers", path: "/hr/leavers", permissions: ["CanViewLeavers"] },
     { id: "human-resource.employment.rules", label: "Employment Rules", path: "/settings/employment-rules", permissions: ["CanViewEmploymentRules"] },
     { id: "human-resource.employment.leaver-checklist", label: "Leaver Checklist", path: "/settings/leaver-checklist", permissions: ["CanViewLeaverChecklist"] }] },
-  { id: "human-resource.staff-cases", label: "Discipline and Grievances", path: "/hr/staff-cases", permissions: ["CanViewStaffCases"] });
+  { id: "human-resource.staff-cases", label: "Discipline and Grievances", path: "/hr/staff-cases", permissions: ["CanViewStaffCases"] },
+  { id: "human-resource.staff-loans", label: "Loans and Advances", permissions: ["CanViewStaffLoans", "CanViewStaffLoanRules"], children: [
+    { id: "human-resource.staff-loans.loans", label: "Staff Loans", path: "/hr/staff-loans", permissions: ["CanViewStaffLoans"] },
+    { id: "human-resource.staff-loans.rules", label: "Staff Loan Rules", path: "/settings/staff-loan-rules", permissions: ["CanViewStaffLoanRules"] }] },
+  { id: "human-resource.medical", label: "Medical Checks", permissions: ["CanViewMedicalChecks", "CanViewMedicalCheckTypes"], children: [
+    { id: "human-resource.medical.checks", label: "Medical Checks", path: "/hr/medical-checks", permissions: ["CanViewMedicalChecks"] },
+    { id: "human-resource.medical.types", label: "Medical Check Types", path: "/settings/medical-check-types", permissions: ["CanViewMedicalCheckTypes"] }] });
 productionPlanning.items.push({ id: "production-planning.shift-handovers", label: "Shift Handovers", path: "/production/shift-handovers", permissions: ["CanViewShiftHandovers"] },
   { id: "production-planning.step-exceptions", label: "Step Exceptions", path: "/production/step-exceptions", permissions: ["CanViewStepExceptions"] },
   { id: "production-planning.step-signing", label: "Batch Step Signing", path: "/settings/step-signing", permissions: ["CanViewStepSigningRules"] });
@@ -360,9 +439,26 @@ leaveMenu.children.push(
   { id: "human-resource.leave-management.leave-balances", label: "Leave Balances", path: "/hr/leave-balances", permissions: ["CanViewLeaveBalances"] },
   { id: "human-resource.leave-management.leave-rules", label: "Leave Rules", path: "/settings/leave-rules", permissions: ["CanViewLeaveRules"] });
 
-// Everyone sees their own shifts and leave, so these pages are not under a department's group.
+// Completing missed clock-ins and setting the lateness limits sit with the attendance they change.
+const attendanceMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.attendance-and-schedule");
+if (!attendanceMenu?.children || !attendanceMenu.permissions) throw new Error("Attendance & Schedule navigation entry is missing.");
+attendanceMenu.permissions.push("CanViewAttendanceCorrections", "CanViewAttendanceSettings");
+attendanceMenu.children.push(
+  { id: "human-resource.attendance-and-schedule.attendance-corrections", label: "Attendance Corrections", path: "/hr/attendance-corrections", permissions: ["CanViewAttendanceCorrections"] },
+  { id: "human-resource.attendance-and-schedule.attendance-settings", label: "Attendance Settings", path: "/settings/attendance-settings", permissions: ["CanViewAttendanceSettings"] });
+
+// What employees ask to change on their record sits with the records it changes.
+const staffMenu = catalog.find((group) => group.id === "human-resource")?.items.find((item) => item.id === "human-resource.employee-management");
+if (!staffMenu?.children || !staffMenu.permissions) throw new Error("Employee Management navigation entry is missing.");
+staffMenu.permissions.push("CanViewEmployeeDetailChanges");
+staffMenu.children.push({ id: "human-resource.employee-management.employee-detail-changes", label: "Requests to Change Details", path: "/hr/employee-detail-changes", permissions: ["CanViewEmployeeDetailChanges"] });
+
+// Everyone sees their own shifts, leave, payslips, details and loans, so these pages are not under a department's group.
 main.items.push({ id: "main.my-shifts", label: "My Shifts", path: "/my-shifts", permissions: ["CanViewOwnShifts"] },
-  { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] });
+  { id: "main.my-leave", label: "My Leave", path: "/my-leave", permissions: ["CanViewOwnLeave"] },
+  { id: "main.my-payslips", label: "My Payslips", path: "/my-payslips", permissions: ["CanViewOwnPayslip"] },
+  { id: "main.my-details", label: "My Details", path: "/my-details", permissions: ["CanViewOwnDetails"] },
+  { id: "main.my-loans", label: "My Loans", path: "/my-loans", permissions: ["CanViewOwnLoans"] });
 
 // IT hands over the approvals of anyone on an approval document, such as a person who left.
 const itSupport = catalog.find((group) => group.id === "it-support");
@@ -396,6 +492,24 @@ if (!testing.permissions || !qualityControl) throw new Error("QC Testing navigat
 testing.permissions.push("CanViewRndTestRequests");
 testing.children.push(rndEntry("quality-control.testing", "rnd-test-requests", "R&D Test Requests", "/rnd/test-requests", "CanViewRndTestRequests"));
 productionPlanning.items.push(rndEntry("production-planning", "rnd-drafts", "Drafts from R&D", "/rnd/production-drafts", "CanViewRndProductionDrafts"));
+
+// Environment, health and safety has its own group beside HR. Each entry opens with a key of its page.
+catalog.splice(catalog.indexOf(humanResource) + 1, 0, { id: "ehs", label: "EHS", items: [
+  { id: "ehs.my-work", label: "My EHS Work", path: "/ehs", permissions: ["CanViewOwnEhsWork"] },
+  { id: "ehs.overview", label: "EHS Overview", path: "/ehs/overview", permissions: ["CanViewAllIncidents", "CanViewTeamIncidents", "CanViewAllObservations", "CanViewTeamObservations", "CanViewAllEhsInspections", "CanViewTeamEhsInspections"] },
+  { id: "ehs.incidents", label: "Incidents", path: "/ehs/incidents", permissions: ["CanViewAllIncidents", "CanViewTeamIncidents"] },
+  { id: "ehs.observations", label: "Observations", path: "/ehs/observations", permissions: ["CanViewAllObservations", "CanViewTeamObservations"] },
+  { id: "ehs.inspections", label: "Inspections", path: "/ehs/inspections", permissions: ["CanViewAllEhsInspections", "CanViewTeamEhsInspections"] },
+  { id: "ehs.audits", label: "EHS Audits", path: "/ehs/audits", permissions: ["CanViewAllEhsAudits", "CanViewTeamEhsAudits"] },
+  { id: "ehs.regulations", label: "Regulations", path: "/ehs/regulations", permissions: ["CanViewEhsRegulations"] },
+  { id: "ehs.licences", label: "Licences and Permits", path: "/ehs/licences", permissions: ["CanViewEhsLicences"] },
+  { id: "ehs.certificates", label: "Safety Certificates", path: "/ehs/certificates", permissions: ["CanViewSafetyCertificates"] },
+  { id: "ehs.actions", label: "EHS Actions", path: "/ehs/actions", permissions: ["CanViewAllEhsActions", "CanViewTeamEhsActions"] },
+  { id: "ehs.hours", label: "Hours Worked", path: "/ehs/hours", permissions: ["CanViewEhsHours"] },
+  { id: "ehs.checklists", label: "Checklists", path: "/ehs/settings/checklists", permissions: ["CanViewEhsChecklists"] },
+  { id: "ehs.lists", label: "EHS Lists", path: "/ehs/settings/lists", permissions: ["CanViewEhsLists"] },
+  { id: "ehs.rules", label: "EHS Rules", path: "/ehs/settings/rules", permissions: ["CanViewEhsRules"] },
+] });
 
 await writeFile(output, `// Generated by scripts/import-navigation.ts from the Oryx Next sidebar. Do not edit.
 import type { NavigationGroup } from "./navigation-model.ts";

@@ -9,7 +9,8 @@ import { useAccess } from "@/shared/auth/use-access";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { DetailGroup, DetailItem } from "@/shared/detail/detail-list";
 import { formatDateTime } from "@/shared/format/dates";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { stockInUnit } from "@/shared/stock/stock-quantity";
+import { formatQuantityNumber, isUnlimitedWaterStock } from "@/shared/units/quantity";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { RecordState } from "@/shared/workflows/record-state";
 import { useVerifiedMutation } from "@/shared/workflows/use-verified-mutation";
@@ -44,8 +45,8 @@ export function StockDiscrepancyEvidence({ id, embedded = false }: { id: string;
     <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-medium">{stockDiscrepancyStatus(record)}</p>
       {!embedded && !record.approved && !record.rejected ? <ApprovalAssignee modelType="StockDiscrepancy" modelId={record.id} /> : null}</div>
     <DetailGroup title="Physical count evidence"><DetailItem label="Material" value={record.materialName} /><DetailItem label="Batch" value={record.batchNumber} /><DetailItem label="AR number" value={record.arNumber} />
-      <DetailItem label="Recorded quantity" value={`${formatQuantityNumber(record.systemQuantitySnapshot, "entered")} ${record.unit}`} /><DetailItem label="Physical count" value={`${formatQuantityNumber(record.physicalQuantity, "entered")} ${record.unit}`} />
-      <DetailItem label="Variance" value={`${formatQuantityNumber(record.variance, "calculated")} ${record.unit}`} /><DetailItem label="Reason" value={discrepancyReasons[record.reasonCode]} />
+      <DetailItem label="Recorded quantity" value={stockInUnit(record.systemQuantitySnapshot, record.unit, "entered")} /><DetailItem label="Physical count" value={`${formatQuantityNumber(record.physicalQuantity, "entered")} ${record.unit}`} />
+      <DetailItem label="Variance" value={isUnlimitedWaterStock(record.systemQuantitySnapshot, record.unit) ? "Not applicable" : `${formatQuantityNumber(record.variance, "calculated")} ${record.unit}`} /><DetailItem label="Reason" value={discrepancyReasons[record.reasonCode]} />
       <DetailItem label="Investigation notes" value={record.notes} /><DetailItem label="Reported" value={formatDateTime(record.createdAt)} /><DetailItem label="Reconciled" value={formatDateTime(record.reconciledAt)} /></DetailGroup>
     {!embedded ? <div className="flex flex-wrap gap-2">
       {!record.approved && !record.rejected && (has("CanApproveStockDiscrepancy") || has("CanRejectStockDiscrepancy")) ? <Button asChild variant="outline"><Link to={`/qa/pending-approvals/StockDiscrepancy/${encodeURIComponent(id)}`}>Review assigned approval</Link></Button> : null}

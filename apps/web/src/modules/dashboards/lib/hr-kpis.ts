@@ -27,8 +27,8 @@ export function attendanceShare(stats: { numberOfPresentEmployees: number; numbe
   return total > 0 ? ((stats?.numberOfPresentEmployees ?? 0) / total) * 100 : null;
 }
 export function genderTotals(rows: z.infer<typeof genderSchema>) { const male = sumOf(rows, (row) => row.totalMale), female = sumOf(rows, (row) => row.totalFemale); return { male, female, femaleShare: male + female ? (female / (male + female)) * 100 : 0 }; }
-/** Present against expected, over every department. */
-export function attendanceRate(rows: z.infer<typeof attendanceSchema>) { const expected = sumOf(rows, (row) => row.expectedTotal); return expected ? (sumOf(rows, (row) => row.present) / expected) * 100 : 0; }
+/** Present against expected, over every department. Nobody expected reads as no rate, not 0%. */
+export function attendanceRate(rows: z.infer<typeof attendanceSchema>) { const expected = sumOf(rows, (row) => row.expectedTotal); return expected ? (sumOf(rows, (row) => row.present) / expected) * 100 : null; }
 export const averageTurnover = (rows: z.infer<typeof turnoverSchema>) => averageOf(rows, (row) => row.turnoverRatePercent);
 export const averageLeaveUtilisation = (rows: z.infer<typeof leaveUtilisationSchema>) => averageOf(rows, (row) => row.utilisationPercent);
 

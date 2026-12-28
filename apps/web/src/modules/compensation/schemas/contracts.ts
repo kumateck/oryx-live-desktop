@@ -47,7 +47,7 @@ export const additionSchema = z.object({
   isRecurring: z.boolean(),
   isTaxable: z.boolean(),
 });
-export const deductionSchema = z.object({ ...base, type: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]), description: text, amount, isRecurring: z.boolean() });
+export const deductionSchema = z.object({ ...base, type: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]), description: text, amount, isRecurring: z.boolean(), staffLoanId: z.string().nullish() });
 export const reliefSchema = z.object({ ...base, annualAmount: amount });
 const metadata = { pageIndex: z.number().int().positive(), pageCount: z.number().int().nonnegative(), totalRecordCount: z.number().int().nonnegative() };
 export const historySchema = z.object({ ...metadata, data: z.array(compensationSchema) });
@@ -68,6 +68,8 @@ export interface Adjustment {
   isRecurring: boolean | null;
   effectiveFrom: string;
   effectiveTo: string | null;
+  /** Set when a staff loan made this deduction. It is changed on the loan. */
+  staffLoanId?: string | null | undefined;
 }
 export interface AdjustmentBody {
   employeeId: string;

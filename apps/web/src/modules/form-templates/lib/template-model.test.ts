@@ -5,7 +5,7 @@ const loaded: LoadedTemplate = { id: "f", name: "Paracetamol ARD", type: 0, sect
   { id: "s1", name: "<p>Assay</p>", description: "", groupName: "", instrumentId: null, analysisType: null, order: 0, fields: [{ id: "f1", questionId: "q1", required: true, reportOnCoa: true, description: "", rank: 0 }, { id: "f2", questionId: "q2", required: false, reportOnCoa: true, description: "", rank: 1 }] },
   { id: "s2", name: "<p>pH</p>", description: "", groupName: "", instrumentId: null, analysisType: null, order: 1, fields: [] },
 ] };
-const section = (overrides: Partial<TemplateSection>): TemplateSection => ({ key: "k", sectionId: null, name: "", description: "", groupName: "", instrumentId: null, analysisType: null, questions: [], ...overrides });
+const section = (overrides: Partial<TemplateSection>): TemplateSection => ({ key: "k", sectionId: null, name: "", description: "", groupName: "", instrumentId: null, analysisType: null, questions: [], limits: [], ...overrides });
 const question = (fieldId: string | null, questionId: string, required = false) => ({ key: questionId, fieldId, questionId, label: questionId, type: 0 as const, options: [], required, reportOnCoa: true, description: "" });
 
 describe("template edits", () => {

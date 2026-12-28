@@ -10,7 +10,8 @@ import { formatMoney } from "@/shared/procurement/price";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useLedgerMovementsQuery } from "../api/ledger-api";
 import { useLedgerCompany } from "../hooks/use-ledger-company";
-import { statementsAccess } from "../lib/access";
+import { comparisonAccess, statementsAccess } from "../lib/access";
+import { comparisonPath } from "../lib/budgets";
 import { factTypeLabel } from "../lib/facts";
 import { dateText, dayInBooks, entryPath, ledgerAudit, ledgerDate, type LedgerCompany } from "../lib/ledger";
 import { addressDay, movementsSchema, statementAmount, statementDates, statementPath, type Movement } from "../lib/statements";
@@ -24,8 +25,9 @@ function Movements({ id, company }: { id: string; company: LedgerCompany }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const from = addressDay(params.get("from")); const to = addressDay(params.get("to")) ?? dateText(dayInBooks(company));
-  const table = useServerTable({ pageSize: 20, resetKey: `${from ?? ""}|${to}` });
-  const query = useLedgerMovementsQuery({ ...ledgerAudit.entries, companyId: company.id, id, ...(from ? { from } : {}), to, page: table.page, pageSize: table.pageSize }, { refetchOnMountOrArgChange: true });
+  const budget = params.get("budget") === "1"; const centre = params.get("centre");
+  const table = useServerTable({ pageSize: 20, resetKey: `${from ?? ""}|${to}|${centre ?? ""}` });
+  const query = useLedgerMovementsQuery({ ...ledgerAudit.entries, companyId: company.id, id, ...(from ? { from } : {}), to, ...(budget ? { withoutYearTransfer: true } : {}), ...(centre === "none" ? { withoutCostCentre: true } : centre ? { costCentreId: centre } : {}), page: table.page, pageSize: table.pageSize }, { refetchOnMountOrArgChange: true });
   // The last answer stays while the next page loads, so the heading and the figures do not flicker.
   const parsed = useMemo(() => query.data ? movementsSchema.safeParse(query.data) : null, [query.data]);
   const answer = parsed?.success ? parsed.data : null;
@@ -44,13 +46,13 @@ function Movements({ id, company }: { id: string; company: LedgerCompany }) {
   }, [company.id, symbol]);
   if (!answer && query.isLoading) return <DetailPageSkeleton label="Loading account" />;
   const problem = query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The lines of this account could not be read." : null;
-  const back = statementPath(params, company.id, answer?.account.type ?? 0);
+  const back = budget ? comparisonPath(company.id) : statementPath(params, company.id, answer?.account.type ?? 0);
   const title = answer ? `${answer.account.number} ${answer.account.name}` : "Account";
   const rows = answer?.data ?? []; const meta = pageMeta(query.data, table, rows.length);
   return <section className="page-fill">
     <PageHeader title={title} crumbs={[{ label: title }]}
-      actions={<PermissionGuard require={statementsAccess}><Button size="sm" variant="outline" asChild><Link to={back}><ArrowLeft />Back to the statement</Link></Button></PermissionGuard>} />
-    <div className="flex flex-wrap items-center gap-2 text-sm"><PreviewBadge /><span className="text-muted-foreground">{company.legalName} · {from ? statementDates(from, to) : `up to ${ledgerDate(to)}`} · Brackets mean a credit balance.</span></div>
+      actions={<PermissionGuard require={budget ? comparisonAccess : statementsAccess}><Button size="sm" variant="outline" asChild><Link to={back}><ArrowLeft />{budget ? "Back to budget and actual" : "Back to the statement"}</Link></Button></PermissionGuard>} />
+    <div className="flex flex-wrap items-center gap-2 text-sm"><PreviewBadge /><span className="text-muted-foreground">{company.legalName} · {from ? statementDates(from, to) : `up to ${ledgerDate(to)}`}{centre === "none" ? " · Lines without a cost centre" : centre ? " · One cost centre" : ""} · Brackets mean a credit balance.</span></div>
     {problem && !answer ? <ProblemNote message={problem} onRetry={() => void query.refetch()} /> : null}
     {answer ? <><dl className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Figure label="Opening balance" value={statementAmount(answer.opening, symbol)} /><Figure label="Debit" value={formatMoney(answer.debit, symbol)} /><Figure label="Credit" value={formatMoney(answer.credit, symbol)} /><Figure label="Closing balance" value={statementAmount(answer.closing, symbol)} /></dl>
       <ServerDataTable label="Movements" columns={columns} rows={rows} getRowId={(row) => row.id} page={table.page} pageSize={table.pageSize} totalRows={meta.totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}

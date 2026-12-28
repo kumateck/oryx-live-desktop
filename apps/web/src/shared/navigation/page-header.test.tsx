@@ -12,7 +12,7 @@ const crumbs = () => within(screen.getByRole("navigation", { name: "breadcrumb" 
 it("builds the trail from the sidebar entry and links only real pages", () => {
   open("/production/products/658da105-a506-44a9-8ff5-8d005a54f294/edit/info",
     <PageHeader title="Edit Wormee" crumbs={[{ label: "Wormee", to: "/production/products/658da105-a506-44a9-8ff5-8d005a54f294/details" }, { label: "Edit" }]} />);
-  expect(crumbs()).toEqual(["Production Planning", "Products", "Wormee", "Edit"]);
+  expect(crumbs()).toEqual(["Production Planning", "Planning", "Products", "Wormee", "Edit"]);
   const trail = screen.getByRole("navigation", { name: "breadcrumb" });
   // The current page is announced as a link without an address; only the real pages have one.
   expect(within(trail).getAllByRole("link").map((link) => link.getAttribute("href")).filter(Boolean))
@@ -42,7 +42,7 @@ it("shows an explicitly supplied list parent once on create, detail, and edit pa
   for (const suffix of ["create", "record", "record/edit"]) {
     const view = open(`/settings/manufacturers/${suffix}`, <PageHeader title="Manufacturer"
       crumbs={[{ label: "Manufacturers", to: "/settings/manufacturers" }, { label: "Manufacturer" }]} />);
-    expect(crumbs()).toEqual(["Quality Assurance", "Manufacturers", "Manufacturer"]);
+    expect(crumbs()).toEqual(["Quality Assurance", "Suppliers", "Manufacturers", "Manufacturer"]);
     expect(within(screen.getByRole("navigation", { name: "breadcrumb" })).getAllByRole("link")
       .map((link) => link.getAttribute("href")).filter(Boolean)).toEqual(["/settings/manufacturers"]);
     view.unmount();

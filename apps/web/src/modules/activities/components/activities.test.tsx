@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import ActivitiesPage from "../../../pages/(workspace)/production/activities/page";
@@ -18,6 +19,7 @@ const other = { id: "someone-else", firstName: "Kofi", lastName: "Boateng" };
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 interface Options {
+  water?: boolean;
   /** The analytical raw data stage on the current step, and the one a procedure repair brings. */
   ardStage?: number | undefined; repairedArdStage?: number;
   repairRevision?: number; repairBlockers?: string[];
@@ -28,7 +30,7 @@ interface Options {
 }
 function run(options: Options) {
   const current = options.current ?? { order: 3, status: 0, critical: true, mine: true };
-  const people = (current.actions ?? [8]).map((action) => ({ user: current.mine ? me : other, action,
+  const people = (current.actions ?? [99]).map((action) => ({ user: current.mine ? me : other, action,
     productAnalyticalRawData: options.ardStage === undefined ? null : { id: "ard-1", stage: options.ardStage } }));
   return { id: "a1", status: 1, startedAt: ago(200), currentStep: { id: "current" },
     productionScheduleProduct: { ...batch, cancelled: options.cancelled ?? false, reasonForCancellation: options.cancelled ? "Line down" : null },
@@ -82,7 +84,9 @@ function open(address: string, options: Options = {}) {
         productionActivityStepId: packagingRow ? options.packagingFrom ?? "done-1" : "done-1" }) : new Response(null, { status: 404 });
     }
     if (path === "/api/v1/production-schedule/final-packing/product/b1" && options.finalPacked) return Response.json({ id: "fp1" });
-    if (path === "/api/v1/production-schedule/material-stock/b1") return Response.json([{ material: { id: "m1", name: "Sugar", code: "RM-1" }, materialDepartment: { uoM: { id: "u-g", symbol: "g" } }, quantityNeeded: 500, quantityOnHand: 900 }]);
+    if (path === "/api/v1/production-schedule/material-stock/b1") return Response.json(options.water
+      ? [{ material: { id: "water", name: "Purified Water", code: "RMP020", isUnlimited: true }, materialDepartment: { uoM: { id: "u-ml", symbol: "ml" } }, quantityNeeded: 106750, quantityOnHand: 1e24 }]
+      : [{ material: { id: "m1", name: "Sugar", code: "RM-1" }, materialDepartment: { uoM: { id: "u-g", symbol: "g" } }, quantityNeeded: 500, quantityOnHand: 900 }]);
     if (path === "/api/v1/production-schedule/package-material-stock/b1") return Response.json([{ material: { id: "m2", name: "Bottle", code: "PM-1" }, materialDepartment: { uoM: { id: "u-pc", symbol: "pc" } }, quantityNeeded: 300, quantityOnHand: options.packagingAvailable ? 400 : 50 }]);
     if (path === "/api/v1/configuration/by-model-type/Requisition") return Response.json({ prefix: "SR-", namingType: 0, minimumNameLength: 4, maximumNameLength: 6 });
     if (path === "/api/v1/configuration/Requisition/count") return Response.json(4);
@@ -179,12 +183,37 @@ it("automatically starts a non-critical current step and leaves completion to th
   expect(screen.getAllByText("Automated").length).toBeGreaterThan(0);
 });
 
+it("shows unlimited water stock but requests the exact batch requirement", async () => {
+  const { calls } = open("/production/activities/a1/board", { current: { order: 2, status: 0, critical: true, mine: true, actions: [1] }, water: true });
+  fireEvent.click(await screen.findByRole("button", { name: "Request stock" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(await dialog.findByText("Unlimited")).toBeTruthy();
+  expect(dialog.getByText("106.75 L")).toBeTruthy();
+  await userEvent.click(dialog.getByRole("tab", { name: "Raw" }));
+  expect(dialog.getByText("Unlimited")).toBeTruthy();
+  await dialog.findByDisplayValue("SR-0005");
+  fireEvent.click(dialog.getByRole("button", { name: "Send requisition" }));
+  await waitFor(() => expect(calls).toHaveLength(1));
+  expect(JSON.parse(calls[0]?.body ?? "{}").items).toEqual([{ materialId: "water", quantity: 106750, uomId: "u-ml" }]);
+});
+
 it("asks for raw and packaging together on the stock step when all packaging is available", async () => {
+  const user = userEvent.setup();
   const { calls } = open("/production/activities/a1/board", { current: { order: 2, status: 0, critical: true, mine: true, actions: [1] }, packagingAvailable: true });
   fireEvent.click(await screen.findByRole("button", { name: "Request stock" }));
   const dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findByText("Bottle")).toBeTruthy();
   expect(within(dialog).getByText("Sugar")).toBeTruthy();
+  const tabs = within(dialog).getAllByRole("tab");
+  expect(tabs.map((tab) => tab.textContent)).toEqual(["All", "Raw", "Packaging"]);
+  expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
+  await user.click(within(dialog).getByRole("tab", { name: "Raw" }));
+  expect(within(dialog).getByText("Sugar")).toBeTruthy();
+  expect(within(dialog).queryByText("Bottle")).toBeNull();
+  await user.keyboard("{ArrowRight}");
+  expect(await within(dialog).findByText("Bottle")).toBeTruthy();
+  expect(within(dialog).queryByText("Sugar")).toBeNull();
+  expect(calls).toHaveLength(0);
   const code = await within(dialog).findByLabelText(/Requisition code/, { selector: "input" });
   await waitFor(() => expect((code as HTMLInputElement).value).toBe("SR-0005"));
   fireEvent.click(within(dialog).getByRole("button", { name: "Send requisition" }));
@@ -199,6 +228,8 @@ it("raises one stock requisition for the batch, or shows the ones already raised
   expect(await within(dialog).findByText("Sugar")).toBeTruthy();
   // Packaging is short, so it is left for later.
   expect(within(dialog).getByText(/Packaging material is short, so this voucher asks only for the raw materials/)).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole("tab", { name: "Packaging" }));
+  expect(within(dialog).getByText(/Packaging is short and will be requested separately/)).toBeTruthy();
   expect(within(dialog).queryByText("Bottle")).toBeNull();
   const code = await within(dialog).findByLabelText(/Requisition code/, { selector: "input" });
   await waitFor(() => expect((code as HTMLInputElement).value).toBe("SR-0005"));
@@ -232,6 +263,7 @@ it("requests packaging once from any step after raw material, until final packin
   const dialog = await screen.findByRole("dialog");
   expect(await within(dialog).findByText("Bottle")).toBeTruthy();
   expect(within(dialog).queryByText("Sugar")).toBeNull();
+  expect(within(dialog).queryByRole("tablist")).toBeNull();
   const code = await within(dialog).findByLabelText(/Requisition code/, { selector: "input" });
   await waitFor(() => expect((code as HTMLInputElement).value).toBe("SR-0005"));
   fireEvent.click(within(dialog).getByRole("button", { name: "Send requisition" }));

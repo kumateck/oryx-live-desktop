@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { atrAction, mainActions } from "../lib/procedure-actions";
+import { atrAction, finishingActions, mainActions, reconciliationAction } from "../lib/procedure-actions";
 
 const option = z.object({ value: z.string().min(1), label: z.string() });
 
@@ -27,10 +27,15 @@ const responsibilities = z.object({
     if (seen.has(key)) context.addIssue({ code: "custom", path: ["parties", index, "who"], message: "Already assigned this instruction" });
     seen.add(key);
   });
+  const actions = step.parties.flatMap((item) => item.action ? [item.action.value] : []);
+  if (actions.includes(reconciliationAction) && actions.some((action) => finishingActions.includes(action))) {
+    context.addIssue({ code: "custom", path: ["parties"],
+      message: "Raw material reconciliation needs its own step here: the other instruction (BMR, stock requisition, final packing, transfer or ATR) finishes the step by itself." });
+  }
   // An automated step moves to "in progress" by itself and stops; nobody can complete a main action on it.
   if (!step.isCritical && step.parties.some((item) => item.action && mainActions.includes(item.action.value))) {
     context.addIssue({ code: "custom", path: ["isCritical"],
-      message: "An automated step cannot carry a main instruction (requisition, final packing, transfer, dispatch, ATR), because it could never be completed. Mark the step critical or choose another instruction." });
+      message: "An automated step cannot carry a main instruction (requisition, final packing, transfer, dispatch, ATR, raw material reconciliation), because it could never be completed. Mark the step critical or choose another instruction." });
   }
 });
 

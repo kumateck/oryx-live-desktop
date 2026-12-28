@@ -155,7 +155,7 @@ it("records a payment only for ticked unpaid charges, each with its own referenc
   await user.click(await screen.findByRole("button", { name: "Record payment" }));
   const dialog = await screen.findByRole("dialog");
   // The paid charge is not offered.
-  expect(await within(dialog).findAllByRole("checkbox")).toHaveLength(2);
+  expect(await within(dialog).findAllByRole("checkbox", { name: /^Pay / })).toHaveLength(2);
   await user.click(within(dialog).getByRole("button", { name: "Record payment" }));
   expect(await within(dialog).findByText("Tick at least one charge to pay")).toBeTruthy();
   await user.click(within(dialog).getByRole("checkbox", { name: /Pay Port handling/ }));
@@ -166,12 +166,47 @@ it("records a payment only for ticked unpaid charges, each with its own referenc
   await user.click(within(dialog).getByRole("combobox", { name: /Paid by/ }));
   await user.click(await screen.findByRole("option", { name: "Cheque" }));
   await user.click(within(dialog).getByRole("button", { name: "Record payment" }));
-  expect(await within(dialog).findByText("Each payment needs its own reference")).toBeTruthy();
+  expect(await within(dialog).findByText(/This reference is used twice/)).toBeTruthy();
   expect(writes(calls)).toEqual([]);
   await user.click(within(dialog).getByRole("checkbox", { name: /Pay Customs duty/ }));
   await user.click(within(dialog).getByRole("button", { name: "Record payment" }));
   await waitFor(() => expect(writes(calls)).toHaveLength(1));
   expect(writes(calls)[0]).toMatchObject({ method: "PUT", path: "/api/v1/procurement/billing-sheet/charge", body: { method: 1, charges: [{ billingSheetChargeId: "c-1", reference: "TRX-1", notes: null }] } });
+}, 40_000);
+
+it("records charges paid together under one reference and note", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/logistics/billing-sheets/bs-1", ["CanViewBillingSheet", "CanRecordPayment"]);
+  await user.click(await screen.findByRole("button", { name: "Record payment" }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(await within(dialog).findByRole("checkbox", { name: /Pay Port handling/ }));
+  await user.click(within(dialog).getByRole("checkbox", { name: /Pay Customs duty/ }));
+  await user.click(within(dialog).getByRole("checkbox", { name: /Paid together/ }));
+  // The one reference replaces those of the charges.
+  expect(within(dialog).getAllByRole("textbox", { name: /Reference for/ })).toHaveLength(1);
+  await user.click(within(dialog).getByRole("combobox", { name: /Paid by/ }));
+  await user.click(await screen.findByRole("option", { name: "Cheque" }));
+  await user.type(within(dialog).getByRole("textbox", { name: /Reference for all/ }), "CHQ-9");
+  await user.type(within(dialog).getByRole("textbox", { name: /Notes for all/ }), "One cheque");
+  await user.click(within(dialog).getByRole("button", { name: "Record payment" }));
+  await waitFor(() => expect(writes(calls)).toHaveLength(1));
+  expect((writes(calls)[0]?.body as { charges: unknown }).charges).toEqual([
+    { billingSheetChargeId: "c-1", reference: "CHQ-9", notes: "One cheque" }, { billingSheetChargeId: "c-2", reference: "CHQ-9", notes: "One cheque" }]);
+}, 40_000);
+
+it("records charges without a reference", async () => {
+  const user = userEvent.setup();
+  const { calls } = open("/logistics/billing-sheets/bs-1", ["CanViewBillingSheet", "CanRecordPayment"]);
+  await user.click(await screen.findByRole("button", { name: "Record payment" }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(await within(dialog).findByRole("checkbox", { name: /Pay Port handling/ }));
+  await user.click(within(dialog).getByRole("checkbox", { name: /Pay Customs duty/ }));
+  await user.click(within(dialog).getByRole("combobox", { name: /Paid by/ }));
+  await user.click(await screen.findByRole("option", { name: "Cash" }));
+  await user.click(within(dialog).getByRole("button", { name: "Record payment" }));
+  await waitFor(() => expect(writes(calls)).toHaveLength(1));
+  expect((writes(calls)[0]?.body as { charges: unknown }).charges).toEqual([
+    { billingSheetChargeId: "c-1", reference: "", notes: null }, { billingSheetChargeId: "c-2", reference: "", notes: null }]);
 }, 40_000);
 
 it("saves an edit with the invoice and supplier the sheet already has", async () => {

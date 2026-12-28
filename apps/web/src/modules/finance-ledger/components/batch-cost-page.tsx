@@ -2,15 +2,18 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useAccess } from "@/shared/auth/use-access";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { formatMoney } from "@/shared/procurement/price";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { useBatchCostQuery } from "../api/ledger-api";
 import { useLedgerCompany } from "../hooks/use-ledger-company";
+import { traceAccess } from "../lib/access";
 import { ledgerAudit, ledgerPath, type LedgerCompany } from "../lib/ledger";
 import { statementAmount } from "../lib/statements";
 import { amountOf, batchCostSchema, batchPath, partLabel, placeLabel, unitCost, type BatchCost, type BatchLink } from "../lib/stock";
+import { tracePath } from "../lib/trace";
 import { BatchHistory } from "./batch-history";
 import { PreviewBadge, ProblemNote } from "./ledger-frame";
 
@@ -48,6 +51,7 @@ function Cost({ batch, company }: { batch: BatchCost; company: LedgerCompany }) 
 }
 
 function BatchDetail({ id, company }: { id: string; company: LedgerCompany }) {
+  const { allows } = useAccess();
   const query = useBatchCostQuery({ ...ledgerAudit.stock, companyId: company.id, id }, { refetchOnMountOrArgChange: true });
   const parsed = useMemo(() => query.currentData ? batchCostSchema.safeParse(query.currentData) : null, [query.currentData]);
   const crumbs = [{ label: "Stock value", to: ledgerPath("stock-value", company.id) }];
@@ -56,7 +60,8 @@ function BatchDetail({ id, company }: { id: string; company: LedgerCompany }) {
   const batch = parsed.data;
   return <article className="min-w-0 space-y-4">
     <PageHeader title={`Batch ${batch.number}`} crumbs={[...crumbs, { label: batch.number }]} />
-    <div className="flex flex-wrap items-center gap-2 text-sm">{batch.produced ? <Badge variant={batch.inProgress ? "secondary" : "default"}>{batch.inProgress ? "In production" : "Completed"}</Badge> : null}<PreviewBadge /><span className="break-words text-muted-foreground">{batch.item} · {company.legalName}</span></div>
+    <div className="flex flex-wrap items-center gap-2 text-sm">{batch.produced ? <Badge variant={batch.inProgress ? "secondary" : "default"}>{batch.inProgress ? "In production" : "Completed"}</Badge> : null}<PreviewBadge /><span className="break-words text-muted-foreground">{batch.item} · {company.legalName}</span>
+      {allows(traceAccess) ? <Link className="underline" to={tracePath(batch.id, company.id)}>Trace this batch</Link> : null}</div>
     <Cost batch={batch} company={company} />
     <section aria-label="History" className="space-y-2"><h2 className="font-medium">History</h2><BatchHistory company={company} id={id} /></section>
   </article>;

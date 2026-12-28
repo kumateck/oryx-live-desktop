@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { FormSectionSkeleton, SkeletonRegion } from "@/shared/skeleton/skeleton"
 import { payrollConfigApi } from "../api/config-api";
 import type { PayrollRules } from "../schemas/contracts";
 import { partMonthOptions, rulesDefaults, rulesPayload, rulesSchema, type RulesValues } from "../schemas/rules-schema";
-const percent = (name: Exclude<keyof RulesValues, "partMonth" | "overtimeIncomeLimit">, label: string, description?: string): WizardField<RulesValues> => ({
+const percent = (name: Exclude<keyof RulesValues, "partMonth" | "partMonthDays" | "overtimeIncomeLimit">, label: string, description?: string): WizardField<RulesValues> => ({
   type: I.NUMBER, name, label: `${label} (%)`, min: 0, max: 100, required: true, ...(description ? { description } : {}),
 });
 const sections: { title: string; note: string; fields: WizardField<RulesValues>[] }[] = [
@@ -45,6 +45,10 @@ const sections: { title: string; note: string; fields: WizardField<RulesValues>[
     ],
   },
 ];
+const monthDays: WizardField<RulesValues> = {
+  type: I.NUMBER, name: "partMonthDays", label: "Days in every month", min: 1, max: 31, step: 1, required: true,
+  description: "With 22, a day is the monthly pay divided by 22. A whole month is full pay.",
+};
 function Editor({ original }: { original: PayrollRules }) {
   const gate = usePermissionAction("CanManagePayrollConfiguration");
   const running = useRef(false);
@@ -52,6 +56,7 @@ function Editor({ original }: { original: PayrollRules }) {
   const [read] = payrollConfigApi.useLazyPayrollRulesQuery();
   const [save, state] = payrollConfigApi.useSavePayrollRulesMutation();
   const form = useForm<RulesValues>({ resolver: zodResolver(rulesSchema), defaultValues: rulesDefaults(original) });
+  const partMonth = useWatch({ control: form.control, name: "partMonth" });
   const submit = form.handleSubmit(async (values) => {
     if (running.current) return;
     const denied = gate.check();
@@ -78,7 +83,7 @@ function Editor({ original }: { original: PayrollRules }) {
           <section key={section.title} className="space-y-2 rounded-md border p-3">
             <h2 className="font-semibold">{section.title}</h2>
             <p className="text-sm text-muted-foreground">{section.note}</p>
-            <FormWizard form={form} fields={section.fields} className="sm:grid-cols-2 xl:grid-cols-4" />
+            <FormWizard form={form} fields={partMonth?.value === "3" && section === sections[0] ? [...section.fields, monthDays] : section.fields} className="sm:grid-cols-2 xl:grid-cols-4" />
           </section>
         ))}
       </fieldset>

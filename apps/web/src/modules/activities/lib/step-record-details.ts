@@ -1,4 +1,4 @@
-import { formatQuantityNumber, toLargestUnit, type QuantityOrigin } from "@/shared/units/quantity";
+import { toLargestUnit, type QuantityOrigin } from "@/shared/units/quantity";
 
 type Person = { firstName?: string | null | undefined; lastName?: string | null | undefined; name?: string | null | undefined } | null | undefined;
 export function recordPerson(person: Person): string | null {
@@ -6,7 +6,7 @@ export function recordPerson(person: Person): string | null {
 }
 export function recordQuantity(value: number | null | undefined, unit?: string | null, origin: QuantityOrigin = "entered"): string | null {
   if (value === null || value === undefined) return null;
-  return unit ? toLargestUnit(value, unit, origin)?.text ?? null : formatQuantityNumber(value, origin);
+  return toLargestUnit(value, unit, origin)?.text ?? null;
 }
 export const recordedBoolean = (value: boolean | null | undefined) => value === true ? "Yes" : value === false ? "No" : null;
 const batchStates = ["Requested", "Testing", "Approved", "Rejected", "Test taken", "Checked", "Quarantine", "Available"];

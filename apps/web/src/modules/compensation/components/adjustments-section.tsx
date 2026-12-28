@@ -33,7 +33,7 @@ export function AdjustmentsSection({ employeeId, kind }: { employeeId: string; k
   const title = kind === "addition" ? "Additions" : kind === "deduction" ? "Deductions" : "Annual tax reliefs";
   const columns = c.columns([
     c.accessor((row) => adjustmentLabels[kind][row.type] ?? "Unrecognized type", { id: "type", header: "Type" }),
-    c.accessor("description", { header: "Description" }),
+    c.accessor("description", { header: "Description", cell: ({ row }) => <>{row.original.description}{row.original.staffLoanId ? <span className="block text-muted-foreground">Change this on the staff loan</span> : null}</> }),
     c.accessor("amount", { header: kind === "relief" ? "Annual amount (GHS)" : "Amount (GHS)" }),
     c.accessor((row) => (row.isRecurring === null ? "Not applicable" : row.isRecurring ? "Yes" : "No"), { id: "recurring", header: "Recurring" }),
     c.accessor((row) => (row.isTaxable === null ? "Not applicable" : row.isTaxable ? "Yes" : "No"), { id: "taxable", header: "Taxable" }),
@@ -46,7 +46,7 @@ export function AdjustmentsSection({ employeeId, kind }: { employeeId: string; k
       cell: ({ row }) => (
         <TableMenu
           label={`${title} actions`}
-          items={[
+          items={row.original.staffLoanId ? [] : [
             {
               id: "delete",
               label: "Delete adjustment",

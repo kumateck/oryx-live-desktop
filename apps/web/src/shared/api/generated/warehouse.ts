@@ -4265,7 +4265,8 @@ export type DomainEntitiesProductAnalyticalRawDataProductAnalyticalRawDataDto =
     isVerified?: boolean;
     coaItems?: DomainEntitiesQualityRoutinesCommercialCoaItemRequest[] | null;
   };
-export type DomainEntitiesRoutesOperationAction = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type DomainEntitiesRoutesOperationAction =
+  0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type DomainEntitiesProductsProductionProductionActivityStepUserDto = {
   id?: string;
   createdBy?: DomainEntitiesUsersUserDto;

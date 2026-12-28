@@ -4,7 +4,7 @@ export const evidenceTime = "2026-10-26T00:08:22Z";
 export const evidencePerson = { id: "operator", firstName: "Eunice", lastName: "Adams" };
 export const emptyStepRecords = (stepId = "done"): StepActionRecordsData => ({
   stepId, productionScheduleProductId: "b1", batchScopedRecordIds: [],
-  analyticalTests: [], batchRecords: [], requisitions: [], extraMaterialRequests: [], finalPackings: [], transfers: [], materialReturns: [],
+  analyticalTests: [], batchRecords: [], requisitions: [], extraMaterialRequests: [], finalPackings: [], transfers: [], materialReturns: [], rawMaterialReconciliations: [], rawMaterialsToReconcile: [],
 });
 export function stepEvidenceFixture(stepId = "done"): StepActionRecordsData {
   return {
@@ -29,6 +29,8 @@ export function stepEvidenceFixture(stepId = "done"): StepActionRecordsData {
     { id: "transfer-2", transferNoteNumber: "FGT-4862-B", totalQuantity: 9980, quantityReceived: 9980, approved: true, isApproved: true, isPartial: true, isFulfilled: true }],
     materialReturns: [{ id: "return-1", batchNumber: "4862", status: 1, isFullReturn: false, returnDate: evidenceTime, createdBy: evidencePerson,
       partialReturns: [{ material: { name: "Unused caps", code: "PM-CAP" }, quantity: 100, uoM: { symbol: "pcs" }, returned: true, destinationWarehouse: { name: "Packaging warehouse" } }] }],
+    rawMaterialReconciliations: [{ id: "reconciliation-1", material: { id: "m1", name: "Paracetamol", code: "RM-9" }, quantity: 25, unit: "kg", numberOfContainers: 4, weightCheckOk: null, labelCheckOk: true, documentationCheckOk: true, transferredTo: "Mixing",
+      status: 1, receivedBy: { name: "Eunice Adams" }, receivedAt: evidenceTime, supervisor: { name: "Kofi Boateng" }, supervisedAt: evidenceTime }],
     batchScopedRecordIds: ["extra-1", "return-1"],
   };
 }

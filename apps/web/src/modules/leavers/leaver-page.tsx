@@ -12,6 +12,7 @@ import { send, writtenDay } from "@/shared/hr/hr-records";
 import { leaverPermissions as keys, leaversApi, leaverSchema, LeaverStatus, leaverStatuses, leavingReasons, type Leaver, type LeaverItem } from "@/shared/hr/leavers-api";
 import { RecordProblem, RecordText } from "@/shared/hr/record-problem";
 import { PageHeader } from "@/shared/navigation/page-header";
+import { money } from "@/shared/payroll/money";
 import { DetailPageSkeleton } from "@/shared/skeleton/page-skeletons";
 import { ClearItemDialog, EditLeaverDialog } from "./leaver-dialogs";
 import { leaversRoot } from "./leavers-page";
@@ -54,7 +55,7 @@ function LeaverView({ leaver }: { leaver: Leaver }) {
     <KeyFacts>
       <KeyFact label="Position" value={leaver.designation ?? "Not assigned"} note={leaver.department} /><KeyFact label="Last day" value={formatDate(leaver.lastDay) ?? "Not recorded"} note={details ? `Notice given ${formatDate(details.noticeDate) ?? ""}` : null} />
       <KeyFact label="Signed off" value={leaver.items ? `${leaver.cleared} of ${leaver.items}` : "No checklist"} />
-      {details ? <><KeyFact label="Reason" value={leavingReasons[details.reason] ?? "Not recorded"} /><KeyFact label="Unused leave" value={`${details.leaveLeft} days`} note={details.leaveDaysToPay === null ? "Days to pay not entered" : `${details.leaveDaysToPay} days to pay`} /></> : null}
+      {details ? <><KeyFact label="Reason" value={leavingReasons[details.reason] ?? "Not recorded"} /><KeyFact label="Unused leave" value={`${details.leaveLeft} days`} note={details.leaveDaysToPay === null ? "Days to pay not entered" : `${details.leaveDaysToPay} days to pay`} />{details.loanLeft > 0 ? <KeyFact label="Staff loans" value={money(details.loanLeft)} note="Still owed (GHS). Take it from final pay on the loan." /> : null}</> : null}
     </KeyFacts>
     <section className="min-w-0 space-y-2"><h2 className="text-sm font-semibold">Checklist</h2>
       {leaver.checklist.length ? <ListDataTable label="Checklist" columns={columns} rows={leaver.checklist} getRowId={(row) => row.id} /> : <p className="text-sm text-muted-foreground">The checklist was empty when this was recorded.</p>}</section>

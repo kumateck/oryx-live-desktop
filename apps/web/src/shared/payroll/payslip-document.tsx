@@ -1,7 +1,7 @@
 import { PrintHeader, PrintFacts, PrintTable, type PrintColumn } from "@/shared/print/print-sheet";
 import { formatDate } from "@/shared/format/dates";
-import type { Payslip } from "../schemas/contracts";
-import { money } from "../lib/money";
+import type { Payslip } from "./payslip-contract";
+import { money } from "./money";
 export const payslipLineTypes = ["Allowance", "Addition", "Statutory deduction", "Other deduction", "Tax", "Tax relief"] as const;
 export const payslipTotals = [
   ["monthlySalary", "Full month's basic salary"],

@@ -24,8 +24,10 @@ export enum SigningAction {
   Complete,
   FinalPacking,
   TransferNote,
+  Other,
+  RawMaterialReconciliation,
 }
-const actionLabels = ["Start", "Complete", "Final packing", "Transfer finished goods", "Change status"];
+const actionLabels = ["Start", "Complete", "Final packing", "Transfer finished goods", "Change status", "Raw material reconciliation"];
 export const signingActionLabel = (action: number): string => actionLabels[action] ?? "Sign";
 
 export enum ExceptionStatus {

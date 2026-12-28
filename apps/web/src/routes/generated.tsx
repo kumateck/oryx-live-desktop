@@ -119,6 +119,99 @@ export const routes: RouteObject[] = [
           ] }
         ] }
       ] },
+      { path: "ehs", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/page")).default }) },
+        { path: "actions", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/actions/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "audits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/page")).default }) },
+            { path: "answer", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/audits/[id]/answer/page")).default }) }
+            ] }
+          ] }
+        ] },
+        { path: "certificates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/certificates/page")).default }) }
+        ] },
+        { path: "hours", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/hours/page")).default }) }
+        ] },
+        { path: "incidents", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/new/page")).default }) }
+          ] }
+        ] },
+        { path: "inspections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/[id]/page")).default }) },
+            { path: "answer", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/inspections/[id]/answer/page")).default }) }
+            ] }
+          ] }
+        ] },
+        { path: "licences", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/licences/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "my-actions", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-actions/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "my-reports", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/my-reports/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "observations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/new/page")).default }) }
+          ] }
+        ] },
+        { path: "overview", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/overview/page")).default }) }
+        ] },
+        { path: "regulations", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/regulations/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "settings", Component: Outlet, children: [
+          { path: "checklists", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/page")).default }) },
+            { path: ":id", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/[id]/page")).default }) }
+            ] },
+            { path: "new", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/checklists/new/page")).default }) }
+            ] }
+          ] },
+          { path: "lists", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/lists/page")).default }) }
+          ] },
+          { path: "rules", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/settings/rules/page")).default }) }
+          ] }
+        ] }
+      ] },
       { path: "extrals", Component: Outlet, children: [
         { path: "available-stocks", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/extrals/available-stocks/page")).default }) },
@@ -333,6 +426,99 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "asset-classes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-classes/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-classes/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "asset-counts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-counts/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-counts/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "asset-reports", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-reports/page")).default }) }
+        ] },
+        { path: "asset-tax-book", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/asset-tax-book/page")).default }) }
+        ] },
+        { path: "assets", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/new/page")).default }) }
+          ] },
+          { path: "take-on", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/assets/take-on/page")).default }) }
+          ] }
+        ] },
+        { path: "bank-accounts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-accounts/page")).default }) }
+        ] },
+        { path: "bank-details", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-details/page")).default }) }
+        ] },
+        { path: "bank-transfers", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/bank-transfers/page")).default }) }
+        ] },
+        { path: "batch-profit", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/batch-profit/page")).default }) }
+        ] },
+        { path: "budget-comparison", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budget-comparison/page")).default }) }
+        ] },
+        { path: "budget-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budget-rules/page")).default }) }
+        ] },
+        { path: "budgets", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budgets/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/budgets/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "cash", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cash/page")).default }) }
+        ] },
+        { path: "close", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/close/page")).default }) }
+        ] },
+        { path: "collections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/collections/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/collections/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "cost-centres", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/cost-centres/page")).default }) }
+        ] },
+        { path: "covenants", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/covenants/page")).default }) }
+        ] },
+        { path: "credit-limits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-limits/page")).default }) }
+        ] },
+        { path: "credit-losses", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-losses/page")).default }) }
+        ] },
+        { path: "credit-rule", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/credit-rule/page")).default }) }
+        ] },
+        { path: "customer-statements", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/customer-statements/page")).default }) }
+        ] },
+        { path: "daily-work", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/daily-work/page")).default }) }
+        ] },
+        { path: "depreciation", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/depreciation/page")).default }) }
+        ] },
+        { path: "disputes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/disputes/page")).default }) }
+        ] },
         { path: "entries", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -342,23 +528,241 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/entries/new/page")).default }) }
           ] }
         ] },
+        { path: "expense-balances", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-balances/page")).default }) }
+        ] },
+        { path: "expense-claims", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-claims/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-claims/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-claims/new/page")).default }) }
+          ] }
+        ] },
+        { path: "expense-setup", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/expense-setup/page")).default }) }
+        ] },
+        { path: "facilities", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/facilities/page")).default }) }
+        ] },
+        { path: "funding-due", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/funding-due/page")).default }) }
+        ] },
+        { path: "funding-payments", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/funding-payments/page")).default }) }
+        ] },
+        { path: "funding-proof", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/funding-proof/page")).default }) }
+        ] },
+        { path: "funding-settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/funding-settings/page")).default }) }
+        ] },
+        { path: "group-accounts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-accounts/page")).default }) }
+        ] },
+        { path: "group-balances", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-balances/page")).default }) }
+        ] },
+        { path: "group-dealings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-dealings/new/page")).default }) }
+          ] }
+        ] },
+        { path: "group-entries", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/page")).default }) },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-entries/new/page")).default }) }
+          ] }
+        ] },
+        { path: "group-goods", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-goods/page")).default }) }
+        ] },
+        { path: "group-rates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-rates/page")).default }) }
+        ] },
+        { path: "group-statements", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-statements/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/group-statements/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "groups", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/groups/page")).default }) }
+        ] },
+        { path: "guarantees", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/guarantees/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/guarantees/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "income-tax", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/income-tax/new/page")).default }) }
+          ] }
+        ] },
+        { path: "labour-cost", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/labour-cost/page")).default }) }
+        ] },
+        { path: "lease-interest", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-interest/page")).default }) }
+        ] },
+        { path: "lease-report", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-report/page")).default }) }
+        ] },
+        { path: "lease-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/lease-rules/page")).default }) }
+        ] },
+        { path: "leases", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/leases/new/page")).default }) }
+          ] }
+        ] },
+        { path: "loans", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/loans/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/loans/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "my-expenses", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/my-expenses/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/my-expenses/[id]/page")).default }) },
+            { path: "edit", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/my-expenses/[id]/edit/page")).default }) }
+            ] }
+          ] }
+        ] },
         { path: "open-items", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/open-items/page")).default }) }
         ] },
         { path: "parties", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/parties/page")).default }) }
         ] },
+        { path: "payment-files", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payment-files/page")).default }) }
+        ] },
+        { path: "payment-settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payment-settings/page")).default }) }
+        ] },
+        { path: "payments", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payments/new/page")).default }) }
+          ] }
+        ] },
+        { path: "payroll", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "payroll-debts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll-debts/page")).default }) }
+        ] },
+        { path: "payroll-setup", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/payroll-setup/page")).default }) }
+        ] },
+        { path: "petty-cash", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/petty-cash/page")).default }) },
+          { path: "voucher", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/petty-cash/voucher/page")).default }) }
+          ] }
+        ] },
+        { path: "petty-cash-documents", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/petty-cash-documents/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "prepaid-costs", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/prepaid-costs/page")).default }) }
+        ] },
+        { path: "prepaid-ends", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/prepaid-ends/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "production-rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/production-rates/page")).default }) }
+        ] },
+        { path: "project-decisions", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/project-decisions/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "projects", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/projects/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/projects/[id]/page")).default }) }
+          ] }
         ] },
         { path: "rates", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rates/page")).default }) }
         ] },
+        { path: "rebates", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rebates/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rebates/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "recall-value", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/recall-value/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/recall-value/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "receipts", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/receipts/page")).default }) }
+        ] },
+        { path: "reconciliation", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/reconciliation/page")).default }) }
+        ] },
         { path: "rules", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/rules/page")).default }) }
         ] },
+        { path: "service-bills", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/service-bills/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/service-bills/[id]/page")).default }) }
+          ] },
+          { path: "new", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/service-bills/new/page")).default }) }
+          ] }
+        ] },
+        { path: "settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/settings/page")).default }) }
+        ] },
         { path: "setup", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/setup/page")).default }) }
+        ] },
+        { path: "staff-advance-returns", Component: Outlet, children: [
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/staff-advance-returns/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "staff-advances", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/staff-advances/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/staff-advances/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "staff-provisions", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/staff-provisions/page")).default }) }
         ] },
         { path: "statements", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/statements/page")).default }) }
@@ -369,8 +773,35 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/stock-value/[id]/page")).default }) }
           ] }
         ] },
+        { path: "tax", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax/page")).default }) }
+        ] },
+        { path: "tax-codes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-codes/page")).default }) }
+        ] },
+        { path: "tax-details", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-details/page")).default }) }
+        ] },
+        { path: "tax-returns", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/tax-returns/page")).default }) }
+        ] },
+        { path: "trace", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trace/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trace/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "trade-credits", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trade-credits/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/trade-credits/[id]/page")).default }) }
+          ] }
+        ] },
         { path: "waiting", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/waiting/page")).default }) }
+        ] },
+        { path: "write-offs", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/finance-ledger/write-offs/page")).default }) }
         ] }
       ] },
       { path: "formula", Component: Outlet, children: [
@@ -380,6 +811,9 @@ export const routes: RouteObject[] = [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/home/page")).default }) }
       ] },
       { path: "hr", Component: Outlet, children: [
+        { path: "attendance-corrections", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-corrections/page")).default }) }
+        ] },
         { path: "attendance-report-summary", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/attendance-report-summary/page")).default }) },
           { path: ":departmentName", Component: Outlet, children: [
@@ -397,6 +831,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "employee-compensation", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-compensation/page")).default }) }
+        ] },
+        { path: "employee-detail-changes", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-detail-changes/page")).default }) }
         ] },
         { path: "employee-management", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/employee-management/page")).default }) },
@@ -479,6 +916,9 @@ export const routes: RouteObject[] = [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/leavers/[id]/page")).default }) }
           ] }
         ] },
+        { path: "medical-checks", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/medical-checks/page")).default }) }
+        ] },
         { path: "overtime-management", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/overtime-management/page")).default }) },
           { path: ":id", Component: Outlet, children: [
@@ -534,6 +974,12 @@ export const routes: RouteObject[] = [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/page")).default }) },
           { path: ":id", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-cases/[id]/page")).default }) }
+          ] }
+        ] },
+        { path: "staff-loans", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-loans/page")).default }) },
+          { path: ":id", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/hr/staff-loans/[id]/page")).default }) }
           ] }
         ] },
         { path: "staff-requisition", Component: Outlet, children: [
@@ -639,8 +1085,20 @@ export const routes: RouteObject[] = [
       { path: "logistics-dashboard", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/logistics-dashboard/page")).default }) }
       ] },
+      { path: "my-details", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-details/page")).default }) }
+      ] },
       { path: "my-leave", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-leave/page")).default }) }
+      ] },
+      { path: "my-loans", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-loans/page")).default }) }
+      ] },
+      { path: "my-payslips", Component: Outlet, children: [
+        { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-payslips/page")).default }) },
+        { path: ":id", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-payslips/[id]/page")).default }) }
+        ] }
       ] },
       { path: "my-shifts", Component: Outlet, children: [
         { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/my-shifts/page")).default }) }
@@ -1314,6 +1772,9 @@ export const routes: RouteObject[] = [
             ] }
           ] }
         ] },
+        { path: "attendance-settings", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/attendance-settings/page")).default }) }
+        ] },
         { path: "change-password", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/change-password/page")).default }) }
         ] },
@@ -1360,6 +1821,9 @@ export const routes: RouteObject[] = [
           { path: "create", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/manufacturers/create/page")).default }) }
           ] }
+        ] },
+        { path: "medical-check-types", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/medical-check-types/page")).default }) }
         ] },
         { path: "production-board-order", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/production-board-order/page")).default }) }
@@ -1438,6 +1902,9 @@ export const routes: RouteObject[] = [
         ] },
         { path: "skills", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/skills/page")).default }) }
+        ] },
+        { path: "staff-loan-rules", Component: Outlet, children: [
+          { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/staff-loan-rules/page")).default }) }
         ] },
         { path: "staffing-needs", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/settings/staffing-needs/page")).default }) }

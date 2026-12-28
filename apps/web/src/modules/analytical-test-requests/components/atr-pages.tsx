@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { certificateSignatories } from "@/shared/ard-view/certificate-signatures";
 import { CertificatePreview } from "@/shared/ard-view/certificate-preview";
 import { AtrRequestSection } from "@/shared/qc/atr-request-section";
+import { certificateOwnLimits, judgeByLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { buildCoaCompliancePayload, recordedCoaCompliance, undecidedMessage, undecidedTests, type CoaComplianceItem } from "@/shared/ard-view/raw-data/coa-compliance";
 import { ProductSummary } from "@/shared/ard-view/templates/sumary/product";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
@@ -68,6 +69,8 @@ export function AtrAssignPage() {
     if (!sheet.form || !atr?.bmrId || !atr.stepId) return "This request has no test form or production step.";
     const year = new Date().getFullYear();
     const serial = await nextSerial("AtrIssueNumber", `${String(year).slice(-2)}/`);
+    const deniedAfterSerial = permission.check();
+    if (deniedAfterSerial) return deniedAfterSerial;
     const result = await assign({ ...atrAudit, domainEntitiesFormsRequestCreateFormAssigneeRequest: { formId: sheet.form.id, batchManufacturingRecordId: atr.bmrId, productionActivityStepId: atr.stepId,
       ...(atr.stage === 0 || atr.stage === 1 || atr.stage === 2 ? { stage: atr.stage } : {}), formFieldAssignees: assignments, ...(serial === null ? {} : { issueNumber: issueNumber(year, serial) }) } });
     if ("error" in result) {
@@ -78,7 +81,7 @@ export function AtrAssignPage() {
     void navigate(back(sheet));
     return null;
   };
-  return <Frame sheet={sheet} title="Assign test">{sheet.form ? <AssignmentSheet form={sheet.form} summary={summary(sheet)} require={atrPermissions.assign} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(back(sheet))} />
+  return <Frame sheet={sheet} title="Assign test">{sheet.form ? <AssignmentSheet key={id} analystPermission={atrPermissions.start} form={sheet.form} summary={summary(sheet)} require={atrPermissions.assign} saving={assigning.isLoading} onSubmit={submit} onCancel={() => void navigate(back(sheet))} />
     : <TestEntryEmpty kind="no-form" details={[{ label: "Product", value: sheet.atr?.product ?? null }, { label: "Stage", value: stageLabels[sheet.atr?.stage ?? -1] ?? null }]} onBack={() => void navigate(back(sheet))} />}</Frame>;
 }
 
@@ -127,12 +130,12 @@ export function AtrResultsPage() {
   const [previewing, setPreviewing] = useState(false);
   const [message, setMessage] = useState("");
   // The certificate shows only the tests reported on it; the worksheet below keeps them all.
-  const sections = useMemo(() => coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), [sheet.rawForm, sheet.responseDetail]);
+  const sections = useMemo(() => withOwnLimits(coaSections(sheet.rawForm?.sections ?? [], sheet.responseDetail?.coaHiddenFieldIds), certificateOwnLimits(sheet.responseDetail?.acceptance)), [sheet.rawForm, sheet.responseDetail]);
   const submitted = Boolean(sheet.responseDetail?.checkedAt);
   const pendingResponseId = sheet.certificate.label === "Pending approval" ? sheet.responseId : null;
-  const rechecked = useMemo(() => buildCoaCompliancePayload(sections, sheet.responses), [sections, sheet.responses]);
-  const inferred = useMemo(() => submitted ? recordedCoaCompliance(sections, sheet.responses)
-    : rechecked, [sections, sheet.responses, submitted, rechecked]);
+  const rechecked = useMemo(() => judgeByLimits(buildCoaCompliancePayload(sections, sheet.responses), submitted ? sheet.responseDetail?.acceptanceNow : sheet.responseDetail?.acceptance), [sections, sheet.responses, sheet.responseDetail, submitted]);
+  const inferred = useMemo(() => submitted ? judgeByLimits(recordedCoaCompliance(sections, sheet.responses), sheet.responseDetail?.acceptance)
+    : rechecked, [sections, sheet.responses, sheet.responseDetail, submitted, rechecked]);
   const [compliance, setCompliance] = useState<CoaComplianceItem[]>([]);
   useEffect(() => { setCompliance(inferred); }, [inferred]);
   const atr = sheet.atr;

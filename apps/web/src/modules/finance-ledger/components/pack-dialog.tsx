@@ -11,7 +11,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { useApplyLedgerPackMutation, useLedgerPackChangeQuery } from "../api/ledger-api";
 import { useLedgerPacks } from "../hooks/use-ledger-packs";
 import { factTypeLabel } from "../lib/facts";
-import { groupLabel, ledgerAudit, ledgerKeys, type LedgerCompany } from "../lib/ledger";
+import { groupLabel, ledgerAudit, ledgerKeys, roleLabel, type LedgerCompany } from "../lib/ledger";
 import { packChangeSchema, packKind, packOf, packReview, type PackKind, type SetupPack } from "../lib/setup";
 import { ProblemNote } from "./ledger-frame";
 
@@ -25,6 +25,9 @@ function PackDetail({ pack, change }: { pack: SetupPack; change: Change }) {
       <ul className="grid gap-x-4 sm:grid-cols-2">{change.added.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name}</li>)}</ul></section>
     {change.rulesAdded.length ? <section aria-label="Posting rules to add"><h3 className="font-medium">Adds {change.rulesAdded.length} posting {change.rulesAdded.length === 1 ? "rule" : "rules"}</h3><p className="text-muted-foreground">{change.rulesAdded.map(factTypeLabel).join(", ")}</p></section> : null}
     {change.rulesUpdated.length ? <section aria-label="Posting rules to renew"><h3 className="font-medium">Gives {change.rulesUpdated.length} posting {change.rulesUpdated.length === 1 ? "rule its" : "rules their"} next version</h3><p className="text-muted-foreground">{change.rulesUpdated.map(factTypeLabel).join(", ")}. Entries already posted do not change.</p></section> : null}
+    {change.usesGiven.length ? <section aria-label="Accounts to give a use"><h3 className="font-medium">Gives {change.usesGiven.length} {change.usesGiven.length === 1 ? "account" : "accounts"} a tax use</h3>
+      <ul className="grid gap-x-4 sm:grid-cols-2">{change.usesGiven.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name}{item.role == null ? null : <span className="text-muted-foreground"> – {roleLabel(item.role)}</span>}</li>)}</ul></section> : null}
+    {change.taxCodes.length ? <section aria-label="Tax codes to add"><h3 className="font-medium">Adds {change.taxCodes.length} tax {change.taxCodes.length === 1 ? "code" : "codes"}</h3><p className="text-muted-foreground">Another person must approve each one before it counts. {change.taxCodes.join(", ")}</p></section> : null}
     {change.grouped.length ? <section aria-label="Accounts to place"><h3 className="font-medium">Gives {change.grouped.length} {change.grouped.length === 1 ? "account" : "accounts"} a place in the statements</h3>
       <ul className="grid gap-x-4 sm:grid-cols-2">{change.grouped.map((item) => <li key={item.number}><span className="tabular-nums text-muted-foreground">{item.number}</span> {item.name}{item.group == null ? null : <span className="text-muted-foreground"> – {groupLabel(item.group)}</span>}</li>)}</ul></section> : null}
     {change.skipped.length ? <section aria-label="Accounts left as they are"><h3 className="font-medium">Leaves {change.skipped.length} as {change.skipped.length === 1 ? "it is" : "they are"}</h3>
@@ -45,7 +48,7 @@ export function PackDialog({ company, kind, onClose }: { company: LedgerCompany;
   const parsed = useMemo(() => query.currentData ? packChangeSchema.safeParse(query.currentData) : null, [query.currentData]);
   const change = parsed?.success && !query.isFetching ? parsed.data : null;
   const used = packOf(company, kind);
-  const nothing = Boolean(pack && change && !change.added.length && !change.rulesAdded.length && !change.rulesUpdated.length && !change.grouped.length && used.key === pack.key && used.version === pack.version);
+  const nothing = Boolean(pack && change && !change.added.length && !change.rulesAdded.length && !change.rulesUpdated.length && !change.grouped.length && !change.usesGiven.length && !change.taxCodes.length && used.key === pack.key && used.version === pack.version);
   const name = kind === packKind.country ? "Country pack" : "Industry pack";
   const submit = async () => {
     const denied = permission.check(); if (denied) { setMessage(denied); return; }

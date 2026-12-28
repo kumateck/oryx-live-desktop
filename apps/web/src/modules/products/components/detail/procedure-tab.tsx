@@ -4,6 +4,7 @@ import { useGetApiV1ProductByProductIdRoutesQuery } from "../../api/product-api"
 import { useParsedQuery } from "../../hooks/use-parsed-query";
 import { audit } from "../../lib/product-access";
 import { operationActionLabel } from "../../lib/product-detail";
+import { ProcedureTestGaps } from "../release-tests/release-test-gaps";
 import { routeListSchema, type ProductRoute } from "../../schemas/product-detail-schema";
 
 const dash = "–";
@@ -27,6 +28,9 @@ const columns = column.columns([
 
 export function ProcedureTab({ productId }: { productId: string }) {
   const result = useParsedQuery(useGetApiV1ProductByProductIdRoutesQuery({ ...audit, productId }), routeListSchema);
-  return <ListDataTable label="Production procedure" columns={columns} rows={result.rows} getRowId={(route) => route.id} loading={result.loading}
-    refreshing={result.refreshing} error={result.error} onRetry={result.onRetry} emptyTitle="No procedure steps yet" />;
+  return <div className="space-y-4">
+    <ProcedureTestGaps productId={productId} />
+    <ListDataTable label="Production procedure" columns={columns} rows={result.rows} getRowId={(route) => route.id} loading={result.loading}
+      refreshing={result.refreshing} error={result.error} onRetry={result.onRetry} emptyTitle="No procedure steps yet" />
+  </div>;
 }

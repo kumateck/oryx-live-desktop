@@ -24,7 +24,8 @@ export function SkillsPage() {
   const [removing, setRemoving] = useState<Skill | null>(null);
   const columns = useMemo(() => column.columns([
     column.accessor("name", { header: "Skill", size: 220, cell: ({ row }) => <span className="break-words"><span className="font-medium">{row.original.name}</span>
-      {row.original.isSupervisory ? <span className="block text-muted-foreground">Counts as a supervisor</span> : null}</span> }),
+      {row.original.isSupervisory ? <span className="block text-muted-foreground">Counts as a supervisor</span> : null}
+      {row.original.isSafetyCertificate ? <span className="block text-muted-foreground">Safety certificate</span> : null}</span> }),
     column.accessor((row) => row.operations.map((item) => item.name).join(", ") || "None", { id: "steps", header: "Batch steps that need it" }),
     column.accessor(lasts, { id: "lasts", header: "Training lasts", size: 150 }),
     column.accessor("peopleTrained", { header: "People trained", size: 130 }),

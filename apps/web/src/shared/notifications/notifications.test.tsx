@@ -35,6 +35,16 @@ it("tells new arrivals from what was already waiting, and never announces one tw
   expect([notificationLabel(2), notificationLabel(99), notificationLabel(null), notificationLink(15), notificationLink(1), notificationLink(23), notificationLink(24), notificationLink(25), notificationLink(26), notificationLink(27), notificationLink(28), notificationLink(29)]).toEqual(["Shipment arrived", "Notification", "Notification", "/warehouse/expired-materials", "/my-shifts", "/plan-shift", "/shift-swaps", "/hr/training-records", "/production/step-exceptions", "/production/shift-handovers", "/hr/employment-contracts", "/hr/leavers"]);
 });
 
+it("opens ending training where the person may see it", () => {
+  const to = (status: string | undefined, ...keys: string[]) => notificationLink(25, undefined, { status, has: (key) => keys.includes(key) });
+  expect(to("EndingCertificate", "CanViewTrainingRecords", "CanViewSafetyCertificates", "CanViewOwnEhsWork")).toBe("/hr/training-records");
+  expect(to("EndingCertificate", "CanViewSafetyCertificates", "CanViewOwnEhsWork")).toBe("/ehs/certificates");
+  expect(to("EndingCertificate", "CanRecordSafetyCertificate", "CanViewOwnEhsWork")).toBe("/ehs?tab=certificates");
+  // Other training is not on the EHS pages, so there is no page to open without HR's key.
+  expect([to("Ending", "CanViewSafetyCertificates", "CanViewOwnEhsWork"), to(undefined, "CanViewOwnEhsWork"), to("EndingCertificate")]).toEqual([undefined, undefined, undefined]);
+  expect(to("Ending", "CanViewTrainingRecords")).toBe("/hr/training-records");
+});
+
 interface Call { method: string; path: string }
 function open(initial: { id: string; message: string; type: number; priority?: string }[]) {
   const backend = stubBackend({ permissions: [] });

@@ -1,5 +1,6 @@
 import { coaSections } from "@/shared/ard-view/raw-data/coa-sections";
 import { CertificateRequestButtons, PendingCertificateEditButton } from "@/shared/ard-view/pending-certificate-actions";
+import { certificateOwnLimits, judgeByLimits, withOwnLimits } from "@/shared/ard-view/raw-data/certificate-limits";
 import { buildCoaCompliancePayload, recordedCoaCompliance } from "@/shared/ard-view/raw-data/coa-compliance";
 import { useNavigate } from "react-router";
 import { useMemo, useState } from "react";
@@ -40,15 +41,16 @@ export function ArdDetails({ id, rejection = null }: { id: string; rejection?: A
   const [startingOos, setStartingOos] = useState(false);
   const { query, response, state, loading, failures, approved, atr, atrQuery, coaTarget, sections, certificateSections, worksheetSections, recorded, signatories, facts: loadedFacts,
     material, batch, product, ard, materialBatchId } = useArdCertificate(id, { rejection: Boolean(rejection) });
+  const editableSections = withOwnLimits(coaSections(query.data?.effectiveForm?.sections ?? [], query.data?.coaHiddenFieldIds), certificateOwnLimits(query.data?.acceptance));
   return <DetailState {...state} loading={loading} value={response} label="certificate of analysis">{(data) => { const unit = material?.materialBatch?.uoM?.symbol;
     const isMaterial = Boolean(materialBatchId);
     const facts = loadedFacts ?? { kind: isMaterial ? "material" as const : "product" as const, name: null, code: null, batch: null, manufactured: null, expires: null, arNumber: null, specNumber: null, sampled: null, analysed: null };
     const { name, batch: batchNumber } = facts;
     return <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <PendingCertificateEditButton response={query.data} sections={coaSections(query.data?.effectiveForm?.sections ?? [], query.data?.coaHiddenFieldIds)}
-          compliance={recordedCoaCompliance(coaSections(query.data?.effectiveForm?.sections ?? [], query.data?.coaHiddenFieldIds), query.data?.formResponses ?? [])}
-          rechecked={buildCoaCompliancePayload(coaSections(query.data?.effectiveForm?.sections ?? [], query.data?.coaHiddenFieldIds), query.data?.formResponses ?? [])}
+        <PendingCertificateEditButton response={query.data} sections={editableSections}
+          compliance={judgeByLimits(recordedCoaCompliance(editableSections, query.data?.formResponses ?? []), query.data?.acceptance)}
+          rechecked={judgeByLimits(buildCoaCompliancePayload(editableSections, query.data?.formResponses ?? []), query.data?.acceptanceNow)}
           onSaved={() => { void query.refetch(); }} />
         <CertificateRequestButtons response={query.data} onRequested={() => void navigate(approvalListPath("Response"))} />
         {rejection && has(oosPermission) ? <Button type="button" size="sm" variant="outline" className="text-destructive" onClick={() => setStartingOos(true)}><TriangleAlert />Start OOS investigation</Button> : null}

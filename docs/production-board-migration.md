@@ -41,6 +41,7 @@ These are in `lib/step-policy.ts` and are the same wherever a step is shown.
 | BMR and BPR requisition | The batch record's status. |
 | Analytical test request | Request analysis: product state and filled volume; the stage comes from the analytical raw data set on the step in the product's procedure. |
 | Extra material request | A page listing the batch's materials; enter the extra quantity and unit for those that need more. Earlier requests are shown above the form. |
+| Raw material reconciliation | The BMR's "Reconciliation of Material": the step lists every raw material of the batch. The receiver records the containers, the weight, label and documentation checks of each, and the stage receiving them; someone else confirms as supervisor, one or all at once, or sends a material back with a reason. The step is completed by hand, only once every raw material is confirmed. See `oryx-backend/docs/raw-material-reconciliation.md`. |
 | Final packing | A page for the yield and the packaging material reconciliation. |
 | Finished goods transfer | Send packed goods to the finished goods store, all at once or in parts. |
 | Full return | Return every issued material and cancel the batch's production, with a reason. |

@@ -25,6 +25,6 @@ export function readTemplate(data: unknown, keepIds: boolean): { loaded: LoadedT
     loaded: { id: parsed.data.id, name: parsed.data.name, type, sections: sections.map((section) => ({ ...section, order: section.order, fields: section.fields.map(({ question: _question, ...field }) => field) })) },
     sections: sections.map((section) => ({ key: localKey("section"), sectionId: keepIds ? section.id : null, name: section.name, description: section.description, groupName: section.groupName,
       instrumentId: section.instrumentId, analysisType: section.analysisType, questions: section.fields.map((field) => ({ key: localKey("field"), fieldId: keepIds ? field.id : null, questionId: field.questionId,
-        label: field.question.label, type: field.question.type, options: field.question.options, required: field.required, reportOnCoa: field.reportOnCoa, description: field.description })) })),
+        label: field.question.label, type: field.question.type, options: field.question.options, required: field.required, reportOnCoa: field.reportOnCoa, description: field.description })), limits: [] })),
   };
 }

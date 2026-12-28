@@ -3,7 +3,7 @@ import type { MovementReport } from "../api/contract-adapters";
 import { reportSheet, reportDate, reportEnum } from "@/shared/reports/report-data";
 
 type MasterRow = DomainEntitiesReportsHumanResourceEmployeeMasterListReportDto;
-const employeeMasterColumns: readonly { label: string; read: (row: MasterRow) => string | number | null | undefined; private?: true }[] = [
+const employeeMasterColumns: readonly { label: string; read: (row: MasterRow) => string | number | null | undefined; private?: "personal" | "bank" | "identity" }[] = [
   { label: "No.", read: (row) => row.no },
   { label: "Staff number", read: (row) => row.staffNumber },
   { label: "First name", read: (row) => row.firstName },
@@ -11,7 +11,7 @@ const employeeMasterColumns: readonly { label: string; read: (row: MasterRow) =>
   { label: "Email", read: (row) => row.email },
   { label: "Phone number", read: (row) => row.phoneNumber },
   { label: "Gender", read: (row) => row.gender },
-  { label: "Date of birth", read: (row) => reportDate(row.dateOfBirth), private: true },
+  { label: "Date of birth", read: (row) => reportDate(row.dateOfBirth), private: "personal" },
   { label: "Date employed", read: (row) => reportDate(row.dateEmployed) },
   { label: "Employment type", read: (row) => row.employmentType },
   { label: "Grade level", read: (row) => row.gradeLevel },
@@ -21,18 +21,18 @@ const employeeMasterColumns: readonly { label: string; read: (row: MasterRow) =>
   { label: "Reporting manager", read: (row) => row.reportingManager },
   { label: "Nationality", read: (row) => row.nationality },
   { label: "Region", read: (row) => row.region },
-  { label: "Marital status", read: (row) => row.maritalStatus, private: true },
-  { label: "Religion", read: (row) => row.religion, private: true },
-  { label: "Bank account number", read: (row) => row.bankAccountNumber, private: true },
-  { label: "Ssnit number", read: (row) => row.ssnitNumber, private: true },
-  { label: "Ghana card number", read: (row) => row.ghanaCardNumber, private: true },
+  { label: "Marital status", read: (row) => row.maritalStatus, private: "personal" },
+  { label: "Religion", read: (row) => row.religion, private: "personal" },
+  { label: "Bank account number", read: (row) => row.bankAccountNumber, private: "bank" },
+  { label: "Ssnit number", read: (row) => row.ssnitNumber, private: "identity" },
+  { label: "Ghana card number", read: (row) => row.ghanaCardNumber, private: "identity" },
   { label: "Annual leave entitlement", read: (row) => row.annualLeaveEntitlement },
 ];
 
-/** The server withholds private details from anyone without the permission; their columns are then left out, not printed empty. */
+/** The server withholds each group of private details from anyone without its permission; those columns are then left out, not printed empty. */
 export const employeeMasterSheet = (name: string, rows: readonly MasterRow[]) => {
-  const withheld = rows.length > 0 && rows.every((row) => row.dateOfBirth === undefined);
-  return reportSheet(name, rows, employeeMasterColumns.filter((column) => !withheld || !column.private));
+  const sent = { personal: rows.some((row) => row.dateOfBirth !== undefined), bank: rows.some((row) => row.bankAccountNumber !== undefined), identity: rows.some((row) => row.ssnitNumber !== undefined || row.ghanaCardNumber !== undefined) };
+  return reportSheet(name, rows, employeeMasterColumns.filter((column) => rows.length === 0 || !column.private || sent[column.private]));
 };
 
 export const staffGradeDepartmentsSheet = (name: string, rows: readonly DomainEntitiesReportsHumanResourcePermanentStaffGradeCountDtoRead[]) => reportSheet(name, rows, [

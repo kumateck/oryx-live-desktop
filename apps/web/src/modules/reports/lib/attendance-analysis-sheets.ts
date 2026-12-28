@@ -17,6 +17,7 @@ const details: readonly Column[] = [
   { label: "Department", read: (row) => row.department }, { label: "Staff number", read: (row) => row.staffNumber },
   { label: "Planned start", read: (row) => clockTime(row.plannedStart, row.date) }, { label: "Planned end", read: (row) => clockTime(row.plannedEnd, row.date) },
   { label: "Clock in", read: (row) => clockTime(row.clockIn, row.date) }, { label: "Clock out", read: (row) => clockTime(row.clockOut, row.date) },
+  { label: "Time entered by HR", read: (row) => row.corrected ? "Yes" : null },
 ];
 const worked: Column = { label: "Worked hours", read: (row) => row.workedHours };
 const missing = (row: AttendanceDay) => row.missingClockIn && row.missingClockOut ? "Clock-in and clock-out" : row.missingClockIn ? "Clock-in" : "Clock-out";

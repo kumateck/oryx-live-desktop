@@ -34,9 +34,11 @@ async function updater(table: Record<string, Answer>, cache: string, requests: s
     changed: () => {}, prompt: () => {}, install: async () => {}, fetcher: server(table, requests) });
   return instance;
 }
-async function settled(instance: DesktopUpdater): Promise<void> {
-  for (let attempt = 0; attempt < 100; attempt++) { if (!["idle", "checking", "downloading"].includes(instance.state.phase)) return; await new Promise((resolve) => setTimeout(resolve, 5)); }
-  throw new Error(`Updater did not settle: ${instance.state.phase}`);
+/** The limit is generous for slow release builds, as in desktop-updates.test.ts; a passing test returns as soon as the updater settles. */
+async function settled(instance: DesktopUpdater, limitMs = 10_000): Promise<void> {
+  const deadline = Date.now() + limitMs;
+  while (Date.now() < deadline) { if (!["idle", "checking", "downloading"].includes(instance.state.phase)) return; await new Promise((resolve) => setTimeout(resolve, 5)); }
+  throw new Error(`Updater did not settle within ${String(limitMs)} ms: ${instance.state.phase}`);
 }
 async function withCache(run: (cache: string) => Promise<void>): Promise<void> {
   const cache = await mkdtemp(join(tmpdir(), "oryx-update-source-"));

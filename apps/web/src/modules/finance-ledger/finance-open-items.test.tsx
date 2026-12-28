@@ -180,6 +180,6 @@ it("keeps amounts exact and never offers more than is open", () => {
   expect(amountToOffer(bill, big, [{ item: pay, amount: 100 }])).toBe(3900); expect(amountToOffer(bill, pay, [{ item: big, amount: 5000 }])).toBe(0); expect(amountToOffer(bill, other, [])).toBe(1250);
   expect(matchProblem(bill, 0, [])).toBe("Choose what to match it with."); expect(matchProblem(bill, null, [{ item: other, amount: 5 }])).toBe("Enter how much of INV-1 this is."); expect(matchProblem(bill, 4001, [{ item: big, amount: 4001 }])).toBe("INV-1 has less than that open."); expect(matchProblem(bill, 4000, [{ item: big, amount: 4000 }])).toBeNull();
   expect(readItemChoice(new URLSearchParams("asOf=2026-02-31"), books, () => true, new Date(2027, 5, 1))).toMatchObject({ asOf: "2026-12-31", party: null, view: { view: "customers" } });
-  const line = { account: { value: "ar", label: "" }, side: "0", currencyId: "usd", amount: 1, note: "", party: null, document: "", dueDate: null }; const form = (named: boolean) => entryFormSchema.safeParse({ date: new Date(), reason: "x", lines: [{ ...line, named }, { ...line, named: false }] }).success;
+  const line = { account: { value: "ar", label: "" }, side: "0", currencyId: "usd", amount: 1, note: "", party: null, document: "", dueDate: null, centre: null, needsCentre: false }; const form = (named: boolean) => entryFormSchema.safeParse({ date: new Date(), reason: "x", lines: [{ ...line, named }, { ...line, named: false }] }).success;
   expect([form(false), form(true)]).toEqual([true, false]);
 });

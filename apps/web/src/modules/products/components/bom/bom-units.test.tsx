@@ -218,6 +218,33 @@ it("loads the substitute's own linked unit, converts its saved quantity, and sav
     substitutes: [{ materialId: "sub", baseUoMId: "linked-g", baseQuantity: 12.3456789, prescribedQuantity: 24.6913578 }] });
 });
 
+// The saved number belongs to another unit, so it must never show under the new one. Typing that same number again counts as a new entry.
+it.each([
+  ["the material", "Unit quantity (piece)", { symbol: "piece", savedSymbol: "mg", quantity: 50 }, "50", { baseUoMId: "linked-piece", baseQuantity: 50 }],
+  ["a substitute", "Unit quantity (g)", { symbol: "piece", quantity: 50, substitute: { symbol: "g", savedSymbol: "piece", quantity: 2 } }, "2",
+    { substitutes: [{ materialId: "sub", baseUoMId: "linked-g", baseQuantity: 2 }] }],
+] as const)("keeps a quantity for %s that is typed the moment its field appears", async (_, field, setup, value, expected) => {
+  const { writes } = open(setup);
+  await screen.findByText(name);
+  let shown: string | null = null;
+  const watcher = new MutationObserver(() => {
+    const box = shown === null ? screen.queryByRole<HTMLInputElement>("spinbutton", { name: field }) : null;
+    if (!box) return;
+    shown = box.value;
+    fireEvent.change(box, { target: { value } });
+  });
+  watcher.observe(document.body, { childList: true, subtree: true });
+  try {
+    await chooseAction(`Actions for ${name}`, "Edit");
+    await waitFor(() => expect(shown).toBe(""));
+  } finally { watcher.disconnect(); }
+  const dialog = screen.getByRole("dialog");
+  expect(await within(dialog).findByRole("spinbutton", { name: field })).toHaveProperty("value", value);
+  await updateAndSave(dialog);
+  await waitFor(() => expect(writes).toHaveLength(1));
+  expect(JSON.parse(writes[0]?.body ?? "{}").items[0]).toMatchObject(expected);
+});
+
 it("finds a saved density beyond the first matching search page", async () => {
   const pages: number[] = [];
   const { writes } = open({ symbol: "ml", densityResponse: (page) => {

@@ -1,4 +1,5 @@
 import { MicrobialLimitsDialog } from "@/shared/microbial/microbial-limits-dialog";
+import { SpecificationLimitsDialog } from "@/shared/limits/specification-limits-dialog";
 import { CoaReportingDialog } from "@/shared/coa-reporting/coa-reporting-dialog";
 import { coaReportingKeys, type AnalysisKind } from "@/shared/coa-reporting/coa-reporting";
 import { CoaTestsMenu } from "@/shared/coa-reporting/coa-tests-menu";
@@ -46,11 +47,15 @@ const itemName = (specification: Specification) => specification.item ? `${speci
 /** Microbial limits on a product specification. */
 const microbialLimitKeys = { view: "CanViewProductMicrobialLimits", edit: "CanEditProductMicrobialLimits" } as const;
 
+/** The specification's own acceptance limits. */
+const acceptanceLimitKeys = { view: "CanViewProductAcceptanceLimits", edit: "CanEditProductAcceptanceLimits" } as const;
+
 export function ProductSpecificationDetailPage() {
   const { specification, tests, refreshing, unavailable } = useSpecification();
   const [approving, setApproving] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [limits, setLimits] = useState(false);
+  const [acceptance, setAcceptance] = useState(false);
   const [coaTests, setCoaTests] = useState<AnalysisKind | null>(null);
   const dispatch = useDispatch();
   const approval = useApproveSpecification(VerifiableSpecification.Product, productSpecificationChanged, audit);
@@ -64,6 +69,7 @@ export function ProductSpecificationDetailPage() {
       actions={<>
         <SpecificationPrintAction kind="product" title="Product specification" specification={specification} sections={tests.sections} />
         <PermissionGuard require={assayReportingPermissions.view}><Button variant="outline" onClick={() => setReporting(true)}>COA assay reporting</Button></PermissionGuard>
+        <PermissionGuard require={acceptanceLimitKeys.view}><Button variant="outline" onClick={() => setAcceptance(true)}>Acceptance limits</Button></PermissionGuard>
         {specification.microbialForm ? <PermissionGuard require={microbialLimitKeys.view}><Button variant="outline" onClick={() => setLimits(true)}>Microbial limits</Button></PermissionGuard> : null}
         <CoaTestsMenu require={coaReportingKeys.product.view} microbial={Boolean(specification.microbialForm)} onOpen={setCoaTests} />
         {!specification.isVerified ? <PermissionGuard require={specPermissions.verify}><Button variant="outline" onClick={() => setApproving(true)}><BadgeCheck />Approve</Button></PermissionGuard> : null}
@@ -74,6 +80,8 @@ export function ProductSpecificationDetailPage() {
       <StpTestLinksPanel specification={{ kind: "product", id: specification.id }} />
     </SpecificationDetail>
     {limits ? <MicrobialLimitsDialog subject="product" specificationId={specification.id} keys={microbialLimitKeys} onClose={() => setLimits(false)}
+      onSaved={() => dispatch(productSpecificationChanged(specification.id))} /> : null}
+    {acceptance ? <SpecificationLimitsDialog subject="product" specificationId={specification.id} keys={acceptanceLimitKeys} onClose={() => setAcceptance(false)}
       onSaved={() => dispatch(productSpecificationChanged(specification.id))} /> : null}
     {coaTests !== null ? <CoaReportingDialog subject="product" specificationId={specification.id} analysisType={coaTests} keys={coaReportingKeys.product} onClose={() => setCoaTests(null)} onSaved={() => dispatch(productSpecificationChanged(specification.id))} /> : null}
     {reporting ? <PermissionGuard require={assayReportingPermissions.view}><Suspense fallback={<Skeleton className="h-32" />}>

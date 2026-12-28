@@ -9,7 +9,7 @@ import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/s
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { formatMoney } from "@/shared/procurement/price";
 import { useApproveProductionRateMutation, useProductionRatesQuery, useRejectProductionRateMutation } from "../api/ledger-api";
-import { decision, ledgerAudit, ledgerDate, ledgerKeys, rateStatusLabel, rateText, type LedgerCompany } from "../lib/ledger";
+import { decision, ledgerAudit, ledgerDate, ledgerKeys, rateStatusLabel, rateText, type LedgerCompany, needsAnother } from "../lib/ledger";
 import { productionKindLabel, productionRateSchema, type ProductionRate } from "../lib/stock";
 import { LedgerFrame, StatusBadge } from "./ledger-frame";
 import { ProductionRateDialog } from "./production-rate-dialog";
@@ -48,9 +48,9 @@ function RatesTable({ company }: { company: LedgerCompany }) {
       column.accessor("normalHours", { header: () => right("Normal hours"), size: 105, cell: ({ row }) => right(rateText(row.original.normalHours)) }),
       column.accessor("hourlyRate", { header: () => right("For one hour"), size: 110, cell: ({ row }) => right(`${symbol ?? ""} ${rateText(row.original.hourlyRate)}`.trim()) }),
       column.accessor("status", { header: "Status", size: 185, cell: ({ row: { original: rate } }) => <div><StatusBadge status={rate.status} label={rateStatusLabel(rate.status)} />
-        {rate.decisionReason ? <div className="break-words text-xs text-muted-foreground">{rate.decisionReason}</div> : rate.status === decision.waiting && rate.createdById === me?.id ? <div className="text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
+        {rate.decisionReason ? <div className="break-words text-xs text-muted-foreground">{rate.decisionReason}</div> : rate.status === decision.waiting && needsAnother(rate, me?.id) ? <div className="text-xs text-muted-foreground">Another person must approve it</div> : null}</div> }),
       column.display({ id: "actions", header: "", size: 50, cell: ({ row: { original: rate } }) => rate.status === decision.waiting ? <TableMenu label={`Actions for ${title(rate)}`} items={[
-        ...(rate.createdById === me?.id ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveProductionRate, onSelect: () => setDeciding({ rate, approving: true }) }]),
+        ...(needsAnother(rate, me?.id) ? [] : [{ id: "approve", label: "Approve", icon: ThumbsUp, require: ledgerKeys.approveProductionRate, onSelect: () => setDeciding({ rate, approving: true }) }]),
         { id: "reject", label: "Reject", icon: ThumbsDown, destructive: true, require: ledgerKeys.rejectProductionRate, onSelect: () => setDeciding({ rate, approving: false }) },
       ]} /> : null }),
     ]);

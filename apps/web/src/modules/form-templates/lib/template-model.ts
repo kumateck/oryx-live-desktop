@@ -3,11 +3,12 @@ import type {
   DomainEntitiesFormsRequestUpdateFormSectionRequest,
 } from "@/shared/api/generated/forms";
 import type { QuestionType } from "@/shared/questions/question-types";
+import type { LimitDraft } from "@/shared/limits/limit-draft";
 
 /** A question placed in a test of the template. `fieldId` is set once the field exists on the server. */
 export interface TemplateQuestion { key: string; fieldId: string | null; questionId: string; label: string; type: QuestionType; options: string[]; required: boolean; reportOnCoa: boolean; description: string }
-/** A test of the template. `sectionId` is set once the section exists on the server; `instrumentId` is kept as loaded. */
-export interface TemplateSection { key: string; sectionId: string | null; name: string; description: string; groupName: string; instrumentId: string | null; analysisType: 0 | 1 | null; questions: TemplateQuestion[] }
+/** A test of the template. `sectionId` is set once the section exists on the server; `instrumentId` is kept as loaded. `limits` are saved on their own, after the test. */
+export interface TemplateSection { key: string; sectionId: string | null; name: string; description: string; groupName: string; instrumentId: string | null; analysisType: 0 | 1 | null; questions: TemplateQuestion[]; limits: LimitDraft[] }
 export type FormType = 0 | 1;
 
 /** The template as it was loaded: what the edit is compared with. */
@@ -19,7 +20,7 @@ export interface LoadedTemplate {
 
 let counter = 0;
 export const localKey = (prefix: string) => `${prefix}-${String(++counter)}`;
-export const emptySection = (): TemplateSection => ({ key: localKey("section"), sectionId: null, name: "", description: "", groupName: "", instrumentId: null, analysisType: null, questions: [] });
+export const emptySection = (): TemplateSection => ({ key: localKey("section"), sectionId: null, name: "", description: "", groupName: "", instrumentId: null, analysisType: null, questions: [], limits: [] });
 /** A rich-text name with nothing in it, as the editor leaves an untouched field. */
 export const blankHtml = (value: string) => !value.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
 

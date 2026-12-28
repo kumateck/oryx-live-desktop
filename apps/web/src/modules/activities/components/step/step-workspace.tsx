@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ConfirmActionDialog } from "@/shared/actions";
 import { useCurrentUser } from "@/shared/auth/session-provider";
 import { SigningAction } from "@/shared/step-signing/step-signing-api";
+import { useRawMaterialReconciliation } from "../../hooks/use-raw-material-reconciliation";
 import { useStepCommands } from "../../hooks/use-step-commands";
 import { useStepRecords } from "../../hooks/use-step-records";
 import { batchTask, batchTaskPermissions, extraMaterialPath, finalPackingPath } from "../../lib/activity-access";
@@ -16,6 +17,7 @@ import { stepAction, stepActionLabel, stepStatus } from "../../lib/step-status";
 import type { Activity, ActivityStep } from "../../schemas/activity-schema";
 import { AtrDialog } from "./atr-dialog";
 import { FinishedGoodsDialog } from "./finished-goods-dialog";
+import { RawMaterialReconciliation } from "./raw-material-reconciliation";
 import { ReasonDialog } from "./reason-dialog";
 import { SigningNotice } from "./signing-notice";
 import { StepRecordsView } from "./step-records-view";
@@ -41,6 +43,7 @@ export function StepWorkspace({ activity, step }: { activity: Activity; step: Ac
   const policy = stepPolicy({ step, currentStepId: activity.currentStepId, cancelled: activity.batch.cancelled, userId: user?.id ?? null,
     extraMaterialPending: records.extraMaterialPending, extraMaterialOpen: records.extraMaterialOpen, atrExists: Boolean(records.atr) });
   const commands = useStepCommands(step.id, batchId);
+  const reconciliation = useRawMaterialReconciliation(activity, step, policy.open && policy.has.reconciliation);
   const { can } = useAccess();
   const may = (permission: string) => can(batchTask(permission));
   const [open, setOpen] = useState<Open>(null);
@@ -81,6 +84,8 @@ export function StepWorkspace({ activity, step }: { activity: Activity; step: Ac
 
     <StepRecordsView policy={policy} records={records} />
     {policy.canManuallyComplete && packagingWait && !records.loading ? <p className="rounded-md border bg-muted/50 px-3 py-2 text-sm">{packagingWait}</p> : null}
+    {policy.canReconcile || (policy.open && policy.has.reconciliation && running) ? <RawMaterialReconciliation state={reconciliation} activity={activity} step={step} batchLabel={batchLabel} allowed={policy.canReconcile} userId={user?.id ?? null} /> : null}
+    {policy.canManuallyComplete && reconciliation.wait ? <p className="rounded-md border bg-muted/50 px-3 py-2 text-sm">{reconciliation.wait}</p> : null}
     {records.error ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
       <span>This step's records could not be verified. Start and completion remain unavailable.</span>
       <Button type="button" size="sm" variant="outline" onClick={records.retry}>Retry step check</Button>
@@ -89,7 +94,7 @@ export function StepWorkspace({ activity, step }: { activity: Activity; step: Ac
     {canRequestPackaging && packagingShort ? <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">{packagingShort}</p> : null}
     <div className="flex flex-wrap gap-2">
       {policy.canStart && may(batchTaskPermissions.step) ? <Button type="button" size="sm" disabled={busy || !records.ready} onClick={() => void commands.start()}>{commands.busy === "start" ? <><Spinner />Starting…</> : <><Play />Start step</>}</Button> : null}
-      {policy.canManuallyComplete && may(batchTaskPermissions.step) ? <Button type="button" size="sm" disabled={busy || commands.awaitingNextStep || !records.ready || !policy.canComplete || packagingMissing} onClick={() => setOpen("complete")}>{commands.busy === "complete" ? <><Spinner />Completing…</> : commands.awaitingNextStep ? <><Spinner />Moving to the next step…</> : <><Check />Complete step</>}</Button> : null}
+      {policy.canManuallyComplete && may(batchTaskPermissions.step) ? <Button type="button" size="sm" disabled={busy || commands.awaitingNextStep || !records.ready || !policy.canComplete || packagingMissing || reconciliation.wait !== null} onClick={() => setOpen("complete")}>{commands.busy === "complete" ? <><Spinner />Completing…</> : commands.awaitingNextStep ? <><Spinner />Moving to the next step…</> : <><Check />Complete step</>}</Button> : null}
       {policy.canRequestStock && may(batchTaskPermissions.step) && !records.loading && !records.rawRequisition && batchId ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen("stock")}><Send />Request stock</Button> : null}
       {canRequestPackaging && may(batchTaskPermissions.step) ? <Button type="button" size="sm" variant="outline" disabled={busy || packagingStock.isLoading || Boolean(packagingShort)} title={packagingShort ?? undefined} onClick={() => setOpen("packaging")}><Send />Request packaging material</Button> : null}
       {policy.canRequestAtr && may(batchTaskPermissions.step) && !records.loading && batchId ? <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setOpen("atr")}><FlaskConical />Request analysis</Button> : null}
@@ -104,7 +109,7 @@ export function StepWorkspace({ activity, step }: { activity: Activity; step: Ac
 
     {open === "complete" ? <ConfirmActionDialog require={batchTask(batchTaskPermissions.step)} title={`Complete "${step.name}"?`} description={`The batch moves on to its next step. A completed step cannot be reopened. ${batchLabel}.`}
       confirmLabel="Complete step" busyLabel="Completing…" destructive={false} onClose={() => setOpen(null)}
-      onConfirm={async () => packagingWait ? packagingWait : !records.ready || !policy.canComplete ? "This step cannot be completed until its records are verified and all extra material is issued." : (await commands.complete()) ? null : "The step was not completed. The reason is shown on the page."} /> : null}
+      onConfirm={async () => packagingWait ?? reconciliation.wait ? packagingWait ?? reconciliation.wait : !records.ready || !policy.canComplete ? "This step cannot be completed until its records are verified and all extra material is issued." : (await commands.complete()) ? null : "The step was not completed. The reason is shown on the page."} /> : null}
     {open === "return" ? <ReasonDialog title="Return all materials?" description={`Cancel ${batchLabel} and send only its issued, unconsumed materials to the Full return page for warehouse receipt and shelf allocation. Unissued reservations are released and the batch number becomes available for reuse. Any consumption blocks full return.`}
       confirmLabel="Return and cancel" busyLabel="Returning…" onClose={() => setOpen(null)} onConfirm={async (reason) => policy.canFullReturn ? commands.fullReturn(reason) : "Materials can no longer be returned from this step."} /> : null}
     {open === "atr" && batchId ? <AtrDialog activityId={activity.id} batchLabel={batchLabel} stage={configuredTestStage(step)} record={records.bmr} batchId={batchId} stepId={step.id} productName={activity.batch.productName}

@@ -12,16 +12,22 @@ import { employeeApi, type Employee } from "../api/employee-api";
 import { EmployeeType, employeeAudit, employeeDetailsPath, employeePermissions, employeeTypeLabels } from "../lib/access";
 import { employeeFormValues } from "../lib/employee-payload";
 import { employeeSchema, emptyEmployee, type EmployeeValues } from "../schemas/employee-schema";
+import { editableGroups, everyPrivateGroup } from "../lib/private-details";
 import { useEmployeeSave } from "../hooks/use-employee-save";
 import { EmployeeFormSections } from "./employee-form-sections";
 function Editor({ original, type }: { original: Employee | null; type: EmployeeType }) {
   const navigate = useNavigate(); const access = useAccess(); const [snapshot] = useState(original);
-  const form = useForm<EmployeeValues>({ resolver: zodResolver(employeeSchema), defaultValues: snapshot ? employeeFormValues(snapshot) : emptyEmployee() });
+  const [groups] = useState(() => original ? editableGroups(access.has) : everyPrivateGroup);
+  const form = useForm<EmployeeValues>({ resolver: zodResolver(employeeSchema), defaultValues: snapshot ? {
+    ...employeeFormValues(snapshot),
+    // A hidden field must not stop the save. The server keeps the stored value.
+    ...(groups.bank ? {} : { bankAccountNumber: "" }), ...(groups.identity ? {} : { ssnitNumber: "", ghanaCardNumber: "" }),
+  } : emptyEmployee() });
   const save = useEmployeeSave(snapshot, type, (id) => { if (access.has(employeePermissions.details)) void navigate(employeeDetailsPath(id)); else form.reset(emptyEmployee()); });
   return <article className="space-y-5"><PageHeader title={`${original ? "Edit" : "Register"} ${employeeTypeLabels[type].toLowerCase()} employee`} crumbs={[{ label: "Human resources" }, { label: "Employee management", to: "/hr/employee-management" }, { label: original ? "Edit" : "Register" }]} />
     {original ? <AttachmentList title="Existing photographs and attachments" files={(original.attachments ?? []).flatMap((file) => file.id && file.name ? [{ id: file.id, name: file.name, link: file.link ?? null }] : [])} /> : null}
     <form noValidate className="space-y-5" onSubmit={form.handleSubmit(save.save)}>
-      <fieldset disabled={save.busy || !save.allowed || Boolean(save.savedId)}><EmployeeFormSections form={form} showPrivate={!original || access.has(employeePermissions.privateDetails)} /></fieldset>
+      <fieldset disabled={save.busy || !save.allowed || Boolean(save.savedId)}><EmployeeFormSections form={form} groups={groups} /></fieldset>
       {Object.keys(form.formState.errors).length ? <p role="alert" className="text-destructive">Check the highlighted fields before saving.</p> : null}
       {save.error ? <p role="alert" className="text-destructive">{save.error}</p> : null}
       {save.savedId ? <p role="status">The employee profile is saved.{access.has(employeePermissions.details) ? <> <Link className="underline" to={employeeDetailsPath(save.savedId)}>View saved employee</Link></> : null}</p> : null}

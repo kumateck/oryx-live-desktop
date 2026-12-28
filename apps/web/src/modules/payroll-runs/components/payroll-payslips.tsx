@@ -3,7 +3,7 @@ import { ServerDataTable, dataTableColumns, useServerTable, pageMeta } from "@/s
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { payrollApi } from "../api/payroll-api";
 import { payrollRoot, type Payslip } from "../schemas/contracts";
-import { money } from "../lib/money";
+import { money } from "@/shared/payroll/money";
 const c = dataTableColumns<Payslip>();
 const columns = c.columns([
   c.accessor("staffNumber", { header: "Staff ID", enableSorting: false }),

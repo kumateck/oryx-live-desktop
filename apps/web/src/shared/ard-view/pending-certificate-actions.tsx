@@ -13,7 +13,7 @@ import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { RichTextView } from "@/shared/rich-text/rich-text-view";
 import type { FormSectionDto } from "./dto";
-import { recheckCompliance, type CoaComplianceItem, type RecheckedCompliance } from "./raw-data/coa-compliance";
+import { decided, recheckCompliance, type CoaComplianceItem, type RecheckedCompliance } from "./raw-data/coa-compliance";
 import CoaComplianceControl from "./raw-data/coa-compliance-control";
 
 const edits = [
@@ -84,7 +84,7 @@ function CertificateEditDialog({ response, id, subject, sections, compliance, on
   const [reason, setReason] = useState("");
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   const editable = compliance.filter((item): item is RecheckedCompliance & { formSectionId: string } =>
-    Boolean(item.formSectionId) && !item.reportingLocked && sections.some(section => section.id === item.formSectionId));
+    Boolean(item.formSectionId) && !decided(item) && sections.some(section => section.id === item.formSectionId));
   return <ConfirmActionDialog require={action.permission} destructive={false} title="Edit certificate"
     description="Saving sends the certificate back through approval."
     confirmLabel="Save and resubmit" busyLabel="Saving…" onClose={onClose} onConfirm={async () => {
@@ -106,13 +106,15 @@ function CertificateEditDialog({ response, id, subject, sections, compliance, on
       <CertificateChangeRequestNotice response={response} />
       {compliance.flatMap(item => {
         const sectionId = item.formSectionId;
-        if (!sectionId || item.reportingLocked) return [];
+        // A decision nobody can change is shown only when it differs from the saved one.
+        if (!sectionId || (decided(item) && (item.reportingLocked || item.saved === undefined))) return [];
         const section = sections.find(entry => entry.id === sectionId);
         if (!section) return [];
         return [<fieldset key={sectionId} className="space-y-2 rounded-md border p-3">
           <legend className="px-1 text-sm font-semibold"><RichTextView html={section.name || "Test"} /></legend>
-          <CoaComplianceControl formSectionId={`${fields}-${sectionId}`} complies={overrides[sectionId] ?? item.complies ?? false}
+          <CoaComplianceControl formSectionId={`${fields}-${sectionId}`} complies={overrides[sectionId] ?? item.complies ?? false} disabled={decided(item)}
             onComplianceChange={(_, complies) => setOverrides(current => ({ ...current, [sectionId]: complies }))} />
+          {item.limit ? <p className="break-words text-xs text-muted-foreground">{item.limit.own ? "Specification's limit" : "Template's limit"}{item.limit.text ? `: ${item.limit.text}` : ""}{item.limit.reason ? `. ${item.limit.reason}` : ""}</p> : null}
           {item.saved !== undefined && overrides[sectionId] === undefined ? <p className="text-xs text-muted-foreground">
             Re-checked against the specification: saved as {item.saved ? "complies" : "does not comply"}.</p> : null}
         </fieldset>];

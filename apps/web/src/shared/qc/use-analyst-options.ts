@@ -3,12 +3,10 @@ import { identityApi } from "@/shared/api/generated/identity";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import type { SelectLoader, SelectOption } from "@/shared/forms/form-wizard-types";
 
-/** Anyone who may run a raw material, packaging or product test can be given test fields. */
-export const testingPermissions = ["CanStartRawMaterialTest", "CanStartPackagingMaterialTest", "CanStartProductTest"] as const;
+export type AnalystPermission = "CanStartRawMaterialTest" | "CanStartPackagingMaterialTest" | "CanStartProductTest";
 const audit = { module: "Quality Control", subModule: "Test Assignment" } as const;
 
-/** People who may be given test work: by default anyone who may run a material or product test. */
-export function useAnalystOptions(permissions: readonly string[] = testingPermissions): SelectLoader {
+export function useAnalystOptions(permissions: readonly string[]): SelectLoader {
   const [load] = identityApi.useLazyGetApiV1UserByPermissionQuery();
   return useCallback<SelectLoader>(async (search, page, signal) => {
     const request = load({ ...audit, permissionKey: [...permissions], searchQuery: search, page, pageSize: 20 });
@@ -23,7 +21,7 @@ export function useAnalystOptions(permissions: readonly string[] = testingPermis
 }
 
 /** Loads every eligible analyst once so a form can filter the complete set locally. */
-export function useAnalystDirectory() {
+export function useAnalystDirectory(permission: AnalystPermission) {
   const [load] = identityApi.useLazyGetApiV1UserByPermissionQuery();
   const [options, setOptions] = useState<SelectOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +38,7 @@ export function useAnalystDirectory() {
       let page = 1;
       let pageCount = 1;
       while (page <= pageCount) {
-        const request = load({ ...audit, permissionKey: [...testingPermissions], page, pageSize: 200 });
+        const request = load({ ...audit, permissionKey: [permission], page, pageSize: 200 });
         requests.push(request);
         const result = await request;
         if (!active) return;
@@ -66,7 +64,7 @@ export function useAnalystDirectory() {
     };
     void fetchAll();
     return () => { active = false; requests.forEach((request) => request.abort()); };
-  }, [load, revision]);
+  }, [load, permission, revision]);
 
   return { options, loading, error, retry: () => setRevision((value) => value + 1) };
 }

@@ -17,7 +17,7 @@ export const leavingReasons = ["Resignation", "Vacated post", "Deceased", "Summa
 const row = z.object({ id: z.string(), employeeName: named("Unnamed employee"), staffNumber: text, department: text, lastDay: z.string(), status: z.enum(LeaverStatus), items: z.number().int(), cleared: z.number().int() });
 const item = z.object({ id: z.string(), name: named("Unnamed line"), department: text, clearedAt: text, clearedBy: text, note: text, isMine: z.boolean() });
 const details = z.object({
-  reason: z.number().int(), noticeDate: z.string(), note: text, leaveLeft: z.number(), leaveDaysToPay: amount, finalPayNote: text, closedBy: text, closedAt: text, cancelReason: text,
+  reason: z.number().int(), noticeDate: z.string(), note: text, leaveLeft: z.number(), leaveDaysToPay: amount, finalPayNote: text, loanLeft: z.number().nullish().transform((value) => value ?? 0), closedBy: text, closedAt: text, cancelReason: text,
 });
 export const leaversSchema = rowsOf(row);
 export const leaverSchema = row.extend({ employeeId: z.string(), designation: text, checklist: rowsOf(item), details: details.nullish().transform((value) => value ?? null) });

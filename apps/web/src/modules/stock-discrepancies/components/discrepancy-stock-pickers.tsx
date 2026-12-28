@@ -3,7 +3,7 @@ import { useController, type UseFormReturn } from "react-hook-form";
 import { FieldFrame } from "@/shared/forms/field-frame";
 import { SearchableSelect } from "@/shared/forms/searchable-select";
 import type { SelectOption } from "@/shared/forms/form-wizard-types";
-import { formatQuantityNumber } from "@/shared/units/quantity";
+import { stockInUnit } from "@/shared/stock/stock-quantity";
 import type { DiscrepancyShelf, StockCountValues } from "../schemas/discrepancy";
 
 type PickerName = "material" | "batch" | "shelf";
@@ -53,8 +53,8 @@ export function DiscrepancyStockPickers({ form, shelves, materialId, batchId }: 
     const shelf = row.warehouseLocationShelf;
     const rack = shelf?.warehouseLocationRack;
     const location = [rack?.warehouseLocation?.warehouse?.name, rack?.name, shelf?.name || shelf?.code || "Unnamed shelf"].filter(Boolean).join(" / ");
-    const quantity = formatQuantityNumber(row.quantity, "entered");
-    return { value: row.id, label: `${location} · ${quantity} ${row.uoM?.symbol ?? ""}`.trim() };
+    const quantity = stockInUnit(row.quantity, row.uoM?.symbol, "entered");
+    return { value: row.id, label: `${location} · ${quantity}`.trim() };
   }) : [], [materialShelves, batchId]);
   const resetShelf = () => {
     form.setValue("shelf", null, { shouldDirty: true });

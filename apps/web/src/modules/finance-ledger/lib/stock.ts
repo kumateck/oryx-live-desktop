@@ -11,7 +11,9 @@ export const stockPlaces = [{ place: 6, name: "quarantine", label: "In quarantin
 const left: Readonly<Record<number, string>> = { 4: "Claimed from the supplier", 14: "Sold", 15: "Rejected or lost" };
 export const placeLabel = (place: number) => stockPlaces.find((item) => item.place === place)?.label ?? left[place] ?? roleLabel(place);
 const parts = ["The goods themselves", "Freight, duty and other purchase costs", "Material", "Labour", "Overhead", "Costs that came late"] as const;
-export const partLabel = (part: number) => parts[part] ?? "Other";
+// By the server's number, because other parts of the ledger bring numbers of their own.
+const laterParts: Readonly<Record<number, string>> = { 130: "Rebate from the supplier" };
+export const partLabel = (part: number) => parts[part] ?? laterParts[part] ?? "Other";
 /** The system worked these out, so they show at most four decimals. */
 export const amountOf = (quantity: number, unit: string) => `${formatQuantityNumber(quantity, "calculated")} ${unit}`;
 
@@ -44,7 +46,7 @@ export const unitCost = (batch: Pick<BatchCost, "quantity" | "cost">) => batch.q
 
 export const productionKinds = [{ value: "0", label: "Labour" }, { value: "1", label: "Overhead" }] as const;
 export const productionKindLabel = (kind: number) => kind === 0 ? "Labour" : "Overhead";
-export const productionRateSchema = z.object({ id: z.string(), kind: z.number(), workCentre: z.string(), monthlyCost: z.number(), normalHours: z.number(), hourlyRate: z.number(), fromDate: z.string(), status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
+export const productionRateSchema = z.object({ id: z.string(), ownMayApprove: z.boolean().default(false), kind: z.number(), workCentre: z.string(), monthlyCost: z.number(), normalHours: z.number(), hourlyRate: z.number(), fromDate: z.string(), status: z.number(), createdById: z.string(), createdBy: text, decidedBy: text, decisionReason: text });
 export type ProductionRate = z.infer<typeof productionRateSchema>;
 export const productionRateFormSchema = z.object({ kind: chosen("Choose labour or overhead"), workCentre: z.string().trim().min(1, "Name the work centre").max(100, "Keep this within 100 characters"),
   monthlyCost: z.number({ message: "Enter the cost of a month" }).positive("Enter an amount above zero"), normalHours: z.number({ message: "Enter the hours" }).positive("Enter hours above zero").max(1_000_000, "Check the hours"),
