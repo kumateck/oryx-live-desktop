@@ -4,7 +4,7 @@ import { skipToken } from "@reduxjs/toolkit/query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/shared/forms/searchable-select";
 import { DraggableDataTable, dataTableColumns } from "@/shared/datatable";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
@@ -76,6 +76,7 @@ export function BoardOrderPage() {
   const query = useDepartmentsQuery(mayView ? { ...audit, type: 0, page: 1, pageSize: 500 } : skipToken);
   const parsed = useMemo(() => departmentsSchema.safeParse(query.currentData), [query.currentData]);
   const departments = parsed.success ? parsed.data.data : [];
+  const departmentOptions = departments.map(row => ({ value: row.id, label: row.name }));
   const selected = params.get("departmentId") ?? (departments.some(row => row.id === user?.departmentId) ? user?.departmentId : null) ?? departments[0]?.id ?? "";
   if (!mayView) return <p role="alert">You do not have permission to view department board orders.</p>;
   return <article className="min-w-0 space-y-4">
@@ -83,10 +84,11 @@ export function BoardOrderPage() {
     <PageHeader title="Production board order" crumbs={[]} />
     <p className="text-sm text-muted-foreground">Arrange the department's board columns. Each batch keeps its recorded production procedure and step order.</p>
     <div className="max-w-md space-y-1.5"><Label htmlFor="board-department">Production department</Label>
-      <Select value={selected} disabled={dirty} onValueChange={value => setParams({ departmentId: value })}>
-        <SelectTrigger id="board-department"><SelectValue placeholder={query.isLoading ? "Loading departments…" : "Choose a department"} /></SelectTrigger>
-        <SelectContent>{departments.map(row => <SelectItem key={row.id} value={row.id}>{row.name}</SelectItem>)}</SelectContent>
-      </Select>
+      <SearchableSelect id="board-department" label="Production department" disabled={dirty} clearable={false}
+        placeholder={query.isLoading ? "Loading departments…" : "Choose a department"}
+        options={departmentOptions}
+        value={departmentOptions.find(option => option.value === selected) ?? null}
+        onChange={option => { if (option) setParams({ departmentId: option.value }); }} />
       {dirty ? <p className="text-sm text-muted-foreground">Save or reload the order before choosing another department.</p> : null}
     </div>
     {query.error ? <p role="alert" className="text-sm text-destructive">{apiErrorMessage(query.error)}</p> : null}

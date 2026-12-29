@@ -60,7 +60,7 @@ export function ProductionReport<T extends ProductionReportData>({ filters: { fo
   const options = (items: ProductionReportData["departments"]) => items.map((item) => ({ value: item.id, label: item.name }));
   const fields: WizardField<ProductionFilters>[] = [
     { type: InputTypes.RANGE, name: "days", label: "Days" },
-    ...(choices?.ownDepartmentOnly ? [] : [{ type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", options: [allDepartments, ...options(choices?.departments ?? [])] }] satisfies WizardField<ProductionFilters>[]),
+    ...(choices?.ownDepartmentOnly ? [] : [{ type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", options: [allDepartments, ...options(choices?.departments ?? [])] }] satisfies WizardField<ProductionFilters>[]),
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "product", label: "Product", searchable: true, options: [allProducts, ...options(choices?.products ?? [])] },
     ...(withLimit ? [{ type: InputTypes.SELECT, mode: "single", source: "sync", name: "limit", label: "Mark above", options: limitChoices }] satisfies WizardField<ProductionFilters>[] : []),
   ];

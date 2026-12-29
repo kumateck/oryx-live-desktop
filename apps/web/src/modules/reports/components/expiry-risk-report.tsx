@@ -62,7 +62,7 @@ export function ExpiryRiskReport() {
   const departments = [allDepartments, ...(choices?.departments ?? []).map((item) => ({ value: item.id, label: item.name }))];
   const stores = [allStores, ...(choices?.warehouses ?? []).filter((item) => !departmentId || item.departmentId === departmentId).map((item) => ({ value: item.id, label: item.name }))];
   const fields: WizardField<Filters>[] = [
-    ...(ownOnly ? [] : [{ type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", options: departments }] satisfies WizardField<Filters>[]),
+    ...(ownOnly ? [] : [{ type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", options: departments }] satisfies WizardField<Filters>[]),
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "warehouse", label: "Store", options: stores },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "kind", label: "Kind", options: kinds },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "months", label: "Expires within", options: within },

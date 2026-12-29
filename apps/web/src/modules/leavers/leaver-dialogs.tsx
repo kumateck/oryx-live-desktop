@@ -27,7 +27,7 @@ export function StartLeaverDialog({ onClose }: { onClose: () => void }) {
   const options = useMemo(() => { const parsed = leaverOptionsSchema.safeParse(query.data); return parsed.success ? parsed.data : null; }, [query.data]);
   const form = useForm<StartValues>({ resolver: zodResolver(startSchema), defaultValues: { employee: null, reason: null, noticeDate: new Date(), lastDay: null, note: "" } });
   const fields: WizardField<StartValues>[] = [
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "employee", label: "Employee", required: true, className: "md:col-span-2", placeholder: query.isLoading ? "Loading people…" : "Select employee", options: personOptions(options?.people ?? []) },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "employee", label: "Employee", required: true, className: "md:col-span-2", placeholder: query.isLoading ? "Loading people…" : "Select employee", options: personOptions(options?.people ?? []) },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "reason", label: "Reason", required: true, placeholder: "Select reason", options: reasons },
     { type: InputTypes.DATE, name: "noticeDate", label: "Notice given on", required: true, maxDate: new Date() },
     { type: InputTypes.DATE, name: "lastDay", label: "Last day", required: true, ...(options?.noticeDays ? { description: `Usual notice is ${options.noticeDays} days. Follow their contract.` } : {}) },

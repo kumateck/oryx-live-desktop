@@ -48,7 +48,7 @@ export function PayDepartmentDialog({ company, setup, department, onClose }: { c
     parts: department ? department.parts.map((part) => ({ accountId: part.accountId, workCentre: part.workCentre ?? "", percent: part.percent })) : [{ accountId: "", workCentre: "", percent: 100 }] } });
   const fields: WizardField<PayDepartmentFormValues>[] = [
     { type: InputTypes.TEXT, name: "name", label: "Name", required: true, description: "Write it like this on the sheet." },
-    { type: InputTypes.SELECT, name: "department", label: "ORYX department", mode: "single", source: "sync", options: [...(linked ? [linked] : []), ...setup.unmapped.map((item) => ({ value: item.id, label: item.name }))], placeholder: "None, only for sheets", description: "So a payroll run from ORYX finds it." },
+    { type: InputTypes.SELECT, name: "department", label: "ORYX department", mode: "single", source: "sync", searchable: true, options: [...(linked ? [linked] : []), ...setup.unmapped.map((item) => ({ value: item.id, label: item.name }))], placeholder: "None, only for sheets", description: "So a payroll run from ORYX finds it." },
     ...(department ? [{ type: InputTypes.CHECKBOX, name: "isClosed", label: "Closed, no longer used" } satisfies WizardField<PayDepartmentFormValues>] : []),
   ];
   const submit = form.handleSubmit(async (values) => {
