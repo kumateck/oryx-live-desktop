@@ -68,8 +68,9 @@ it("links an unlinked operation to a production department chosen by the user", 
   expect((await dialog.findByRole("alert")).textContent).toBe("Choose a production department");
   expect(writes(calls)).toEqual([]);
   expect(calls.find((call) => call.path === "/api/v1/department")?.query).toContain("type=0");
-  fireEvent.keyDown(dialog.getByRole("combobox", { name: /Production department/ }), { key: "ArrowDown" });
-  fireEvent.keyDown(await screen.findByRole("option", { name: "Beta-lactam production" }), { key: "Enter" });
+  fireEvent.click(dialog.getByRole("combobox", { name: /Production department/ }));
+  fireEvent.change(await screen.findByRole("combobox", { name: "Search Production department" }), { target: { value: "Beta" } });
+  fireEvent.click(await screen.findByRole("option", { name: "Beta-lactam production" }));
   fireEvent.click(dialog.getByRole("button", { name: "Link department" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(writes(calls)).toEqual([{ method: "PUT", path: "/api/v1/collection/operations/indent/department/beta", query: "" }]);

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import userEvent from "@testing-library/user-event";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
@@ -190,4 +191,15 @@ it("names each alert, opens its page and tells a paid loan from one that is owed
   expect([40, 41, 42, 43].map((id) => notificationLink(id))).toEqual(["/hr/staff-loans", "/my-loans", "/hr/medical-checks", undefined]);
   expect([40, 41, 42, 43].every((id) => notificationLabel(id) !== notificationLabel(null))).toBe(true);
   expect([loanStatusLabel({ status: 2, balance: 5 }), loanStatusLabel({ status: 2, balance: 0 })]).toEqual(["Being paid back", "Paid back"]);
+});
+
+it("finds an employee by staff number in Enter a request", async () => {
+  const people = [{ id: "e1", name: "Ama Mensah", staffNumber: "EPS001" }, { id: "e2", name: "Esi Test", staffNumber: "EPS002" }];
+  open("/hr/staff-loans", ["CanViewStaffLoans", "CanCreateStaffLoan"], { "/staff-loans": page(), "/staff-loans/options": { people, rules } });
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Enter a request" }));
+  await user.click(await screen.findByRole("combobox", { name: /^Employee/ }));
+  await user.type(await screen.findByRole("combobox", { name: "Search Employee" }), "EPS002");
+  await user.click(await screen.findByRole("option", { name: /Esi Test/ }));
+  expect(screen.getByRole("combobox", { name: /^Employee/ }).textContent).toContain("EPS002");
 });

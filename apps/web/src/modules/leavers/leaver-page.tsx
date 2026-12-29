@@ -22,7 +22,7 @@ const column = dataTableColumns<LeaverItem>();
 
 /** Why the record cannot be completed yet, or null. The server checks the same. */
 export function completionBlock(leaver: Leaver, today: Date): string | null {
-  const waiting = leaver.checklist.filter((item) => item.clearedAt === null).length;
+  const waiting = leaver.checklist.filter((item) => !item.notApplicable && item.clearedAt === null).length;
   const last = writtenDay(leaver.lastDay);
   if (last && last > today) return `You can complete this from ${formatDate(leaver.lastDay) ?? "the last day"}, their last day.`;
   if (waiting) return `${waiting} ${waiting === 1 ? "line is" : "lines are"} not signed off yet.`;
@@ -43,10 +43,10 @@ function LeaverView({ leaver }: { leaver: Leaver }) {
   const columns = useMemo(() => column.columns([
     column.accessor("name", { header: "To return or sign off", cell: ({ row }) => <span className="font-medium break-words">{row.original.name}</span> }),
     column.accessor((row) => row.department ?? "Human resources", { id: "department", header: "Signed off by", size: 180 }),
-    column.accessor((row) => row.clearedAt ? "Signed off" : "Waiting", { id: "state", header: "Status", size: 220, cell: ({ row }) => <span className="space-y-1"><Badge variant={row.original.clearedAt ? "outline" : "secondary"}>{row.original.clearedAt ? "Signed off" : "Waiting"}</Badge>
+    column.accessor((row) => row.notApplicable ? "Not applicable" : row.clearedAt ? "Signed off" : "Waiting", { id: "state", header: "Status", size: 220, cell: ({ row, getValue }) => <span className="space-y-1"><Badge variant={row.original.clearedAt ? "outline" : "secondary"}>{getValue()}</Badge>
       {row.original.clearedAt ? <span className="block break-words text-muted-foreground">{[row.original.clearedBy, formatDateTime(row.original.clearedAt)].filter(Boolean).join(", ")}</span> : null}</span> }),
     column.accessor((row) => row.note ?? "", { id: "note", header: "Note" }),
-    column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.name}`} items={open && row.original.isMine
+    column.display({ id: "actions", size: 56, enableHiding: false, header: () => <TableMenuHeader />, cell: ({ row }) => <TableMenu label={`Actions for ${row.original.name}`} items={open && !row.original.notApplicable && row.original.isMine
       ? [{ id: "clear", label: row.original.clearedAt ? "Take back sign-off" : "Sign off", icon: row.original.clearedAt ? Undo2 : Check, require: keys.clear, onSelect: () => setDialog(row.original) }] : []} /> }),
   ]), [open]);
   return <section className="page-fill">
@@ -54,7 +54,7 @@ function LeaverView({ leaver }: { leaver: Leaver }) {
     <div className="flex flex-wrap items-center gap-2 text-sm"><Badge variant={open ? "secondary" : "outline"}>{leaverStatuses[leaver.status]}</Badge>{block ? <p className="text-muted-foreground">{block}</p> : null}</div>
     <KeyFacts>
       <KeyFact label="Position" value={leaver.designation ?? "Not assigned"} note={leaver.department} /><KeyFact label="Last day" value={formatDate(leaver.lastDay) ?? "Not recorded"} note={details ? `Notice given ${formatDate(details.noticeDate) ?? ""}` : null} />
-      <KeyFact label="Signed off" value={leaver.items ? `${leaver.cleared} of ${leaver.items}` : "No checklist"} />
+      <KeyFact label="Signed off" value={leaver.items ? `${leaver.cleared} of ${leaver.items}` : leaver.checklist.length ? "None required" : "No checklist"} />
       {details ? <><KeyFact label="Reason" value={leavingReasons[details.reason] ?? "Not recorded"} /><KeyFact label="Unused leave" value={`${details.leaveLeft} days`} note={details.leaveDaysToPay === null ? "Days to pay not entered" : `${details.leaveDaysToPay} days to pay`} />{details.loanLeft > 0 ? <KeyFact label="Staff loans" value={money(details.loanLeft)} note="Still owed (GHS). Take it from final pay on the loan." /> : null}</> : null}
     </KeyFacts>
     <section className="min-w-0 space-y-2"><h2 className="text-sm font-semibold">Checklist</h2>

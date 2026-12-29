@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/shared/forms/searchable-select";
 import { DatePicker } from "@/shared/date-pickers/date-picker";
 import { formDate, utcBoundary } from "@/shared/format/date-boundary";
 import { filterProblem, noFilters, type IssuedFilters } from "../lib/filters";
@@ -19,11 +19,10 @@ export function IssuedFiltersBar({ filters, departments, ownDepartment, onChange
     <div className="flex flex-wrap items-end gap-3">
       {ownDepartment !== null ? <div><p className="text-sm font-medium">Department</p><p className="text-sm text-muted-foreground">{ownDepartment}</p></div>
       : <div className="space-y-1"><Label htmlFor="issued-department">Department</Label>
-        <Select value={filters.departmentId || all} onValueChange={(value) => onChange({ ...filters, departmentId: value === all ? "" : value })}>
-          <SelectTrigger id="issued-department" className="w-60"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value={all}>All production departments</SelectItem>
-            {departments.map((department) => <SelectItem key={department.value} value={department.value}>{department.label}</SelectItem>)}</SelectContent>
-        </Select></div>}
+        <SearchableSelect id="issued-department" label="Department" className="w-60" clearable={false}
+          options={[{ value: all, label: "All production departments" }, ...departments]}
+          value={filters.departmentId ? departments.find(option => option.value === filters.departmentId) ?? null : { value: all, label: "All production departments" }}
+          onChange={option => { if (option) onChange({ ...filters, departmentId: option.value === all ? "" : option.value }); }} /></div>}
       <div className="space-y-1"><Label htmlFor="issued-from">Issued from</Label>
         <DatePicker id="issued-from" label="Issued from" value={formDate(filters.from)} onChange={(value) => onChange({ ...filters, from: day(value) })} /></div>
       <div className="space-y-1"><Label htmlFor="issued-to">Issued to</Label>

@@ -46,7 +46,7 @@ export function StaffingNeedDialog({ item, onClose }: { item: StaffingNeed | nul
     return { lines: choices(lines.success ? lines.data : []), shifts: choices(shifts.success ? shifts.data : []), skills: choices(known.success ? known.data : []) };
   }, [lineQuery.data, shiftQuery.data, skillQuery.data]);
   const fields: WizardField<Values>[] = [
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", required: true, placeholder: departments.isLoading ? "Loading departments…" : "Select department",
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", required: true, placeholder: departments.isLoading ? "Loading departments…" : "Select department",
       options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "line", label: "Line or room", required: true, placeholder: lineQuery.isLoading ? "Loading lines…" : "Select line", options: options.lines, description: "These are the shift categories." },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "shift", label: "Shift", placeholder: "Every shift", options: options.shifts, className: "md:col-span-2", description: "A need for one shift is used in place of the line's need for every shift." },

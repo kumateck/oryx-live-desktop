@@ -47,7 +47,7 @@ export function DepartmentDialog({ department, onClose }: { department: Departme
     { type: InputTypes.TEXT, name: "name", label: "Name", required: true },
     { type: InputTypes.TEXT, name: "code", label: "Department code", required: true, readOnly: department !== null, description: department ? "The code of a department cannot be changed." : "Suggested from the name. You can change it." },
     { type: InputTypes.RADIO, name: "type", label: "Type", required: true, options: [...departmentTypes] },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "parent", label: "Parent department", placeholder: all.isLoading ? "Loading departments…" : "No parent", options: parents },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "parent", label: "Parent department", placeholder: all.isLoading ? "Loading departments…" : "No parent", options: parents },
     { type: InputTypes.RICHTEXT, name: "description", label: "Description", className: "md:col-span-2" },
   ];
   return <SettingsFormDialog title={department ? `Edit ${department.name}` : "Add a department"} description="Departments group staff, stock and requests." form={form} fields={fields} saving={creating.isLoading || updating.isLoading} message={message}

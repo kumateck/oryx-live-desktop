@@ -46,7 +46,7 @@ export function RecordTrainingDialog({ onClose }: { onClose: () => void }) {
   const today = new Date();
   const fields: WizardField<Values>[] = [
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "skill", label: "Skill", required: true, placeholder: skillQuery.isLoading ? "Loading skills…" : "Select skill", options: skills.map((row) => ({ value: row.id, label: row.name })) },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", required: true, placeholder: departments.isLoading ? "Loading departments…" : "Select department",
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", required: true, placeholder: departments.isLoading ? "Loading departments…" : "Select department",
       options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
     { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "people", label: "People trained", required: true, disabled: !department || !people, className: "md:col-span-2", options: people ?? [],
       placeholder: !department ? "Choose the department first" : trainees.isFetching ? "Loading people…" : "Select people" },
