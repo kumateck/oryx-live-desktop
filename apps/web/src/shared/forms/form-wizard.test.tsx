@@ -227,3 +227,19 @@ it("pages an async select without closing it or submitting the form, and keeps t
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(submit.mock.calls[0]?.[0]).toEqual({ material: { value: "a", label: "RMA001 - Acetic acid" } }));
 });
+
+it("contains the hidden measurement row when a skill has many selected batch steps", async () => {
+  const options = Array.from({ length: 73 }, (_, i) => ({ value: String(i), label: `Quality assurance batch step ${i}` }));
+  function SkillForm() {
+    const form = useForm<{ operations: typeof options }>({ defaultValues: { operations: options } });
+    return <FormWizard form={form} fields={[{
+      type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "operations", label: "Batch steps that need it", options,
+    }]} />;
+  }
+  const { container } = render(<SkillForm />);
+  await screen.findByRole("button", { name: "Batch steps that need it" });
+  const measure = container.querySelector('[aria-hidden="true"].invisible');
+  expect(measure?.children).toHaveLength(73);
+  expect(measure?.classList.contains("size-0")).toBe(true);
+  expect(measure?.classList.contains("overflow-clip")).toBe(true);
+});

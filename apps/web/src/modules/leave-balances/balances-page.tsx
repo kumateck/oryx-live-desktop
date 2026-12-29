@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { departmentApi, departmentAudit } from "@/modules/departments/departments";
+import { useDepartmentOptions } from "@/modules/departments/use-department-options";
 import { TableMenu, TableMenuHeader } from "@/shared/actions";
 import { useAccess } from "@/shared/auth/use-access";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
@@ -41,14 +41,15 @@ export function LeaveBalancesPage() {
   const form = useForm<Filters>({ resolver: zodResolver(schema), defaultValues: { department: null, unconfirmed: false } });
   const [department, unconfirmed] = useWatch({ control: form.control, name: ["department", "unconfirmed"] });
   const table = useServerTable({ resetKey: `${search}|${department?.value ?? ""}|${unconfirmed}` });
-  const departments = departmentApi.useGetApiV1DepartmentQuery({ ...departmentAudit, page: 1, pageSize: 500 });
+  const departments = useDepartmentOptions();
   const query = leaveBalanceApi.useLeaveBalancesQuery({ page: table.page, pageSize: table.pageSize, ...(search ? { searchQuery: search } : {}), ...(department ? { departmentId: department.value } : {}), ...(unconfirmed ? { unconfirmedOnly: true } : {}) });
   const parsed = useMemo(() => query.currentData ? balancesSchema.safeParse(query.currentData.data) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : none;
-  const fields: WizardField<Filters>[] = [
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", placeholder: "All departments", options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
+  const fields = useMemo<WizardField<Filters>[]>(() => [
+    { type: InputTypes.SELECT, mode: "single", source: "async", name: "department", label: "Department", placeholder: "All departments",
+      loadOptions: departments },
     { type: InputTypes.SWITCH, name: "unconfirmed", label: "Only starting balances HR has not confirmed" },
-  ];
+  ], [departments]);
   return <section className="page-fill">
     <PageHeader title="Leave balances" crumbs={[{ label: "Human resources" }, { label: "Leave balances" }]} actions={access.has(keys.open) ? <Button asChild size="sm"><Link to={`${root}/opening`}>Enter starting balances</Link></Button> : undefined} />
     <RulesNote allowed={access.has(leaveRulesPermissions.view)} />

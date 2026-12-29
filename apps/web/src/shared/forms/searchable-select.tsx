@@ -126,7 +126,7 @@ export function SearchableSelect(props: SearchableSelectProps) {
       {clearable && selected.length ? <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label={`Clear ${label}`}
         disabled={disabled} onClick={clear}><XIcon /></InputGroupButton></InputGroupAddon> : null}
       <InputGroupAddon align="inline-end" className="pl-0"><ChevronDownIcon aria-hidden="true" /></InputGroupAddon>
-      {props.multiple ? <div ref={measureRef} className="pointer-events-none invisible absolute flex gap-1 whitespace-nowrap" aria-hidden="true">
+      {props.multiple ? <div ref={measureRef} className="pointer-events-none invisible absolute flex size-0 gap-1 overflow-clip whitespace-nowrap" aria-hidden="true">
         {selected.map((option) => <Badge key={option.value} variant="secondary" className="max-w-36 shrink-0 truncate">{option.label}</Badge>)}
       </div> : null}
     </InputGroup></PopoverAnchor>

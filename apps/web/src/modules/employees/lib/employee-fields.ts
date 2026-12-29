@@ -10,13 +10,13 @@ export const personalFields: WizardField<EmployeeValues>[] = [
   { type: I.SELECT, name: "religion", label: "Religion", mode: "single", source: "sync", options: religionOptions }, { type: I.DATE, name: "dateEmployed", label: "Date employed" }, { type: I.TEXT, name: "staffNumber", label: "Staff number" },
   { type: I.IMAGE, name: "photo", label: "Passport photograph", description: "PNG, JPEG or WebP, up to 5 MB. Existing photographs remain attached." },
 ];
-export const bankFields: WizardField<Pick<EmployeeValues, "bankAccountNumber">>[] = [{ type: I.TEXT, name: "bankAccountNumber", label: "Abii National account number" }];
+export const bankFields: WizardField<Pick<EmployeeValues, "bankAccountNumber">>[] = [{ type: I.TEXT, name: "bankAccountNumber", label: "Bank account number" }];
 export const identityFields: WizardField<Pick<EmployeeValues, "ssnitNumber" | "ghanaCardNumber">>[] = [
   { type: I.TEXT, name: "ssnitNumber", label: "SSNIT number" }, { type: I.TEXT, name: "ghanaCardNumber", label: "Ghana card number", placeholder: "GHA-XXXXXXXXX-X" },
 ];
 /** The same fields inside the whole employee form. */
 export const paymentFields = (groups: { bank: boolean; identity: boolean }): WizardField<EmployeeValues>[] => [
-  ...(groups.bank ? [{ type: I.TEXT, name: "bankAccountNumber", label: "Abii National account number" }] satisfies WizardField<EmployeeValues>[] : []),
+  ...(groups.bank ? [{ type: I.TEXT, name: "bankAccountNumber", label: "Bank account number" }] satisfies WizardField<EmployeeValues>[] : []),
   ...(groups.identity ? [{ type: I.TEXT, name: "ssnitNumber", label: "SSNIT number" }, { type: I.TEXT, name: "ghanaCardNumber", label: "Ghana card number", placeholder: "GHA-XXXXXXXXX-X" }] satisfies WizardField<EmployeeValues>[] : []),
 ];
 export function familyFields(name: "father" | "mother" | "spouse"): WizardField<EmployeeValues>[] {

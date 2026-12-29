@@ -68,7 +68,7 @@ it.each([
   await user.click(menu);
   expect(screen.queryByText("Change identity numbers")).toBeNull();
   await user.click(await screen.findByText("Change bank details"));
-  const field = await screen.findByLabelText(/^Abii National account number/);
+  const field = await screen.findByLabelText(/^Bank account number/);
   await user.clear(field); await user.type(field, "777");
   await user.click(screen.getByRole("button", { name: "Save bank details" }));
   await waitFor(() => expect(writes).toEqual([{ path: "/api/v1/employee/employee1/bank-details", body: { bankAccountNumber: "777" } }]));
