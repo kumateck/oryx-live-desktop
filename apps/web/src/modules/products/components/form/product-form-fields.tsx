@@ -67,7 +67,7 @@ export function ProductFormFields({
         name: "department",
         label: "Department",
         mode: "single",
-        source: "sync",
+        source: "sync", searchable: true,
         options: departments,
         required: true,
         placeholder: "Select department",

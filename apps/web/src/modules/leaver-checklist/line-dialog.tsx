@@ -20,7 +20,7 @@ export function ChecklistLineDialog({ checklist, index, onClose }: { checklist: 
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: line?.name ?? "", department: line?.departmentId ? { value: line.departmentId, label: line.department ?? "Unnamed department" } : null } });
   const fields: WizardField<Values>[] = [
     { type: InputTypes.TEXT, name: "name", label: "To return or sign off", required: true, placeholder: "Laptop and phone returned" },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Signed off by", placeholder: "Human resources", options: checklist.departments.map((row) => ({ value: row.id, label: row.name })), description: "Leave blank for human resources." },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Signed off by", placeholder: "Human resources", options: checklist.departments.map((row) => ({ value: row.id, label: row.name })), description: "Leave blank for human resources." },
   ];
   const submit = useSave<Values>((values) => {
     const next = { name: values.name, departmentId: values.department?.value ?? null };

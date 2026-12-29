@@ -3,7 +3,7 @@ import { Plus, Printer } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/shared/forms/searchable-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAccess } from "@/shared/auth/use-access";
 import { ServerDataTable, dataTableColumns, pageMeta, useServerTable } from "@/shared/datatable";
@@ -37,10 +37,10 @@ const columns = column.columns([
 function DepartmentChoice({ value, onChange, audit }: { value: string; onChange: (value: string) => void; audit: { module: string; subModule: string } }) {
   const query = useGetApiV1DepartmentQuery({ ...audit, type: 0, pageSize: 100 });
   const options = (query.data?.data ?? []).flatMap((item) => item.id ? [{ value: item.id, label: item.name ?? "Unnamed department" }] : []);
-  return <Select value={value} onValueChange={onChange}>
-    <SelectTrigger size="sm" className="w-56" aria-label="Department"><SelectValue placeholder="Department" /></SelectTrigger>
-    <SelectContent><SelectItem value={allDepartments}>All departments</SelectItem>{options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
-  </Select>;
+  return <SearchableSelect label="Department" size="sm" className="w-56" clearable={false}
+    value={value === allDepartments ? { value, label: "All departments" } : options.find(option => option.value === value) ?? null}
+    options={[{ value: allDepartments, label: "All departments" }, ...options]}
+    onChange={option => { if (option) onChange(option.value); }} />;
 }
 
 /**

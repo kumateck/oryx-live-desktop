@@ -29,7 +29,7 @@ export function LinkDepartmentDialog({ operation, require, audit, onClose }: {
   const form = useForm<LinkDepartmentValues>({ resolver: zodResolver(linkDepartmentSchema), defaultValues: { department: null } });
   const loadError = departments.error ? apiErrorMessage(departments.error) : parsed && !parsed.success ? "The server returned departments this app could not read." : "";
   const fields = useMemo(() => [
-    { type: InputTypes.SELECT, name: "department", label: "Production department", mode: "single", source: "sync", options, required: true,
+    { type: InputTypes.SELECT, name: "department", label: "Production department", mode: "single", source: "sync", searchable: true, options, required: true,
       placeholder: departments.isLoading ? "Loading…" : options.length ? "Choose a production department" : "No production departments are set up" },
   ] as const satisfies readonly WizardField<LinkDepartmentValues>[], [options, departments.isLoading]);
 

@@ -45,7 +45,7 @@ function HandoverForm({ item, options }: { item: Handover | null; options: Hando
   useEffect(() => { if (saved) void navigate(`${handoversRoot}/${encodeURIComponent(saved)}`); }, [saved, navigate]);
 
   const fields: WizardField<HandoverFormValues>[] = [
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", required: true, placeholder: "Select department", options: choices(options.departments) },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", required: true, placeholder: "Select department", options: choices(options.departments) },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "line", label: "Line or room", required: true, placeholder: "Select line", options: choices(options.lines) },
     { type: InputTypes.DATE, name: "date", label: "Day the shift started", required: true, maxDate: new Date() },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "outgoing", label: "Shift leaving", required: true, placeholder: "Select shift", options: choices(options.shifts) },
