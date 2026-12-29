@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { ListChecks, Plus } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import type { DateRange } from "react-day-picker";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
+import { useAccess } from "@/shared/auth/use-access";
 import { PermissionGuard } from "@/shared/auth/permission-guard";
 import { pageMeta, useServerTable } from "@/shared/datatable";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
@@ -13,7 +14,7 @@ import { InputTypes } from "@/shared/forms/input-types";
 import { usePageSearch } from "@/shared/search/page-search";
 import { useReportsQuery } from "../api/report-api";
 import { useEhsOptions } from "../hooks/use-choices";
-import { incident, optionsOf, reportKinds, statusLabels, type ReportKind, type ReportStatus } from "../lib/reports";
+import { canRecord, incident, newRecordPath, optionsOf, reportKinds, statusLabels, type ReportKind, type ReportStatus } from "../lib/reports";
 import { linesSchema, type TypeChoice } from "../schemas/report-schema";
 import { EhsHeader } from "./ehs-header";
 import { ReportsTable } from "./reports-table";
@@ -28,6 +29,7 @@ const nextDay = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.g
 export function ReportsPage({ kind }: { kind: ReportKind }) {
   const info = reportKinds[kind];
   const navigate = useNavigate();
+  const mayRecord = useAccess().allows(canRecord(info));
   const [busy, setBusy] = useState(false);
   const search = usePageSearch(info.many, busy).trim();
   const { options } = useEhsOptions();
@@ -53,7 +55,9 @@ export function ReportsPage({ kind }: { kind: ReportKind }) {
   useEffect(() => { setBusy(query.isFetching); }, [query.isFetching]);
   const error = query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned records this app could not read." : null;
   return <section className="page-fill">
-    <EhsHeader title={info.title} description={info.description}><PermissionGuard require={info.keys.report}><Button asChild size="sm"><Link to={`${info.root}/new`}><Plus />Report {info.an}</Link></Button></PermissionGuard></EhsHeader>
+    <EhsHeader title={info.title} description={info.description}><div className="flex flex-wrap gap-2">
+      <PermissionGuard require={info.keys.report}><Button asChild size="sm" variant={mayRecord ? "outline" : "default"}><Link to={`${info.root}/new`}><Plus />Report {info.an}</Link></Button></PermissionGuard>
+      {mayRecord ? <Button asChild size="sm"><Link to={newRecordPath(info)}><ListChecks />Record {info.an}</Link></Button> : null}</div></EhsHeader>
     <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 flex-1"><FormWizard form={form} fields={fields} className={kind === incident ? "md:grid-cols-3 xl:grid-cols-5" : "md:grid-cols-4"} /></div>
       {filtered ? <Button type="button" size="sm" variant="outline" onClick={() => form.reset(none)}>Clear filters</Button> : null}</div>
     <ReportsTable of={kind} rows={rows} page={table.page} pageSize={table.pageSize} totalRows={pageMeta(query.data, table, rows.length).totalRows} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}

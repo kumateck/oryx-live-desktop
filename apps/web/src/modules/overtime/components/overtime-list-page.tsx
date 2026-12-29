@@ -13,7 +13,7 @@ import { formatDate } from "@/shared/format/dates";
 import { usePageSearch } from "@/shared/search/page-search";
 import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { overtimeAudit, overtimeRoot, overtimeDetail, overtimePermissions as p, statuses, type Overtime } from "../lib/overtime";
-import { useOvertimeLookups } from "../hooks/use-overtime-lookups";
+import { useDepartmentOptions } from "@/modules/departments/use-department-options";
 import { OvertimeActions } from "./overtime-actions";
 const selection = z.object({ value: z.string(), label: z.string() }).nullable();
 const schema = z.object({ status: selection, department: selection });
@@ -33,7 +33,7 @@ export function OvertimeListPage() {
   const navigate = useNavigate();
   const { has } = useAccess();
   const search = usePageSearch("overtime requests");
-  const load = useOvertimeLookups();
+  const load = useDepartmentOptions(overtimeAudit);
   const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { status: null, department: null } });
   const filters = useWatch({ control: form.control });
   const table = useServerTable({ resetKey: `${search}|${JSON.stringify(filters)}` });
@@ -64,7 +64,7 @@ export function OvertimeListPage() {
       label: "Department",
       mode: "single",
       source: "async",
-      loadOptions: (search, page, signal) => load("department", search, page, signal),
+      loadOptions: load,
       placeholder: "All departments",
     },
   ];

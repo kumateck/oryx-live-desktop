@@ -42,7 +42,7 @@ export function StaffActions({ row, detail = false, onDeleted = () => {} }: { ro
             require: p.delete,
             destructive: true,
             disabled: !mayChangeStaff(row),
-            disabledReason: "Closed requests retain their approval history.",
+            disabledReason: "Only new or pending requests can be deleted. Approval history is retained.",
             onSelect: () => setDeleting(structuredClone(row)),
           },
         ]}
