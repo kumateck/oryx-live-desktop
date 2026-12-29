@@ -5,6 +5,7 @@ import { needsContact, type LeaveValues } from "../schemas/leave-schema";
 export function leaveFields(
   category: 0 | 1 | 2 | 3,
   editing: boolean,
+  ready: boolean,
   loader: (kind: "employee" | "type", search: string, page: number, signal: AbortSignal) => Promise<SelectPage>,
 ): WizardField<LeaveValues>[] {
   return [
@@ -22,6 +23,7 @@ export function leaveFields(
       type: I.SELECT,
       name: "leaveType",
       label: "Leave type",
+      disabled: !ready,
       mode: "single",
       source: "async",
       required: category === LeaveCategory.Leave || category === LeaveCategory.Absence,

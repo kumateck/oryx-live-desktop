@@ -14,14 +14,16 @@ export interface FollowedRecord {
   on: "report" | "inspection" | "audit" | "regulation" | "licence"; id: string; number: string; version: number;
   /** Findings and actions can change now. */
   open: boolean;
-  sites: readonly Choice[]; askInjury: boolean; questions: readonly { id: string; text: string }[];
+  sites: readonly Choice[]; askInjury: boolean;
+  /** An incident or observation asks for everything but the recommendation. The other records may have short findings. */
+  fullFindings: boolean; questions: readonly { id: string; text: string }[];
   /** People who cannot be given an action of this record. */
   notResponsible: readonly string[];
 }
-export const ofReport = (report: Report): FollowedRecord => ({ on: "report", id: report.id, number: report.number, version: report.version, open: report.status === inProgress, sites: report.site ? [report.site] : [], askInjury: report.kind === incident, questions: [], notResponsible: [] });
-export const ofInspection = (inspection: Inspection): FollowedRecord => ({ on: "inspection", id: inspection.id, number: inspection.number, version: inspection.version, open: inspection.status === submitted, sites: inspection.sites, askInjury: false, questions: inspection.questions, notResponsible: [] });
+export const ofReport = (report: Report): FollowedRecord => ({ on: "report", id: report.id, number: report.number, version: report.version, open: report.status === inProgress, sites: [...(report.site ? [report.site] : []), ...report.otherSites], askInjury: report.kind === incident, fullFindings: true, questions: [], notResponsible: [] });
+export const ofInspection = (inspection: Inspection): FollowedRecord => ({ on: "inspection", id: inspection.id, number: inspection.number, version: inspection.version, open: inspection.status === submitted, sites: inspection.sites, askInjury: false, fullFindings: false, questions: inspection.questions, notResponsible: [] });
 export const ofAudit = (audit: Audit): FollowedRecord => ({ ...ofInspection(audit), on: "audit", notResponsible: audit.notResponsible });
-const plain = { askInjury: false, questions: [], notResponsible: [] };
+const plain = { askInjury: false, fullFindings: false, questions: [], notResponsible: [] };
 export const ofRegulation = (regulation: Regulation): FollowedRecord => ({ ...plain, on: "regulation", id: regulation.id, number: regulation.reference, version: regulation.version, open: !regulation.ended, sites: regulation.sites });
 export const ofLicence = (licence: Licence): FollowedRecord => ({ ...plain, on: "licence", id: licence.id, number: licence.name, version: licence.version, open: !licence.ended, sites: licence.sites });
 

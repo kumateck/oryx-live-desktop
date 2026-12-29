@@ -111,6 +111,18 @@ it("offers injury details only to people who may see them, and marks the sheet c
   expect(text).not.toContain("left out");
 });
 
+it("prints costs only for an incident, when asked, and only for people who may see them", async () => {
+  for (const [on, keys] of [["incident", ["CanPrintIncident"]], ["observation", ["CanPrintObservation", "CanViewIncidentCosts"]]] as const) {
+    open(on, [...keys]); await userEvent.click(await screen.findByRole("button", { name: "Print" }));
+    expect((await dialog()).queryByRole("switch", { name: "Include the costs" })).toBeNull(); cleanup();
+  }
+  const currency = { id: "ghs", name: "Cedi", symbol: "GHS" }, cost = { id: "c", title: "New rack", type: { id: "r", name: "Repair" }, currency, date: "2026-12-02", rate: 10.125, quantity: 3, total: 30.38, notes: null, actionId: null, action: null };
+  const calls = open("incident", ["CanPrintIncident", "CanViewIncidentCosts"], { ...sheet, report: { ...report, otherSites: [{ id: "yard", name: "North yard" }] }, costs: { costs: [cost], totals: [{ currency, total: 30.38 }] } });
+  await ask("Include the costs"); await preview();
+  expect(prints(calls)).toEqual([{ to: "POST /incidents/one/print", body: { withInjuryDetails: false, withCosts: true } }]);
+  for (const part of ["Other sites", "North yard", "New rack", "10.125 × 3", "Total in Cedi", "GHS 30.38"]) expect(paper().textContent).toContain(part);
+});
+
 it("prints photos only when asked, reads them with the sign-in, and names the one that cannot be shown", async () => {
   open("incident", ["CanPrintIncident"]);
   await userEvent.click(await screen.findByRole("button", { name: "Print" }));

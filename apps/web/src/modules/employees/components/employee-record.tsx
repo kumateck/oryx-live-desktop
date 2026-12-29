@@ -19,7 +19,7 @@ export function EmployeeRecord({ employee }: { employee: Employee }) {
         {shown.personal ? <EmployeeFamilyDetails employee={employee} /> : null}
         {shown.bank ? (
           <DetailGroup title="Payment information">
-            <DetailItem label="Abii National account number" value={employee.bankAccountNumber} />
+            <DetailItem label="Bank account number" value={employee.bankAccountNumber} />
           </DetailGroup>
         ) : null}
         {shown.identity ? (

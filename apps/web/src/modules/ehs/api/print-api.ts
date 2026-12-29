@@ -10,5 +10,5 @@ export function usePrintRecord(on: PrintedKind) {
   const [incident] = prints.usePostApiV1EhsIncidentsByIdPrintMutation(), [observation] = prints.usePostApiV1EhsObservationsByIdPrintMutation();
   const [inspection] = prints.usePostApiV1EhsInspectionsByIdPrintMutation(), [audit] = prints.usePostApiV1EhsAuditsByIdPrintMutation();
   const send = { incident, observation, inspection, audit }[on];
-  return (id: string, withInjuryDetails: boolean) => send({ ...reportAudit, id, domainEntitiesEhsPrintEhsRequest: { withInjuryDetails } });
+  return (id: string, withInjuryDetails: boolean, withCosts: boolean) => send({ ...reportAudit, id, domainEntitiesEhsPrintEhsRequest: { withInjuryDetails, ...(withCosts ? { withCosts } : {}) } });
 }

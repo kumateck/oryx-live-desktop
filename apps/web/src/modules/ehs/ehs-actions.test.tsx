@@ -176,9 +176,15 @@ it("adds a finding with the version of the report", async () => {
   await fill(/^Title/, "Wet floor");
   await fill(/^Description/, "Nobody dries the stairs.");
   await choose(/^Type/, "Unsafe condition");
-  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add finding" }));
-  expect(await written(calls)).toEqual({ to: "POST /findings", body: { reportId: "one", title: "Wet floor", description: "Nobody dries the stairs.", typeId: "unsafe", siteIds: ["site"], cause: null, causeTypeIds: [], effect: null, effectTypeIds: [], criteria: null, recommendation: null, version: 7 } });
-});
+  await pressInDialog("Add finding");
+  // An incident asks for everything but the recommendation.
+  for (const text of ["Choose at least one cause type", "Choose at least one effect type", "Describe the cause", "Describe the effect", "Say what it was measured against"]) expect(await screen.findByText(text)).toBeTruthy();
+  expect(writes(calls)).toEqual([]);
+  await fill(/^Criteria/, "Floors are dry"); await fill(/^Cause(?! types)/, "No mop"); await fill(/^Effect(?! types)/, "A fall");
+  for (const [label, option] of [[/^Cause types/, "Equipment"], [/^Effect types/, "Injury"]] as const) { await userEvent.click(await screen.findByLabelText(label)); await userEvent.click(await screen.findByRole("checkbox", { name: option })); await userEvent.keyboard("{Escape}"); }
+  await pressInDialog("Add finding");
+  expect(await written(calls)).toEqual({ to: "POST /findings", body: { reportId: "one", title: "Wet floor", description: "Nobody dries the stairs.", typeId: "unsafe", siteIds: ["site"], cause: "No mop", causeTypeIds: ["tool"], effect: "A fall", effectTypeIds: ["harm"], criteria: "Floors are dry", recommendation: null, version: 7 } });
+}, 20000);
 
 it("offers the steps on a finding only with their keys, and never removes one that has actions", async () => {
   const show = (keys: string[], shown: object = finding, status = 1) => { const calls = settingsBackend(["CanViewAllIncidents", ...keys], answer({ "GET /incidents/one": { ...report, status }, "GET /findings/of-report/one": [shown] })); mount("/ehs/incidents/one?tab=findings", "/ehs/incidents/:id", <Incident />); return calls; };

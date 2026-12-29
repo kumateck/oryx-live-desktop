@@ -45,6 +45,9 @@ function open(address: string, permissions: string[], refusal?: Response) {
       return new Response(null, { status: 204 });
     }
     if (path === "/api/v1/shift-crews") return Response.json(crews);
+    if (path === "/api/v1/department") return Response.json({ data: [{ id: "log", name: "Logistics" }] });
+    if (path === "/api/v1/shift-crews/candidates" && new URL(input.url).searchParams.get("departmentId") === "log")
+      return Response.json([{ employeeId: "free", name: "Jo Mensah", staffNumber: "L1" }]);
     if (path === "/api/v1/shift-crews/candidates") return Response.json([{ employeeId: person, name: "Ama Mensah", staffNumber: "E1", shiftCrewId: "crew-a", shiftCrewName: "Crew A" }, { employeeId: "b", name: "Esi Owusu", shiftCrewId: "crew-b", shiftCrewName: "Crew B" }]);
     if (path === "/api/v1/shift-patterns") return Response.json(patterns);
     if (path === "/api/v1/shift-category") return Response.json({ data: [{ id, name: "Production" }], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
@@ -135,4 +138,13 @@ it("does not roster crews for someone who may only look at schedules", async () 
   expect(screen.getByRole("button", { name: "Roster crews" }).hasAttribute("disabled")).toBe(true);
   expect(writes).toHaveLength(0);
   expect(crewRosterBody({ pattern: null, category: null, start: null, crews: [], replace: false })).toBeNull();
+});
+
+it("offers an unassigned person in the chosen department for a new crew", async () => {
+  open("/crews", ["CanViewShiftCrews", "CanCreateShiftCrew"]);
+  await userEvent.click(await screen.findByRole("button", { name: /Add crew/ }));
+  await userEvent.click(await screen.findByRole("combobox", { name: /^Department/ }));
+  await userEvent.click(await screen.findByRole("option", { name: "Logistics" }));
+  await userEvent.click(await screen.findByText("Select people"));
+  await userEvent.click(await screen.findByText("Jo Mensah · L1"));
 });

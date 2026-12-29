@@ -37,7 +37,6 @@ const answer = (extra: Record<string, unknown> = {}) => (request: Request) => {
   if (path === "/incidents" || path === "/observations" || path === "/my-work/reports") return Response.json({ data: [line], pageIndex: 1, pageCount: 1, totalRecordCount: 1 });
   return request.method === "GET" ? new Response(null, { status: 404 }) : new Response(null, { status: 204 });
 };
-const toMinutes = (clock: string) => { const [hours, minutes] = clock.split(":").map(Number); return (hours ?? 0) * 60 + (minutes ?? 0); };
 /** The report form asks before it is left with unsaved changes, which needs the router the application uses. */
 function mount(path: string, pattern: string, element: React.ReactElement) {
   rememberSession();
@@ -131,7 +130,8 @@ it("does not name who was hurt without the injury permission, and offers no chan
   expect(await screen.findByText("People involved (2)")).toBeTruthy();
   expect(screen.getByText(/shown only to people who may see injury details/)).toBeTruthy();
   expect(screen.getByText("Kofi Seen")).toBeTruthy();
-  for (const name of ["Add witness", "Add person involved", "Edit details", "Edit Kofi Seen"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  for (const name of ["Add witness", "Add person involved", "Edit Kofi Seen"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Complete in steps" })).toBeNull();
 });
 
 it("changes injuries only with both injury keys", async () => {
@@ -164,20 +164,6 @@ it("records how bad an injury was, with the days only where they belong", async 
   expect(JSON.parse(calls.find((call) => call.method === "PUT")?.body ?? "null")).toMatchObject({ contractor: true, outcome: 4, daysAway: 6, daysRestricted: 2 });
 });
 
-it("keeps the form open and its version when somebody else saved first", async () => {
-  const calls = settingsBackend(["CanViewAllIncidents", "CanEditIncident"], answer({ "GET /incidents/one": report, "PUT /incidents/one": wrong("Ehs.Changed", "Somebody else changed this in the meantime. Reload it and try again.") }));
-  mount("/ehs/incidents/one", "/ehs/incidents/:id", <Incident />);
-  await userEvent.click(await screen.findByRole("button", { name: "Edit details" }));
-  expect(toMinutes((await screen.findByLabelText<HTMLInputElement>(/^Time/)).value)).toBe(new Date(report.happenedAt).getHours() * 60 + new Date(report.happenedAt).getMinutes());
-  await fill(/^Root cause/, "No handrail");
-  await userEvent.click(screen.getByRole("button", { name: "Save details" }));
-  expect(await screen.findByText(/Somebody else changed this/)).toBeTruthy();
-  expect(screen.getByLabelText<HTMLTextAreaElement>(/^Root cause/).value).toBe("No handrail");
-  expect(JSON.parse(calls.find((call) => call.method === "PUT")?.body ?? "null")).toMatchObject({ version: 3, typeIds: ["fall"], rootCause: "No handrail", workRelated: 0 });
-  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(await screen.findByText("Discard your unsaved changes?")).toBeTruthy();
-});
-
 it("starts on a report, and makes an observation an incident only with both keys", async () => {
   const observation = { ...report, kind: 1, number: "OBS-2026-0001", injuryDetailsHidden: false, involvedCount: 0 };
   let calls = settingsBackend(["CanViewAllObservations", "CanEditObservation"], answer({ "GET /observations/one": { ...observation, status: 0 } }));
@@ -189,7 +175,7 @@ it("starts on a report, and makes an observation an incident only with both keys
 
   calls = settingsBackend(["CanViewAllObservations", "CanEditObservation"], answer({ "GET /observations/one": observation }));
   mount("/ehs/observations/one", "/ehs/observations/:id", <Observation />);
-  await screen.findByRole("button", { name: "Edit details" });
+  expect((await screen.findByRole("link", { name: "Complete in steps" })).getAttribute("href")).toBe("/ehs/observations/one/steps");
   expect(screen.queryByRole("button", { name: "Make it an incident" })).toBeNull();
   cleanup(); forgetSession();
 

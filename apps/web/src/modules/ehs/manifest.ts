@@ -6,7 +6,7 @@ import { canViewCertificates, certificatesPath } from "./lib/certificates";
 import { licenceKeys, licencePath, licencesPath, regulationKeys, regulationPath, regulationsPath } from "./lib/compliance";
 import { hoursKeys, hoursPath } from "./lib/hours";
 import { answerPath, canAnswer, canViewInspections, checklistKeys, checklistPath, checklistsPath, inspectionPath, inspectionsPath, newChecklistPath } from "./lib/inspections";
-import { canSeeOverview, canView, incident, observation, overviewPath, reportKinds } from "./lib/reports";
+import { canRecord, canSeeOverview, canView, incident, newRecordPath, observation, overviewPath, reportKinds, stepsPath } from "./lib/reports";
 // Environment, health and safety: reporting, the incidents, observations, inspections and audits with their closing, regulations, licences, safety certificates, the overview, and the set-up pages.
 const incidents = reportKinds[incident], observations = reportKinds[observation];
 export const manifest = { id: "ehs", label: "EHS", root: "/ehs", order: 47,
@@ -17,10 +17,14 @@ export const manifest = { id: "ehs", label: "EHS", root: "/ehs", order: 47,
     { pattern: overviewPath, access: canSeeOverview },
     { pattern: "/ehs/incidents", access: canView(incidents) },
     { pattern: "/ehs/incidents/new", access: { kind: "all", permissions: [incidents.keys.report] } },
+    { pattern: newRecordPath(incidents), access: canRecord(incidents) },
     { pattern: "/ehs/incidents/:id", access: canView(incidents) },
+    { pattern: stepsPath(incidents, ":id"), access: canView(incidents) },
     { pattern: "/ehs/observations", access: canView(observations) },
     { pattern: "/ehs/observations/new", access: { kind: "all", permissions: [observations.keys.report] } },
+    { pattern: newRecordPath(observations), access: canRecord(observations) },
     { pattern: "/ehs/observations/:id", access: canView(observations) },
+    { pattern: stepsPath(observations, ":id"), access: canView(observations) },
     { pattern: actionsPath, access: canListActions },
     { pattern: actionPath(":id"), access: canOpenAction },
     { pattern: inspectionsPath, access: canViewInspections },

@@ -13,7 +13,7 @@ import { openChoices, optionOf, useEhsOptions } from "../hooks/use-choices";
 import { useDiscard } from "../hooks/use-discard";
 import { findingKeys } from "../lib/actions";
 import type { FollowedRecord } from "../lib/records";
-import { findingSchema, type Finding, type FindingValues } from "../schemas/action-schema";
+import { findingSchema, fullFindingSchema, type Finding, type FindingValues } from "../schemas/action-schema";
 
 const wide = "md:col-span-2";
 const questionsOf = (record: FollowedRecord) => record.questions.map((question, place) => ({ value: question.id, label: `${place + 1}. ${question.text}` }));
@@ -28,20 +28,21 @@ export function FindingDialog({ record, finding, questionId = null, onClose }: {
   const { options } = useEhsOptions();
   const [add] = useAddFindingMutation(), [edit] = useEditFindingMutation();
   const permission = usePermissionAction(finding ? findingKeys.edit : findingKeys.add);
-  const form = useForm<FindingValues>({ resolver: zodResolver(findingSchema), defaultValues: valuesOf(finding, record, questionId) });
+  const full = record.fullFindings;
+  const form = useForm<FindingValues>({ resolver: zodResolver(full ? fullFindingSchema : findingSchema), defaultValues: valuesOf(finding, record, questionId) });
   const [busy, setBusy] = useState(false), [message, setMessage] = useState("");
   const { close, notice } = useDiscard(form.formState.isDirty, onClose);
   const fields = useMemo<WizardField<FindingValues>[]>(() => [
     { type: InputTypes.TEXT, name: "title", label: "Title", required: true, className: wide },
     { type: InputTypes.TEXTAREA, name: "description", label: "Description", required: true, rows: 3, className: wide, description: "Everybody who may see this record can read it. Do not write the names of people who were hurt." },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "type", label: "Type", required: true, options: openChoices(options?.findingTypes ?? [], finding ? [finding.type] : []), placeholder: "Choose the type" },
-    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "sites", label: "Sites", options: (options?.sites ?? []).map(optionOf), placeholder: "Choose one or more" },
+    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "sites", label: "Sites", required: full, options: (options?.sites ?? []).map(optionOf), placeholder: "Choose one or more" },
     ...(record.questions.length ? [{ type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "question", label: "Follows from the answer to", options: questionsOf(record), placeholder: "Not from one answer", className: wide }] satisfies WizardField<FindingValues>[] : []),
-    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "causeTypes", label: "Cause types", options: openChoices(options?.causeTypes ?? [], finding?.causeTypes), placeholder: "Choose one or more" },
-    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "effectTypes", label: "Effect types", options: openChoices(options?.effectTypes ?? [], finding?.effectTypes), placeholder: "Choose one or more" },
-    { type: InputTypes.TEXTAREA, name: "cause", label: "Cause", rows: 2 }, { type: InputTypes.TEXTAREA, name: "effect", label: "Effect", rows: 2 },
-    { type: InputTypes.TEXTAREA, name: "criteria", label: "Criteria", rows: 2, description: "The rule or standard it is measured against." }, { type: InputTypes.TEXTAREA, name: "recommendation", label: "Recommendation", rows: 2 },
-  ], [options, finding, record]);
+    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "causeTypes", label: "Cause types", required: full, options: openChoices(options?.causeTypes ?? [], finding?.causeTypes), placeholder: "Choose one or more" },
+    { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "effectTypes", label: "Effect types", required: full, options: openChoices(options?.effectTypes ?? [], finding?.effectTypes), placeholder: "Choose one or more" },
+    { type: InputTypes.TEXTAREA, name: "cause", label: "Cause", required: full, rows: 2 }, { type: InputTypes.TEXTAREA, name: "effect", label: "Effect", required: full, rows: 2 },
+    { type: InputTypes.TEXTAREA, name: "criteria", label: "Criteria", required: full, rows: 2, description: "The rule or standard it is measured against." }, { type: InputTypes.TEXTAREA, name: "recommendation", label: "Recommendation", rows: 2 },
+  ], [options, finding, record, full]);
   const submit = form.handleSubmit(async (values) => {
     const denied = permission.check();
     setMessage(denied ?? "");

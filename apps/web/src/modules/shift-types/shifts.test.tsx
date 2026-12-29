@@ -50,6 +50,7 @@ function open(address: string, permissions: string[]) {
   backend.fetcher.mockImplementation(async (input, init) => {
     if (!(input instanceof Request)) return session ? session(input, init) : new Response(null, { status: 500 });
     const path = new URL(input.url).pathname;
+    if (path === "/api/v1/department") return page(new URL(input.url).searchParams.get("searchQuery") === "log" ? [{ id: "d", name: "Logistics" }] : []);
     calls.push(`${input.method} ${path}`);
     if (path === "/api/v1/shift-type") return page([{ id: "t1", shiftName: "Night", rotationType: 0, startTime: "10:00 PM", endTime: "6:00 AM", applicableDays: [5, 1] }]);
     if (path === "/api/v1/shift-schedules") return page([{ id: "s1", scheduleName: "Running", frequency: 5, startDate: "2020-01-01T00:00:00Z", endDate: "2999-01-01T00:00:00Z", scheduleStatus: 2, department: { id: "d", name: "Tablet" }, shiftType: [{ id: "t1", shiftName: "Night" }] },
@@ -86,4 +87,13 @@ it("asks before deleting a working hours policy and says it is the one in force"
   expect(calls.some((call) => call.startsWith("DELETE"))).toBe(false);
   await userEvent.click(within(dialog).getByRole("button", { name: "Delete policy" }));
   await waitFor(() => expect(calls).toContain("DELETE /api/v1/working-hours-policy/p1"));
+});
+
+it("searches departments when adding a shift schedule", async () => {
+  open("/settings/shift-schedule", ["CanViewShiftSchedule", "CanCreateShiftSchedule"]);
+  await userEvent.click(await screen.findByRole("button", { name: /Add shift schedule/i }));
+  await userEvent.click(await screen.findByRole("combobox", { name: /^Department/ }));
+  await userEvent.type(await screen.findByLabelText("Search Department"), "log");
+  await userEvent.click(await screen.findByRole("option", { name: "Logistics" }));
+  expect(screen.getByRole("combobox", { name: /^Department/ }).textContent).toContain("Logistics");
 });

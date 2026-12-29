@@ -32,6 +32,21 @@ it("keeps inactive status and full existing family records when a profile is sav
   expect(JSON.parse(page.writes()[0]?.body ?? "{}")).toMatchObject({ firstName: "Akua", status: 1, inactiveStatus: 3, level: 0, type: 0, children: [{ fullName: "Child", gender: 0 }] });
   expect(page.writes()[0]?.audit).toBe("HR Management");
 });
+it("accepts reordered family rows but blocks a missing duplicate", async () => {
+  const user = userEvent.setup();
+  const page = open();
+  const children = [{ fullName: "Ama" }, { fullName: "Kojo" }, { fullName: "Ama" }];
+  page.state.employee.children = children;
+  await screen.findByLabelText(/^First name/);
+  page.state.employee = { ...page.state.employee, children: children.slice(1) };
+  await user.click(screen.getByRole("button", { name: "Save employee" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("changed");
+  expect(page.writes()).toHaveLength(0);
+  page.state.employee = { ...page.state.employee, children: [...children.slice(1), ...children.slice(0, 1)] };
+  await user.click(screen.getByRole("button", { name: "Save employee" }));
+  await screen.findByText("Saved profile detail");
+  expect(page.writes()).toHaveLength(1);
+});
 it("refuses a profile save when fresh employee evidence has changed", async () => {
   const user = userEvent.setup(); const page = open(); await screen.findByLabelText(/^First name/);
   page.state.employee = { ...page.state.employee, status: 0 };

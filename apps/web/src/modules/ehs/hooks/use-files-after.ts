@@ -7,11 +7,11 @@ export function useFilesAfter(owner: FileOwner) {
   const [add] = useAddFileMutation();
   const [saved, setSaved] = useState<string | null>(null);
   /** Sends the files one by one. Answers those that were refused, and why. */
-  const send = async (recordId: string, files: readonly File[]) => {
+  const send = async (recordId: string, files: readonly File[], showsInjury = false) => {
     setSaved(recordId);
     const left: File[] = [], failures: string[] = [];
     for (const file of files) {
-      const result = await add({ owner, recordId, file, showsInjury: false });
+      const result = await add({ owner, recordId, file, showsInjury });
       if ("error" in result) { left.push(file); failures.push(`${file.name}: ${apiErrorMessage(result.error)}`); }
     }
     return { left, problem: failures.join(" ") };

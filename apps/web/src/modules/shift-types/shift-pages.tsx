@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { departmentApi, departmentAudit } from "@/modules/departments/departments";
+import { useDepartmentOptions } from "@/modules/departments/use-department-options";
 import { dayFromServer, dayToServer } from "@/modules/holidays/holidays";
 import { useSave } from "@/modules/settings-support/forms";
 import { SettingsFormDialog, SettingsHeader } from "@/modules/settings-support/ui";
@@ -129,9 +129,8 @@ const scheduleColumn = dataTableColumns<ShiftSchedule>();
 function ShiftScheduleDialog({ item, onClose }: { item: ShiftSchedule | null; onClose: () => void }) {
   const [create, creating] = shiftApi.usePostApiV1ShiftSchedulesMutation();
   const [update, updating] = shiftApi.usePutApiV1ShiftSchedulesByIdMutation();
-  const departments = departmentApi.useGetApiV1DepartmentQuery({ ...departmentAudit, page: 1, pageSize: 500 });
+  const departments = useDepartmentOptions();
   const types = shiftApi.useGetApiV1ShiftTypeQuery({ ...shiftAudit.schedules, page: 1, pageSize: 500 });
-  const departmentOptions = useMemo(() => (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []), [departments.data]);
   const typeOptions = useMemo(() => { const parsed = shiftTypeRowsSchema.safeParse(types.data?.data ?? []); return parsed.success ? parsed.data.map((row) => ({ value: row.id, label: row.name })) : []; }, [types.data]);
   const schema = useMemo(() => shiftScheduleFormSchema(), []);
   const form = useForm<ShiftScheduleFormValues>({ resolver: zodResolver(schema), defaultValues: item
@@ -141,7 +140,7 @@ function ShiftScheduleDialog({ item, onClose }: { item: ShiftSchedule | null; on
     { type: InputTypes.TEXT, name: "name", label: "Schedule name", required: true },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "frequency", label: "Frequency", required: true, placeholder: "Select frequency", options: [...frequencyOptions], description: "How long the schedule runs from its start date." },
     { type: InputTypes.DATE, name: "startDate", label: "Start date", required: true, minDate: tomorrow() },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", required: true, placeholder: departments.isLoading ? "Loading departments…" : "Select department", options: departmentOptions },
+    { type: InputTypes.SELECT, mode: "single", source: "async", name: "department", label: "Department", required: true, placeholder: "Select department", loadOptions: departments },
     { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "shiftTypes", label: "Shift types", required: true, placeholder: types.isLoading ? "Loading shift types…" : "Select shift types", options: typeOptions, className: "md:col-span-2" },
   ];
   const save = useSave<ShiftScheduleFormValues>(async (values) => {

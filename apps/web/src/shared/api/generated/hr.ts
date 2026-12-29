@@ -175,6 +175,7 @@ const injectedRtkApi = api.injectEndpoints({
           isNotUser: queryArg.isNotUser,
           sortBy: queryArg.sortBy,
           sortDirection: queryArg.sortDirection,
+          employeeType: queryArg.employeeType,
         },
       }),
     }),
@@ -1291,6 +1292,7 @@ export type GetApiV1EmployeeApiArg = {
   isNotUser?: boolean;
   sortBy?: DomainEntitiesEmployeesEmployeeSortBy;
   sortDirection?: SharedSortDirection;
+  employeeType?: DomainEntitiesEmployeesEmployeeType;
   /** The module this request falls under */
   module?: string;
   /** The sub module this request falls under */

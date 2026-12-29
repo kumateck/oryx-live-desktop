@@ -145,10 +145,16 @@ export const routes: RouteObject[] = [
         { path: "incidents", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/page")).default }) },
           { path: ":id", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/[id]/page")).default }) }
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/[id]/page")).default }) },
+            { path: "steps", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/[id]/steps/page")).default }) }
+            ] }
           ] },
           { path: "new", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/new/page")).default }) }
+          ] },
+          { path: "record", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/incidents/record/page")).default }) }
           ] }
         ] },
         { path: "inspections", Component: Outlet, children: [
@@ -179,10 +185,16 @@ export const routes: RouteObject[] = [
         { path: "observations", Component: Outlet, children: [
           { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/page")).default }) },
           { path: ":id", Component: Outlet, children: [
-            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/[id]/page")).default }) }
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/[id]/page")).default }) },
+            { path: "steps", Component: Outlet, children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/[id]/steps/page")).default }) }
+            ] }
           ] },
           { path: "new", Component: Outlet, children: [
             { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/new/page")).default }) }
+          ] },
+          { path: "record", Component: Outlet, children: [
+            { index: true, lazy: async () => ({ Component: (await import("../pages/(workspace)/ehs/observations/record/page")).default }) }
           ] }
         ] },
         { path: "overview", Component: Outlet, children: [

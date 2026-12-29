@@ -70,8 +70,9 @@ it("validates a create, sends a trimmed payload, and refreshes only its collecti
   fireEvent.click(dialog.getByRole("button", { name: "Save item" }));
   await dialog.findByText("Enter a name");
   expect(calls.filter((call) => call.method !== "GET")).toEqual([]);
-  fireEvent.change(dialog.getByRole("textbox", { name: /^Name/ }), { target: { value: " Active ingredients " } });
-  fireEvent.change(dialog.getByRole("textbox", { name: "Description" }), { target: { value: " For production " } });
+  // Each kind of field is loaded on its own, so one can be there before the other.
+  fireEvent.change(await dialog.findByRole("textbox", { name: /^Name/ }), { target: { value: " Active ingredients " } });
+  fireEvent.change(await dialog.findByRole("textbox", { name: "Description" }), { target: { value: " For production " } });
   fireEvent.click(dialog.getByRole("button", { name: "Save item" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   const save = calls.find((call) => call.method === "POST");

@@ -14,10 +14,11 @@ import { overtimeAudit, overtimeRoot, overtimeDetail, overtimeDuration, longestO
 import { overtimeSchema, overtimeDefaults, type OvertimeValues } from "../schemas/overtime-schema";
 import { useOvertimeLookups } from "../hooks/use-overtime-lookups";
 import { useOvertimeSave } from "../hooks/use-overtime-save";
+const defaultRule = { prefix: "OTR-", namingType: 0, minimumNameLength: 3, maximumNameLength: 9 } as const;
 function Editor({ original }: { original: Overtime | null }) {
   const [evidence] = useState(original);
   const navigate = useNavigate();
-  const code = useGeneratedCode("OvertimeRequest");
+  const code = useGeneratedCode("OvertimeRequest", undefined, defaultRule);
   const form = useForm<OvertimeValues>({ resolver: zodResolver(overtimeSchema), defaultValues: overtimeDefaults(evidence) });
   const [department, start, end] = useWatch({ control: form.control, name: ["department", "start", "end"] });
   const previous = useRef(department?.value);
@@ -27,7 +28,7 @@ function Editor({ original }: { original: Overtime | null }) {
       form.setValue("employees", [], { shouldValidate: true });
     }
   }, [department?.value, form]);
-  const load = useOvertimeLookups(department?.value);
+  const { departments, members, options } = useOvertimeLookups(department?.value);
   const save = useOvertimeSave(evidence, (id) => {
     void navigate(overtimeDetail(id));
   });
@@ -49,7 +50,7 @@ function Editor({ original }: { original: Overtime | null }) {
       label: "Department",
       mode: "single",
       source: "async",
-      loadOptions: (search, page, signal) => load("department", search, page, signal),
+      loadOptions: departments,
       required: true,
     },
     {
@@ -57,11 +58,12 @@ function Editor({ original }: { original: Overtime | null }) {
       name: "employees",
       label: "Employees",
       mode: "multiple",
-      source: "async",
-      loadOptions: (search, page, signal) => load("employee", search, page, signal),
+      source: "sync",
+      options,
+      placeholder: members.isFetching ? "Loading employees…" : !department ? "Choose a department first" : "Select employees",
       required: true,
-      disabled: !department?.value,
-      description: "Active members of the selected department and its child departments are offered and rechecked before saving.",
+      disabled: !department?.value || members.isFetching || Boolean(members.error),
+      description: members.currentData && !options.length ? "No active employees in this department or its child departments." : "Active members of the selected department and its child departments are offered and rechecked before saving.",
     },
     { type: I.RICHTEXT, name: "justification", label: "Justification", className: "sm:col-span-2" },
   ];
@@ -87,6 +89,9 @@ function Editor({ original }: { original: Overtime | null }) {
           {code.unavailable ? <p className="text-sm text-muted-foreground">Code suggestion is unavailable. Enter a unique code.</p> : null}
         </div>
       ) : null}
+      {members.error && department ? <div role="alert">Employees could not be loaded. {apiErrorMessage(members.error)}
+        <Button type="button" variant="outline" onClick={() => void members.refetch()}>Retry employees</Button>
+      </div> : null}
       <form noValidate onSubmit={form.handleSubmit(save.save)} className="space-y-4">
         <fieldset disabled={save.busy || !save.allowed}>
           <FormWizard form={form} fields={fields} className="sm:grid-cols-2" />
