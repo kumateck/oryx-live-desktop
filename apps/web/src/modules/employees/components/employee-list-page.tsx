@@ -4,6 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { SearchableFilterSelect } from "@/shared/forms/searchable-filter-select";
 import { Badge } from "@/components/ui/badge";
 import { ServerDataTable, dataTableColumns } from "@/shared/datatable";
 import { PageHeader } from "@/shared/navigation/page-header";
@@ -31,7 +32,12 @@ export function EmployeeListPage() {
   const list = useEmployeeList(department?.label ?? null);
   const fields: WizardField<z.infer<typeof schema>>[] = useMemo(() => [{ type: InputTypes.SELECT, name: "department", label: "Department", mode: "single", source: "async", loadOptions: (search, page, signal) => load("department", search, page, signal), placeholder: "All departments" }], [load]);
   return <section className="page-fill"><PageHeader title="Employee management" crumbs={[{ label: "Human resources" }, { label: "Employee management" }]} actions={list.access.has(p.register) ? <><Button asChild variant="outline"><Link to="/hr/employee-management/create/0">Register casual employee</Link></Button><Button asChild><Link to="/hr/employee-management/create/1">Register permanent employee</Link></Button><Button variant="outline" onClick={() => setInviting(true)}>Invite by email</Button></> : null} />
-    <div className="flex flex-wrap items-end gap-4"><div className="flex flex-wrap gap-1" role="group" aria-label="Employee status">{list.tabs.map((tab) => <Button key={tab.value} size="sm" aria-pressed={list.tab?.value === tab.value} variant={list.tab?.value === tab.value ? "secondary" : "ghost"} onClick={() => list.changeTab(tab.value)}>{tab.label}</Button>)}</div><div className="w-full sm:max-w-xs"><FormWizard form={form} fields={fields} /></div></div>
+    <div className="flex flex-wrap items-end gap-4"><div className="flex flex-wrap gap-1" role="group" aria-label="Employee status">{list.tabs.map((tab) => <Button key={tab.value} size="sm" aria-pressed={list.tab?.value === tab.value} variant={list.tab?.value === tab.value ? "secondary" : "ghost"} onClick={() => list.changeTab(tab.value)}>{tab.label}</Button>)}</div>
+      <div className="grid gap-2 text-sm font-medium">Employment
+        <SearchableFilterSelect label="Employment" all="All employment types" value={list.employeeType?.toString()}
+          options={[{ value: "0", label: "Casual" }, { value: "1", label: "Permanent" }]} onChange={list.changeType} />
+      </div>
+      <div className="w-full sm:max-w-xs"><FormWizard form={form} fields={fields} /></div></div>
     <ServerDataTable label="Employees" columns={columns} rows={list.rows} getRowId={(row) => row.id ?? ""} page={list.table.page} pageSize={list.table.pageSize} totalRows={list.meta.totalRows} onPageChange={list.table.onPageChange} onPageSizeChange={list.table.onPageSizeChange} sorting={list.table.sorting} onSortingChange={list.table.onSortingChange} loading={list.query.isLoading} refreshing={list.query.isFetching && !list.query.isLoading} error={list.error} onRetry={() => void list.query.refetch()} onRowOpen={list.access.has(p.details) ? (row) => { if (row.id) void navigate(employeeDetailsPath(row.id)); } : undefined} emptyTitle="No matching employees" emptyDescription="Change the filters or register an employee." />
     {inviting ? <EmployeeInvitations onClose={() => setInviting(false)} /> : null}
   </section>;

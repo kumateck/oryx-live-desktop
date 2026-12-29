@@ -48,7 +48,9 @@ function open(address: string, permissions: string[], linked = true) {
     if (path === "/api/v1/leave-balance/ama") return Response.json(statement);
     if (path === "/api/v1/leave-rules") return Response.json(rules);
     if (path === "/api/v1/my-leave") return Response.json(linked ? { isEmployee: true, statement, requests: [{ id: "r1", leaveType: "Annual", category: 0, startDate: "2027-03-01T00:00:00Z", endDate: "2027-03-05T00:00:00Z", status: 0, days: 5 }] } : { isEmployee: false, statement: null, requests: [] });
-    if (path === "/api/v1/department") return Response.json({ data: [] });
+    if (path === "/api/v1/department") return Response.json({
+      data: new URL(input.url).searchParams.get("searchQuery") === "prod" ? [{ id: "prod", name: "Production" }] : [],
+    });
     return new Response(null, { status: 404 });
   });
   const router = createMemoryRouter([{ path: "/hr/leave-balances", element: <BalancesRoute /> }, { path: "/hr/leave-balances/opening", element: <OpeningRoute /> }, { path: "/hr/leave-balances/:id", element: <StatementRoute /> },
@@ -169,4 +171,17 @@ it("shows people their own leave, and says so when the login is not linked to an
   cleanup(); forgetSession();
   open("/my-leave", ["CanViewOwnLeave"], false);
   expect(await screen.findByText(/not linked to an employee record/)).toBeTruthy();
+});
+
+it("searches and clears the department filter on leave balances", async () => {
+  const user = userEvent.setup();
+  open("/hr/leave-balances", [view]);
+  await screen.findByText("Not confirmed");
+  const department = await screen.findByRole("combobox", { name: "Department" });
+  await user.click(department);
+  await user.type(await screen.findByLabelText("Search Department"), "prod");
+  await user.click(await screen.findByRole("option", { name: "Production" }));
+  expect(department.textContent).toContain("Production");
+  await user.click(screen.getByLabelText("Clear Department"));
+  expect(department.textContent).toContain("All departments");
 });

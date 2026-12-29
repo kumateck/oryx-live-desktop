@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { settingsApi } from "@/shared/api/generated/settings";
+import { settingsApi, type DomainEntitiesConfigurationsConfigurationDto } from "@/shared/api/generated/settings";
 import { generateCode } from "./generate-code";
 
 const { useGetApiV1ConfigurationByModelTypeByModelTypeQuery, useLazyGetApiV1ConfigurationByModelTypeCountQuery } = settingsApi;
@@ -10,12 +10,12 @@ const audit = { module: "Settings", subModule: "Code Settings" } as const;
  * convenience: two people creating at once can receive the same one, and the backend decides
  * whether a code is accepted.
  */
-export function useGeneratedCode(modelType: string, countRecords?: (prefix: string) => Promise<number | null>) {
+export function useGeneratedCode(modelType: string, countRecords?: (prefix: string) => Promise<number | null>, defaultRule?: DomainEntitiesConfigurationsConfigurationDto) {
   const config = useGetApiV1ConfigurationByModelTypeByModelTypeQuery({ ...audit, modelType });
   const [loadCount] = useLazyGetApiV1ConfigurationByModelTypeCountQuery();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const rule = config.data;
+  const rule = config.data ?? (config.isSuccess ? defaultRule : undefined);
 
   const suggest = useCallback(async (): Promise<string | null> => {
     if (!rule || rule.namingType === undefined) return null;
@@ -30,5 +30,5 @@ export function useGeneratedCode(modelType: string, countRecords?: (prefix: stri
     }
   }, [rule, loadCount, modelType, countRecords]);
 
-  return { suggest, refetchRule: config.refetch, ready: Boolean(rule), busy: busy || config.isLoading, unavailable: failed || Boolean(config.error) };
+  return { suggest, refetchRule: config.refetch, ready: Boolean(rule), busy: busy || config.isLoading, unavailable: failed || Boolean(config.error) || (config.isSuccess && !rule) };
 }

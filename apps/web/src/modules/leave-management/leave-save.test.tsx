@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { LeaveEditorPage } from "./components/leave-editor-page";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
@@ -131,4 +133,31 @@ it("updates official duty that has no leave type", async () => {
   await userEvent.click(screen.getByRole("button"));
   await screen.findByText("Request saved");
   expect(JSON.parse(page.writes()[0]?.body ?? "{}")).toMatchObject({ requestCategory: 3, leaveTypeId: null });
+});
+
+it("offers active leave types after the employee's designation loads", async () => {
+  const user = userEvent.setup();
+  const backend = stubBackend({ permissions: ["CanCreateLeaveRequest", "CanViewEmployeeDetails", "CanViewLeaveType"] });
+  const auth = backend.fetcher.getMockImplementation();
+  const employee = { id: employeeId, firstName: "Ama", designation: { id: "analyst" } };
+  backend.fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
+    const url = new URL(input.url);
+    if (url.pathname === "/api/v1/employee") return Response.json({ data: [employee] });
+    if (url.pathname === "/api/v1/employee/" + employeeId) return Response.json(employee);
+    if (url.pathname === "/api/v1/leave-type" && url.searchParams.get("designationId") === "analyst")
+      return Response.json({ data: [{ id: typeId, name: "Annual", isActive: true }, { id: "old", name: "Archived", isActive: false }] });
+    return new Response(null, { status: 404 });
+  });
+  rememberSession();
+  const router = createMemoryRouter([{ path: "/create/:category", element: <LeaveEditorPage /> }], { initialEntries: ["/create/0"] });
+  render(<SessionProvider><ApiProvider><RouterProvider router={router} /></ApiProvider></SessionProvider>);
+  const type = await screen.findByRole("combobox", { name: /^Leave type/ });
+  expect(type.hasAttribute("disabled")).toBe(true);
+  await user.click(screen.getByRole("combobox", { name: /^Employee/ }));
+  await user.click(await screen.findByRole("option", { name: "Ama" }));
+  await waitFor(() => expect(type.hasAttribute("disabled")).toBe(false));
+  await user.click(type);
+  await screen.findByRole("option", { name: "Annual" });
+  expect(screen.queryByRole("option", { name: "Archived" })).toBeNull();
 });

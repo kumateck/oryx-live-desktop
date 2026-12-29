@@ -10031,6 +10031,13 @@
             }
           },
           {
+            "name": "employeeType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DOMAIN.Entities.Employees.EmployeeType"
+            }
+          },
+          {
             "name": "Module",
             "in": "header",
             "description": "The module this request falls under",
