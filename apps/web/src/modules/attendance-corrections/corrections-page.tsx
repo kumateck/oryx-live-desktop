@@ -34,7 +34,7 @@ export function AttendanceCorrectionsPage() {
   const seesMissing = access.has("CanViewAttendanceExceptionsReport");
   const fields: WizardField<Filters>[] = [
     { type: InputTypes.RANGE, name: "range", label: "Period", maxDate: new Date(), required: true },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", placeholder: "All departments", options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", placeholder: "All departments", options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
   ];
   const entered = period ? <CorrectionsTable period={period} search={search} /> : null;
   return <section className="page-fill">

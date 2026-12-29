@@ -38,7 +38,7 @@ function SourceLine({ form, index, material, units, onRemove }: { form: Form; in
   const fields = useMemo((): WizardField<StockTransferFormValues>[] => [
     { type: InputTypes.NUMBER, name: `sources.${index}.quantity`, label: "Quantity", required: true, min: 0 },
     ...(units.length > 1 ? [{ type: InputTypes.SELECT, name: `sources.${index}.unit`, label: "Unit", mode: "single", source: "sync", options: units.map((value) => ({ value, label: value })), required: true } as const] : []),
-    { type: InputTypes.SELECT, name: `sources.${index}.department`, label: "From department", mode: "single", source: "sync", options: departments, required: true,
+    { type: InputTypes.SELECT, name: `sources.${index}.department`, label: "From department", mode: "single", source: "sync", searchable: true, options: departments, required: true,
       placeholder: needed === null ? "Enter the quantity first" : query.isFetching ? "Checking who holds enough…" : departments.length ? "Select a department" : "No other department holds this much" },
   ], [index, units, departments, needed, query.isFetching]);
   return <li className="flex items-start gap-2 rounded-md border p-3">

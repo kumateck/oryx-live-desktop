@@ -38,7 +38,8 @@ it("shows the value, what will be left and why a figure is missing", async () =>
 it("asks again when a filter changes and offers only stores of the chosen department", async () => {
   const calls = open(() => Response.json(sample));
   await screen.findByRole("table", { name: "Batches" });
-  await userEvent.click(screen.getByRole("combobox", { name: /^Department/ }));
+  await userEvent.click(await screen.findByRole("combobox", { name: /^Department/ }));
+  await userEvent.type(await screen.findByRole("combobox", { name: "Search Department" }), "Liqu");
   await userEvent.click(await screen.findByRole("option", { name: "Liquids" }));
   await waitFor(() => expect(calls.at(-1)?.query.toLowerCase()).toContain("departmentid=d2"));
   await userEvent.click(await screen.findByRole("combobox", { name: /^Store/ }));

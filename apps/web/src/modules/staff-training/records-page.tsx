@@ -54,7 +54,7 @@ export function TrainingRecordsPage() {
   const shown = filing ? rows.find((row) => row.id === filing.id) ?? filing : null;
   const fields: WizardField<Filters>[] = [
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "skill", label: "Skill", placeholder: "All skills", options: skills },
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "department", label: "Department", placeholder: "All departments", options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "department", label: "Department", placeholder: "All departments", options: (departments.data?.data ?? []).flatMap((row) => row.id && row.name ? [{ value: row.id, label: row.name }] : []) },
     { type: InputTypes.SELECT, mode: "single", source: "sync", name: "state", label: "Status", placeholder: "Any status", options: trainingStates.map((label, value) => ({ value: String(value), label })) },
   ];
   const columns = useMemo(() => column.columns([

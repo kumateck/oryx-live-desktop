@@ -25,7 +25,7 @@ export function CreateLoanDialog({ onClose }: { onClose: () => void }) {
   const kind = useWatch({ control: form.control, name: "kind" });
   const rules = options?.rules;
   const fields: WizardField<Values>[] = [
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "employee", label: "Employee", required: true, className: "md:col-span-2", placeholder: query.isLoading ? "Loading people…" : "Select employee", options: personOptions(options?.people ?? []) },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "employee", label: "Employee", required: true, className: "md:col-span-2", placeholder: query.isLoading ? "Loading people…" : "Select employee", options: personOptions(options?.people ?? []) },
     ...loanAskFields(isLoan(kind), { loan: rules ? `At most ${rules.loanMonthsOfSalary} months' basic salary.` : "", advance: rules ? `At most ${rules.advancePercent}% of a month's basic salary.` : "", months: rules ? `At most ${rules.longestMonths} months.` : "" }) as WizardField<Values>[],
   ];
   const submit = useSave<Values>(async (values) => values.employee ? create({ employeeId: values.employee.value, ...askBody(values) }) : {}, "Request entered", onClose, permission.check);

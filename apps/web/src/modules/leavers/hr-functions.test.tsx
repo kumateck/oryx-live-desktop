@@ -129,6 +129,7 @@ it("fills a contract from the company's usual lengths and checks the dates", () 
 it("says what still holds up a leaver, and hides private details from a department", async () => {
   const parsed = leaverSchema.parse(leaver), now = new Date(2020, 1, 1);
   expect(completionBlock(parsed, now)).toBeNull();
+  expect(completionBlock(leaverSchema.parse({ ...leaver, checklist: [{ ...item, clearedAt: null, notApplicable: true }] }), now)).toBeNull();
   expect(completionBlock(parsed, new Date(2020, 0, 30))).toContain("their last day");
   expect(completionBlock(leaverSchema.parse({ ...leaver, checklist: [{ ...item, clearedAt: null }] }), now)).toBe("1 line is not signed off yet.");
   expect(completionBlock(leaverSchema.parse({ ...leaver, details: { ...details, leaveDaysToPay: null } }), now)).toContain("unused leave days");
@@ -234,4 +235,15 @@ it("checks the days of a leave request and keeps a typed time in the person's ow
   expect(ownLeaveFormSchema.safeParse({ ...values, end: values.start, phone: " " }).success).toBe(false);
   expect(sentMoment(new Date(2027, 2, 5), "02:30 PM")).toBe(new Date(2027, 2, 5, 14, 30).toISOString());
   expect(sentMoment(null, "02:30 PM")).toBeNull();
+});
+
+it("finds an employee by staff number in Someone is leaving", async () => {
+  const people = [{ id: "e1", name: "Ama Mensah", staffNumber: "EPS001" }, { id: "e2", name: "Esi Test", staffNumber: "EPS002" }];
+  open("/leavers", ["CanViewLeavers", "CanCreateLeaver"], { "leaver/options": { people, noticeDays: 30 } });
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Someone is leaving" }));
+  await user.click(await screen.findByRole("combobox", { name: /^Employee/ }));
+  await user.type(await screen.findByRole("combobox", { name: "Search Employee" }), "EPS002");
+  await user.click(await screen.findByRole("option", { name: /Esi Test/ }));
+  expect(screen.getByRole("combobox", { name: /^Employee/ }).textContent).toContain("EPS002");
 });

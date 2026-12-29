@@ -38,7 +38,7 @@ export function ProjectDialog({ project, onClose }: { project?: Project; onClose
       ...(changing ? {} : { description: "The results decide whether it becomes a product. Link the product once a trial has met its objective." }) },
     ...(changing ? [{ type: InputTypes.SELECT, mode: "single", source: "async", name: "product", label: "Product being redeveloped", required: true, loadOptions: loadProducts, placeholder: "Search for a product",
       description: "Its present formula is kept as the baseline when development begins." } as const] : []),
-    { type: InputTypes.SELECT, mode: "single", source: "sync", name: "requestingDepartment", label: "Requested by production department", options: departments },
+    { type: InputTypes.SELECT, mode: "single", source: "sync", searchable: true, name: "requestingDepartment", label: "Requested by production department", options: departments },
     { type: InputTypes.DATE, name: "targetLaunchDate", label: "Target launch" },
     { type: InputTypes.TEXTAREA, name: "objective", label: "Objective", required: true, rows: 4, className: "md:col-span-2" },
   ];

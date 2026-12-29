@@ -38,7 +38,7 @@ export function AvailableStockPage() {
   const department = useWatch({ control: form.control, name: "department" });
   const departments = useGetApiV1DepartmentQuery({ ...audit, pageSize: 200 });
   const options = useMemo(() => departmentOptionsSchema.parse(departments.data?.data ?? []), [departments.data]);
-  const fields = useMemo((): WizardField<Filter>[] => [{ type: InputTypes.SELECT, name: "department", label: "Department", mode: "single", source: "sync", options,
+  const fields = useMemo((): WizardField<Filter>[] => [{ type: InputTypes.SELECT, name: "department", label: "Department", mode: "single", source: "sync", searchable: true, options,
     placeholder: departments.isLoading ? "Loading…" : "All departments" }], [options, departments.isLoading]);
   const table = useServerTable({ pageSize: 50, resetKey: `${search}|${kind}|${department?.value ?? ""}` });
   const query = useGetApiV1MaterialDepartmentApprovedMaterialsQuery({ ...audit, kind: kind ?? 0, page: table.page, pageSize: table.pageSize, searchQuery: search, ...(department ? { departmentId: department.value } : {}) }, { skip: kind === null });
