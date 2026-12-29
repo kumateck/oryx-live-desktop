@@ -2732,9 +2732,28 @@ test("returns and customer transfers add only their operations, schemas and link
   assert.equal(contractDigest(beforeReturns()), "d4da96264e99a6143cce3ddfb4b339f2ee0400d21472696fb8e7e00ceb2be01f");
 });
 
+function beforeEmployeeTypeFilter() {
+  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const paths = object(contract.paths ?? null);
+  const operation = object(object(paths["/api/v1/employee"] ?? null).get ?? null);
+  const parameters = operation.parameters;
+  assert.ok(Array.isArray(parameters));
+  const index = parameters.findIndex((entry) => object(entry).name === "employeeType");
+  assert.ok(index >= 0);
+  assert.deepEqual(parameters.splice(index, 1), [{
+    name: "employeeType", in: "query", schema: { $ref: "#/components/schemas/DOMAIN.Entities.Employees.EmployeeType" },
+  }]);
+  return contract;
+}
+
+test("employee listing adds only the optional employment type filter", () => {
+  checkCompatibility(hostConfig, policy, contractDigest(object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")))));
+  assert.equal(contractDigest(beforeEmployeeTypeFilter()), "d5e18991a4688017b267d71f701a2dfc9e368bf19f8330eca8d4be966fbc0f30");
+});
+
 /** Recording an incident or observation step by step adds four paths, six schemas, seven fields and one kind of list, and changes nothing else. */
 function beforeRecordingSteps() {
-  const contract = object(parse(readFileSync("contracts/openapi/backend.v1.json", "utf8")));
+  const contract = beforeEmployeeTypeFilter();
   const schemas = object(object(contract.components ?? null).schemas ?? null);
   const paths = object(contract.paths ?? null);
   for (const [path, verbs] of Object.entries({ "/incidents/record": ["post"], "/observations/record": ["post"], "/incidents/{id}/costs": ["get", "post"], "/incidents/{id}/costs/{costId}": ["put", "delete"] })) {
