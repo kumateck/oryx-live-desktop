@@ -6,6 +6,17 @@ import { employeeEvidence, preservedEmploymentState } from "./lib/employee-evide
 import { employeeSchema, emptyEmployee } from "./schemas/employee-schema";
 const employee: Employee = { id: "employee-1", firstName: "Ama", lastName: "Test", gender: 0, type: 0, status: 1, inactiveStatus: 3, level: 0, staffNumber: "TEST001", dateOfBirth: "1990-01-02T00:00:00Z", dateEmployed: "2020-02-03T00:00:00Z", father: { fullName: "Father", lifeStatus: 0 }, mother: { fullName: "Mother", lifeStatus: 1 }, children: [{ fullName: "Child", gender: 0, dateOfBirth: "2010-03-04" }], siblings: [{ fullName: "Sibling", gender: 1, contact: "123" }], educationBackground: [{ schoolName: "School", major: "Science", qualificationEarned: "Certificate", startDate: "2000-01-01", endDate: "2006-01-01" }], employmentHistory: [{ companyName: "Employer", position: "Staff", startDate: "2007-01-01", endDate: "2019-01-01" }] };
 describe("employee profile integrity", () => {
+  it("allows assigning a new casual employee from a redacted list while detecting concurrent changes", () => {
+    const row: Employee = { id: "casual", type: 0, status: 2, firstName: "Ama", children: [] };
+    const fresh: Employee = { ...row, maritalStatus: 0, dateOfBirth: "1990-01-02", children: [{ fullName: "Child" }], bankAccountNumber: "123", ssnitNumber: "456" };
+    const original = employeeEvidence(row, "list");
+    expect(original).not.toBeNull();
+    expect(employeeEvidence(fresh, "list")).toBe(original);
+    expect(employeeEvidence(fresh)).not.toBe(employeeEvidence(row));
+    for (const change of [{ status: 0 }, { staffNumber: "NEW" }, { designation: { id: "other" } }, { reportingManagerId: "manager" }] as const) {
+      expect(employeeEvidence({ ...fresh, ...change }, "list")).not.toBe(original);
+    }
+  });
   it("preserves family/history and enum zero through editing", () => {
     const form = employeeFormValues(employee); const payload = employeePayload(form, EmployeeType.Casual);
     expect(payload).toMatchObject({ firstName: "Ama", type: 0, gender: 0, father: { fullName: "Father", lifeStatus: 0 }, mother: { lifeStatus: 1 }, children: [{ fullName: "Child", gender: 0 }], siblings: [{ fullName: "Sibling", gender: 1 }], educationBackground: [{ schoolName: "School", qualificationEarned: "Certificate" }], employmentHistory: [{ companyName: "Employer", position: "Staff" }] });

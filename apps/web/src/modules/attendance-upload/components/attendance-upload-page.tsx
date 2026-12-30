@@ -52,7 +52,7 @@ export function AttendanceUploadPage() {
     } finally { guard.current = false; }
   };
   return <article className="space-y-5"><PageHeader title="Upload attendance" crumbs={[{ label: "Human resources" }, { label: "Attendance upload" }]} />
-    <p className="text-sm text-muted-foreground">Choose the Excel export from your attendance system. It can cover several days. It needs a staff number, a time (dd/MM/yyyy HH:mm:ss) and Check In or Check Out on each row.</p>
+    <p className="text-sm text-muted-foreground">Use an .xlsx file with Staff ID, Time and Work State in the first row of the first sheet. Enter each Check In and Check Out on its own row with the date and time (dd/MM/yyyy HH:mm:ss).</p>
     {outcome ? <section aria-label="Upload result" className="space-y-4 rounded-lg border bg-card p-4"><AttendanceUploadOutcome result={outcome} />
       <div className="flex flex-wrap gap-3"><Button onClick={clear}>Upload another file</Button><Button asChild variant="outline"><Link to="/hr/attendance-report-summary">View attendance summary</Link></Button></div></section>
     : <form noValidate onSubmit={submit} className="space-y-4"><fieldset disabled={mutation.isLoading || !permission.allowed} className="grid gap-4 sm:grid-cols-2"><FormWizard form={form} fields={fields} /></fieldset>

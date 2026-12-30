@@ -14,6 +14,7 @@ import { apiErrorMessage } from "@/shared/errors/api-error-message";
 import { compensationApi } from "../api/compensation-api";
 import { CompensationRecord } from "./compensation-record";
 import { CompensationHistory } from "./compensation-history";
+import { DesignationPay } from "./designation-pay";
 import { SalaryEditor } from "./salary-editor";
 import { AdjustmentsSection } from "./adjustments-section";
 const currentStaff = { value: "0" as const, label: "Current staff" };
@@ -69,6 +70,7 @@ function EmployeeCompensation({ id, name }: { id: string; name: string }) {
   );
 }
 export function CompensationPage() {
+  const { has } = useAccess();
   const dispatch = useApiDispatch();
   const form = useForm<z.infer<typeof selection>>({ resolver: zodResolver(selection), defaultValues: { register: currentStaff, employee: null } });
   const register = useWatch({ control: form.control, name: "register" });
@@ -110,6 +112,7 @@ export function CompensationPage() {
   return (
     <section className="space-y-5">
       <PageHeader title="Employee compensation" crumbs={[{ label: "Human resources" }, { label: "Employee compensation" }]} />
+      {has("CanViewDesignationPay") ? <DesignationPay /> : null}
       <div className="max-w-xl">
         <FormWizard key={status} form={form} fields={fields} className="sm:grid-cols-2" />
       </div>

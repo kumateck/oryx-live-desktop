@@ -49,7 +49,7 @@ const root = "/api/v1/employment-contract", url = (id: string, step = "") => `${
 const changed = (_result: unknown, error: unknown) => error ? [] : [all, { type: "employee" as const, id: "LIST" }];
 export const contractsApi = api.injectEndpoints({
   endpoints: (build) => ({
-    employmentContracts: build.query<ContractPage, { page: number; pageSize: number; searchQuery?: string; attentionOnly?: boolean }>({ query: (params) => ({ url: root, params, headers: desk }), providesTags: [all] }),
+    employmentContracts: build.query<ContractPage, { page: number; pageSize: number; searchQuery?: string; attentionOnly?: boolean; hasContract?: boolean }>({ query: (params) => ({ url: root, params, headers: desk }), providesTags: [all] }),
     employmentFile: build.query<z.input<typeof contractFileSchema>, string>({ query: (id) => ({ url: `${root}/employee/${encodeURIComponent(id)}`, headers: desk }), providesTags: [all] }),
     createContract: build.mutation<string, ContractBody>({ query: (body) => ({ url: root, method: "POST", body, headers: desk }), invalidatesTags: changed }),
     updateContract: build.mutation<void, { id: string; body: ContractBody }>({ query: ({ id, body }) => ({ url: url(id), method: "PUT", body, headers: desk }), invalidatesTags: changed }),
