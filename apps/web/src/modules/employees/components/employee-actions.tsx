@@ -24,6 +24,6 @@ export function EmployeeActions({ employee, detail = false }: { employee: Employ
     { id: "status", label: "Change employee status", icon: UserRoundCog, require: p.update, disabled: employee.status === 2, disabledReason: "Activate new employees through designation assignment.", onSelect: () => select("status") },
   ]} />
     {numbers ? <Suspense fallback={<p role="status">Loading employee action…</p>}><Numbers id={employee.id} kind={numbers} onClose={() => setNumbers(null)} /></Suspense> : null}
-    {selected ? <Suspense fallback={<p role="status">Loading employee action…</p>}>{selected.kind === "assign" ? <Assignment employee={selected.evidence} onClose={() => setSelected(null)} /> : <ChangeDialog employee={selected.evidence} kind={selected.kind} onClose={() => setSelected(null)} />}</Suspense> : null}
+    {selected ? <Suspense fallback={<p role="status">Loading employee action…</p>}>{selected.kind === "assign" ? <Assignment employee={selected.evidence} detail={detail} onClose={() => setSelected(null)} /> : <ChangeDialog employee={selected.evidence} detail={detail} kind={selected.kind} onClose={() => setSelected(null)} />}</Suspense> : null}
   </>;
 }

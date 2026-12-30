@@ -27,7 +27,7 @@ export const designationRowsSchema = z.array(z.object({ id: z.string().nullish()
   .transform((rows) => (rows ?? []).flatMap((row) => row.id ? [{ id: row.id, name: row.name ?? "Unnamed designation", description: row.description, leaveDays: row.maximumLeaveDays ?? 0, departments: options(row.departments, "Unnamed department") }] : []));
 export type Designation = z.infer<typeof designationRowsSchema>[number];
 export const designationFormSchema = z.object({ name: z.string().trim().min(1, "Enter the designation name").max(150, "Keep the name under 150 characters"), departments: choices("Choose at least one department"),
-  leaveDays: days("paid leave days"), description: z.string().nullish() });
+  leaveDays: days("paid leave days").refine(value => value >= 15, "Enter at least 15 paid leave days"), description: z.string().nullish() });
 export type DesignationFormValues = z.infer<typeof designationFormSchema>;
 export const designationBody = (values: DesignationFormValues) => ({ name: values.name, description: values.description ?? "", departmentIds: values.departments.map((department) => department.value), maximumLeaveDays: values.leaveDays });
 

@@ -79,7 +79,7 @@ export function useLeaveSave(original: Leave | null, onSaved: (id: string) => vo
             type.data?.id !== values.leaveType.value ||
             type.data.isActive !== true ||
             !employee.data.designation?.id ||
-            !type.data.designations?.some((row) => row.id === employee.data?.designation?.id)
+            !type.data.designations || (type.data.designations.length > 0 && !type.data.designations.some((row) => row.id === employee.data?.designation?.id))
           ) {
             setError("The leave type is no longer active or assigned to this employee's designation.");
             return;

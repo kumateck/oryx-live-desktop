@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { ApiProvider } from "@/shared/api/api-provider";
 import { SessionProvider } from "@/shared/auth/session-provider";
 import { PageSearchProvider } from "@/shared/search/page-search";
@@ -21,7 +21,7 @@ HTMLElement.prototype.hasPointerCapture = () => false;
 HTMLElement.prototype.setPointerCapture = () => {};
 HTMLElement.prototype.releasePointerCapture = () => {};
 HTMLElement.prototype.scrollIntoView = () => {};
-afterEach(() => { cleanup(); forgetSession(); });
+afterEach(() => { vi.useRealTimers(); cleanup(); forgetSession(); });
 
 const dollar = { id: "usd", name: "US Dollar", symbol: "$" }; const cedi = { id: "ghs", name: "Ghanaian Cedi", symbol: "GH₵" };
 const company = { id: "c1", legalName: "Practice Pharma", kind: 0, ledgerCurrency: dollar, ledgerDecimals: 2, rateMaxAgeDays: 7, firstDate: "2026-01-01", lastDate: "2026-12-31", version: 1, periods: [] };
@@ -131,6 +131,8 @@ it("shows an exchange difference before posting it, and takes it back when an am
 });
 
 it("moves the date to the first day a match can have, and shows the server's reason when it refuses", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 1, 28, 12));
   const later = open(list, [k.viewReceivables, k.matchItems], { earliest: "2026-12-30" });
   await act("INV-1", "Match with a payment or credit"); await userEvent.click(await screen.findByRole("checkbox", { name: "Match with PAY-1" })); await click("Match");
   expect(await screen.findByText(/The date moved to the first day/)).toBeTruthy(); expect(later.last("matches")).toBeUndefined(); await click("Match"); await waitFor(() => expect(later.last("matches")?.body).toMatchObject({ date: "2026-12-30" })); cleanup();

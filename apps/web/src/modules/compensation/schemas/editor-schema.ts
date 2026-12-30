@@ -34,16 +34,16 @@ export const salarySchema = z
   });
 export type SalaryValues = z.infer<typeof salarySchema>;
 export const allowanceLabels = ["Transport", "Housing", "Utility", "Responsibility", "Other"] as const;
-export function salaryDefaults(row: Compensation | null): SalaryValues {
+export function salaryDefaults(row: Partial<Omit<Compensation, "allowances">> & Pick<CompensationBody, "allowances"> | null): SalaryValues {
   return {
     salary: row?.basicSalary ?? Number.NaN,
-    grade: row?.payGradeId ? { value: row.payGradeId, label: row.payGradeName } : null,
+    grade: row?.payGradeId ? { value: row.payGradeId, label: row.payGradeName ?? "" } : null,
     bank: row?.bankName ?? "",
     branch: row?.bankBranch ?? "",
     account: row?.bankAccountNumber ?? "",
     tin: row?.tinNumber ?? "",
     tier3: row?.tier3VoluntaryEnrolled ?? false,
-    tier3Rate: row?.tier3VoluntaryEnrolled ? row.tier3Rate : null,
+    tier3Rate: row?.tier3VoluntaryEnrolled ? row.tier3Rate ?? null : null,
     taxStatus: row?.taxStatus === 1 ? { value: "1", label: taxStatuses[1] } : row?.taxStatus === 2 ? { value: "2", label: taxStatuses[2] } : { value: "0", label: taxStatuses[0] },
     ssnitExempt: row?.ssnitExempt ?? false,
     from: null,
