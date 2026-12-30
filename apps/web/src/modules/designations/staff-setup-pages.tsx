@@ -49,7 +49,7 @@ function DesignationDialog({ item, onClose }: { item: Designation | null; onClos
   const form = useForm<DesignationFormValues>({ resolver: zodResolver(designationFormSchema), defaultValues: item ? { name: item.name, departments: item.departments, leaveDays: item.leaveDays, description: item.description ?? "" } : { name: "", departments: [], description: "" } });
   const fields: WizardField<DesignationFormValues>[] = [
     { type: InputTypes.TEXT, name: "name", label: "Designation name", required: true },
-    { type: InputTypes.NUMBER, name: "leaveDays", label: "Paid leave days entitled", required: true, min: 0, description: "Days a year." },
+    { type: InputTypes.NUMBER, name: "leaveDays", label: "Paid leave days entitled", required: true, min: 15, description: "At least 15 days a year, or more if required by Leave Rules." },
     { type: InputTypes.SELECT, mode: "multiple", name: "departments", label: "Associated departments", required: true, placeholder: "Search for departments", source: "async", loadOptions: references.departments, className: "md:col-span-2" },
     { type: InputTypes.RICHTEXT, name: "description", label: "Description", className: "md:col-span-2" },
   ];
@@ -133,7 +133,7 @@ function LeaveTypeDialog({ item, onClose }: { item: LeaveType | null; onClose: (
     { type: InputTypes.NUMBER, name: "days", label: "Maximum duration (days)", required: true, min: 1, step: 1 },
     { type: InputTypes.SWITCH, name: "isPaid", label: "Paid leave" },
     { type: InputTypes.SWITCH, name: "deductFromBalance", label: "Deduct from leave balance" },
-    { type: InputTypes.SELECT, mode: "multiple", source: "async", name: "designations", label: "Designations", required: true, placeholder: "Search for designations", loadOptions: references.designations, className: "md:col-span-2" },
+    { type: InputTypes.SELECT, mode: "multiple", source: "async", name: "designations", label: "Designations", required: true, description: "Only employees with a selected designation can request this type. Clear the search before selecting all.", placeholder: "Search for designations", loadOptions: references.designations, className: "md:col-span-2" },
   ];
   return <SettingsFormDialog title={item ? `Edit ${item.name}` : "Add a leave type"} description="A kind of leave, how long it can be, and who may take it." form={form} fields={fields} saving={creating.isLoading || updating.isLoading} message={message}
     submitLabel={item ? "Save leave type" : "Add leave type"} onClose={onClose} onSubmit={async (values) => {

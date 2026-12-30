@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useAccess } from "@/shared/auth/use-access";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it } from "vitest";
@@ -8,6 +9,7 @@ import { rememberSession, forgetSession, stubBackend } from "@/test/backend";
 import { compensationSchema } from "./schemas/contracts";
 import { salaryDefaults } from "./schemas/editor-schema";
 import { useSalarySave } from "./hooks/use-salary-save";
+import { DesignationPay } from "./components/designation-pay";
 const employeeId = "258da105-a506-44a9-8ff5-8d005a54f294";
 const id = "558da105-a506-44a9-8ff5-8d005a54f294";
 const original = compensationSchema.parse({
@@ -102,4 +104,29 @@ it("does not silently replay an ambiguous effective-dated save", async () => {
   await run();
   expect(screen.getByRole("alert").textContent).toContain("previous save was not confirmed");
   expect(page.writes).toHaveLength(1);
+});
+
+it("applies only salary and allowances to the selected designation with its original revision", async () => {
+  const backend = stubBackend({ permissions: ["CanViewCompensation", "CanViewDesignationPay", "CanSetDesignationPay"] });
+  const auth = backend.fetcher.getMockImplementation();
+  const writes: unknown[] = [];
+  const defaults = { basicSalary: 1200, effectiveFrom: "2026-01-01T00:00:00Z", revision: employeeId,
+    allowances: [{ type: 0, description: "Transport", isTaxable: true, amount: 100 }] };
+  backend.fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
+    if (input.method === "PUT") {
+      writes.push({ path: new URL(input.url).pathname, body: await input.clone().json() });
+      return Response.json(2);
+    }
+    return Response.json([{ id, name: "Analyst", defaults }]);
+  });
+  rememberSession();
+  const user = userEvent.setup();
+  function Page() { return useAccess().has("CanViewDesignationPay") ? <DesignationPay /> : null; }
+  render(<SessionProvider><ApiProvider><Page /></ApiProvider></SessionProvider>);
+  await user.click(await screen.findByText("Designation pay defaults"));
+  await user.click(await screen.findByRole("combobox", { name: "Designation" }));
+  await user.click(await screen.findByText("Analyst"));
+  await user.click(await screen.findByRole("button", { name: "Save and apply defaults" }));
+  await waitFor(() => expect(writes).toEqual([{ path: `/api/v1/payroll/designation-pay/${id}`, body: defaults }]));
 });

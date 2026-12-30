@@ -30,15 +30,16 @@ const columns = column.columns([
 export function EmploymentContractsPage() {
   const navigate = useNavigate();
   const search = usePageSearch("employment contracts");
-  const [attention, setAttention] = useState(true);
-  const table = useServerTable({ resetKey: `${search}|${String(attention)}` });
-  const query = contractsApi.useEmploymentContractsQuery({ page: table.page, pageSize: table.pageSize, ...(search ? { searchQuery: search } : {}), ...(attention ? { attentionOnly: true } : {}) });
+  const [filter, setFilter] = useState("Needs attention");
+  const attention = filter === "Needs attention";
+  const table = useServerTable({ resetKey: `${search}|${filter}` });
+  const query = contractsApi.useEmploymentContractsQuery({ page: table.page, pageSize: table.pageSize, ...(search ? { searchQuery: search } : {}), ...(attention ? { attentionOnly: true } : filter === "Everyone" ? {} : { hasContract: filter === "With contract" }) });
   const parsed = useMemo(() => query.currentData ? contractsSchema.safeParse(query.currentData.data) : null, [query.currentData]);
   const rows = parsed?.success ? parsed.data : none;
   return <section className="page-fill">
     <PageHeader title="Employment contracts" crumbs={[{ label: "Human resources" }, { label: "Employment contracts" }]} actions={<div role="group" aria-label="People shown" className="flex gap-1">
-      <Button size="sm" variant={attention ? "secondary" : "ghost"} aria-pressed={attention} onClick={() => setAttention(true)}>Needs attention</Button>
-      <Button size="sm" variant={attention ? "ghost" : "secondary"} aria-pressed={!attention} onClick={() => setAttention(false)}>Everyone</Button></div>} />
+      {["Needs attention", "Everyone", "With contract", "Without contract"].map((label) =>
+        <Button key={label} size="sm" variant={filter === label ? "secondary" : "ghost"} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</Button>)}</div>} />
     <ServerDataTable label="Employment contracts" columns={columns} rows={rows} getRowId={(row) => row.employeeId} {...pageMeta(query.currentData, table, rows.length)} onPageChange={table.onPageChange} onPageSizeChange={table.onPageSizeChange}
       loading={query.isLoading} refreshing={query.isFetching && !query.isLoading} error={query.error ? apiErrorMessage(query.error) : parsed && !parsed.success ? "The server returned contracts the app could not read." : null} onRetry={() => { void query.refetch(); }}
       onRowOpen={(row) => { void navigate(`${contractsRoot}/${encodeURIComponent(row.employeeId)}`); }}
