@@ -28,7 +28,7 @@ export function leaveFields(
       source: "async",
       required: category === LeaveCategory.Leave || category === LeaveCategory.Absence,
       loadOptions: (search, page, signal) => loader("type", search, page, signal),
-      description: "Only active types assigned to the employee's designation are offered.",
+      description: "If no types appear, check that Leave Type Configuration includes this employee’s designation.",
     },
     { type: I.DATE, name: "from", label: "Start date", required: true },
     { type: I.DATE, name: "to", label: "End date", required: true },

@@ -75,6 +75,22 @@ it("searches departments on the server page by page instead of reading the first
   expect(new URL(request!.url).searchParams.get("searchQuery")).toBe("pack");
 });
 
+it("includes all matching designation pages in Select All for leave types", async () => {
+  const backend = stubBackend({ permissions: all });
+  const auth = backend.fetcher.getMockImplementation();
+  backend.fetcher.mockImplementation(async (input, init) => {
+    if (!(input instanceof Request)) return auth ? auth(input, init) : new Response(null, { status: 500 });
+    const page = Number(new URL(input.url).searchParams.get("page"));
+    return Response.json({ data: [{ id: String(page), name: "Job " + String(page) }], pageIndex: page, pageCount: 2, totalRecordCount: 2 });
+  });
+  rememberSession();
+  const wrapper = ({ children }: { children: ReactNode }) => <SessionProvider><ApiProvider>{children}</ApiProvider></SessionProvider>;
+  const { result } = renderHook(() => useReferenceOptions(), { wrapper });
+  const page = await result.current.designations("", 1, new AbortController().signal);
+  expect(page.options.map(option => option.value)).toEqual(["1", "2"]);
+  expect(page.hasNext).toBe(false);
+});
+
 it("re-reads a designation before saving and refuses to overwrite someone else's change", async () => {
   const page = open("designations");
   const { user, dialog } = await edit("Analyst");

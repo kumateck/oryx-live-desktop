@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,13 +60,16 @@ const typeFields: WizardField<ShiftTypeFormValues>[] = [
   { type: InputTypes.CLOCK, name: "startTime", label: "Start time", required: true },
   { type: InputTypes.CLOCK, name: "endTime", label: "End time", required: true, description: "A shift that ends earlier than it starts runs into the next day." },
   { type: InputTypes.SELECT, mode: "multiple", source: "sync", name: "days", label: "Applicable days", required: true, placeholder: "Select applicable days", options: dayOptions, className: "md:col-span-2" },
-  { type: InputTypes.NUMBER, name: "breakMinutes", label: "Unpaid break (minutes)", required: true, min: 0, description: "0, or at least 60. It is not counted as working time. A shorter break is paid, so leave it at 0." },
+  { type: InputTypes.NUMBER, name: "breakMinutes", label: "Unpaid break (minutes)", required: true, min: 0, description: "For 8 am to 5 pm with an unpaid hour, enter 60 to count 8 working hours. Enter 0 for paid breaks or breaks under 60 minutes." },
   { type: InputTypes.SWITCH, name: "runsOnHolidays", label: "Runs on public holidays", description: "Otherwise public holidays are left free when the shift is rostered." },
 ];
 function ShiftTypeDialog({ item, onClose }: { item: ShiftType | null; onClose: () => void }) {
   const [create, creating] = shiftApi.usePostApiV1ShiftTypeMutation();
   const [update, updating] = shiftApi.usePutApiV1ShiftTypeByIdMutation();
   const form = useForm<ShiftTypeFormValues>({ resolver: zodResolver(shiftTypeFormSchema), defaultValues: shiftTypeDefaults(item) });
+  const [start, end, minutes] = useWatch({ control: form.control, name: ["startTime", "endTime", "breakMinutes"] });
+  const hours = start && end && start !== end && Number.isFinite(minutes)
+    ? paidHours({ startTime: start, endTime: end, breakMinutes: minutes }) : null;
   const save = useSave<ShiftTypeFormValues>(async (values) => {
     const rotationType = ([0, 1] as const).find((value) => String(value) === values.rotation?.value);
     if (rotationType === undefined || !values.startTime || !values.endTime) return {};
@@ -74,7 +77,7 @@ function ShiftTypeDialog({ item, onClose }: { item: ShiftType | null; onClose: (
       unpaidBreakMinutes: values.breakMinutes, runsOnHolidays: values.runsOnHolidays };
     return item ? update({ ...shiftAudit.types, id: item.id, domainEntitiesShiftTypesCreateShiftTypeRequest: body }) : create({ ...shiftAudit.types, domainEntitiesShiftTypesCreateShiftTypeRequest: body });
   }, item ? "Shift type updated" : "Shift type added", onClose);
-  return <SettingsFormDialog title={item ? `Edit ${item.name}` : "Add a shift type"} description="A shift: when it starts and ends, and on which days it is worked." form={form} fields={typeFields} saving={creating.isLoading || updating.isLoading} message={save.message}
+  return <SettingsFormDialog title={item ? `Edit ${item.name}` : "Add a shift type"} description={hours !== null && hours > 0 ? `Shift patterns count ${Number(hours.toFixed(2))} working hours per shift after unpaid breaks.` : "Choose the start, end and working days."} form={form} fields={typeFields} saving={creating.isLoading || updating.isLoading} message={save.message}
     submitLabel={item ? "Save shift type" : "Add shift type"} onClose={onClose} onSubmit={save.submit} />;
 }
 export function ShiftTypesPage() {

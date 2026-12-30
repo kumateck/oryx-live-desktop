@@ -2,6 +2,7 @@ import { z } from "zod";
 import { api } from "@/shared/api/base-api";
 import { readAllPages } from "@/shared/api/read-all-pages";
 import {
+  allowanceSchema,
   compensationSchema,
   historySchema,
   additionPage,
@@ -13,11 +14,26 @@ import {
   type Adjustment,
   type AdjustmentBody,
 } from "../schemas/contracts";
+const defaultsSchema = z.object({
+  basicSalary: z.number().nonnegative(), effectiveFrom: z.iso.datetime({ offset: true }),
+  allowances: z.array(allowanceSchema.omit({ id: true })), revision: z.uuid(),
+});
+const designationSchema = z.object({ id: z.uuid(), name: z.string(), defaults: defaultsSchema.nullish() });
+export type PayDesignation = z.infer<typeof designationSchema>;
 const headers = { Module: "HR Management", SubModule: "Employee Compensation" };
 const path = (kind: AdjustmentKind): string => `/api/v1/payroll/${kind === "addition" ? "additions" : kind === "deduction" ? "deductions" : "tax-reliefs"}`;
 const tag = "EmployeeCompensation" as const;
 export const compensationApi = api.enhanceEndpoints({ addTagTypes: [tag] }).injectEndpoints({
   endpoints: (build) => ({
+    designationPay: build.query<PayDesignation[], void>({
+      query: () => ({ url: "/api/v1/payroll/designation-pay", headers }),
+      rawResponseSchema: z.array(designationSchema),
+      providesTags: [tag],
+    }),
+    setDesignationPay: build.mutation<number, { id: string; revision: string | null } & Pick<CompensationBody, "basicSalary" | "effectiveFrom" | "allowances">>({
+      query: ({ id, ...body }) => ({ url: `/api/v1/payroll/designation-pay/${encodeURIComponent(id)}`, method: "PUT", headers, body }),
+      invalidatesTags: (_result, error) => error ? [] : [tag],
+    }),
     employeeCompensation: build.query<Compensation, string>({
       query: (id) => ({ url: `/api/v1/payroll/compensation/${encodeURIComponent(id)}`, headers }),
       rawResponseSchema: compensationSchema,

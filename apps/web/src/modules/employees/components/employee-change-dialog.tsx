@@ -19,9 +19,9 @@ const ternary = (value: string | undefined): 0 | 1 | 2 | undefined => value === 
 const activeValue = (value: string | undefined): 0 | 1 | 2 | 3 | undefined => value === "3" ? 3 : ternary(value);
 const inactiveValue = (value: string | undefined): 0 | 1 | 2 | 3 | 4 | 5 | undefined => value === "4" ? 4 : value === "5" ? 5 : activeValue(value);
 const day = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T00:00:00Z`;
-export function EmployeeChangeDialog({ employee, kind, onClose }: { employee: Employee; kind: EmployeeChange; onClose: () => void }) {
+export function EmployeeChangeDialog({ employee, detail, kind, onClose }: { employee: Employee; detail: boolean; kind: EmployeeChange; onClose: () => void }) {
   const permission = kind === "email" ? employeePermissions.email : employeePermissions.update;
-  const action = useEmployeeChange(employee, permission, onClose);
+  const action = useEmployeeChange(employee, permission, onClose, detail);
   const validation = useMemo(() => schema.superRefine((v, ctx) => {
     if (kind === "email" && !z.email().safeParse(v.email).success) ctx.addIssue({ code: "custom", path: ["email"], message: "Enter a valid email address." });
     if (kind === "type" && binary(v.type?.value) === undefined) ctx.addIssue({ code: "custom", path: ["type"], message: "Choose an employment type." });

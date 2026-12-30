@@ -1,3 +1,4 @@
+import { readAllPages } from "@/shared/api/read-all-pages";
 import { useCallback } from "react";
 import { departmentApi, departmentAudit } from "@/modules/departments/departments";
 import type { SelectLoader, SelectPage } from "@/shared/forms/form-wizard-types";
@@ -21,10 +22,12 @@ export function useReferenceOptions() {
     if (result.error) throw new Error("Departments could not be loaded. Try again.");
     return toPage(result.data, "Unnamed department");
   }, [loadDepartments]);
-  const designations = useCallback<SelectLoader>(async (searchQuery, page) => {
-    const result = await loadDesignations({ ...designationAudit, searchQuery, page, pageSize: 30 }, true);
-    if (result.error) throw new Error("Designations could not be loaded. Try again.");
-    return toPage(result.data, "Unnamed designation");
+  const designations = useCallback<SelectLoader>(async (searchQuery, _page, signal) => {
+    // Select All acts on loaded options. Include every matching designation.
+    const data = await readAllPages(
+      page => loadDesignations({ ...designationAudit, searchQuery, page, pageSize: 100 }, false).unwrap(),
+      row => row.id, signal);
+    return toPage({ data }, "Unnamed designation");
   }, [loadDesignations]);
   return { departments, designations };
 }

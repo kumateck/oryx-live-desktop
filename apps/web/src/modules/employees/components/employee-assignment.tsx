@@ -16,8 +16,8 @@ import { useEmployeeChange } from "../hooks/use-employee-change";
 import { assignmentSchema, type AssignmentValues } from "../schemas/assignment-schema";
 const named = (row: { id?: string; name?: string | null } | undefined) => row?.id && row.name ? { value: row.id, label: row.name } : null;
 const levelOptions = [{ value: "0", label: "Junior staff" }, { value: "1", label: "Senior staff" }, { value: "2", label: "Senior management" }] as const;
-export function EmployeeAssignment({ employee, onClose }: { employee: Employee; onClose: () => void }) {
-  const gate = usePermissionAction(employeePermissions.update); const action = useEmployeeChange(employee, employeePermissions.update, onClose);
+export function EmployeeAssignment({ employee, detail, onClose }: { employee: Employee; detail: boolean; onClose: () => void }) {
+  const gate = usePermissionAction(employeePermissions.update); const action = useEmployeeChange(employee, employeePermissions.update, onClose, detail);
   const form = useForm<AssignmentValues>({ resolver: zodResolver(assignmentSchema), defaultValues: { department: named(employee.department), designation: named(employee.designation), manager: employee.reportingManagerId ? { value: employee.reportingManagerId, label: `${employee.reportingManager?.firstName ?? ""} ${employee.reportingManager?.lastName ?? ""}`.trim() || "Manager name unavailable" } : null, warehouses: [], staffNumber: employee.staffNumber ?? "", level: levelOptions.find((option) => Number(option.value) === employee.level) ?? null, startDate: employee.dateEmployed ? new Date(employee.dateEmployed) : null } });
   const department = useWatch({ control: form.control, name: "department" }); const load = useEmployeeLookups(department?.value);
   const scope = identityApi.useGetApiV1DepartmentByDepartmentIdQuery({ ...employeeAudit, departmentId: department?.value ?? "" }, { skip: !department });
