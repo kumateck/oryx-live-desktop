@@ -9,8 +9,10 @@ export const recipeSchema = z.object({ materialId: id, materialName: text, unitS
   reference: text, instructions: text, storageConditions: text, holdHours: z.number().int().positive(), expectedQuantity: positive,
   ingredients: z.array(z.object({ materialId: id, name: text, code: text, uoMId: id, unitSymbol: text, quantity: positive })).min(1) });
 export const stockSchema = z.object({ id, materialId: id, materialName: text, batchNumber: text, shelf: text, rack: text.nullish(), unitSymbol: text,
-  quantity: positive, expiryDate: text.nullable() });
-export const workspaceSchema = z.object({ recipe: recipeSchema.nullable(), materials: z.array(materialSchema), stock: z.array(stockSchema) });
+  quantity: z.number().finite().positive(), expiryDate: text.nullable() });
+export const recipeWorkspaceSchema = z.object({ recipe: recipeSchema.nullable(), materials: z.array(materialSchema) });
+export const workspaceSchema = recipeWorkspaceSchema.extend({ stock: z.array(stockSchema) });
+export type RecipeWorkspace = z.infer<typeof recipeWorkspaceSchema>;
 export const preparationSchema = z.object({ id, batchNumber: text, materialName: text, unitSymbol: text, recipeRevision: z.number(),
   recipeReference: text, instructions: text, storageConditions: text, holdHours: z.number(), expectedQuantity: positive,
   actualQuantity: positive.nullable(), notes: text.nullish().transform((value) => value ?? ""), outputNotes: text.nullish().transform((value) => value ?? ""), requisitionId: id,
