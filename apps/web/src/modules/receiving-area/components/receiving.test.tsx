@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import CreateChecklistRoute from "../../../pages/(workspace)/warehouse/receiving-area/[id]/create-checklist/page";
 import ViewChecklistRoute from "../../../pages/(workspace)/warehouse/receiving-area/[id]/view-checklist/page";
 import ReceivingAreaPage from "../../../pages/(workspace)/warehouse/receiving-area/page";
@@ -125,7 +125,10 @@ it("saves a checklist only when the batches account for the whole delivery", asy
   expect(writes(calls)).toEqual([]);
 }, 30_000);
 
-it("puts only checked materials with batches on a goods received note, reading their batches first", async () => {
+it("puts only checked materials with batches on a goods received note, reading their batches first", async ({ onTestFinished }) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  onTestFinished(() => { vi.useRealTimers(); });
+  vi.setSystemTime(new Date("2026-10-01T10:00:00Z"));
   const user = userEvent.setup();
   const { calls } = open("/warehouse/receiving-area?status=2", ["CanViewRawMaterialsItems", "CanCreateGrnForRawMaterials"]);
   await screen.findByText("Maize starch");
