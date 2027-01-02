@@ -9,10 +9,10 @@ import { FieldFrame } from "@/shared/forms/field-frame";
 import { InputTypes } from "@/shared/forms/input-types";
 import { UnsavedChangesGuard } from "@/shared/navigation/unsaved-changes";
 import { path } from "../lib/white-placebo";
-import { recipeFormSchema, type RecipeFormValues, type Workspace } from "../schemas/white-placebo";
+import { recipeFormSchema, type RecipeFormValues, type RecipeWorkspace } from "../schemas/white-placebo";
 import { QuantityInput } from "./quantity-input";
 
-export function RecipeForm({ workspace, saving, save }: { workspace: Workspace; saving: boolean; save: (values: RecipeFormValues, revision: number) => Promise<string | null> }) {
+export function RecipeForm({ workspace, saving, save }: { workspace: RecipeWorkspace; saving: boolean; save: (values: RecipeFormValues, revision: number) => Promise<string | null> }) {
   const [recipe] = useState(workspace.recipe);
   const [revision, setRevision] = useState(recipe?.revision ?? 0);
   const form = useForm<RecipeFormValues>({ resolver: zodResolver(recipeFormSchema), defaultValues: {

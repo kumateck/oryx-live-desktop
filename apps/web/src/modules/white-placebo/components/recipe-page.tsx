@@ -2,13 +2,13 @@ import { toast } from "sonner";
 import { PageHeader } from "@/shared/navigation/page-header";
 import { usePermissionAction } from "@/shared/auth/use-permission-action";
 import { useSaveWhitePlaceboRecipeMutation } from "../api/white-placebo-api";
-import { useWorkspace } from "../hooks/use-workspace";
+import { useRecipeWorkspace } from "../hooks/use-workspace";
 import { audit, path, permissions } from "../lib/white-placebo";
 import { RecipeForm } from "./recipe-form";
 import { apiErrorMessage, LoadState } from "./load-state";
 
 export function WhitePlaceboRecipePage() {
-  const workspace = useWorkspace();
+  const workspace = useRecipeWorkspace();
   const [save, mutation] = useSaveWhitePlaceboRecipeMutation();
   const permission = usePermissionAction(permissions.recipe);
   if (!workspace.data) return <LoadState loading={workspace.loading} message={workspace.error} retry={workspace.retry} />;
